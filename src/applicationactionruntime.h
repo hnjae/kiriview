@@ -5,7 +5,6 @@
 #define KIRIVIEW_APPLICATIONACTIONRUNTIME_H
 
 #include "applicationactionregistry.h"
-#include "applicationshortcutpolicy.h"
 #include "kiriviewapplication.h"
 
 #include <KStandardActions>
@@ -18,8 +17,7 @@
 
 namespace KiriView::ApplicationActions {
 struct ActionDefinition;
-class ShortcutHelpModel;
-struct ShortcutHelpRow;
+class ApplicationShortcutRuntime;
 
 class ApplicationActionRuntime final
 {
@@ -62,22 +60,12 @@ private:
     QAction *finishRegisteredAction(QAction *registeredAction, const QString &text,
         const QList<QKeySequence> &defaultShortcuts);
     void handleActionChanged(QAction *changedAction);
-    void sanitizeActionShortcuts();
-    void sanitizeActionShortcuts(QAction *action);
     void updateShowMenuBarAction();
-    ApplicationShortcutProjection shortcutProjectionForAction(
-        const QAction *registeredAction) const;
-    ApplicationShortcutProjection shortcutProjectionForName(const QString &actionName) const;
-    ApplicationShortcutProjection shortcutProjectionForId(
-        KiriViewApplication::ActionId actionId) const;
-    QList<ShortcutHelpRow> shortcutHelpRows() const;
 
     KiriViewApplication &m_application;
     ApplicationActionRegistry m_actionRegistry;
     QAction *m_showMenuBarAction = nullptr;
-    std::unique_ptr<ShortcutHelpModel> m_shortcutHelpModel;
-    int m_shortcutRevision = 0;
-    bool m_sanitizingShortcuts = false;
+    std::unique_ptr<ApplicationShortcutRuntime> m_shortcutRuntime;
 };
 }
 
