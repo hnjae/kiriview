@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 {
   imports = [
-    ./devenv/modules/treefmt.nix
-    ./devenv/modules/git-hooks.nix
+    ./devenv/modules
+    ./app/devenv/modules
+    ./libs/image-viewport/devenv/modules
   ];
 }
