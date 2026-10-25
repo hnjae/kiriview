@@ -17,7 +17,11 @@ StatefulApp.StatefulWindow {
     required property KiriViewApplication kiriApplication
     required property KiriWindowShell windowShell
 
+    // kirigami-addons does not export AbstractKirigamiApplication, so qmllint
+    // cannot resolve the declared type of StatefulWindow.application.
+    // qmllint disable missing-type
     application: kiriApplication
+    // qmllint enable missing-type
     title: windowShell.windowTitle
     visible: true
     windowName: "Main"
