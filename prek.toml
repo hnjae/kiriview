@@ -1,0 +1,78 @@
+# SPDX-FileCopyrightText: 2026 KIM Hyunjae
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+exclude = ".*\\.lock$"
+default_install_hook_types = ["pre-commit", "commit-msg"]
+
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "cocogitto"
+name = "cog verify"
+description = "Lint commit messages with Cocogitto."
+language = "system"
+entry = "cog verify --file"
+stages = ["commit-msg"]
+types = ["file"]
+
+[[repos.hooks]]
+id = "deadnix"
+name = "deadnix"
+language = "system"
+entry = "deadnix --fail"
+files = "\\.nix$"
+types = ["file"]
+
+[[repos.hooks]]
+id = "detect-private-keys"
+name = "detect-private-keys"
+language = "system"
+entry = "detect-private-key"
+types = ["text"]
+
+[[repos.hooks]]
+id = "reuse"
+name = "reuse"
+language = "system"
+entry = "reuse lint"
+pass_filenames = false
+types = ["file"]
+
+[[repos.hooks]]
+id = "rumdl"
+name = "rumdl"
+language = "system"
+entry = "rumdl check"
+files = "\\.md$"
+require_serial = true
+types = ["file"]
+
+[[repos.hooks]]
+id = "shellcheck-env"
+name = "shellcheck"
+language = "system"
+entry = "shellcheck"
+files = '''(?x)^(
+  .*\.(sh|bash)$|
+  \.envrc(\..+)?$|
+  \.env(\..+)?$
+)
+'''
+types = ["file"]
+
+[[repos.hooks]]
+id = "statix"
+name = "statix"
+language = "system"
+entry = "statix check --format errfmt"
+files = "\\.nix$"
+pass_filenames = false
+types = ["file"]
+
+[[repos.hooks]]
+id = "typos"
+name = "typos"
+language = "system"
+entry = "typos --force-exclude"
+types = ["text"]

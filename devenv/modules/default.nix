@@ -7,8 +7,7 @@
     ./cmake-lint.nix
     ./clazy-runner.nix
     ./cpp-lint-policy.nix
-    ./treefmt.nix
-    ./git-hooks.nix
+    ./repo-checks.nix
     ./ci.nix
   ];
 }
