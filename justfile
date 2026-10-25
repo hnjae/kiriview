@@ -17,6 +17,10 @@ format:
 format-check:
     devenv shell -- treefmt --ci
 
+[group('dev')]
+hooks:
+    devenv shell -- prek install --force
+
 [group('ci')]
 lint:
     devenv shell -- devenv tasks run ci:lint
