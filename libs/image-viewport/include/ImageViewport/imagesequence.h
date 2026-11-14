@@ -18,6 +18,7 @@
 
 class ImageSequenceProviderAdapter;
 Q_DECLARE_OPAQUE_POINTER(ImageSequenceProviderAdapter*)
+Q_MOC_INCLUDE(<ImageViewport / imagesequenceprovider.h>)
 
 class ImageSequence : public QObject
 {

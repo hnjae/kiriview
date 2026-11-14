@@ -47,7 +47,7 @@ mod ffi {
         Over = 1,
     }
 
-    #[derive(Clone, Debug, PartialEq, Eq)]
+    #[derive(Debug, PartialEq, Eq)]
     struct RustApngOpenResult {
         status: RustApngOpenStatus,
         canvas_width: u32,
@@ -56,7 +56,7 @@ mod ffi {
         frame_count: i32,
     }
 
-    #[derive(Clone, Debug, PartialEq, Eq)]
+    #[derive(Debug, PartialEq, Eq)]
     struct RustApngProbeResult {
         status: RustApngProbeStatus,
         canvas_width: u32,
@@ -64,7 +64,7 @@ mod ffi {
         decoder_workspace_byte_count: usize,
     }
 
-    #[derive(Clone, Debug, PartialEq, Eq)]
+    #[derive(Debug, PartialEq, Eq)]
     struct RustApngFrameResult {
         status: RustApngReadStatus,
         width: u32,

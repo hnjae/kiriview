@@ -28,14 +28,14 @@ QtObject {
 
     readonly property int projectionRevision: provider?.actionStateRevision ?? 0
     readonly property int phase: {
-        projectionRevision;
+        void projectionRevision;
         if (provider !== null && provider !== undefined && typeof provider.imageToolbarPresentationPhase === "function") {
             return provider.imageToolbarPresentationPhase();
         }
         return zoomEditableFallback ? KiriViewApplication.ImageToolbarPresentationCurrent : KiriViewApplication.ImageToolbarPresentationUnavailable;
     }
     readonly property bool collectionControlsVisible: {
-        projectionRevision;
+        void projectionRevision;
         if (provider !== null && provider !== undefined && typeof provider.imageToolbarCollectionControlsVisible === "function") {
             return provider.imageToolbarCollectionControlsVisible();
         }
@@ -48,7 +48,7 @@ QtObject {
     readonly property bool twoPageAppearanceChecked: actionAppearanceChecked(twoPageActionId, twoPageCheckedFallback)
     readonly property bool twoPageInteractionEnabled: actionInteractionEnabled(twoPageActionId, twoPageEnabledFallback)
     readonly property int presentedFitActionId: {
-        projectionRevision;
+        void projectionRevision;
         if (provider !== null && provider !== undefined && typeof provider.imageToolbarPresentedFitActionId === "function") {
             return provider.imageToolbarPresentedFitActionId();
         }
@@ -58,56 +58,56 @@ QtObject {
     readonly property bool fitInteractionEnabled: actionInteractionEnabled(presentedFitActionId, fitEnabledFallback)
     readonly property bool presentedImageReady: phase !== KiriViewApplication.ImageToolbarPresentationUnavailable
     readonly property bool zoomAppearanceEnabled: {
-        projectionRevision;
+        void projectionRevision;
         if (provider !== null && provider !== undefined && typeof provider.imageToolbarZoomAppearanceEnabled === "function") {
             return provider.imageToolbarZoomAppearanceEnabled();
         }
         return zoomEditableFallback;
     }
     readonly property bool zoomInteractionEnabled: {
-        projectionRevision;
+        void projectionRevision;
         if (provider !== null && provider !== undefined && typeof provider.imageToolbarZoomInteractionEnabled === "function") {
             return provider.imageToolbarZoomInteractionEnabled();
         }
         return zoomEditableFallback;
     }
     readonly property bool presentedZoomEditable: {
-        projectionRevision;
+        void projectionRevision;
         if (provider !== null && provider !== undefined && typeof provider.imageToolbarZoomPercentEditable === "function") {
             return provider.imageToolbarZoomPercentEditable();
         }
         return zoomEditableFallback;
     }
     readonly property bool presentedZoomPercentAvailable: {
-        projectionRevision;
+        void projectionRevision;
         if (provider !== null && provider !== undefined && typeof provider.imageToolbarZoomPercentAvailable === "function") {
             return provider.imageToolbarZoomPercentAvailable();
         }
         return zoomPercentAvailableFallback;
     }
     readonly property bool presentedZoomPercentKnown: {
-        projectionRevision;
+        void projectionRevision;
         if (provider !== null && provider !== undefined && typeof provider.imageToolbarZoomPercentKnown === "function") {
             return provider.imageToolbarZoomPercentKnown();
         }
         return zoomPercentKnownFallback;
     }
     readonly property real presentedZoomPercent: {
-        projectionRevision;
+        void projectionRevision;
         if (provider !== null && provider !== undefined && typeof provider.imageToolbarZoomPercent === "function") {
             return provider.imageToolbarZoomPercent();
         }
         return zoomPercentFallback;
     }
     readonly property int presentedZoomMinimumManualPercent: {
-        projectionRevision;
+        void projectionRevision;
         if (provider !== null && provider !== undefined && typeof provider.imageToolbarZoomMinimumManualPercent === "function") {
             return provider.imageToolbarZoomMinimumManualPercent();
         }
         return zoomMinimumManualPercentFallback;
     }
     readonly property int presentedZoomMaximumManualPercent: {
-        projectionRevision;
+        void projectionRevision;
         if (provider !== null && provider !== undefined && typeof provider.imageToolbarZoomMaximumManualPercent === "function") {
             return provider.imageToolbarZoomMaximumManualPercent();
         }
@@ -115,7 +115,7 @@ QtObject {
     }
 
     function actionAppearanceEnabled(actionId, fallback) {
-        projectionRevision;
+        void projectionRevision;
         if (provider !== null && provider !== undefined && typeof provider.imageToolbarActionAppearanceEnabled === "function") {
             return provider.imageToolbarActionAppearanceEnabled(actionId);
         }
@@ -123,7 +123,7 @@ QtObject {
     }
 
     function actionAppearanceChecked(actionId, fallback) {
-        projectionRevision;
+        void projectionRevision;
         if (provider !== null && provider !== undefined && typeof provider.imageToolbarActionAppearanceChecked === "function") {
             return provider.imageToolbarActionAppearanceChecked(actionId);
         }
@@ -131,7 +131,7 @@ QtObject {
     }
 
     function actionInteractionEnabled(actionId, fallback) {
-        projectionRevision;
+        void projectionRevision;
         if (provider !== null && provider !== undefined && typeof provider.imageToolbarActionInteractionEnabled === "function") {
             return provider.imageToolbarActionInteractionEnabled(actionId);
         }

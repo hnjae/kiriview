@@ -16,18 +16,18 @@ Item {
     readonly property int actionStateRevision: application.actionStateRevision
     readonly property bool runtimePlacementEnabled: root.actionStateRevision >= 0 && root.application.actionPlacementEnabled(root.actionId)
     readonly property string menuShortcutText: {
-        root.shortcutRevision;
+        void root.shortcutRevision;
         return root.application.menuShortcutTextForId(root.actionId);
     }
     readonly property string menuDisplayShortcutText: {
         return root.fixedShortcutText.length > 0 ? root.fixedShortcutText : root.menuShortcutText;
     }
     readonly property string toolbarDisplayText: {
-        root.actionStateRevision;
+        void root.actionStateRevision;
         return root.application.actionToolbarTextForId(root.actionId);
     }
     readonly property var toolbarDisplayTooltip: {
-        root.actionStateRevision;
+        void root.actionStateRevision;
         const tooltip = root.application.actionToolbarTooltipTextForId(root.actionId);
         if (tooltip.length > 0) {
             return tooltip;
@@ -35,7 +35,7 @@ Item {
         return undefined;
     }
     readonly property string menuDisplayText: {
-        root.actionStateRevision;
+        void root.actionStateRevision;
         const text = root.application.actionMenuTextForId(root.actionId);
         return text.length > 0 ? text : root.sourceAction?.text ?? "";
     }
