@@ -35,6 +35,11 @@ function(add_kiriview_cpp_test target source)
                           KIRIVIEW_QML_IMPORT_PATH="${CMAKE_BINARY_DIR}")
     target_link_libraries(${target} PRIVATE KiriViewCore Qt6::Test)
     add_test(NAME ${target} COMMAND ${target})
+    # A host input method such as fcitx can open a candidate window when a text field gains focus.
+    # Under the offscreen platform that window takes window focus, so focus assertions fail
+    # intermittently.
+    set_tests_properties(${target} PROPERTIES ENVIRONMENT_MODIFICATION
+                                              "QT_IM_MODULE=unset:;QT_IM_MODULES=unset:")
 endfunction()
 
 file(GLOB KIRIVIEW_CPP_TEST_SOURCES CONFIGURE_DEPENDS "tst_*.cpp")
