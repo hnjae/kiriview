@@ -248,10 +248,15 @@ auto projectQtVideoThumbnailError(QMediaPlayer::Error error) -> VideoThumbnailBa
 
 auto projectQtVideoThumbnailMetadata(const QMediaMetaData& metadata) -> VideoThumbnailEmbeddedImages
 {
+    // Qt 6.12 deprecates ThumbnailImage in favor of CoverArtImage, but the
+    // supported Qt 6.11 runtime still reports embedded thumbnails only there.
+    QT_WARNING_PUSH
+    QT_WARNING_DISABLE_DEPRECATED
     return {
         metadata.value(QMediaMetaData::CoverArtImage).value<QImage>(),
         metadata.value(QMediaMetaData::ThumbnailImage).value<QImage>(),
     };
+    QT_WARNING_POP
 }
 
 auto createQtVideoThumbnailBackend(QtVideoThumbnailBackendResources resources)

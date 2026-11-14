@@ -142,7 +142,10 @@ void QtMultimediaThumbnailBackendTest::metadataImagesAreProjected()
 
     QMediaMetaData metadata;
     metadata.insert(QMediaMetaData::CoverArtImage, cover);
-    metadata.insert(QMediaMetaData::ThumbnailImage, thumbnail);
+    QT_WARNING_PUSH
+    QT_WARNING_DISABLE_DEPRECATED // Still used by the supported Qt 6.11 runtime.
+        metadata.insert(QMediaMetaData::ThumbnailImage, thumbnail);
+    QT_WARNING_POP
 
     const auto images = kiriview::detail::projectQtVideoThumbnailMetadata(metadata);
     QCOMPARE(images.coverArt, cover);
