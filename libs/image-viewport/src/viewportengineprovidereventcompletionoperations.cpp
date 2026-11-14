@@ -17,11 +17,6 @@ DisplayRequest& requestFor(RequestState& r, ImageViewportPageRole role)
     return role == ImageViewportPageRole::Secondary ? r.roles[1].activeRequest
                                                     : r.roles[0].activeRequest;
 }
-const DisplayRequest& requestFor(const RequestState& r, ImageViewportPageRole role)
-{
-    return role == ImageViewportPageRole::Secondary ? r.roles[1].activeRequest
-                                                    : r.roles[0].activeRequest;
-}
 bool present(const RequestState& r, ImageViewportPageRole role)
 {
     return role == ImageViewportPageRole::Primary ? r.roles[0].source.facts.provider

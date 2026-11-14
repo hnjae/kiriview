@@ -30,6 +30,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 find_package(Qt6 6.11 REQUIRED COMPONENTS Qml Quick)
 qt_standard_project_setup(REQUIRES 6.11)
 add_compile_definitions(QT_ENABLE_STRICT_MODE_UP_TO=0x060b00 QT_NO_KEYWORDS)
+add_compile_options(-Wall -Wextra -Wno-missing-field-initializers)
 
 option(IMAGEVIEWPORT_BUILD_TESTS "Build ImageViewport tests" ON)
 

@@ -56,6 +56,9 @@ find_package(
                Widgets)
 qt_standard_project_setup(REQUIRES 6.11)
 add_compile_definitions(QT_ENABLE_STRICT_MODE_UP_TO=0x060b00 QT_NO_KEYWORDS)
+# Decoded-result structs keep aggregate initialization and use a swap-based assignment to order
+# member release; their implicit copy constructors share ownership correctly.
+add_compile_options(-Wall -Wextra -Wno-missing-field-initializers -Wno-deprecated-copy)
 find_package(KF6Archive CONFIG REQUIRED)
 find_package(KF6Config CONFIG REQUIRED)
 find_package(KF6CoreAddons CONFIG REQUIRED)

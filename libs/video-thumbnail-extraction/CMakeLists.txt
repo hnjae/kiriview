@@ -12,6 +12,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 find_package(Qt6 6.11 REQUIRED COMPONENTS Core Gui Multimedia)
 qt_standard_project_setup(REQUIRES 6.11)
 add_compile_definitions(QT_ENABLE_STRICT_MODE_UP_TO=0x060b00 QT_NO_KEYWORDS)
+add_compile_options(-Wall -Wextra -Wno-missing-field-initializers)
 
 option(VIDEO_THUMBNAIL_EXTRACTION_BUILD_TESTS "Build VideoThumbnailExtraction tests" ON)
 

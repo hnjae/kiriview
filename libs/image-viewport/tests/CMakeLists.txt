@@ -1,6 +1,9 @@
 # SPDX-FileCopyrightText: 2026 KIM Hyunjae
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+# Shared test-support headers define internal helpers that each test uses selectively.
+add_compile_options(-Wno-unused-function)
+
 add_library(imageviewport_core_test_support INTERFACE)
 
 target_link_libraries(imageviewport_core_test_support INTERFACE ImageViewport Qt6::Test)
