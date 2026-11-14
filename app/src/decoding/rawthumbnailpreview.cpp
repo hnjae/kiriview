@@ -339,20 +339,6 @@ qsizetype rawEmbeddedThumbnailPreviewWorkspaceByteCount()
     return rawEmbeddedThumbnailPreviewPeakByteCount;
 }
 
-std::optional<QSize> rawEmbeddedThumbnailPreviewTrustedOriginalSize(
-    const QByteArray& data, const ImageDecodeRequest& request)
-{
-    ImageDecodeWorkspaceBudget workspaceBudget(
-        rawImageOpenWorkspaceByteCount, rawImageOpenWorkspaceByteCount);
-    ImageDecodeWorkspaceLease workspaceLease
-        = ImageDecodeWorkspaceDetail::startLease(workspaceBudget);
-    if (!ImageDecodeWorkspaceDetail::tryReserve(workspaceLease, rawImageOpenWorkspaceByteCount)) {
-        return std::nullopt;
-    }
-    return admittedRawEmbeddedThumbnailPreviewTrustedOriginalSize(
-        data, request, std::move(workspaceLease));
-}
-
 std::optional<QSize> admittedRawEmbeddedThumbnailPreviewTrustedOriginalSize(const QByteArray& data,
     const ImageDecodeRequest& request, ImageDecodeWorkspaceLease workspaceLease)
 {

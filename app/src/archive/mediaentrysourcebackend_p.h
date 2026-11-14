@@ -95,8 +95,6 @@ template <typename Result> Result mediaEntrySourceErrorResult(MediaEntrySourceEr
     return std::unexpected(std::move(error));
 }
 
-MediaEntrySourceEntriesResult mediaEntrySourceEntriesResult(
-    std::vector<MediaEntrySourceEntry> entries);
 MediaEntrySourceImageDataResult mediaEntrySourceImageDataResult(QByteArray data);
 MediaEntrySourceImageDataResult mediaEntrySourceImageDataResult(ImageSourceData sourceData);
 MediaEntrySourceVideoPlaybackDeviceResult mediaEntrySourceVideoPlaybackDeviceResult(

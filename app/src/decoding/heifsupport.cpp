@@ -155,24 +155,6 @@ std::optional<HeifContext> openHeifContext(const QByteArray& data, QString* erro
     return std::optional<HeifContext>(std::move(context));
 }
 
-std::optional<HeifPrimaryImage> openHeifPrimaryImage(const QByteArray& data, QString* errorString)
-{
-    std::optional<HeifContext> context = openHeifContext(data, errorString);
-    if (!context.has_value()) {
-        return std::nullopt;
-    }
-
-    HeifImageHandle handle;
-    const heif_error error = heif_context_get_primary_image_handle(context->get(), handle.out());
-    if (error.code != heif_error_Ok) {
-        setHeifSupportError(
-            errorString, heifErrorString(QStringLiteral("primary-image lookup"), error));
-        return std::nullopt;
-    }
-
-    return HeifPrimaryImage { std::move(*context), std::move(handle) };
-}
-
 std::optional<QImage> qImageFromHeifImage(const heif_image* heifImage, QString* errorString,
     HeifImageConversionFailureCause* failureCause)
 {

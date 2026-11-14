@@ -324,12 +324,6 @@ MediaEntrySourceError mediaEntrySourceEnumerationError(MediaEntrySourceEnumerati
         QStringLiteral("collection enumeration exceeds the configured resource limits"));
 }
 
-MediaEntrySourceEntriesResult mediaEntrySourceEntriesResult(
-    std::vector<MediaEntrySourceEntry> entries)
-{
-    return MediaEntrySourceEntries { std::move(entries) };
-}
-
 MediaEntrySourceImageDataResult mediaEntrySourceImageDataResult(QByteArray data)
 {
     return MediaEntrySourceImageData { std::move(data), {} };

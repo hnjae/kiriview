@@ -79,19 +79,6 @@ std::optional<Candidate> adjacentNavigationCandidate(
 }
 
 template <typename Candidate>
-std::optional<QUrl> adjacentNavigationCandidateUrl(
-    const std::vector<Candidate>& candidates, const QUrl& currentUrl, NavigationDirection direction)
-{
-    const std::optional<std::size_t> targetIndex
-        = adjacentNavigationCandidateIndex(candidates, currentUrl, direction);
-    if (!targetIndex.has_value()) {
-        return std::nullopt;
-    }
-
-    return candidates.at(*targetIndex).url;
-}
-
-template <typename Candidate>
 void sortNavigationCandidatesByNameAndUrl(std::vector<Candidate>* candidates)
 {
     QCollator collator(QLocale::system());
