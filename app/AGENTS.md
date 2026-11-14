@@ -1,7 +1,7 @@
 # Application Guidelines
 
 KiriView is a KDE Kirigami desktop app with a Rust support library integrated into its CMake build.
-Layout: `src/` (app), `tests/cpp/` (C++ tests), `docs/` (docs), `po/` (translations), `flatpak/` (packaging), `devenv/` (devenv).
+Layout: `src/` (app), `tests/cpp/` (C++ tests), `docs/` (docs), `po/` (translations), `org.hnjae.kiriview.json` (Flatpak manifest), `scripts/` (packaging and policy scripts), `devenv/` (devenv).
 
 ## Project conventions
 
@@ -50,14 +50,14 @@ Report every applicable completion check that was not run and why. Report focuse
 
 Enter `devenv shell` at the repository root, then `cd app`; the snippets below assume that active shell and app working directory.
 
-**Rust (prefer a filtered lib test before the full suite)** — `<filter>` e.g. `imagezoomstate`:
+**Rust (prefer a filtered lib test before the full suite)** — `<filter>` e.g. `apnganimationreader`:
 
 ```sh
 jobs="${KIRIVIEW_JOBS:-$(( $(nproc) / 2 + 1 ))}"
 env CARGO_TARGET_DIR=target cargo nextest run --locked --lib --all-features --build-jobs "$jobs" --test-threads "$jobs" <filter>
 ```
 
-**C++/Qt (configure the application-owned CMake graph, then run the matching CTest target)** — `<test_target>` e.g. `tst_imagezoomstate`:
+**C++/Qt (configure the application-owned CMake graph, then run the matching CTest target)** — `<test_target>` e.g. `tst_videozoomstate`:
 
 For the full host C++ test task, run `devenv tasks run --mode=single ci:app:test:cpp`; CMake builds the required Rust support library and generated CXX bridges without running the independent Rust test task. Use `devenv tasks run --mode=single ci:app:test` when both Rust and C++ test groups are required. The CMake build compiles C++ test binaries against the same application libraries used by the executable.
 

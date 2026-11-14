@@ -13,7 +13,7 @@ These instructions install the current source checkout as a local Flatpak develo
 
 ## Build and Install
 
-Build and install KiriView into your user Flatpak installation:
+Build and install KiriView into your user Flatpak installation from the repository root:
 
 ```sh
 flatpak-builder \
@@ -24,8 +24,8 @@ flatpak-builder \
     --ccache \
     --keep-build-dirs \
     --disable-tests \
-    --force-clean build-dir \
-    org.hnjae.kiriview.json
+    --force-clean app/build-dir \
+    app/org.hnjae.kiriview.json
 ```
 
 The same development build can also be installed through the repository task:

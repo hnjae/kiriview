@@ -73,8 +73,8 @@ in
               -p ${buildDir} \
               -j "$lint_jobs" \
               -quiet \
-              -source-filter="$PWD/(src|tests|examples)/.*[.]cpp" \
-              -header-filter="$PWD/(src|tests|examples)/.*"
+              -source-filter="$PWD/(src|tests)/.*[.]cpp" \
+              -header-filter="$PWD/(src|tests)/.*"
         '';
     };
 

@@ -1,6 +1,6 @@
 ---
 BasedOnStyle: WebKit
-Standard: c++20
+Standard: Latest
 ColumnLimit: 100
 IndentWidth: 4
 TabWidth: 8
