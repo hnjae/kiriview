@@ -73,6 +73,8 @@ let
           -S . \
           -B ${cmakeBuildDir} \
           -DCMAKE_BUILD_TYPE=Debug \
+          -DCMAKE_CXX_FLAGS=-gsplit-dwarf \
+          -DCMAKE_EXE_LINKER_FLAGS=${lib.escapeShellArg "-fuse-ld=lld -B${pkgs.llvmPackages.bintools}/bin -Wl,--gdb-index"} \
           -DCMAKE_MAKE_PROGRAM=${lib.getExe pkgs.gnumake} \
           -DKIRIVIEW_BUILD_TESTS=ON \
           -DKIRIVIEW_QML_IMPORT_PATHS=${escapedCmakeQmlImportPaths}
