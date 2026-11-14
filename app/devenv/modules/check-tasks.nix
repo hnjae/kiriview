@@ -397,7 +397,7 @@ in
         ''
           ${cppLintTaskPrelude}
 
-          ${lib.getExe' pkgs.llvmPackages.clang-unwrapped "run-clang-tidy"} \
+          run-clang-tidy \
               -clang-tidy-binary ${lib.getExe' pkgs.clang-tools "clang-tidy"} \
               -header-filter=${lib.escapeShellArg "^${appRoot}/src/"} \
               -exclude-header-filter=${lib.escapeShellArg "^${appRoot}/(target|build-dir)/"} \

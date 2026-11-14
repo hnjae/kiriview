@@ -62,17 +62,17 @@ QtObject {
     }
 
     function projectedActionId(slot) {
-        root.projectionRevision;
+        void root.projectionRevision;
         return root.projectionProvider.navigationPresentationActionId(slot);
     }
 
     function projectedIconActionId(slot) {
-        root.projectionRevision;
+        void root.projectionRevision;
         return root.projectionProvider.navigationPresentationIconActionId(slot);
     }
 
     function navigationApplicationMenuActionIds() {
-        root.projectionRevision;
+        void root.projectionRevision;
         return root.projectionProvider.navigationApplicationMenuActionIds();
     }
 
