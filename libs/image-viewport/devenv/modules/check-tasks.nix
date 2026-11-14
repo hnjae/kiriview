@@ -74,7 +74,7 @@ in
               -j "$lint_jobs" \
               -quiet \
               -source-filter="$PWD/(src|tests)/.*[.]cpp" \
-              -header-filter="$PWD/(src|tests)/.*"
+              -header-filter="$PWD/(include|src|tests)/.*"
         '';
     };
 
@@ -122,7 +122,7 @@ in
               --jobs "$lint_jobs" \
               --clazy-binary ${lib.getExe' pkgs.clazy "clazy-standalone"} \
               --checks "''${CLAZY_CHECKS:-level0}" \
-              --header-filter="$PWD/src/.*" \
+              --header-filter="$PWD/(include|src)/.*" \
               --ignore-dirs=${qtHeaders} \
               -p ${buildDir} \
               -- \
