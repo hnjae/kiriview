@@ -32,7 +32,7 @@ in
 {
   tasks = {
     "ci:video-thumbnail-extraction:test" = {
-      description = "Build VideoThumbnailExtraction";
+      description = "Build and test VideoThumbnailExtraction";
       showOutput = true;
       before = [ "ci:test" ];
       exec = # sh

@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-`src/` contains the repository-internal static library implementation and public headers under `src/VideoThumbnailExtraction/`. `private/` contains component-private headers, which use the `*_p.h` suffix.
+`src/` contains the repository-internal static library implementation and public headers under `src/VideoThumbnailExtraction/`. `private/` contains component-private headers, which use the `*_p.h` suffix. `tests/` contains Qt Test executables, shared support, and header-isolation checks.
 
 ## Build, Test, and Development Commands
 
@@ -10,7 +10,7 @@
 : generate `build-ninja/` with CMake and Ninja.
 
 `just build`
-: configure and compile the library.
+: configure and compile the library and tests.
 
 `just test`
 : run the component's complete CI test task.
