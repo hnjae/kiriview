@@ -85,10 +85,6 @@ if(TARGET tst_localization)
     set_tests_properties(tst_localization PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
 
-if(TARGET tst_toastnotification)
-    set_tests_properties(tst_toastnotification PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
-endif()
-
 if(TARGET tst_imageactions)
     set_tests_properties(tst_imageactions PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()

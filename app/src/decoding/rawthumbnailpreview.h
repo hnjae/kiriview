@@ -35,8 +35,6 @@ using RawEmbeddedThumbnailPreviewExtractor = std::function<RawEmbeddedThumbnailP
     const QByteArray&, const ImageDecodeRequest&, ImageDecodeWorkspaceLease)>;
 
 qsizetype rawEmbeddedThumbnailPreviewWorkspaceByteCount();
-std::optional<QSize> rawEmbeddedThumbnailPreviewTrustedOriginalSize(
-    const QByteArray& data, const ImageDecodeRequest& request);
 std::optional<QSize> admittedRawEmbeddedThumbnailPreviewTrustedOriginalSize(const QByteArray& data,
     const ImageDecodeRequest& request, ImageDecodeWorkspaceLease workspaceLease);
 RawEmbeddedThumbnailPreviewResult rawEmbeddedThumbnailPreviewResult(

@@ -39,7 +39,6 @@ struct ImageDecodeDependencies
     std::shared_ptr<ImageDecodeWorkspaceBudget> workspaceBudget;
 };
 
-ImageDecodeDependencies defaultImageDecodeDependencies();
 ImageDecodeDependencies imageDecodeDependenciesWithDefaults(ImageDecodeDependencies dependencies);
 }
 

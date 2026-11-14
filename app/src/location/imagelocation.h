@@ -257,7 +257,6 @@ public:
 
     [[nodiscard]] const QUrl& imageUrl() const { return m_image.url(); }
     [[nodiscard]] const ResolvedNavigationSource& imageSource() const { return m_image.source(); }
-    [[nodiscard]] const SourceKey& imageSourceKey() const { return m_image.sourceKey(); }
     [[nodiscard]] const std::optional<DirectMediaPageScopeIdentity>&
     directMediaPageScopeIdentity() const
     {

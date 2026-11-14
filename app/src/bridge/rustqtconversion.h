@@ -4,11 +4,8 @@
 #ifndef KIRIVIEW_BRIDGE_RUSTQTCONVERSION_H
 #define KIRIVIEW_BRIDGE_RUSTQTCONVERSION_H
 
-#include "cache/imagebyteaccounting.h"
-
 #include <QByteArray>
 #include <QString>
-#include <QStringList>
 #include <QtGlobal>
 #include <cstddef>
 #include <cstdint>
@@ -45,26 +42,6 @@ inline QString qtString(const rust::String& value)
     return QString::fromUtf8(value.data(), static_cast<qsizetype>(value.size()));
 }
 
-inline QStringList qtStringList(const rust::Vec<rust::String>& values)
-{
-    QStringList list;
-    list.reserve(static_cast<qsizetype>(values.size()));
-    for (const rust::String& value : values) {
-        list.append(qtString(value));
-    }
-
-    return list;
-}
-
-inline std::int64_t rustByteSize(qsizetype byteSize) { return static_cast<std::int64_t>(byteSize); }
-
-inline qsizetype qtByteSize(std::int64_t byteSize) { return saturatedQtByteSize(byteSize); }
-
-template <typename Function> auto rustResultForQString(const QString& value, Function rustFunction)
-{
-    const QByteArray bytes = value.toUtf8();
-    return rustFunction(rustStr(bytes));
-}
 }
 
 #endif

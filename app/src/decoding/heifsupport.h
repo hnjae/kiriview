@@ -184,8 +184,6 @@ enum class HeifImageConversionFailureCause {
     ResourceLimitExceeded,
 };
 
-// The input data must outlive the returned context because libheif reads it without copying.
-std::optional<HeifPrimaryImage> openHeifPrimaryImage(const QByteArray& data, QString* errorString);
 std::optional<QImage> qImageFromHeifImage(const heif_image* heifImage, QString* errorString,
     HeifImageConversionFailureCause* failureCause = nullptr);
 }

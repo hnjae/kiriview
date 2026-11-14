@@ -23,28 +23,6 @@ kiriview::ImageDataLoader imageDataLoader(kiriview::ImageWorkerScheduler workerS
 }
 
 namespace kiriview {
-// NOLINTBEGIN(clang-analyzer-cplusplus.NewDeleteLeaks) -- std::function owns the
-// heap-allocated callable captured by the returned dependency bundle.
-ImageDecodeDependencies defaultImageDecodeDependencies()
-{
-    ImageWorkerScheduler workerScheduler = defaultImageWorkerScheduler();
-    std::shared_ptr<ImageSourceDataBudget> sourceDataBudget = defaultImageSourceDataBudget();
-    std::shared_ptr<ImageDecodeWorkspaceBudget> workspaceBudget
-        = defaultImageDecodeWorkspaceBudget();
-    ImageDecodeDependencies dependencies;
-    dependencies.dataLoader = imageDataLoader(workerScheduler, sourceDataBudget);
-    dependencies.dataPlanner = defaultImageDataDecodePlanner(workspaceBudget);
-    dependencies.thumbnailPreviewLookupProvider
-        = defaultThumbnailCacheLookupProvider(workerScheduler, workspaceBudget);
-    dependencies.rawEmbeddedThumbnailPreviewExtractor = admittedRawEmbeddedThumbnailPreviewResult;
-    dependencies.workerScheduler = workerScheduler;
-    dependencies.refinementScheduler = defaultImageRefinementScheduler();
-    dependencies.sourceDataBudget = std::move(sourceDataBudget);
-    dependencies.workspaceBudget = std::move(workspaceBudget);
-    return dependencies;
-}
-// NOLINTEND(clang-analyzer-cplusplus.NewDeleteLeaks)
-
 ImageDecodeDependencies imageDecodeDependenciesWithDefaults(ImageDecodeDependencies dependencies)
 {
     if (!dependencies.refinementScheduler.isValid()) {
