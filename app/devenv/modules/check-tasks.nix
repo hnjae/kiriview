@@ -13,6 +13,7 @@ let
   escapedAppRoot = lib.escapeShellArg appRoot;
   cmakeBuildDir = "target/devenv/cmake";
   escapedCmakeQmlImportPaths = lib.escapeShellArg qtNative.cmakeQmlImportPaths;
+  hostLinkerFlags = lib.escapeShellArg "-fuse-ld=lld -B${pkgs.llvmPackages.bintools}/bin -Wl,--gdb-index";
   baseTaskPrelude = # sh
     ''
       set -euo pipefail
@@ -74,7 +75,8 @@ let
           -B ${cmakeBuildDir} \
           -DCMAKE_BUILD_TYPE=Debug \
           -DCMAKE_CXX_FLAGS=-gsplit-dwarf \
-          -DCMAKE_EXE_LINKER_FLAGS=${lib.escapeShellArg "-fuse-ld=lld -B${pkgs.llvmPackages.bintools}/bin -Wl,--gdb-index"} \
+          -DCMAKE_EXE_LINKER_FLAGS=${hostLinkerFlags} \
+          -DCMAKE_SHARED_LINKER_FLAGS=${hostLinkerFlags} \
           -DCMAKE_MAKE_PROGRAM=${lib.getExe pkgs.gnumake} \
           -DKIRIVIEW_BUILD_TESTS=ON \
           -DKIRIVIEW_QML_IMPORT_PATHS=${escapedCmakeQmlImportPaths}
@@ -261,7 +263,7 @@ in
           unset QT_ADDITIONAL_PACKAGES_PREFIX_PATH
 
           ${cmakeConfigurePrelude}
-          cmake --build ${cmakeBuildDir} --target KiriViewQml_qmllint --parallel "$lint_jobs" \
+          cmake --build ${cmakeBuildDir} --target KiriViewCore_qmllint --parallel "$lint_jobs" \
               2>&1 \
               | sed \
                   -e '/^Two plugins named "Quick" present, make sure no plugins are duplicated\. The second plugin will not be loaded\.$/d' \

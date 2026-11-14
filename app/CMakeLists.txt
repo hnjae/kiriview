@@ -224,7 +224,11 @@ target_include_directories(KiriViewSvgWorker PRIVATE "${CMAKE_CURRENT_SOURCE_DIR
                                                      "${KIRIVIEW_CXXBRIDGE_OUTPUT_DIR}")
 target_link_libraries(KiriViewSvgWorker PRIVATE KiriViewRustSupportBridge Qt6::Core)
 
-add_library(KiriViewCore STATIC ${kiriview_core_sources} ${kiriview_qml_cpp_sources})
+# The executable and the C++ tests link this one shared library, so tests exercise the same linkage
+# as the application without each carrying a static copy of it. Its static dependencies are
+# whole-archived into it and exposed to consumers only through compile usage requirements; linking
+# them again next to the library would duplicate their objects, QML registrations, and globals.
+qt_add_library(KiriViewCore SHARED ${kiriview_core_sources} ${kiriview_qml_cpp_sources})
 add_dependencies(KiriViewCore KiriViewSvgWorker)
 target_compile_features(KiriViewCore PUBLIC cxx_std_23)
 set_target_properties(KiriViewCore PROPERTIES CXX_EXTENSIONS OFF)
@@ -234,10 +238,16 @@ target_include_directories(
 target_compile_definitions(KiriViewCore PUBLIC TRANSLATION_DOMAIN="kiriview")
 target_compile_definitions(
     KiriViewCore PRIVATE KIRIVIEW_SVG_WORKER_BUILD_PATH="$<TARGET_FILE:KiriViewSvgWorker>")
+set(kiriview_core_archives ImageViewport ImageViewportNonItemSubjects ImageViewportStateSubjects
+                           VideoThumbnailExtraction KiriViewRustSupportBridge)
+set_property(TARGET ${kiriview_core_archives} PROPERTY POSITION_INDEPENDENT_CODE ON)
+foreach(archive IN LISTS kiriview_core_archives)
+    set_property(TARGET KiriViewCore PROPERTY LINK_LIBRARY_OVERRIDE_${archive} WHOLE_ARCHIVE)
+endforeach()
 target_link_libraries(
     KiriViewCore
-    PUBLIC ImageViewport
-           VideoThumbnailExtraction
+    PUBLIC "$<COMPILE_ONLY:ImageViewport>"
+           "$<COMPILE_ONLY:VideoThumbnailExtraction>"
            Qt6::Core
            Qt6::Gui
            Qt6::Qml
@@ -253,7 +263,7 @@ target_link_libraries(
            KF6::JobWidgets
            KF6::Service
            KirigamiAddonsStatefulApp
-    PRIVATE KiriViewRustSupportBridge
+    PRIVATE "$<LINK_LIBRARY:WHOLE_ARCHIVE,${kiriview_core_archives}>"
             Qt6::DBus
             Qt6::Multimedia
             Qt6::QuickControls2
@@ -307,9 +317,8 @@ foreach(qml_file IN LISTS kiriview_qml_files)
     set_source_files_properties("${qml_file}" PROPERTIES QT_RESOURCE_ALIAS "${qml_name}")
 endforeach()
 
-qt_add_library(KiriViewQml STATIC)
 qt_add_qml_module(
-    KiriViewQml
+    KiriViewCore
     URI
     ${KIRIVIEW_APPLICATION_ID}
     IMPORT_PATH
@@ -325,18 +334,20 @@ qt_add_qml_module(
     ${kiriview_qml_files}
     SOURCES
     ${kiriview_qml_headers})
-target_compile_features(KiriViewQml PUBLIC cxx_std_23)
-set_target_properties(KiriViewQml PROPERTIES CXX_EXTENSIONS OFF)
-target_include_directories(KiriViewQml PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/facade")
-target_link_libraries(KiriViewQml PUBLIC KiriViewCore)
+target_include_directories(KiriViewCore PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/facade")
 
 qt_add_executable(kiriview src/main.cpp)
 target_compile_features(kiriview PRIVATE cxx_std_23)
 set_target_properties(kiriview PROPERTIES CXX_EXTENSIONS OFF QT_QML_MODULE_NO_IMPORT_SCAN TRUE)
-target_link_libraries(kiriview PRIVATE KiriViewQml KiriViewQmlplugin)
+target_link_libraries(kiriview PRIVATE KiriViewCore)
 
 include(GNUInstallDirs)
+set(KIRIVIEW_INSTALL_PRIVATE_LIBDIR "${CMAKE_INSTALL_LIBDIR}/kiriview")
+file(RELATIVE_PATH kiriview_bin_to_private_libdir "/${CMAKE_INSTALL_BINDIR}"
+     "/${KIRIVIEW_INSTALL_PRIVATE_LIBDIR}")
+set_target_properties(kiriview PROPERTIES INSTALL_RPATH "$ORIGIN/${kiriview_bin_to_private_libdir}")
 install(TARGETS kiriview KiriViewSvgWorker RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+install(TARGETS KiriViewCore LIBRARY DESTINATION "${KIRIVIEW_INSTALL_PRIVATE_LIBDIR}")
 install(FILES "data/icons/hicolor/scalable/apps/${KIRIVIEW_ICON_FILE}"
         DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps")
 install(FILES "${KIRIVIEW_DESKTOP_FILE}" DESTINATION "${CMAKE_INSTALL_DATADIR}/applications")

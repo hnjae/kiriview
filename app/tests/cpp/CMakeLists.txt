@@ -33,7 +33,7 @@ function(add_kiriview_cpp_test target source)
     target_compile_definitions(
         ${target} PRIVATE KIRIVIEW_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
                           KIRIVIEW_QML_IMPORT_PATH="${CMAKE_BINARY_DIR}")
-    target_link_libraries(${target} PRIVATE KiriViewCore KiriViewQml KiriViewQmlplugin Qt6::Test)
+    target_link_libraries(${target} PRIVATE KiriViewCore Qt6::Test)
     add_test(NAME ${target} COMMAND ${target})
 endfunction()
 
