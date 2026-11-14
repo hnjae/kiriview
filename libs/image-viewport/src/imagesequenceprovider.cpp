@@ -26,13 +26,6 @@ struct ImageSequenceProviderSession::EventSubmissionState
 };
 
 namespace {
-bool isPositiveFiniteValue(double value) { return std::isfinite(value) && value > 0.0; }
-
-bool isPositiveFiniteSize(QSizeF size)
-{
-    return isPositiveFiniteValue(size.width()) && isPositiveFiniteValue(size.height());
-}
-
 bool isValidRole(ImageViewportPageRole role)
 {
     return role == ImageViewportPageRole::Primary || role == ImageViewportPageRole::Secondary;

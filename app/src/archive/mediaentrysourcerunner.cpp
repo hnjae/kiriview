@@ -15,7 +15,7 @@ kiriview::MediaEntrySourceFactory defaultSourceFactory(
     kiriview::MediaEntrySourceFactory sourceFactory)
 {
     if (sourceFactory) {
-        return std::move(sourceFactory);
+        return sourceFactory;
     }
     return [](const kiriview::OpenedCollectionScopeLocation& openedCollectionScope,
                const kiriview::MediaEntrySourceOpenContext& context) {

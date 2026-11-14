@@ -14,8 +14,8 @@
 
 class ViewportEngineTestAccess;
 struct ViewportEngineCanonicalState;
-struct ViewportEngineSnapshotStateAccess;
-struct ViewportEngineProviderFactsView;
+class ViewportEngineSnapshotStateAccess;
+class ViewportEngineProviderFactsView;
 struct ViewportProviderEventResult;
 struct ViewportProviderFrameQueueFlushResult;
 struct ViewportProviderSchedulerFailureResult;

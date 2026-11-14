@@ -16,12 +16,6 @@ struct TerminalProjection
     PublicDiagnosticText diagnostic;
 };
 
-const DisplayRequest& requestForRole(const RequestState& request, ImageViewportPageRole role)
-{
-    return role == ImageViewportPageRole::Secondary ? request.roles[1].activeRequest
-                                                    : request.roles[0].activeRequest;
-}
-
 DisplayRequest& requestForRole(RequestState& request, ImageViewportPageRole role)
 {
     return role == ImageViewportPageRole::Secondary ? request.roles[1].activeRequest

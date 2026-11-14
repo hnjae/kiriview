@@ -118,8 +118,8 @@ inline bool providerFactsContradictCapabilities(const ImageSequenceProviderKnown
     if (facts.isStill() && providerCapabilityKnownFalse(frameSeekSupport)) {
         return true;
     }
-    return providerCapabilityKnownTrue(timedPlaybackSupport) && !timedFacts
-        || providerCapabilityKnownTrue(positionSeekSupport) && !timedFacts;
+    return (providerCapabilityKnownTrue(timedPlaybackSupport) && !timedFacts)
+        || (providerCapabilityKnownTrue(positionSeekSupport) && !timedFacts);
 }
 
 inline bool providerFactsContradictMetadata(

@@ -85,15 +85,6 @@ constexpr Actions::ActionDefinition existingAction(Actions::ActionId actionId, c
         shortcutRoutes, shortcutHelpCategory };
 }
 
-constexpr Actions::ActionDefinition inheritedAction(Actions::ActionId actionId, const char* name,
-    Category shortcutHelpCategory,
-    Actions::DefaultShortcutRouteSpec shortcutRoutes = noShortcutRoutes())
-{
-    return Actions::ActionDefinition { actionId, name, Actions::RegistrationKind::Inherited,
-        KStandardActions::Open, {}, nullptr, noDefaultShortcuts(), noDefaultShortcuts(),
-        shortcutRoutes, shortcutHelpCategory };
-}
-
 constexpr Actions::ActionDefinition registeredAction(Actions::ActionId actionId, const char* name,
     Category shortcutHelpCategory, KLazyLocalizedString text, const char* iconName,
     Actions::DefaultShortcutSpec programWideShortcuts,
