@@ -267,8 +267,8 @@
       "sources": [
         {
           "type": "archive",
-          "url": "https://github.com/KDAB/KDSoap/releases/download/kdsoap-2.3.0/kdsoap-2.3.0.tar.gz",
-          "sha256": "d2184951145cb768cc30376a10701be13869a164c1272d09f831ba2d195f02de",
+          "url": "https://github.com/KDAB/KDSoap/releases/download/kdsoap-2.2.0/kdsoap-2.2.0.tar.gz",
+          "sha256": "d9ef11948442197c9fa44bd6fbadc842b7280a60dfc40577af66fded637af356",
           "x-checker-data": {
             "type": "anitya",
             "project-id": 17735,
@@ -372,8 +372,8 @@
       "sources": [
         {
           "type": "archive",
-          "url": "https://download.kde.org/stable/release-service/26.04.3/src/kio-extras-26.04.3.tar.xz",
-          "sha256": "8448075fdedd1e5ae43b865337f5ac3ca39037726dd0deaa061797fa84d31d63",
+          "url": "https://download.kde.org/stable/release-service/26.08.3/src/kio-extras-26.08.3.tar.xz",
+          "sha256": "5ff1e1091b162cd02c226880a6af93e6908ab32993b420fbe8fc10718e168780",
           "x-checker-data": {
             "type": "anitya",
             "project-id": 8763,
