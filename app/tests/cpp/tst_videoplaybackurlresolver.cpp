@@ -11,6 +11,7 @@
 #include <QDBusConnectionInterface>
 #include <QDBusReply>
 #include <QEventLoop>
+#include <QFileInfo>
 #include <QObject>
 #include <QStringList>
 #include <QTemporaryDir>
@@ -59,6 +60,12 @@ bool kioFuseServiceMayResolveUrls()
     const QDBusReply<QStringList> activatableServices = interface->activatableServiceNames();
     return activatableServices.isValid()
         && activatableServices.value().contains(QStringLiteral("org.kde.KIOFuse"));
+}
+
+bool fuseDeviceIsAccessible()
+{
+    const QFileInfo fuseDevice(QStringLiteral("/dev/fuse"));
+    return fuseDevice.exists() && fuseDevice.isReadable() && fuseDevice.isWritable();
 }
 
 ResolverResult resolvePlaybackUrl(const QUrl& sourceUrl, int timeoutMilliseconds = 10000)
@@ -208,6 +215,9 @@ void TestVideoPlaybackUrlResolver::zipArchiveEntriesResolveToBackendConsumablePl
     }
     if (!kioFuseServiceMayResolveUrls()) {
         QSKIP("KIOFuse is not registered or activatable on the session bus.");
+    }
+    if (!fuseDeviceIsAccessible()) {
+        QSKIP("No accessible /dev/fuse device for KIOFuse to mount the archive into.");
     }
 
     QTemporaryDir directory;
