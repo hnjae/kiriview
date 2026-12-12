@@ -318,7 +318,6 @@
       "config-opts": [
         "-DCMAKE_INSTALL_LIBDIR=lib",
         "-DBUILD_TESTING=OFF",
-        "-DBUILD_WITH_QT6=ON",
         "-DBUILD_ACTIVITIES=OFF",
         "-DBUILD_DOC=OFF",
         "-DBUILD_KCMS=OFF",
