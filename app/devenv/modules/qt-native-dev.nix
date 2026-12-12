@@ -9,6 +9,7 @@
 }:
 let
   kiriviewLibHeif = pkgs.libheif.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [ ../../patches/libheif-jpeg-sof-scan.patch ];
     cmakeFlags = (old.cmakeFlags or [ ]) ++ [
       "-DWITH_JPEG_DECODER=ON"
       "-DWITH_JPEG_DECODER_PLUGIN=OFF"
