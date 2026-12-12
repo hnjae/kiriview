@@ -10,7 +10,7 @@ use std::borrow::Cow;
 #[cxx::bridge]
 mod ffi {
     #[namespace = "kiriview"]
-    #[derive(Clone, Copy, Debug, PartialEq)]
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
     struct RustSvgImageSize {
         valid: bool,
         width: i32,
@@ -90,7 +90,7 @@ fn bridge_svg_render_result(
     }
 }
 
-fn svg_render_failure_status(failure: SvgRenderFailure) -> RustSvgOperationStatus {
+const fn svg_render_failure_status(failure: SvgRenderFailure) -> RustSvgOperationStatus {
     match failure {
         SvgRenderFailure::Decode => RustSvgOperationStatus::DecodeError,
         SvgRenderFailure::ResourceExhausted => RustSvgOperationStatus::ResourceExhausted,
@@ -123,10 +123,10 @@ fn parse_svg_tree(data: &[u8]) -> Result<Tree, SvgRenderFailure> {
     // image hrefs before parsing instead of relying on the resolver to reject them afterward.
     let data = svg_without_nested_image_resources(data);
     let options = svg_options();
-    Tree::from_data(data.as_ref(), &options).map_err(classify_usvg_error)
+    Tree::from_data(data.as_ref(), &options).map_err(|error| classify_usvg_error(&error))
 }
 
-fn classify_usvg_error(error: UsvgError) -> SvgRenderFailure {
+const fn classify_usvg_error(error: &UsvgError) -> SvgRenderFailure {
     match error {
         UsvgError::ElementsLimitReached
         | UsvgError::ParsingFailed(
@@ -141,13 +141,22 @@ fn classify_usvg_error(error: UsvgError) -> SvgRenderFailure {
 fn svg_without_nested_image_resources(data: &[u8]) -> Cow<'_, [u8]> {
     let mut sanitized = None;
     let mut cursor = 0;
-    while let Some(relative_start) = data[cursor..].iter().position(|byte| *byte == b'<') {
+    while let Some(relative_start) = data
+        .get(cursor..)
+        .and_then(|remaining| remaining.iter().position(|byte| *byte == b'<'))
+    {
         let tag_start = cursor + relative_start;
-        if data[tag_start..].starts_with(b"<!--") {
+        if data
+            .get(tag_start..)
+            .is_some_and(|rest| rest.starts_with(b"<!--"))
+        {
             cursor = end_of_xml_section(data, tag_start + 4, b"-->").unwrap_or(data.len());
             continue;
         }
-        if data[tag_start..].starts_with(b"<![CDATA[") {
+        if data
+            .get(tag_start..)
+            .is_some_and(|rest| rest.starts_with(b"<![CDATA["))
+        {
             cursor = end_of_xml_section(data, tag_start + 9, b"]]>").unwrap_or(data.len());
             continue;
         }
@@ -185,6 +194,10 @@ fn xml_tag_end(data: &[u8], start: usize) -> Option<usize> {
     None
 }
 
+#[expect(
+    clippy::indexing_slicing,
+    reason = "cursor only advances while below tag_end, and xml_tag_end returns an index inside data"
+)]
 fn neutralize_nested_image_href(
     data: &[u8],
     tag_start: usize,
@@ -248,7 +261,7 @@ fn local_xml_name(name: &[u8]) -> &[u8] {
     name.rsplit(|byte| *byte == b':').next().unwrap_or(name)
 }
 
-fn is_xml_name_separator(byte: u8) -> bool {
+const fn is_xml_name_separator(byte: u8) -> bool {
     byte.is_ascii_whitespace() || matches!(byte, b'/' | b'>')
 }
 
@@ -263,6 +276,10 @@ fn svg_options() -> Options<'static> {
     }
 }
 
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "the render scale is consumed as f32 by resvg, so wider dimensions cannot be preserved"
+)]
 fn image_transform(tree: &Tree, width: u32, height: u32) -> Transform {
     let svg_size = tree.size();
     Transform::from_scale(
@@ -302,7 +319,7 @@ fn rust_svg_image_size(width: u32, height: u32) -> RustSvgImageSize {
     }
 }
 
-fn invalid_svg_image_size() -> RustSvgImageSize {
+const fn invalid_svg_image_size() -> RustSvgImageSize {
     RustSvgImageSize {
         valid: false,
         width: 0,
@@ -372,13 +389,16 @@ mod tests {
     #[test]
     fn bridge_preserves_decode_and_resource_failure_kinds() {
         let mut status = RustSvgOperationStatus::Success;
-        assert!(bridge_svg_render_result(Err(SvgRenderFailure::Decode), &mut status).is_empty());
+        assert_eq!(
+            bridge_svg_render_result(Err(SvgRenderFailure::Decode), &mut status),
+            []
+        );
         assert_eq!(status, RustSvgOperationStatus::DecodeError);
 
         status = RustSvgOperationStatus::Success;
-        assert!(
-            bridge_svg_render_result(Err(SvgRenderFailure::ResourceExhausted), &mut status)
-                .is_empty()
+        assert_eq!(
+            bridge_svg_render_result(Err(SvgRenderFailure::ResourceExhausted), &mut status),
+            []
         );
         assert_eq!(status, RustSvgOperationStatus::ResourceExhausted);
     }
@@ -386,17 +406,17 @@ mod tests {
     #[test]
     fn parser_security_limits_are_resource_failures() {
         assert_eq!(
-            classify_usvg_error(UsvgError::ElementsLimitReached),
+            classify_usvg_error(&UsvgError::ElementsLimitReached),
             SvgRenderFailure::ResourceExhausted
         );
         assert_eq!(
-            classify_usvg_error(UsvgError::ParsingFailed(
+            classify_usvg_error(&UsvgError::ParsingFailed(
                 roxmltree::Error::NodesLimitReached
             )),
             SvgRenderFailure::ResourceExhausted
         );
         assert_eq!(
-            classify_usvg_error(UsvgError::InvalidSize),
+            classify_usvg_error(&UsvgError::InvalidSize),
             SvgRenderFailure::Decode
         );
     }
@@ -440,10 +460,10 @@ mod tests {
     #[test]
     fn does_not_load_embedded_data_resources() {
         let bytes = render_svg_image(
-            br##"<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1">
+            br#"<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1">
 <rect width="1" height="1" fill="blue"/>
 <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiPjxyZWN0IHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9InJlZCIvPjwvc3ZnPg==" width="1" height="1"/>
-</svg>"##,
+</svg>"#,
             1,
             1,
         )

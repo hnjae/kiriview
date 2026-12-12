@@ -71,7 +71,7 @@ struct BoundedMetadataReader<R> {
 }
 
 impl<R> BoundedMetadataReader<R> {
-    fn new(reader: R) -> Self {
+    const fn new(reader: R) -> Self {
         Self {
             reader,
             remaining_read_bytes: MAX_METADATA_READ_BYTES,
@@ -88,7 +88,10 @@ impl<R: Read> Read for BoundedMetadataReader<R> {
             .len()
             .min(self.remaining_read_bytes)
             .min(MAX_METADATA_READ_CHUNK_BYTES);
-        let read_byte_count = self.reader.read(&mut buffer[..maximum_read_bytes])?;
+        let Some(read_buffer) = buffer.get_mut(..maximum_read_bytes) else {
+            return Ok(0);
+        };
+        let read_byte_count = self.reader.read(read_buffer)?;
         self.remaining_read_bytes -= read_byte_count;
         Ok(read_byte_count)
     }
@@ -222,26 +225,41 @@ fn metadata_from_exif(iter: ExifIter) -> Result<RustEmbeddedMetadata, ()> {
     if metadata.taken.is_empty() {
         metadata.taken = create_date;
     }
-    if let (Some(latitude), Some(longitude)) = (latitude, longitude) {
-        let gps = GPSInfo {
-            latitude_ref: latitude_ref.unwrap_or(LatRef::North),
-            latitude,
-            longitude_ref: longitude_ref.unwrap_or(LonRef::East),
-            longitude,
-            altitude: Altitude::Unknown,
-            speed: None,
-        };
-        metadata.location = location_text(Some(&gps));
-    }
-    metadata.exposure = match (exposure_time, aperture) {
+    metadata.location = gps_location_text(latitude_ref, latitude, longitude_ref, longitude);
+    metadata.exposure = exposure_text(exposure_time, aperture);
+    metadata_output_within_limits(&metadata)
+        .then_some(metadata)
+        .ok_or(())
+}
+
+fn gps_location_text(
+    latitude_ref: Option<LatRef>,
+    latitude: Option<LatLng>,
+    longitude_ref: Option<LonRef>,
+    longitude: Option<LatLng>,
+) -> String {
+    let (Some(latitude), Some(longitude)) = (latitude, longitude) else {
+        return String::new();
+    };
+    let gps = GPSInfo {
+        latitude_ref: latitude_ref.unwrap_or(LatRef::North),
+        latitude,
+        longitude_ref: longitude_ref.unwrap_or(LonRef::East),
+        longitude,
+        altitude: Altitude::Unknown,
+        speed: None,
+    };
+
+    location_text(Some(&gps))
+}
+
+fn exposure_text(exposure_time: Option<String>, aperture: Option<String>) -> String {
+    match (exposure_time, aperture) {
         (Some(exposure), Some(aperture)) => format!("{exposure} at {aperture}"),
         (Some(exposure), None) => exposure,
         (None, Some(aperture)) => aperture,
         (None, None) => String::new(),
-    };
-    metadata_output_within_limits(&metadata)
-        .then_some(metadata)
-        .ok_or(())
+    }
 }
 
 fn metadata_from_track(track: &TrackInfo) -> Result<RustEmbeddedMetadata, ()> {
@@ -318,7 +336,7 @@ fn number_text(value: Option<&EntryValue>) -> Result<String, ()> {
         EntryValue::I64(value) => value.to_string(),
         _ => return Ok(String::new()),
     };
-    Ok(bounded_owned_text(scalar)?.unwrap_or_default())
+    Ok(bounded_owned_text(&scalar)?.unwrap_or_default())
 }
 
 fn datetime_text(value: Option<&EntryValue>) -> Option<String> {
@@ -354,7 +372,7 @@ fn focal_length_text(value: Option<&EntryValue>) -> String {
         .and_then(ratio_value)
         .map(|length| {
             if (length.round() - length).abs() < 0.05 {
-                format!("{} mm", length.round() as i64)
+                format!("{length:.0} mm")
             } else {
                 format!("{length:.1} mm")
             }
@@ -408,34 +426,29 @@ fn bounded_visible_text(value: &str) -> Result<Option<&str>, ()> {
     .then_some(trimmed))
 }
 
-fn bounded_owned_text(value: String) -> Result<Option<String>, ()> {
-    Ok(bounded_visible_text(&value)?.map(str::to_owned))
+fn bounded_owned_text(value: &str) -> Result<Option<String>, ()> {
+    Ok(bounded_visible_text(value)?.map(str::to_owned))
 }
 
 fn printable_value(value: &EntryValue) -> Result<Option<String>, ()> {
     match value {
         EntryValue::Text(text) => Ok(bounded_visible_text(text)?.map(str::to_owned)),
-        EntryValue::Undefined(_) | EntryValue::U8Array(_) => Ok(None),
         EntryValue::URationalArray(values)
             if values.len() <= MAX_PRINTABLE_METADATA_ARRAY_ITEMS =>
         {
-            bounded_owned_text(value.to_string())
+            bounded_owned_text(&value.to_string())
         }
         EntryValue::IRationalArray(values)
             if values.len() <= MAX_PRINTABLE_METADATA_ARRAY_ITEMS =>
         {
-            bounded_owned_text(value.to_string())
+            bounded_owned_text(&value.to_string())
         }
         EntryValue::U16Array(values) if values.len() <= MAX_PRINTABLE_METADATA_ARRAY_ITEMS => {
-            bounded_owned_text(value.to_string())
+            bounded_owned_text(&value.to_string())
         }
         EntryValue::U32Array(values) if values.len() <= MAX_PRINTABLE_METADATA_ARRAY_ITEMS => {
-            bounded_owned_text(value.to_string())
+            bounded_owned_text(&value.to_string())
         }
-        EntryValue::URationalArray(_)
-        | EntryValue::IRationalArray(_)
-        | EntryValue::U16Array(_)
-        | EntryValue::U32Array(_) => Ok(None),
         EntryValue::URational(_)
         | EntryValue::IRational(_)
         | EntryValue::U8(_)
@@ -449,7 +462,7 @@ fn printable_value(value: &EntryValue) -> Result<Option<String>, ()> {
         | EntryValue::F32(_)
         | EntryValue::F64(_)
         | EntryValue::DateTime(_)
-        | EntryValue::NaiveDateTime(_) => bounded_owned_text(value.to_string()),
+        | EntryValue::NaiveDateTime(_) => bounded_owned_text(&value.to_string()),
         _ => Ok(None),
     }
 }
@@ -644,7 +657,7 @@ mod tests {
             app1.extend(tiff);
 
             let mut jpeg = vec![0xff, 0xd8, 0xff, 0xe1];
-            push_be_u16(&mut jpeg, (app1.len() + 2) as u16);
+            push_be_u16(&mut jpeg, len_u16(app1.len() + 2));
             jpeg.extend(app1);
             jpeg.extend_from_slice(&[0xff, 0xd9]);
             jpeg
@@ -655,23 +668,31 @@ mod tests {
         TestExifJpegBuilder::new()
     }
 
+    fn len_u16(value: usize) -> u16 {
+        u16::try_from(value).unwrap()
+    }
+
+    fn len_u32(value: usize) -> u32 {
+        u32::try_from(value).unwrap()
+    }
+
     fn ifd_size(entries: &[IfdEntry]) -> u32 {
-        2 + entries.len() as u32 * IFD_ENTRY_SIZE + 4 + overflow_size(entries)
+        2 + len_u32(entries.len()) * IFD_ENTRY_SIZE + 4 + overflow_size(entries)
     }
 
     fn overflow_size(entries: &[IfdEntry]) -> u32 {
         entries
             .iter()
             .filter(|entry| entry.value.len() > 4)
-            .map(|entry| entry.value.len() as u32)
+            .map(|entry| len_u32(entry.value.len()))
             .sum()
     }
 
     fn append_ifd(data: &mut Vec<u8>, entries: &[IfdEntry]) {
-        let base_offset = data.len() as u32;
-        let value_base = base_offset + 2 + entries.len() as u32 * IFD_ENTRY_SIZE + 4;
+        let base_offset = len_u32(data.len());
+        let value_base = base_offset + 2 + len_u32(entries.len()) * IFD_ENTRY_SIZE + 4;
         let mut overflow: Vec<u8> = Vec::new();
-        push_u16(data, entries.len() as u16);
+        push_u16(data, len_u16(entries.len()));
         for entry in entries {
             push_u16(data, entry.tag);
             push_u16(data, entry.format);
@@ -680,7 +701,7 @@ mod tests {
                 data.extend(&entry.value);
                 data.resize(data.len() + (4 - entry.value.len()), 0);
             } else {
-                push_u32(data, value_base + overflow.len() as u32);
+                push_u32(data, value_base + len_u32(overflow.len()));
                 overflow.extend(&entry.value);
             }
         }
@@ -694,7 +715,7 @@ mod tests {
         IfdEntry {
             tag,
             format: 2,
-            count: bytes.len() as u32,
+            count: len_u32(bytes.len()),
             value: bytes,
         }
     }
@@ -712,7 +733,7 @@ mod tests {
         IfdEntry {
             tag,
             format: 5,
-            count: values.len() as u32,
+            count: len_u32(values.len()),
             value,
         }
     }
@@ -762,9 +783,9 @@ mod tests {
         data.extend_from_slice(&value.to_be_bytes());
     }
 
-    fn append_box(data: &mut Vec<u8>, kind: &[u8; 4], payload: &[u8]) {
-        push_be_u32(data, (payload.len() + 8) as u32);
-        data.extend_from_slice(kind);
+    fn append_box(data: &mut Vec<u8>, kind: [u8; 4], payload: &[u8]) {
+        push_be_u32(data, len_u32(payload.len() + 8));
+        data.extend_from_slice(&kind);
         data.extend_from_slice(payload);
     }
 
@@ -810,19 +831,19 @@ mod tests {
         hdlr_payload.extend_from_slice(b"vide");
         hdlr_payload.extend_from_slice(&[0; 12]);
         let mut mdia_payload = Vec::new();
-        append_box(&mut mdia_payload, b"hdlr", &hdlr_payload);
+        append_box(&mut mdia_payload, *b"hdlr", &hdlr_payload);
 
         let mut trak_payload = Vec::new();
-        append_box(&mut trak_payload, b"tkhd", &tkhd_payload);
-        append_box(&mut trak_payload, b"mdia", &mdia_payload);
+        append_box(&mut trak_payload, *b"tkhd", &tkhd_payload);
+        append_box(&mut trak_payload, *b"mdia", &mdia_payload);
 
         let mut moov_payload = Vec::new();
-        append_box(&mut moov_payload, b"mvhd", &mvhd_payload);
-        append_box(&mut moov_payload, b"trak", &trak_payload);
+        append_box(&mut moov_payload, *b"mvhd", &mvhd_payload);
+        append_box(&mut moov_payload, *b"trak", &trak_payload);
 
         let mut data = Vec::new();
-        append_box(&mut data, b"ftyp", &ftyp_payload);
-        append_box(&mut data, b"moov", &moov_payload);
+        append_box(&mut data, *b"ftyp", &ftyp_payload);
+        append_box(&mut data, *b"moov", &moov_payload);
         data
     }
 
@@ -876,8 +897,8 @@ mod tests {
     #[test]
     fn too_many_advanced_rows_reject_the_complete_projection() {
         let mut builder = test_exif_jpeg_builder();
-        for index in 0..=MAX_ADVANCED_METADATA_ROWS {
-            builder = builder.ascii(0xd000 + index as u16, "value");
+        for offset in 0..=len_u16(MAX_ADVANCED_METADATA_ROWS) {
+            builder = builder.ascii(0xd000 + offset, "value");
         }
 
         assert!(parse_image_metadata(&builder.finish()).is_empty());
@@ -886,8 +907,8 @@ mod tests {
     #[test]
     fn too_many_parsed_entries_reject_curated_output() {
         let mut builder = test_exif_jpeg_builder().ascii(0x010f, "Kiri Camera");
-        for index in 0..MAX_METADATA_ENTRY_VISITS {
-            builder = builder.ascii(0xe000 + index as u16, "");
+        for offset in 0..len_u16(MAX_METADATA_ENTRY_VISITS) {
+            builder = builder.ascii(0xe000 + offset, "");
         }
 
         assert!(parse_image_metadata(&builder.finish()).is_empty());
