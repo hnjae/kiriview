@@ -40,3 +40,12 @@ path = [
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 KIM Hyunjae"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
+path = [
+  # Patches carry the license of the library they modify.
+  "app/patches/*.patch",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 KIM Hyunjae"
+SPDX-License-Identifier = "LGPL-3.0-or-later"

@@ -79,8 +79,12 @@
         {
           "type": "git",
           "url": "https://github.com/strukturag/libheif.git",
-          "tag": "v1.23.1",
-          "commit": "2c4bbb54c2738d4a5efbbe3e5fa1d5d76bb88eb0"
+          "tag": "v1.23.7",
+          "commit": "12a259a5882dd99d45ec5fc77e296a3b620d1e2e"
+        },
+        {
+          "type": "patch",
+          "path": "patches/libheif-jpeg-sof-scan.patch"
         }
       ]
     },
