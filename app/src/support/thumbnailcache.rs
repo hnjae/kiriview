@@ -119,8 +119,8 @@ use ffi::{
 use xdg_thumbnail::{
     DisplayThumbnailRgba8LookupEntryParts, OwnedRawThumbnailImage, PersonalCacheRoot,
     PersonalOriginalIdentity, PersonalOriginalUri, PersonalThumbnailLookup,
-    PersonalThumbnailRawInstallRequest, RawThumbnailPixelFormat, ReadablePersonalOriginalIdentity,
-    ThumbnailSize, UnixMtimeSeconds,
+    PersonalThumbnailRawInstallRequest, RawImageDimensions, RawThumbnailPixelFormat,
+    ReadablePersonalOriginalIdentity, ThumbnailSize, UnixMtimeSeconds,
 };
 
 impl RustThumbnailOriginalIdentity {
@@ -353,9 +353,12 @@ fn install_display_thumbnail_rgba8_at_root(
         Ok(stride) => stride,
         Err(error) => return install_failed_result(requested_bucket, &error),
     };
+    let dimensions = match RawImageDimensions::new(width, height) {
+        Ok(dimensions) => dimensions,
+        Err(error) => return install_failed_result(requested_bucket, &error),
+    };
     let image = match OwnedRawThumbnailImage::new(
-        width,
-        height,
+        dimensions,
         stride,
         RawThumbnailPixelFormat::Rgba8,
         rgba8_pixels.to_vec(),
@@ -725,8 +728,7 @@ mod tests {
 
         fn install(&self, size: ThumbnailSize, width: u32, height: u32, pixels: &[u8]) {
             let image = RawThumbnailImage::new(
-                width,
-                height,
+                RawImageDimensions::new(width, height).unwrap(),
                 usize::try_from(width).unwrap() * 4,
                 RawThumbnailPixelFormat::Rgba8,
                 pixels,

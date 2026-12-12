@@ -3,7 +3,7 @@
 
 use resvg::{
     tiny_skia::{Pixmap, Transform},
-    usvg::{Error as UsvgError, ImageHrefResolver, Options, Tree, roxmltree},
+    usvg::{Error as UsvgError, ImageHrefResolver, Options, Resolvers, Tree, roxmltree},
 };
 use std::borrow::Cow;
 
@@ -123,7 +123,9 @@ fn parse_svg_tree(data: &[u8]) -> Result<Tree, SvgRenderFailure> {
     // image hrefs before parsing instead of relying on the resolver to reject them afterward.
     let data = svg_without_nested_image_resources(data);
     let options = svg_options();
-    Tree::from_data(data.as_ref(), &options).map_err(|error| classify_usvg_error(&error))
+    let resolvers = svg_resolvers();
+    Tree::from_data(data.as_ref(), &options, &resolvers)
+        .map_err(|error| classify_usvg_error(&error))
 }
 
 const fn classify_usvg_error(error: &UsvgError) -> SvgRenderFailure {
@@ -265,14 +267,20 @@ const fn is_xml_name_separator(byte: u8) -> bool {
     byte.is_ascii_whitespace() || matches!(byte, b'/' | b'>')
 }
 
-fn svg_options() -> Options<'static> {
+fn svg_options() -> Options {
     Options {
         resources_dir: None,
-        image_href_resolver: ImageHrefResolver {
-            resolve_data: Box::new(|_, _, _| None),
-            resolve_string: Box::new(|_, _| None),
-        },
         ..Options::default()
+    }
+}
+
+fn svg_resolvers() -> Resolvers<'static> {
+    Resolvers {
+        image_href: ImageHrefResolver {
+            resolve_data: Box::new(|_, _, _, _| None),
+            resolve_string: Box::new(|_, _, _| None),
+        },
+        ..Resolvers::default()
     }
 }
 
