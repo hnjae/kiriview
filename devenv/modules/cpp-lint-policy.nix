@@ -28,9 +28,9 @@
     "used-qunused-variable"
 
     # Checks from Level 0-1:
+    # clazy reads a "no-" prefix as a request to disable that check; level1
+    # already enables range-loop-reference and rule-of-two-soft.
     "level1"
-    "no-range-loop-reference"
-    "no-rule-of-two-soft"
 
     # Checks from Level 2:
     # "function-args-by-ref"      # too noisy for Qt callback and implicitly shared value patterns
