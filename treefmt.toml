@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2026 KIM Hyunjae
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+tree-root-file = "treefmt.toml"
+walk = "git"
 excludes = [
   "*.lock",
   "*.patch",
@@ -55,23 +57,17 @@ options = ["--in-place"]
 includes = ["*.cmake", "*.cmake.in", "CMakeLists.txt", "*/CMakeLists.txt"]
 
 [formatter.just]
-command = "bash"
-options = [
-  "-euc",
-  '''for file in "$@"; do
-  just --fmt --unstable --justfile "$file"
-done
-''',
-  "--",
-]
+command = "just"
+options = ["--unstable", "--fmt", "--justfile"]
 includes = [
-  "[Jj][Uu][Ss][Tt][Ff][Ii][Ll][Ee]",
-  "*/[Jj][Uu][Ss][Tt][Ff][Ii][Ll][Ee]",
-  ".[Jj][Uu][Ss][Tt][Ff][Ii][Ll][Ee]",
-  "*/.[Jj][Uu][Ss][Tt][Ff][Ii][Ll][Ee]",
-  "*.[Jj][Uu][Ss][Tt]",
-  "*.[Jj][Uu][Ss][Tt][Ff][Ii][Ll][Ee]",
+  "justfile",
+  ".justfile",
+  "**/justfile",
+  "**/.justfile",
+  "*.just",
+  "*.justfile",
 ]
+no-positional-arg-support = true
 
 [formatter.nixfmt]
 command = "nixfmt"
@@ -85,11 +81,10 @@ includes = ["*.qml"]
 [formatter.rumdl]
 command = "rumdl"
 options = ["fmt"]
-includes = ["*.md"]
+includes = ["*.md", "*.markdown"]
 
 [formatter.rustfmt]
 command = "rustfmt"
-options = ["--config", "skip_children=true", "--edition", "2024"]
 includes = ["*.rs"]
 
 [formatter.shell-format]
@@ -107,7 +102,7 @@ includes = ["*.sh", "*.bash", ".envrc", ".envrc.*", ".env", ".env.*"]
 
 [formatter.taplo]
 command = "taplo"
-options = ["format", "--config", "taplo.toml"]
+options = ["fmt"]
 includes = ["*.toml"]
 
 [formatter.xmllint]
@@ -129,6 +124,7 @@ includes = ["*.xml", "*.svg", "*.kcfg"]
 
 [formatter.yamlfmt]
 command = "yamlfmt"
+options = ["-conf", "yamlfmt.yaml"]
 includes = [
   "*.yaml",
   "*.yml",

@@ -5,6 +5,7 @@ These instructions install the current source checkout as a local Flatpak develo
 ## Prerequisites
 
 1. Install `flatpak` and `flatpak-builder`.
+
 1. Add Flathub if it is not already configured:
 
    ```sh
