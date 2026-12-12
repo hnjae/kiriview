@@ -8,6 +8,15 @@ Layout: `src/` (app), `tests/cpp/` (C++ tests), `docs/` (docs), `po/` (translati
 - App ID is always `org.hnjae.kiriview`.
 - **Translations:** never author `po/*.po` content yourself. Only update templates or existing files with strings supplied by a translator, upstream tooling, or an explicit request.
 
+## Dependency versions
+
+Libraries vendored in the Flatpak manifest follow the version the dev environment resolves from nixpkgs, so a test run exercises what ships in the Flatpak. Compare with `nix eval nixpkgs#<attribute>.version`, or `nixpkgs#kdePackages.<name>.version` for KDE packages. When nixpkgs moves, update the manifest pin in the same change; when the dev environment needs a patch to match, carry the patch in both places.
+
+Two cases keep their own version:
+
+- `org.kde.Platform`/`org.kde.Sdk` and everything the runtime provides (Qt, KDE Frameworks): the runtime branch follows Flathub availability, so the dev environment may be newer.
+- `vvdec`, which nixpkgs does not package: the manifest pins the release the bundled libheif decodes with.
+
 ## Verification discipline
 
 **Verification is layered: stay focused while iterating, run every affected app ownership group's completion checks before handoff, and reserve the complete app gate for changes that span those groups.**
