@@ -11,7 +11,9 @@ use std::{
 
 const RUST_BRIDGE_SOURCES_FILE: &str = "src/rust_support_bridge_sources.txt";
 
-fn main() {
+type BuildResult<T> = Result<T, Box<dyn std::error::Error>>;
+
+fn main() -> BuildResult<()> {
     println!("cargo::rerun-if-env-changed=KIRIVIEW_CXXBRIDGE_OUTPUT_DIR");
     println!("cargo::rerun-if-env-changed=KIRIVIEW_CXXBRIDGE_TRIGGER");
     if let Some(trigger) = env::var_os("KIRIVIEW_CXXBRIDGE_TRIGGER") {
@@ -21,31 +23,34 @@ fn main() {
         );
     }
 
-    let output_root = env::var_os("KIRIVIEW_CXXBRIDGE_OUTPUT_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| {
-            PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR must be set")).join("cxxbridge")
-        });
+    let output_root = match env::var_os("KIRIVIEW_CXXBRIDGE_OUTPUT_DIR") {
+        Some(directory) => PathBuf::from(directory),
+        None => {
+            PathBuf::from(env::var_os("OUT_DIR").ok_or("OUT_DIR must be set")?).join("cxxbridge")
+        }
+    };
 
-    write_if_changed(&output_root.join("rust/cxx.h"), HEADER.as_bytes());
-    for source in source_manifest(RUST_BRIDGE_SOURCES_FILE) {
-        generate_bridge(Path::new(&source), &output_root);
+    write_if_changed(&output_root.join("rust/cxx.h"), HEADER.as_bytes())?;
+    for source in source_manifest(RUST_BRIDGE_SOURCES_FILE)? {
+        generate_bridge(Path::new(&source), &output_root)?;
     }
+
+    Ok(())
 }
 
-fn generate_bridge(source: &Path, output_root: &Path) {
+fn generate_bridge(source: &Path, output_root: &Path) -> BuildResult<()> {
     println!("cargo::rerun-if-changed={}", source.display());
     let source_text = fs::read_to_string(source)
-        .unwrap_or_else(|error| panic!("failed to read {}: {error}", source.display()));
+        .map_err(|error| format!("failed to read {}: {error}", source.display()))?;
     let tokens: TokenStream = source_text
         .parse()
-        .unwrap_or_else(|error| panic!("failed to parse {}: {error}", source.display()));
-    let generated = generate_header_and_cc(tokens, &Opt::default()).unwrap_or_else(|error| {
-        panic!(
+        .map_err(|error| format!("failed to parse {}: {error}", source.display()))?;
+    let generated = generate_header_and_cc(tokens, &Opt::default()).map_err(|error| {
+        format!(
             "failed to generate bridge for {}: {error}",
             source.display()
         )
-    });
+    })?;
 
     let relative = source.strip_prefix("src").unwrap_or(source);
     let stem = relative.with_extension("");
@@ -57,29 +62,33 @@ fn generate_bridge(source: &Path, output_root: &Path) {
         .join("sources")
         .join(&stem)
         .with_extension("cxx.cpp");
-    write_if_changed(&include_path, &generated.header);
-    write_if_changed(&source_path, &generated.implementation);
+    write_if_changed(&include_path, &generated.header)?;
+    write_if_changed(&source_path, &generated.implementation)?;
+
+    Ok(())
 }
 
-fn source_manifest(path: &str) -> Vec<String> {
+fn source_manifest(path: &str) -> BuildResult<Vec<String>> {
     println!("cargo::rerun-if-changed={path}");
     let mut seen = BTreeSet::new();
-    fs::read_to_string(path)
-        .unwrap_or_else(|error| panic!("failed to read source manifest {path}: {error}"))
+    let mut sources = Vec::new();
+    for line in fs::read_to_string(path)
+        .map_err(|error| format!("failed to read source manifest {path}: {error}"))?
         .lines()
         .map(str::trim)
         .filter(|line| !line.is_empty() && !line.starts_with('#'))
-        .map(|line| {
-            validate_source_manifest_path(path, line);
-            if !seen.insert(line.to_owned()) {
-                panic!("duplicate source manifest entry {line} in {path}");
-            }
-            line.to_owned()
-        })
-        .collect()
+    {
+        validate_source_manifest_path(path, line)?;
+        if !seen.insert(line.to_owned()) {
+            return Err(format!("duplicate source manifest entry {line} in {path}").into());
+        }
+        sources.push(line.to_owned());
+    }
+
+    Ok(sources)
 }
 
-fn validate_source_manifest_path(manifest: &str, source: &str) {
+fn validate_source_manifest_path(manifest: &str, source: &str) -> BuildResult<()> {
     let path = Path::new(source);
     if path.is_absolute()
         || path.components().any(|component| {
@@ -92,18 +101,22 @@ fn validate_source_manifest_path(manifest: &str, source: &str) {
         || path.extension().and_then(|value| value.to_str()) != Some("rs")
         || !path.exists()
     {
-        panic!("invalid Rust bridge source {source} in {manifest}");
+        return Err(format!("invalid Rust bridge source {source} in {manifest}").into());
     }
+
+    Ok(())
 }
 
-fn write_if_changed(path: &Path, contents: &[u8]) {
+fn write_if_changed(path: &Path, contents: &[u8]) -> BuildResult<()> {
     if fs::read(path).is_ok_and(|existing| existing == contents) {
-        return;
+        return Ok(());
     }
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)
-            .unwrap_or_else(|error| panic!("failed to create {}: {error}", parent.display()));
+            .map_err(|error| format!("failed to create {}: {error}", parent.display()))?;
     }
     fs::write(path, contents)
-        .unwrap_or_else(|error| panic!("failed to write {}: {error}", path.display()));
+        .map_err(|error| format!("failed to write {}: {error}", path.display()))?;
+
+    Ok(())
 }

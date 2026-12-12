@@ -84,7 +84,11 @@ mod ffi {
         ) -> RustThumbnailCacheInstallResult;
 
         #[cxx_name = "rustInstallDisplayThumbnailNonFileUriRgba8"]
-        #[allow(clippy::too_many_arguments)]
+        // cxx::bridge rejects #[expect], so this stays an allow with a reason.
+        #[allow(
+            clippy::too_many_arguments,
+            reason = "the C++ bridge passes every install parameter explicitly"
+        )]
         fn rust_install_display_thumbnail_non_file_uri_rgba8(
             uri: &str,
             mtime_seconds: i64,
@@ -156,16 +160,16 @@ fn rust_lookup_display_thumbnail_rgba8(
     let Some(requested_size) = thumbnail_size_from_bucket(requested_bucket) else {
         return failed_result(
             requested_bucket,
-            "thumbnail cache lookup requires a concrete size bucket",
+            &"thumbnail cache lookup requires a concrete size bucket",
         );
     };
 
     let root = match PersonalCacheRoot::resolve_from_env() {
         Ok(root) => root,
-        Err(error) => return failed_result(requested_bucket, error),
+        Err(error) => return failed_result(requested_bucket, &error),
     };
     lookup_display_thumbnail_rgba8_at_root(
-        root,
+        &root,
         &RustThumbnailOriginalIdentity::local_path(local_path_bytes),
         requested_size,
     )
@@ -178,15 +182,15 @@ fn rust_lookup_display_thumbnail_original_rgba8(
     let Some(requested_size) = thumbnail_size_from_bucket(requested_bucket) else {
         return failed_result(
             requested_bucket,
-            "thumbnail cache lookup requires a concrete size bucket",
+            &"thumbnail cache lookup requires a concrete size bucket",
         );
     };
 
     let root = match PersonalCacheRoot::resolve_from_env() {
         Ok(root) => root,
-        Err(error) => return failed_result(requested_bucket, error),
+        Err(error) => return failed_result(requested_bucket, &error),
     };
-    lookup_display_thumbnail_rgba8_at_root(root, identity, requested_size)
+    lookup_display_thumbnail_rgba8_at_root(&root, identity, requested_size)
 }
 
 fn rust_lookup_display_thumbnail_non_file_uri_rgba8(
@@ -210,14 +214,14 @@ fn rust_lookup_display_thumbnail_non_file_uri_rgba8(
 }
 
 fn lookup_display_thumbnail_rgba8_at_root(
-    root: PersonalCacheRoot,
+    root: &PersonalCacheRoot,
     identity: &RustThumbnailOriginalIdentity,
     requested_size: ThumbnailSize,
 ) -> RustThumbnailCacheLookupResult {
     let requested_bucket = bucket_from_thumbnail_size(requested_size);
     let original = match readable_original_identity(identity) {
         Ok(original) => original,
-        Err(error) => return failed_result(requested_bucket, error),
+        Err(error) => return failed_result(requested_bucket, &error),
     };
 
     match root.lookup_display_thumbnail_rgba8(&original, requested_size) {
@@ -225,9 +229,9 @@ fn lookup_display_thumbnail_rgba8_at_root(
         Ok(PersonalThumbnailLookup::Missing) => missing_result(requested_bucket),
         Ok(PersonalThumbnailLookup::Invalid(problems)) => invalid_result(
             requested_bucket,
-            format!("invalid thumbnail cache entry: {problems:?}"),
+            &format!("invalid thumbnail cache entry: {problems:?}"),
         ),
-        Err(error) => failed_result(requested_bucket, error),
+        Err(error) => failed_result(requested_bucket, &error),
     }
 }
 
@@ -242,13 +246,13 @@ fn rust_install_display_thumbnail_rgba8(
     let Some(requested_size) = thumbnail_size_from_bucket(requested_bucket) else {
         return install_failed_result(
             requested_bucket,
-            "thumbnail cache install requires a concrete size bucket",
+            &"thumbnail cache install requires a concrete size bucket",
         );
     };
 
     let root = match PersonalCacheRoot::resolve_from_env() {
         Ok(root) => root,
-        Err(error) => return install_failed_result(requested_bucket, error),
+        Err(error) => return install_failed_result(requested_bucket, &error),
     };
     install_display_thumbnail_rgba8_at_root(
         root,
@@ -272,13 +276,13 @@ fn rust_install_display_thumbnail_original_rgba8(
     let Some(requested_size) = thumbnail_size_from_bucket(requested_bucket) else {
         return install_failed_result(
             requested_bucket,
-            "thumbnail cache install requires a concrete size bucket",
+            &"thumbnail cache install requires a concrete size bucket",
         );
     };
 
     let root = match PersonalCacheRoot::resolve_from_env() {
         Ok(root) => root,
-        Err(error) => return install_failed_result(requested_bucket, error),
+        Err(error) => return install_failed_result(requested_bucket, &error),
     };
     install_display_thumbnail_rgba8_at_root(
         root,
@@ -291,7 +295,10 @@ fn rust_install_display_thumbnail_original_rgba8(
     )
 }
 
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the C++ bridge passes every install parameter explicitly"
+)]
 fn rust_install_display_thumbnail_non_file_uri_rgba8(
     uri: &str,
     mtime_seconds: i64,
@@ -332,19 +339,19 @@ fn install_display_thumbnail_rgba8_at_root(
     let requested_bucket = bucket_from_thumbnail_size(requested_size);
     let original = match readable_original_identity(identity) {
         Ok(original) => original,
-        Err(error) => return install_failed_result(requested_bucket, error),
+        Err(error) => return install_failed_result(requested_bucket, &error),
     };
     let width = match u32::try_from(width) {
         Ok(width) => width,
-        Err(error) => return install_failed_result(requested_bucket, error),
+        Err(error) => return install_failed_result(requested_bucket, &error),
     };
     let height = match u32::try_from(height) {
         Ok(height) => height,
-        Err(error) => return install_failed_result(requested_bucket, error),
+        Err(error) => return install_failed_result(requested_bucket, &error),
     };
     let stride = match usize::try_from(stride) {
         Ok(stride) => stride,
-        Err(error) => return install_failed_result(requested_bucket, error),
+        Err(error) => return install_failed_result(requested_bucket, &error),
     };
     let image = match OwnedRawThumbnailImage::new(
         width,
@@ -354,7 +361,7 @@ fn install_display_thumbnail_rgba8_at_root(
         rgba8_pixels.to_vec(),
     ) {
         Ok(image) => image,
-        Err(error) => return install_failed_result(requested_bucket, error),
+        Err(error) => return install_failed_result(requested_bucket, &error),
     };
     let request = PersonalThumbnailRawInstallRequest::new(root, original, requested_size, image);
     match request.install_path() {
@@ -364,7 +371,7 @@ fn install_display_thumbnail_rgba8_at_root(
             installed_cache_path: installed.path().to_string_lossy().into_owned(),
             error: String::new(),
         },
-        Err(error) => install_failed_result(requested_bucket, error),
+        Err(error) => install_failed_result(requested_bucket, &error),
     }
 }
 
@@ -381,13 +388,18 @@ fn readable_original_identity(
             let mtime = UnixMtimeSeconds::try_from_i64(identity.mtime_seconds)?;
             let mut original = PersonalOriginalIdentity::new(uri, mtime);
             if identity.original_byte_size >= 0 {
-                original = original.with_original_byte_size(identity.original_byte_size as u64);
+                original =
+                    original.with_original_byte_size(identity.original_byte_size.cast_unsigned());
             }
             if !identity.mime_type.is_empty() {
                 original = original.with_mime_type(identity.mime_type.clone())?;
             }
             Ok(ReadablePersonalOriginalIdentity::assume_readable(original))
         }
+        #[expect(
+            clippy::unreachable,
+            reason = "the C++ bridge enum carries only the two declared modes"
+        )]
         _ => unreachable!("unknown thumbnail original identity mode"),
     }
 }
@@ -412,7 +424,9 @@ fn ready_result(parts: DisplayThumbnailRgba8LookupEntryParts) -> RustThumbnailCa
     }
 }
 
-fn missing_result(requested_bucket: RustThumbnailCacheBucket) -> RustThumbnailCacheLookupResult {
+const fn missing_result(
+    requested_bucket: RustThumbnailCacheBucket,
+) -> RustThumbnailCacheLookupResult {
     RustThumbnailCacheLookupResult {
         status: RustThumbnailCacheLookupStatus::Missing,
         pixels: Vec::new(),
@@ -428,7 +442,7 @@ fn missing_result(requested_bucket: RustThumbnailCacheBucket) -> RustThumbnailCa
 
 fn invalid_result(
     requested_bucket: RustThumbnailCacheBucket,
-    error: impl ToString,
+    error: &impl ToString,
 ) -> RustThumbnailCacheLookupResult {
     RustThumbnailCacheLookupResult {
         status: RustThumbnailCacheLookupStatus::Invalid,
@@ -439,7 +453,7 @@ fn invalid_result(
 
 fn failed_result(
     requested_bucket: RustThumbnailCacheBucket,
-    error: impl ToString,
+    error: &impl ToString,
 ) -> RustThumbnailCacheLookupResult {
     RustThumbnailCacheLookupResult {
         status: RustThumbnailCacheLookupStatus::Failed,
@@ -450,7 +464,7 @@ fn failed_result(
 
 fn install_failed_result(
     requested_bucket: RustThumbnailCacheBucket,
-    error: impl ToString,
+    error: &impl ToString,
 ) -> RustThumbnailCacheInstallResult {
     RustThumbnailCacheInstallResult {
         success: false,
@@ -460,9 +474,8 @@ fn install_failed_result(
     }
 }
 
-fn thumbnail_size_from_bucket(bucket: RustThumbnailCacheBucket) -> Option<ThumbnailSize> {
+const fn thumbnail_size_from_bucket(bucket: RustThumbnailCacheBucket) -> Option<ThumbnailSize> {
     match bucket {
-        RustThumbnailCacheBucket::None => None,
         RustThumbnailCacheBucket::Normal => Some(ThumbnailSize::Normal),
         RustThumbnailCacheBucket::Large => Some(ThumbnailSize::Large),
         RustThumbnailCacheBucket::XLarge => Some(ThumbnailSize::XLarge),
@@ -471,7 +484,7 @@ fn thumbnail_size_from_bucket(bucket: RustThumbnailCacheBucket) -> Option<Thumbn
     }
 }
 
-fn bucket_from_thumbnail_size(size: ThumbnailSize) -> RustThumbnailCacheBucket {
+const fn bucket_from_thumbnail_size(size: ThumbnailSize) -> RustThumbnailCacheBucket {
     match size {
         ThumbnailSize::Normal => RustThumbnailCacheBucket::Normal,
         ThumbnailSize::Large => RustThumbnailCacheBucket::Large,
@@ -527,7 +540,7 @@ mod tests {
         assert_eq!(result.pixels, pixels);
         assert_eq!(result.requested_bucket, RustThumbnailCacheBucket::Normal);
         assert_eq!(result.source_bucket, RustThumbnailCacheBucket::Normal);
-        assert!(!result.source_cache_path.is_empty());
+        assert_ne!(result.source_cache_path, "");
     }
 
     #[test]
@@ -540,7 +553,7 @@ mod tests {
         assert_eq!(result.status, RustThumbnailCacheLookupStatus::Ready);
         assert_eq!(result.requested_bucket, RustThumbnailCacheBucket::Normal);
         assert_eq!(result.source_bucket, RustThumbnailCacheBucket::Large);
-        assert!(!result.source_cache_path.is_empty());
+        assert_ne!(result.source_cache_path, "");
     }
 
     #[test]
@@ -550,7 +563,7 @@ mod tests {
         let result = fixture.lookup(ThumbnailSize::Normal);
 
         assert_eq!(result.status, RustThumbnailCacheLookupStatus::Missing);
-        assert!(result.pixels.is_empty());
+        assert_eq!(result.pixels, []);
     }
 
     #[test]
@@ -566,7 +579,7 @@ mod tests {
         let result = fixture.lookup(ThumbnailSize::Normal);
 
         assert_eq!(result.status, RustThumbnailCacheLookupStatus::Invalid);
-        assert!(!result.error.is_empty());
+        assert_ne!(result.error, "");
     }
 
     #[test]
@@ -576,13 +589,13 @@ mod tests {
         let missing = temp.path().join("missing.png");
 
         let result = lookup_display_thumbnail_rgba8_at_root(
-            root,
+            &root,
             &RustThumbnailOriginalIdentity::local_path(missing.as_os_str().as_bytes()),
             ThumbnailSize::Normal,
         );
 
         assert_eq!(result.status, RustThumbnailCacheLookupStatus::Failed);
-        assert!(!result.error.is_empty());
+        assert_ne!(result.error, "");
     }
 
     #[test]
@@ -615,7 +628,7 @@ mod tests {
             &[1, 2, 3, 255],
         );
         assert!(!failed.success);
-        assert!(!failed.error.is_empty());
+        assert_ne!(failed.error, "");
     }
 
     #[test]
@@ -641,7 +654,7 @@ mod tests {
         let missing = temp.path().join("missing.png");
 
         let missing_result = install_display_thumbnail_rgba8_at_root(
-            root.clone(),
+            root,
             &RustThumbnailOriginalIdentity::local_path(missing.as_os_str().as_bytes()),
             ThumbnailSize::Normal,
             1,
@@ -673,17 +686,18 @@ mod tests {
         );
         assert!(install.success);
 
-        let lookup = lookup_display_thumbnail_rgba8_at_root(root, &original, ThumbnailSize::Normal);
+        let lookup =
+            lookup_display_thumbnail_rgba8_at_root(&root, &original, ThumbnailSize::Normal);
         assert_eq!(lookup.status, RustThumbnailCacheLookupStatus::Ready);
         assert_eq!(lookup.pixels, pixels);
     }
 
     #[test]
     fn archive_entry_virtual_identity_depends_on_crc32_and_uncompressed_size() {
-        let identity = virtual_archive_entry_crc32_uri(0x7a6c86f1, 3);
-        assert_eq!(identity, virtual_archive_entry_crc32_uri(0x7a6c86f1, 3));
-        assert_ne!(identity, virtual_archive_entry_crc32_uri(0x7a6c86f2, 3));
-        assert_ne!(identity, virtual_archive_entry_crc32_uri(0x7a6c86f1, 4));
+        let identity = virtual_archive_entry_crc32_uri(0x7a6c_86f1, 3);
+        assert_eq!(identity, virtual_archive_entry_crc32_uri(0x7a6c_86f1, 3));
+        assert_ne!(identity, virtual_archive_entry_crc32_uri(0x7a6c_86f2, 3));
+        assert_ne!(identity, virtual_archive_entry_crc32_uri(0x7a6c_86f1, 4));
     }
 
     struct Fixture {
@@ -726,7 +740,7 @@ mod tests {
         fn lookup(&self, size: ThumbnailSize) -> RustThumbnailCacheLookupResult {
             let _keep_temp_alive = self.temp.path();
             lookup_display_thumbnail_rgba8_at_root(
-                self.root.clone(),
+                &self.root,
                 &RustThumbnailOriginalIdentity::local_path(
                     self.original_path.as_os_str().as_bytes(),
                 ),

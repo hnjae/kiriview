@@ -154,24 +154,28 @@ fn png_chunk_at(data: &[u8], offset: usize) -> Option<PngChunk<'_>> {
     let payload = data.get(header_end..payload_end)?;
     data.get(payload_end..next_offset)?;
     Some(PngChunk {
-        kind: &header[4..8],
+        kind: header.get(4..8)?,
         payload,
         next_offset,
     })
 }
 
 fn probe_image_header(payload: &[u8]) -> Option<ApngProbeImageHeader> {
-    if payload.len() != 13 || payload[10] != 0 || payload[11] != 0 {
+    if payload.len() != 13 {
+        return None;
+    }
+    if *payload.get(10)? != 0 || *payload.get(11)? != 0 {
         return None;
     }
     let width = be_u32(payload)?;
-    let height = be_u32(&payload[4..])?;
+    let height = be_u32(payload.get(4..)?)?;
     if width == 0 || height == 0 {
         return None;
     }
 
-    let source_bit_depth = u64::from(payload[8]);
-    let (source_samples, output_samples, valid_depths): (u64, u64, &[u8]) = match payload[9] {
+    let bit_depth = *payload.get(8)?;
+    let source_bit_depth = u64::from(bit_depth);
+    let (source_samples, output_samples, valid_depths): (u64, u64, &[u8]) = match *payload.get(9)? {
         0 => (1, 2, &[1, 2, 4, 8, 16]),
         2 => (3, 4, &[8, 16]),
         3 => (1, 4, &[1, 2, 4, 8]),
@@ -179,10 +183,10 @@ fn probe_image_header(payload: &[u8]) -> Option<ApngProbeImageHeader> {
         6 => (4, 4, &[8, 16]),
         _ => return None,
     };
-    if !valid_depths.contains(&payload[8]) {
+    if !valid_depths.contains(&bit_depth) {
         return None;
     }
-    let interlaced = match payload[12] {
+    let interlaced = match *payload.get(12)? {
         0 => false,
         1 => true,
         _ => return None,
@@ -198,7 +202,7 @@ fn probe_image_header(payload: &[u8]) -> Option<ApngProbeImageHeader> {
     })
 }
 
-fn checked_round_up(value: u64, alignment: u64) -> Option<u64> {
+const fn checked_round_up(value: u64, alignment: u64) -> Option<u64> {
     let remainder = value % alignment;
     if remainder == 0 {
         Some(value)
@@ -384,7 +388,6 @@ fn rust_open_apng_animation_reader(
 
     match rust_probe_apng_animation(data, max_decoder_bytes).status {
         RustApngProbeStatus::NotApng => return open_not_apng(),
-        RustApngProbeStatus::Error => return open_error(),
         RustApngProbeStatus::ResourceLimitExceeded => return open_resource_limit_exceeded(),
         RustApngProbeStatus::Success => {}
         _ => return open_error(),
@@ -515,7 +518,7 @@ fn rust_read_apng_animation_frame(
     }
 }
 
-fn rust_apng_animation_reader_has_more_frames(state: &RustApngAnimationReader) -> bool {
+const fn rust_apng_animation_reader_has_more_frames(state: &RustApngAnimationReader) -> bool {
     state.reader.is_some() && state.raw_frames_remaining > 0
 }
 
@@ -531,7 +534,7 @@ fn apng_loop_count_for_play_count(play_count: u32) -> i32 {
     }
 }
 
-fn dispose_op(op: DisposeOp) -> RustApngDisposeOp {
+const fn dispose_op(op: DisposeOp) -> RustApngDisposeOp {
     match op {
         DisposeOp::Background => RustApngDisposeOp::Background,
         DisposeOp::Previous => RustApngDisposeOp::Previous,
@@ -539,7 +542,7 @@ fn dispose_op(op: DisposeOp) -> RustApngDisposeOp {
     }
 }
 
-fn blend_op(op: BlendOp) -> RustApngBlendOp {
+const fn blend_op(op: BlendOp) -> RustApngBlendOp {
     match op {
         BlendOp::Over => RustApngBlendOp::Over,
         BlendOp::Source => RustApngBlendOp::Source,
@@ -568,7 +571,7 @@ fn frame_result(
     }
 }
 
-fn open_result_defaults() -> RustApngOpenResult {
+const fn open_result_defaults() -> RustApngOpenResult {
     RustApngOpenResult {
         status: RustApngOpenStatus::NotApng,
         canvas_width: 0,
@@ -578,28 +581,28 @@ fn open_result_defaults() -> RustApngOpenResult {
     }
 }
 
-fn open_not_apng() -> RustApngOpenResult {
+const fn open_not_apng() -> RustApngOpenResult {
     RustApngOpenResult {
         status: RustApngOpenStatus::NotApng,
         ..open_result_defaults()
     }
 }
 
-fn open_error() -> RustApngOpenResult {
+const fn open_error() -> RustApngOpenResult {
     RustApngOpenResult {
         status: RustApngOpenStatus::Error,
         ..open_result_defaults()
     }
 }
 
-fn open_resource_limit_exceeded() -> RustApngOpenResult {
+const fn open_resource_limit_exceeded() -> RustApngOpenResult {
     RustApngOpenResult {
         status: RustApngOpenStatus::ResourceLimitExceeded,
         ..open_result_defaults()
     }
 }
 
-fn probe_not_apng() -> RustApngProbeResult {
+const fn probe_not_apng() -> RustApngProbeResult {
     RustApngProbeResult {
         status: RustApngProbeStatus::NotApng,
         canvas_width: 0,
@@ -608,7 +611,7 @@ fn probe_not_apng() -> RustApngProbeResult {
     }
 }
 
-fn probe_error() -> RustApngProbeResult {
+const fn probe_error() -> RustApngProbeResult {
     RustApngProbeResult {
         status: RustApngProbeStatus::Error,
         canvas_width: 0,
@@ -617,7 +620,7 @@ fn probe_error() -> RustApngProbeResult {
     }
 }
 
-fn probe_resource_limit_exceeded() -> RustApngProbeResult {
+const fn probe_resource_limit_exceeded() -> RustApngProbeResult {
     RustApngProbeResult {
         status: RustApngProbeStatus::ResourceLimitExceeded,
         canvas_width: 0,
@@ -647,7 +650,7 @@ fn read_resource_limit_exceeded() -> RustApngFrameResult {
     }
 }
 
-fn read_result_defaults() -> RustApngFrameResult {
+const fn read_result_defaults() -> RustApngFrameResult {
     RustApngFrameResult {
         status: RustApngReadStatus::End,
         width: 0,
@@ -869,7 +872,7 @@ mod tests {
 
         let frame = rust_read_apng_animation_frame(&mut reader, 3);
         assert_eq!(frame.status, RustApngReadStatus::ResourceLimitExceeded);
-        assert!(frame.pixels.is_empty());
+        assert_eq!(frame.pixels, []);
     }
 
     #[test]
@@ -934,7 +937,10 @@ mod tests {
         assert_eq!(result.status, RustApngProbeStatus::Success);
         assert_eq!(result.canvas_width, 1);
         assert_eq!(result.canvas_height, 1);
-        assert!(result.decoder_workspace_byte_count > DECODER_FIXED_HEADROOM_BYTES as usize);
+        assert!(
+            result.decoder_workspace_byte_count
+                > usize::try_from(DECODER_FIXED_HEADROOM_BYTES).unwrap()
+        );
         assert_eq!(
             rust_probe_apng_animation(&encode_plain_png(RED), PNG_DECODER_BYTE_LIMIT).status,
             RustApngProbeStatus::NotApng
