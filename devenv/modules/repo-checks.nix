@@ -7,6 +7,7 @@
     pkgs.cocogitto
     pkgs.deadnix
     pkgs.libxml2
+    pkgs.nixf-diagnose
     pkgs.nixfmt
     pkgs.prek
     pkgs.python3Packages.pre-commit-hooks
@@ -22,6 +23,11 @@
     pkgs.typos
     pkgs.yamlfmt
   ];
+
+  enterShell = # sh
+    ''
+      prek install --force --quiet
+    '';
 
   tasks = {
     "ci:repo:format" = {

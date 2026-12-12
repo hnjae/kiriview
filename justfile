@@ -17,13 +17,11 @@ format:
 format-check:
     devenv shell -- treefmt --ci
 
-[group('dev')]
-hooks:
-    devenv shell -- prek install --force
-
 [group('ci')]
 lint:
+    devenv shell -- prek validate-config prek.toml
     devenv shell -- devenv tasks run ci:lint
+    devenv shell -- prek run --all-files --hook-stage manual
 
 [group('ci')]
 test:

@@ -1,6 +1,7 @@
 [global]
 flavor = "standard"
 disable = [
+  "fenced-code-language",
   "heading-increment",
   "line-length",
   "single-title",
@@ -13,4 +14,4 @@ indent = 4
 
 [table-format]
 enabled = true
-style = "aligned"
+style = "compact"

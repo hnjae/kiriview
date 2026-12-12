@@ -11,3 +11,6 @@ trak = "trak"
 
 [default.extend-identifiers]
 LIBRAW_UNSUFFICIENT_MEMORY = "LIBRAW_UNSUFFICIENT_MEMORY"
+
+[files]
+ignore-dot = false
