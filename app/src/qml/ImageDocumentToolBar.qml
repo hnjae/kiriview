@@ -4,6 +4,7 @@
 import QtQuick
 
 ImageToolBar {
+    id: root
     compact: true
     maximumManualZoomPercent: imageDocument.maximumManualZoomPercent
     minimumManualZoomPercent: imageDocument.minimumManualZoomPercent
