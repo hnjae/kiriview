@@ -20,7 +20,7 @@ void ImageViewportPrivate::advancePlayback(ViewportPlaybackTimeoutFact fact)
 
 void ImageViewportPrivate::flushPlaybackSchedulers()
 {
-    for (auto& scheduler : playbackSchedulers)
+    for (const auto& scheduler : playbackSchedulers)
         scheduler->flushElapsed();
 }
 

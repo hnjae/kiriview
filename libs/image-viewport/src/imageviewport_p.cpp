@@ -28,7 +28,7 @@ ImageViewport::Private::Private(ImageViewport* viewport)
 
 ImageViewport::Private::~Private()
 {
-    for (auto& scheduler : playbackSchedulers)
+    for (const auto& scheduler : playbackSchedulers)
         scheduler->stop();
     ViewportProviderTransportBatch shutdownEffects = engine.shutdown();
     discardPendingRenderMailbox();

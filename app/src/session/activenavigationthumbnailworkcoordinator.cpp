@@ -90,7 +90,7 @@ void appendScheduleEffects(
     std::vector<kiriview::ActiveNavigationThumbnailScheduleEffect>& destination,
     std::vector<kiriview::ActiveNavigationThumbnailScheduleEffect> source)
 {
-    for (auto& effect : source) {
+    for (const auto& effect : source) {
         destination.push_back(std::move(effect));
     }
 }

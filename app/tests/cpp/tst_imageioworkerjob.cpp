@@ -330,7 +330,7 @@ void TestImageIoWorkerJob::supersededThreadPoolBacklogIsWithdrawnBeforeNewestWor
     for (const auto& retainedPayload : retainedPayloads) {
         QVERIFY(!retainedPayload.expired());
     }
-    for (auto& job : obsoleteJobs) {
+    for (const auto& job : obsoleteJobs) {
         job.cancel();
     }
     for (const auto& retainedPayload : retainedPayloads) {
