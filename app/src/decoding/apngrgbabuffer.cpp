@@ -11,7 +11,7 @@
 namespace {
 std::optional<std::size_t> checkedMul(std::size_t lhs, std::size_t rhs)
 {
-    if (lhs != 0 && rhs > std::numeric_limits<std::size_t>::max() / lhs) {
+    if (lhs != 0 && rhs > (std::numeric_limits<std::size_t>::max)() / lhs) {
         return std::nullopt;
     }
     return lhs * rhs;
@@ -19,7 +19,7 @@ std::optional<std::size_t> checkedMul(std::size_t lhs, std::size_t rhs)
 
 std::optional<std::size_t> checkedAdd(std::size_t lhs, std::size_t rhs)
 {
-    if (rhs > std::numeric_limits<std::size_t>::max() - lhs) {
+    if (rhs > (std::numeric_limits<std::size_t>::max)() - lhs) {
         return std::nullopt;
     }
     return lhs + rhs;
@@ -48,7 +48,7 @@ bool ApngRgbaBuffer::initialize(QSize imageSize, std::size_t rowBytes)
     const std::optional<std::size_t> bufferSize
         = checkedMul(rowBytes, static_cast<std::size_t>(imageSize.height()));
     if (!bufferSize.has_value()
-        || *bufferSize > static_cast<std::size_t>(std::numeric_limits<qsizetype>::max())) {
+        || *bufferSize > static_cast<std::size_t>((std::numeric_limits<qsizetype>::max)())) {
         return false;
     }
 
@@ -189,9 +189,9 @@ bool ApngRgbaBuffer::restoreRegion(ApngRgbaRegion region, std::span<const unsign
 
 std::optional<QImage> ApngRgbaBuffer::imageCopy() const
 {
-    if (!isValid() || m_imageSize.width() > std::numeric_limits<int>::max()
-        || m_imageSize.height() > std::numeric_limits<int>::max()
-        || m_rowBytes > static_cast<std::size_t>(std::numeric_limits<qsizetype>::max())) {
+    if (!isValid() || m_imageSize.width() > (std::numeric_limits<int>::max)()
+        || m_imageSize.height() > (std::numeric_limits<int>::max)()
+        || m_rowBytes > static_cast<std::size_t>((std::numeric_limits<qsizetype>::max)())) {
         return std::nullopt;
     }
 

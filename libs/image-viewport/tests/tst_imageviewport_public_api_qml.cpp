@@ -201,7 +201,7 @@ ImageViewport {
         QUrl());
 
     QVERIFY2(component.isReady(), qPrintable(componentErrors(component)));
-    QScopedPointer<QObject> object(component.create());
+    std::unique_ptr<QObject> object(component.create());
     QVERIFY2(object, qPrintable(componentErrors(component)));
 
     QCOMPARE(object->property("defaultsValid").toBool(), true);
@@ -216,7 +216,7 @@ void ImageViewportPublicApiQmlTest::manualZoomLimitQmlBindingRefreshesWithPresen
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result);
     QVERIFY(result->sequence());
 
@@ -252,9 +252,9 @@ ImageViewport {
     QVariantMap initialProperties;
     initialProperties.insert(
         QStringLiteral("suppliedSequence"), QVariant::fromValue<QObject*>(result->sequence()));
-    QScopedPointer<QObject> object(component.createWithInitialProperties(initialProperties));
+    std::unique_ptr<QObject> object(component.createWithInitialProperties(initialProperties));
     QVERIFY2(object, qPrintable(componentErrors(component)));
-    auto* viewport = qobject_cast<ImageViewport*>(object.data());
+    auto* viewport = qobject_cast<ImageViewport*>(object.get());
     QVERIFY(viewport);
     acknowledgePendingRenderCommitForTest(*viewport);
     QCoreApplication::processEvents();
@@ -333,7 +333,7 @@ ImageViewport {
         QUrl());
 
     QVERIFY2(component.isReady(), qPrintable(componentErrors(component)));
-    QScopedPointer<QObject> object(component.create());
+    std::unique_ptr<QObject> object(component.create());
     QVERIFY2(object, qPrintable(componentErrors(component)));
     ImageViewport item;
     const QMetaObject* metaObject = item.metaObject();
@@ -371,7 +371,7 @@ void ImageViewportPublicApiQmlTest::qmlReadyValuesExposeDocumentedFields()
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result);
     QCOMPARE(result->outcome(), ImageSequenceFactoryOutcome::Created);
     QVERIFY(result->sequence());
@@ -419,9 +419,9 @@ ImageViewport {
     QVariantMap initialProperties;
     initialProperties.insert(
         QStringLiteral("suppliedSequence"), QVariant::fromValue<QObject*>(result->sequence()));
-    QScopedPointer<QObject> object(component.createWithInitialProperties(initialProperties));
+    std::unique_ptr<QObject> object(component.createWithInitialProperties(initialProperties));
     QVERIFY2(object, qPrintable(componentErrors(component)));
-    auto* viewport = qobject_cast<ImageViewport*>(object.data());
+    auto* viewport = qobject_cast<ImageViewport*>(object.get());
     QVERIFY(viewport);
     acknowledgePendingRenderCommitForTest(*viewport);
     QCOMPARE(object->property("readyValuesHaveDocumentedFields").toBool(), true);
@@ -467,7 +467,7 @@ ImageViewport {
         QUrl());
 
     QVERIFY2(component.isReady(), qPrintable(componentErrors(component)));
-    QScopedPointer<QObject> object(component.create());
+    std::unique_ptr<QObject> object(component.create());
     QVERIFY2(object, qPrintable(componentErrors(component)));
 
     ImageViewport item;
@@ -523,7 +523,7 @@ QtObject {
         QUrl());
 
     QVERIFY2(component.isReady(), qPrintable(componentErrors(component)));
-    QScopedPointer<QObject> object(component.create());
+    std::unique_ptr<QObject> object(component.create());
     QVERIFY2(object, qPrintable(componentErrors(component)));
 
     QCOMPARE(object->property("frameRejected").toBool(), true);

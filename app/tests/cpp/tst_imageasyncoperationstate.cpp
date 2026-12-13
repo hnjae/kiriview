@@ -51,7 +51,7 @@ void TestImageAsyncOperationState::cancelRejectsPendingOperation()
 
 void TestImageAsyncOperationState::operationIdsStayNonZeroAfterWrap()
 {
-    kiriview::ImageAsyncOperationState state(std::numeric_limits<quint64>::max());
+    kiriview::ImageAsyncOperationState state((std::numeric_limits<quint64>::max)());
 
     QCOMPARE(state.start(), quint64(1));
     QCOMPARE(state.start(), quint64(2));

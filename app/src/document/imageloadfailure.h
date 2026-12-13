@@ -37,9 +37,9 @@ struct ImageLoadFailure
     QString diagnosticDetail;
     ImageLoadFailureSeverity severity = ImageLoadFailureSeverity::Error;
     bool retryable = false;
-    std::optional<MediaEntrySourceError> mediaEntrySourceError;
+    std::optional<MediaEntrySourceError> mediaEntrySourceError = std::nullopt;
     DecodedImageFailureCause decodeCause = DecodedImageFailureCause::Unknown;
-    std::optional<KioOperationFailure> kioOperationFailure;
+    std::optional<KioOperationFailure> kioOperationFailure = std::nullopt;
 };
 }
 

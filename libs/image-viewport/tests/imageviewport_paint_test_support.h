@@ -23,8 +23,8 @@ public:
 
 bool commitPaintNode(PaintProbeViewport& item)
 {
-    QScopedPointer<QSGNode> root(item.takePaintNode());
-    return !root.isNull();
+    std::unique_ptr<QSGNode> root(item.takePaintNode());
+    return root != nullptr;
 }
 
 }

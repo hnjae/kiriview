@@ -93,7 +93,7 @@ private:
     EmbeddedMetadata m_embeddedMetadata;
     ImageZoomMode m_fitModeSelection = ImageZoomMode::Fit;
     QString m_errorString;
-    std::optional<ImageLoadFailure> m_loadFailure;
+    std::optional<ImageLoadFailure> m_loadFailure = std::nullopt;
     QUrl m_containerNavigationUrl;
     QUrl m_loadingContainerNavigationUrl;
 };

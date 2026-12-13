@@ -178,7 +178,7 @@ void TestImageDocumentPageCandidateDirectoryEntry::providerChangesPublishSubscri
 void TestImageDocumentPageCandidateDirectoryEntry::providerFailurePublishesPendingLoadError()
 {
     FakeWatchProvider provider;
-    std::optional<kiriview::ImageDocumentPageCandidateLoadError> actualError;
+    std::optional<kiriview::ImageDocumentPageCandidateLoadError> actualError = std::nullopt;
     kiriview::ImageDocumentPageCandidateDirectoryEntry entry(
         directoryUrl(), provider.provider(), this);
 
@@ -229,7 +229,7 @@ void TestImageDocumentPageCandidateDirectoryEntry::nonKioWatcherFailureRemainsSt
     QVERIFY(entry.open());
     provider.complete({ candidate(QStringLiteral("01.png")) });
 
-    std::optional<kiriview::ImageDocumentPageCandidateLoadError> actualError;
+    std::optional<kiriview::ImageDocumentPageCandidateLoadError> actualError = std::nullopt;
     kiriview::ImageIoJob watchJob
         = entry.addSubscriber([](std::vector<kiriview::ImageDocumentPageCandidate>) {},
             [&actualError](kiriview::ImageDocumentPageCandidateLoadError error) {

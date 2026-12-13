@@ -76,7 +76,7 @@ bool pngContainsAnimationControl(QByteArrayView data)
             return true;
         }
         if (kind == QByteArrayView("IDAT", 4) || kind == QByteArrayView("IEND", 4)
-            || std::cmp_greater(*length, std::numeric_limits<qsizetype>::max() - offset - 12)) {
+            || std::cmp_greater(*length, (std::numeric_limits<qsizetype>::max)() - offset - 12)) {
             return false;
         }
         offset += 12 + static_cast<qsizetype>(*length);
@@ -172,7 +172,7 @@ bool isLikelyTiffRawImage(QByteArrayView data)
         return true;
     }
     const std::optional<quint32> ifdOffset = readTiffInteger<quint32>(data, 4, *order);
-    if (!ifdOffset.has_value() || *ifdOffset > quint32(std::numeric_limits<qsizetype>::max())) {
+    if (!ifdOffset.has_value() || *ifdOffset > quint32((std::numeric_limits<qsizetype>::max)())) {
         return false;
     }
     const qsizetype base = *ifdOffset;

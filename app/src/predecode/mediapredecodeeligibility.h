@@ -21,7 +21,7 @@ struct MediaPredecodeEligibleImage
 struct MediaPredecodeEligibilitySnapshot
 {
     std::size_t directMediaNavigationCandidateCount = 0;
-    std::optional<std::size_t> currentMediaIndex;
+    std::optional<std::size_t> currentMediaIndex = std::nullopt;
     std::vector<MediaPredecodeEligibleImage> images;
 };
 

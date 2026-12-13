@@ -22,7 +22,7 @@ struct DisplayedPredecodeImage
 {
     DisplayedImageLocation location;
     bool cacheable = false;
-    std::optional<StaticDisplayImagePayload> displayImage;
+    std::optional<StaticDisplayImagePayload> displayImage = std::nullopt;
     EmbeddedMetadata embeddedMetadata;
     bool retainsDisplayOutputAdmission = false;
 

@@ -264,7 +264,7 @@ void ImageViewportRenderSceneGraphTest::transparentBackgroundDoesNotCreatePaintN
     QCOMPARE(setBackgroundModeCommand(item, ImageViewportBackgroundMode::Transparent),
         ImageViewportCommandOutcome::Accepted);
 
-    QScopedPointer<QSGNode> root(item.takePaintNode());
+    std::unique_ptr<QSGNode> root(item.takePaintNode());
     QVERIFY(!root);
 }
 
@@ -276,7 +276,7 @@ void ImageViewportRenderSceneGraphTest::solidBackgroundCreatesPaintNode()
                  item, ImageViewportBackgroundMode::SolidColor, QColor(20, 40, 60, 255)),
         ImageViewportCommandOutcome::Accepted);
 
-    QScopedPointer<QSGNode> root(item.takePaintNode());
+    std::unique_ptr<QSGNode> root(item.takePaintNode());
     QVERIFY(root);
     QCOMPARE(root->childCount(), 1);
 
@@ -297,7 +297,7 @@ void ImageViewportRenderSceneGraphTest::backgroundOnlyPaintDoesNotAdvanceProvide
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     PaintProbeViewport item;
@@ -316,7 +316,7 @@ void ImageViewportRenderSceneGraphTest::backgroundOnlyPaintDoesNotAdvanceProvide
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Empty"));
     QCOMPARE(playbackPhaseValue(item), enumValue(metaObject, "PlaybackPhase", "Stopped"));
 
-    QScopedPointer<QSGNode> root(item.takePaintNode());
+    std::unique_ptr<QSGNode> root(item.takePaintNode());
 
     QVERIFY(root);
     QCOMPARE(root->childCount(), 1);
@@ -347,7 +347,7 @@ void ImageViewportRenderSceneGraphTest::checkerboardBackgroundCreatesPaintNode()
     command.setCheckerboardCellSize(5.0);
     QCOMPARE(item.setPresentation(command).outcome(), ImageViewportCommandOutcome::Accepted);
 
-    QScopedPointer<QSGNode> root(item.takePaintNode());
+    std::unique_ptr<QSGNode> root(item.takePaintNode());
     QVERIFY(root);
     QCOMPARE(root->childCount(), 1);
 
@@ -367,7 +367,7 @@ void ImageViewportRenderSceneGraphTest::stillImageCreatesTexturePaintNode()
     QImage image(4, 2, QImage::Format_ARGB32_Premultiplied);
     image.fill(QColor(255, 0, 0, 255));
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     QQuickWindow window;
@@ -378,7 +378,7 @@ void ImageViewportRenderSceneGraphTest::stillImageCreatesTexturePaintNode()
     item.setPresentationTarget(
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
 
-    QScopedPointer<QSGNode> root(item.takePaintNode());
+    std::unique_ptr<QSGNode> root(item.takePaintNode());
     QVERIFY(root);
 
     auto* imageNode = imageNodeInSubtree(root->lastChild());
@@ -396,8 +396,8 @@ void ImageViewportRenderSceneGraphTest::twoPageStillSpreadCreatesRoleTextureNode
     secondaryImage.fill(QColor(0, 255, 0, 255));
     ImageFrame primaryFrame(primaryImage);
     ImageFrame secondaryFrame(secondaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
     QVERIFY(primaryResult->sequence());
     QVERIFY(secondaryResult->sequence());
 
@@ -413,7 +413,7 @@ void ImageViewportRenderSceneGraphTest::twoPageStillSpreadCreatesRoleTextureNode
         ImageViewportCommandOutcome::Accepted);
     QCOMPARE(setPageGapCommand(item, 4.0), ImageViewportCommandOutcome::Accepted);
 
-    QScopedPointer<QSGNode> root(item.takePaintNode());
+    std::unique_ptr<QSGNode> root(item.takePaintNode());
     QVERIFY(root);
     QCOMPARE(root->childCount(), 2);
 
@@ -442,8 +442,8 @@ void ImageViewportRenderSceneGraphTest::
     secondaryImage.fill(QColor(0, 255, 0, 255));
     ImageFrame primaryFrame(primaryImage);
     ImageFrame secondaryFrame(secondaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
     QVERIFY(primaryResult->sequence());
     QVERIFY(secondaryResult->sequence());
 
@@ -460,7 +460,7 @@ void ImageViewportRenderSceneGraphTest::
     QCOMPARE(setPageGapCommand(item, 4.0), ImageViewportCommandOutcome::Accepted);
     const QMetaObject* metaObject = item.metaObject();
 
-    QScopedPointer<QSGNode> readyRoot(item.takePaintNode());
+    std::unique_ptr<QSGNode> readyRoot(item.takePaintNode());
     QVERIFY(readyRoot);
     QCOMPARE(readyRoot->childCount(), 2);
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Ready"));
@@ -473,7 +473,7 @@ void ImageViewportRenderSceneGraphTest::
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> loadingResult(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> loadingResult(factory.fromProvider(&adapter));
     QVERIFY(loadingResult->sequence());
 
     QCOMPARE(item.setPresentationTarget(ImageViewportPresentationTarget(loadingResult->sequence()),
@@ -487,7 +487,7 @@ void ImageViewportRenderSceneGraphTest::
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Retained"));
     QCOMPARE(secondaryDisplayedImageSize(item), QSizeF(30.0, 20.0));
 
-    QScopedPointer<QSGNode> retainedRoot(item.takePaintNode());
+    std::unique_ptr<QSGNode> retainedRoot(item.takePaintNode());
     QVERIFY(retainedRoot);
     QCOMPARE(retainedRoot->childCount(), 2);
 
@@ -503,8 +503,8 @@ void ImageViewportRenderSceneGraphTest::
     QCOMPARE(item.clear().outcome(), ImageViewportCommandOutcome::Accepted);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "NoRequest"));
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Empty"));
-    QScopedPointer<QSGNode> clearedRoot(item.takePaintNode());
-    QVERIFY(clearedRoot.isNull());
+    std::unique_ptr<QSGNode> clearedRoot(item.takePaintNode());
+    QVERIFY(clearedRoot == nullptr);
 }
 
 void ImageViewportRenderSceneGraphTest::secondaryProviderFrameCompletesSpreadTextureNodes()
@@ -513,7 +513,7 @@ void ImageViewportRenderSceneGraphTest::secondaryProviderFrameCompletesSpreadTex
     QImage primaryImage(10, 20, QImage::Format_ARGB32_Premultiplied);
     primaryImage.fill(QColor(255, 0, 0, 255));
     ImageFrame primaryFrame(primaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
     QVERIFY(primaryResult->sequence());
 
     const auto sessionCount = std::make_shared<int>(0);
@@ -524,7 +524,7 @@ void ImageViewportRenderSceneGraphTest::secondaryProviderFrameCompletesSpreadTex
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromProvider(&adapter));
     QVERIFY(secondaryResult->sequence());
 
     QQuickWindow window;
@@ -567,7 +567,7 @@ void ImageViewportRenderSceneGraphTest::secondaryProviderFrameCompletesSpreadTex
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "UploadPending"));
 
-    QScopedPointer<QSGNode> root(item.takePaintNode());
+    std::unique_ptr<QSGNode> root(item.takePaintNode());
     QVERIFY(root);
     QCOMPARE(root->childCount(), 2);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Ready"));
@@ -594,7 +594,8 @@ void ImageViewportRenderSceneGraphTest::primaryAndSecondaryProviderFramesCommitO
         primarySessionCount, primaryMetadataRequestCount, primaryFrameRequestCount,
         primaryLastRequestedFrame, primaryCloseCount);
     CountingProviderAdapter primaryAdapter(primarySessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromProvider(&primaryAdapter));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(
+        factory.fromProvider(&primaryAdapter));
     QVERIFY(primaryResult->sequence());
 
     const auto secondarySessionCount = std::make_shared<int>(0);
@@ -606,7 +607,7 @@ void ImageViewportRenderSceneGraphTest::primaryAndSecondaryProviderFramesCommitO
         secondarySessionCount, secondaryMetadataRequestCount, secondaryFrameRequestCount,
         secondaryLastRequestedFrame, secondaryCloseCount);
     CountingProviderAdapter secondaryAdapter(secondarySessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(
         factory.fromProvider(&secondaryAdapter));
     QVERIFY(secondaryResult->sequence());
 
@@ -656,8 +657,8 @@ void ImageViewportRenderSceneGraphTest::primaryAndSecondaryProviderFramesCommitO
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
     QVERIFY(!hasPendingRenderCommitForTest(item));
-    QScopedPointer<QSGNode> partialRoot(item.takePaintNode());
-    QVERIFY(partialRoot.isNull());
+    std::unique_ptr<QSGNode> partialRoot(item.takePaintNode());
+    QVERIFY(partialRoot == nullptr);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
 
@@ -671,7 +672,7 @@ void ImageViewportRenderSceneGraphTest::primaryAndSecondaryProviderFramesCommitO
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "UploadPending"));
 
-    QScopedPointer<QSGNode> root(item.takePaintNode());
+    std::unique_ptr<QSGNode> root(item.takePaintNode());
     QVERIFY(root);
     QCOMPARE(root->childCount(), 2);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Ready"));
@@ -685,7 +686,7 @@ void ImageViewportRenderSceneGraphTest::deviceIndependentStillImageUsesPhysicalT
     image.setDevicePixelRatio(2.0);
     image.fill(QColor(255, 0, 0, 255));
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     QQuickWindow window;
@@ -696,7 +697,7 @@ void ImageViewportRenderSceneGraphTest::deviceIndependentStillImageUsesPhysicalT
     item.setPresentationTarget(
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
 
-    QScopedPointer<QSGNode> root(item.takePaintNode());
+    std::unique_ptr<QSGNode> root(item.takePaintNode());
     QVERIFY(root);
 
     auto* imageNode = imageNodeInSubtree(root->lastChild());
@@ -716,7 +717,7 @@ void ImageViewportRenderSceneGraphTest::
     ImageFrame frame(image, QSizeF(16.0, 8.0), image.sizeInBytes(),
         ImageViewportPayloadQuality::Preview, ImageViewportPayloadExactness::NotExact,
         ImageFrame::OrientationPolicy::Identity, QStringLiteral("argb32"));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     QQuickWindow window;
@@ -727,7 +728,7 @@ void ImageViewportRenderSceneGraphTest::
     item.setPresentationTarget(
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
 
-    QScopedPointer<QSGNode> root(item.takePaintNode());
+    std::unique_ptr<QSGNode> root(item.takePaintNode());
     QVERIFY(root);
 
     auto* imageNode = imageNodeInSubtree(root->lastChild());
@@ -746,7 +747,7 @@ void ImageViewportRenderSceneGraphTest::
     ImageFrame frame(image, QSizeF(25.0, 25.0), image.sizeInBytes(),
         ImageViewportPayloadQuality::BoundedDetail, ImageViewportPayloadExactness::NotExact,
         ImageFrame::OrientationPolicy::Identity, QStringLiteral("argb32"));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     QQuickWindow window;
@@ -760,7 +761,7 @@ void ImageViewportRenderSceneGraphTest::
         ImageViewportCommandOutcome::Accepted);
     const QMetaObject* metaObject = item.metaObject();
 
-    QScopedPointer<QSGNode> root(item.takePaintNode());
+    std::unique_ptr<QSGNode> root(item.takePaintNode());
     QVERIFY(root);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Ready"));
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Ready"));
@@ -777,7 +778,7 @@ void ImageViewportRenderSceneGraphTest::solidBackgroundRendersBehindImageNode()
     QImage image(4, 2, QImage::Format_ARGB32_Premultiplied);
     image.fill(QColor(255, 0, 0, 255));
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     QQuickWindow window;
@@ -791,7 +792,7 @@ void ImageViewportRenderSceneGraphTest::solidBackgroundRendersBehindImageNode()
     item.setPresentationTarget(
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
 
-    QScopedPointer<QSGNode> root(item.takePaintNode());
+    std::unique_ptr<QSGNode> root(item.takePaintNode());
     QVERIFY(root);
     QCOMPARE(root->childCount(), 2);
 
@@ -812,7 +813,7 @@ void ImageViewportRenderSceneGraphTest::qualityAndMirroringConfigureTextureNode(
     QImage image(4, 2, QImage::Format_ARGB32_Premultiplied);
     image.fill(QColor(255, 0, 0, 255));
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     QQuickWindow window;
@@ -825,7 +826,7 @@ void ImageViewportRenderSceneGraphTest::qualityAndMirroringConfigureTextureNode(
     item.setPresentationTarget(
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
 
-    QScopedPointer<QSGNode> root(item.takePaintNode());
+    std::unique_ptr<QSGNode> root(item.takePaintNode());
     QVERIFY(root);
 
     auto* imageNode = imageNodeInSubtree(root->lastChild());
@@ -868,7 +869,7 @@ void ImageViewportRenderSceneGraphTest::rotatedImageTextureNodeUsesTransform()
     image.fill(QColor(255, 0, 0, 255));
     image.setPixelColor(2, 3, Qt::magenta);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     QQuickWindow window;
@@ -885,7 +886,7 @@ void ImageViewportRenderSceneGraphTest::rotatedImageTextureNodeUsesTransform()
     QCOMPARE(
         item.setPresentation(rotationCommand).outcome(), ImageViewportCommandOutcome::Accepted);
 
-    QScopedPointer<QSGNode> root(item.takePaintNode());
+    std::unique_ptr<QSGNode> root(item.takePaintNode());
     QVERIFY(root);
     QCOMPARE(root->childCount(), 1);
 
@@ -1236,7 +1237,7 @@ void ImageViewportRenderSceneGraphTest::initialRenderFailureWithoutRetainedConte
     QImage image(4, 2, QImage::Format_ARGB32_Premultiplied);
     image.fill(QColor(255, 0, 0, 255));
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     PaintProbeViewport item;
@@ -1245,9 +1246,9 @@ void ImageViewportRenderSceneGraphTest::initialRenderFailureWithoutRetainedConte
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QScopedPointer<QSGNode> root(item.takePaintNode());
+    std::unique_ptr<QSGNode> root(item.takePaintNode());
 
-    QVERIFY(root.isNull());
+    QVERIFY(root == nullptr);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "RenderWaiting"));
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Empty"));
@@ -1266,7 +1267,7 @@ void ImageViewportRenderSceneGraphTest::retainedRenderFailureKeepsOldPaintNode()
     TimedImageFrameList list;
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     QQuickWindow window;
@@ -1293,9 +1294,9 @@ void ImageViewportRenderSceneGraphTest::retainedRenderFailureKeepsOldPaintNode()
 
     item.setParentItem(nullptr);
     QSGNode* oldNode = readyRoot.release();
-    QScopedPointer<QSGNode> retainedRoot(item.takePaintNode(oldNode));
+    std::unique_ptr<QSGNode> retainedRoot(item.takePaintNode(oldNode));
 
-    QCOMPARE(retainedRoot.data(), oldNode);
+    QCOMPARE(retainedRoot.get(), oldNode);
     QCOMPARE(retainedRoot->childCount(), 1);
     auto* imageNode = imageNodeInSubtree(retainedRoot->lastChild());
     QVERIFY(imageNode);
@@ -1496,7 +1497,7 @@ void ImageViewportRenderSceneGraphTest::coverImageTextureNodeUsesVisibleSourceRe
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(QColor(255, 0, 0, 255));
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     QQuickWindow window;
@@ -1509,7 +1510,7 @@ void ImageViewportRenderSceneGraphTest::coverImageTextureNodeUsesVisibleSourceRe
     QCOMPARE(setFitModeCommand(item, ImageViewportFitMode::FitHeight),
         ImageViewportCommandOutcome::Accepted);
 
-    QScopedPointer<QSGNode> root(item.takePaintNode());
+    std::unique_ptr<QSGNode> root(item.takePaintNode());
     QVERIFY(root);
 
     auto* imageNode = imageNodeInSubtree(root->lastChild());
@@ -1530,7 +1531,7 @@ void ImageViewportRenderSceneGraphTest::providerStillFrameCreatesTexturePaintNod
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     QQuickWindow window;
@@ -1554,7 +1555,7 @@ void ImageViewportRenderSceneGraphTest::providerStillFrameCreatesTexturePaintNod
         sessionFactory->lastSession(), sessionFactory->lastSession()->lastFrameToken(), &frame);
     drainQueuedProviderResults();
 
-    QScopedPointer<QSGNode> root(item.takePaintNode());
+    std::unique_ptr<QSGNode> root(item.takePaintNode());
     QVERIFY(root);
 
     auto* imageNode = imageNodeInSubtree(root->lastChild());
@@ -1575,7 +1576,7 @@ void ImageViewportRenderSceneGraphTest::
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     QQuickWindow window;
@@ -1604,8 +1605,8 @@ void ImageViewportRenderSceneGraphTest::
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "RenderWaiting"));
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Empty"));
 
-    QScopedPointer<QSGNode> zeroSizeRoot(item.takePaintNode());
-    QVERIFY(zeroSizeRoot.isNull());
+    std::unique_ptr<QSGNode> zeroSizeRoot(item.takePaintNode());
+    QVERIFY(zeroSizeRoot == nullptr);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "RenderWaiting"));
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Empty"));
@@ -1616,7 +1617,7 @@ void ImageViewportRenderSceneGraphTest::
 
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "RenderWaiting"));
-    QScopedPointer<QSGNode> root(item.takePaintNode());
+    std::unique_ptr<QSGNode> root(item.takePaintNode());
     QVERIFY(root);
 
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Ready"));
@@ -1639,7 +1640,7 @@ void ImageViewportRenderSceneGraphTest::providerRetainedFrameWaitingForGeometryI
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     QQuickWindow window;
@@ -1685,8 +1686,8 @@ void ImageViewportRenderSceneGraphTest::providerRetainedFrameWaitingForGeometryI
     QVERIFY(hasPendingRenderCommitForTest(item));
     const quint64 pendingPayloadId = pendingRenderPayloadIdForTest(item);
 
-    QScopedPointer<QSGNode> zeroSizeRoot(item.takePaintNode());
-    QVERIFY(zeroSizeRoot.isNull());
+    std::unique_ptr<QSGNode> zeroSizeRoot(item.takePaintNode());
+    QVERIFY(zeroSizeRoot == nullptr);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "RenderWaiting"));
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Retained"));

@@ -73,8 +73,8 @@ private:
     QUrl m_sourceUrl;
     VideoDocumentStatus m_status = VideoDocumentStatus::Null;
     QString m_errorString;
-    std::optional<VideoSourceLoadFailure> m_sourceLoadFailure;
-    std::optional<VideoBackendFailure> m_backendFailure;
+    std::optional<VideoSourceLoadFailure> m_sourceLoadFailure = std::nullopt;
+    std::optional<VideoBackendFailure> m_backendFailure = std::nullopt;
     QString m_windowTitleFileName;
     bool m_hasVideo = false;
     bool m_hasAudio = false;

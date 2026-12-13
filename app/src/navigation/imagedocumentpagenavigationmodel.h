@@ -18,7 +18,7 @@ struct ImageDocumentPageNavigationRefreshResult
     bool accepted = false;
     bool changed = false;
     bool currentPageRemoved = false;
-    std::optional<ImageDocumentPageCandidateListContext> context;
+    std::optional<ImageDocumentPageCandidateListContext> context = std::nullopt;
 };
 
 struct ImageDocumentPageNavigationRefreshPlan
@@ -91,8 +91,8 @@ private:
     bool replaceState(PageNavigationState state, bool forceChanged = false);
 
     PageNavigationState m_state;
-    std::optional<ImageDocumentPageCandidateListContext> m_knownRefreshContext;
-    std::optional<ImageDocumentPageCandidateListContext> m_pendingRefreshContext;
+    std::optional<ImageDocumentPageCandidateListContext> m_knownRefreshContext = std::nullopt;
+    std::optional<ImageDocumentPageCandidateListContext> m_pendingRefreshContext = std::nullopt;
     ImageDocumentPageCandidateListSnapshot m_candidateSnapshot;
     ImageAsyncOperationState m_pendingRefresh;
 };

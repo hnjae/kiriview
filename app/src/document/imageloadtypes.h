@@ -41,7 +41,7 @@ public:
 
 private:
     quint64 m_id = 0;
-    std::optional<ImageLoadRequest> m_request;
+    std::optional<ImageLoadRequest> m_request = std::nullopt;
     ImageDocumentPageKind m_kind = ImageDocumentPageKind::Image;
     DisplayedImageLocation m_location;
     ImageFirstDisplayDecodeContext m_firstDisplay;

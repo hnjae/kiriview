@@ -63,7 +63,7 @@ struct ImageDocumentPageNavigationCommit
 
 struct ImageDocumentPageSelectionResult
 {
-    std::optional<ImageDocumentPageTarget> target;
+    std::optional<ImageDocumentPageTarget> target = std::nullopt;
     bool pageNavigationChanged = false;
 };
 }

@@ -23,7 +23,7 @@ std::optional<std::size_t> clampedMediaNumberIndex(int mediaNumber, std::size_t 
         return 0;
     }
 
-    return std::min(static_cast<std::size_t>(mediaNumber - 1), candidateCount - 1);
+    return (std::min)(static_cast<std::size_t>(mediaNumber - 1), candidateCount - 1);
 }
 
 std::optional<QUrl> directMediaNavigationTargetUrlForRequest(

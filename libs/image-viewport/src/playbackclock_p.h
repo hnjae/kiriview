@@ -34,7 +34,7 @@ public:
         const qint64 elapsedMilliseconds
             = m_valid ? std::max<qint64>(0, nowMilliseconds - m_startedAtMilliseconds) : 0;
         return static_cast<int>(
-            std::min<qint64>(elapsedMilliseconds, std::numeric_limits<int>::max()));
+            std::min<qint64>(elapsedMilliseconds, (std::numeric_limits<int>::max)()));
     }
 
     int takeElapsed(qint64 nowMilliseconds)

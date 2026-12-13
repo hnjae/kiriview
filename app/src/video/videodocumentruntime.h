@@ -130,9 +130,9 @@ private:
         PlaybackCommandKind kind = PlaybackCommandKind::Play;
         qint64 value = 0;
         quint64 sourceRevision = 0;
-        std::optional<PlaybackLifecycle> lifecycle;
+        std::optional<PlaybackLifecycle> lifecycle = std::nullopt;
         VideoMediaBackend* mediaBackend = nullptr;
-        std::optional<VideoPlaybackSeekScope> seekScope;
+        std::optional<VideoPlaybackSeekScope> seekScope = std::nullopt;
     };
 
     VideoPlaybackControlSnapshot playbackControlSnapshot() const;
@@ -210,7 +210,7 @@ private:
     std::shared_ptr<VideoPlaybackSourceDevice> m_playbackSourceDevice;
     VideoOutputRuntime m_outputRuntime;
     quint64 m_nextPlaybackRevision = 0;
-    std::optional<PlaybackLifecycle> m_activePlaybackLifecycle;
+    std::optional<PlaybackLifecycle> m_activePlaybackLifecycle = std::nullopt;
     ImageAsyncTicket m_backendObservationAdmission;
     quint64 m_playbackControlSourceRevision = 0;
     ImageAsyncTicket m_muteCommandAdmission;

@@ -452,7 +452,7 @@ void TestImageDecodePipeline::compatibleDataRequiresWorkspaceAdmissionBeforeTran
     kiriview::ImageDecodeRouterRuntime runtime(recordingHandlers(&calls),
         kiriview::ImageDecodeCompatibleDataTransform {
             [](qsizetype sourceByteCount) -> std::optional<qsizetype> {
-                if (sourceByteCount > std::numeric_limits<qsizetype>::max() / 2) {
+                if (sourceByteCount > (std::numeric_limits<qsizetype>::max)() / 2) {
                     return std::nullopt;
                 }
                 return sourceByteCount * 2;
@@ -1427,7 +1427,7 @@ void TestImageDecodePipeline::unknownClassificationFailsWithoutDecoder()
         kiriview::ImageDecodeCompatibleDataTransform {
             [](qsizetype sourceByteCount) {
                 constexpr qsizetype suffixSize = 11;
-                return sourceByteCount <= std::numeric_limits<qsizetype>::max() - suffixSize
+                return sourceByteCount <= (std::numeric_limits<qsizetype>::max)() - suffixSize
                     ? std::optional(sourceByteCount + suffixSize)
                     : std::nullopt;
             },

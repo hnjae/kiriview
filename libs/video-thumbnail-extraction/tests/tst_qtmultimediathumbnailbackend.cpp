@@ -95,7 +95,7 @@ void QtMultimediaThumbnailBackendTest::errorSignalsAreProjected()
     auto backend = kiriview::detail::createQtVideoThumbnailBackend(
         QtVideoThumbnailBackendResources { std::move(player), std::move(sink) });
 
-    std::optional<VideoThumbnailBackendError> observedError;
+    std::optional<VideoThumbnailBackendError> observedError = std::nullopt;
     QString observedDiagnostic;
     backend->setCallbacks({
         .errorOccurred =
@@ -123,7 +123,7 @@ void QtMultimediaThumbnailBackendTest::positionSignalsAreProjected()
     auto backend = kiriview::detail::createQtVideoThumbnailBackend(
         QtVideoThumbnailBackendResources { std::move(player), std::move(sink) });
 
-    std::optional<qint64> observedPosition;
+    std::optional<qint64> observedPosition = std::nullopt;
     backend->setCallbacks({
         .positionChanged = [&](qint64 positionMsec) { observedPosition = positionMsec; },
     });
@@ -165,7 +165,7 @@ void QtMultimediaThumbnailBackendTest::framesAndTeardownUseQtResources()
     auto backend = kiriview::detail::createQtVideoThumbnailBackend(
         QtVideoThumbnailBackendResources { std::move(player), std::move(sink) });
 
-    std::optional<VideoThumbnailBackendFrame> observedFrame;
+    std::optional<VideoThumbnailBackendFrame> observedFrame = std::nullopt;
     backend->setCallbacks({
         .frameAvailable
         = [&](VideoThumbnailBackendFrame frame) { observedFrame = std::move(frame); },

@@ -114,7 +114,7 @@ private:
 
     ResolvedNavigationSource m_source;
     SourceKey m_sourceKey;
-    std::optional<DirectMediaPageScopeIdentity> m_directMediaPageScopeIdentity;
+    std::optional<DirectMediaPageScopeIdentity> m_directMediaPageScopeIdentity = std::nullopt;
 };
 
 class ContainerLocation

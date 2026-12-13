@@ -127,7 +127,7 @@ std::optional<HeifContext> openHeifContext(const QByteArray& data, QString* erro
         heif_security_limits limits = originalLimits;
         limits.max_total_memory = originalLimits.max_total_memory == 0
             ? requestedLimits.maximumTotalMemory
-            : std::min(originalLimits.max_total_memory, requestedLimits.maximumTotalMemory);
+            : (std::min)(originalLimits.max_total_memory, requestedLimits.maximumTotalMemory);
         const heif_error limitsError = heif_context_set_security_limits(context.get(), &limits);
         if (limitsError.code != heif_error_Ok) {
             if (resourceLimitExceeded != nullptr) {

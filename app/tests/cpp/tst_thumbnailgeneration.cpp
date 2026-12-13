@@ -879,7 +879,8 @@ void TestThumbnailGeneration::directVideoFailurePreservesTypedCategory()
         requiredWorkspaceByteCount, requiredWorkspaceByteCount);
     int bytesLoadCount = 0;
     int cacheInstallCount = 0;
-    std::optional<kiriview::VideoThumbnailExtractionRequest> deliveredExtractionRequest;
+    std::optional<kiriview::VideoThumbnailExtractionRequest> deliveredExtractionRequest
+        = std::nullopt;
     kiriview::ThumbnailGenerationDependencies dependencies;
     dependencies.workspaceBudget = workspaceBudget;
     dependencies.maximumLongEdgeForBucket = [](Bucket) { return requestedMaximumLongEdge; };

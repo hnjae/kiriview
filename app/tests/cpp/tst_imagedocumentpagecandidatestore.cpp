@@ -70,7 +70,7 @@ struct FakeWatchProvider
             auto watch = std::make_shared<Watch>();
             ++startCount;
             ++liveCount;
-            maximumLiveCount = std::max(maximumLiveCount, liveCount);
+            maximumLiveCount = (std::max)(maximumLiveCount, liveCount);
             watch->watchedUrl = std::move(directory);
             watch->initialSnapshot = std::move(initial);
             watch->changedSnapshot = std::move(changed);

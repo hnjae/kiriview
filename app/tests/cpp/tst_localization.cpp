@@ -12,7 +12,6 @@
 #include <QObject>
 #include <QQmlApplicationEngine>
 #include <QQmlComponent>
-#include <QScopedPointer>
 #include <QStandardPaths>
 #include <QTest>
 
@@ -90,8 +89,8 @@ void TestLocalization::qmlContextUsesTestCatalog()
         QFAIL(qPrintable(component.errorString()));
     }
 
-    QScopedPointer<QObject> object(component.create());
-    QVERIFY2(!object.isNull(), qPrintable(component.errorString()));
+    std::unique_ptr<QObject> object(component.create());
+    QVERIFY2(object != nullptr, qPrintable(component.errorString()));
     QCOMPARE(object->property("openText").toString(), QStringLiteral("__kiriview_test_open__"));
 }
 

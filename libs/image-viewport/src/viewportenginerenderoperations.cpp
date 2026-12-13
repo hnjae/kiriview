@@ -100,7 +100,7 @@ ViewportEngineRenderCoordinationState::AttemptContext synchronizeViewportEngineR
     ViewportEngineRenderSynchronizationAccess& access)
 {
     ViewportEngineRenderCoordinationState::AttemptContext result;
-    if (access.render().nextSynchronizationAttempt == std::numeric_limits<quint64>::max()) {
+    if (access.render().nextSynchronizationAttempt == (std::numeric_limits<quint64>::max)()) {
         qFatal("ImageViewport render attempt identity exhausted");
     }
     result.attempt.attempt = ++access.render().nextSynchronizationAttempt;

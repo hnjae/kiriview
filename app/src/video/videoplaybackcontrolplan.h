@@ -23,9 +23,9 @@ struct VideoPlaybackControlSnapshot
 
 struct VideoPlaybackStateDelta
 {
-    std::optional<bool> mediaEnded;
-    std::optional<bool> playing;
-    std::optional<qint64> position;
+    std::optional<bool> mediaEnded = std::nullopt;
+    std::optional<bool> playing = std::nullopt;
+    std::optional<qint64> position = std::nullopt;
 };
 
 struct EnsureVideoPlaybackBackendOperation

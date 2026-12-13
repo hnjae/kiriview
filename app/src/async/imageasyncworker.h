@@ -366,8 +366,8 @@ namespace Detail {
 
     private:
         ImageWorkerTaskCompletion m_completion;
-        std::optional<Result> m_result;
-        std::optional<Finish> m_finish;
+        std::optional<Result> m_result = std::nullopt;
+        std::optional<Finish> m_finish = std::nullopt;
     };
 
     template <typename Work, typename Finish>

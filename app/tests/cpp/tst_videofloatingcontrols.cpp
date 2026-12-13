@@ -268,7 +268,7 @@ void TestVideoFloatingControls::adaptiveWidthRelationshipsRemainStable()
     QTRY_VERIFY(fixture.controls->property("fixedMode").toBool());
 
     const int productionEntryWidth = static_cast<int>(std::ceil(
-        std::max(gridUnit * 33.0, initialNaturalWidth + sideMargin * 2.0 + gridUnit) + 1.0));
+        (std::max)(gridUnit * 33.0, initialNaturalWidth + sideMargin * 2.0 + gridUnit) + 1.0));
     fixture.view->resize(productionEntryWidth, productionViewportHeight);
     drainQmlPostedEvents();
     QTRY_VERIFY(!fixture.controls->property("fixedMode").toBool());
@@ -276,7 +276,7 @@ void TestVideoFloatingControls::adaptiveWidthRelationshipsRemainStable()
         initialNaturalWidth, "production environment reporting changed the natural width");
 
     const int nominalViewportWidth = static_cast<int>(std::ceil(
-        std::max({ 400.0, initialNaturalWidth * 4.0 / 3.0 + 4.0, sideMargin * 8.0 + 4.0 })));
+        (std::max)({ 400.0, initialNaturalWidth * 4.0 / 3.0 + 4.0, sideMargin * 8.0 + 4.0 })));
     fixture.view->resize(nominalViewportWidth, productionViewportHeight);
     drainQmlPostedEvents();
     reportEnvironment(fixture);

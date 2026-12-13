@@ -49,7 +49,7 @@ struct ViewportEngineCoordinateQueryResult
 {
     bool valid = false;
     ImageViewportCoordinateSpace space = ImageViewportCoordinateSpace::Item;
-    std::optional<ImageViewportPageRole> role;
+    std::optional<ImageViewportPageRole> role = std::nullopt;
     QPointF point;
 };
 

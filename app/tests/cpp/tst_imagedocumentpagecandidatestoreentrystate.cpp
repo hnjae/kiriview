@@ -250,8 +250,8 @@ void TestImageDocumentPageCandidateStoreEntryState::
     failedListingReturnsErrorPlansForPendingLoadsAndSubscribers()
 {
     kiriview::ImageDocumentPageCandidateStoreEntryState state;
-    std::optional<kiriview::ImageDocumentPageCandidateLoadError> pendingError;
-    std::optional<kiriview::ImageDocumentPageCandidateLoadError> subscriberError;
+    std::optional<kiriview::ImageDocumentPageCandidateLoadError> pendingError = std::nullopt;
+    std::optional<kiriview::ImageDocumentPageCandidateLoadError> subscriberError = std::nullopt;
     int loadCount = 0;
     int subscriberChangeCount = 0;
 

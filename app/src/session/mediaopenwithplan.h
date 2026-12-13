@@ -28,7 +28,7 @@ struct MediaOpenWithPlanInput
 
 struct MediaOpenWithPlan
 {
-    std::optional<MediaOpenWithRequest> request;
+    std::optional<MediaOpenWithRequest> request = std::nullopt;
 
     [[nodiscard]] bool hasRequest() const { return request.has_value(); }
 };

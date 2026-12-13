@@ -67,7 +67,7 @@ void VideoThumbnailExtractionContractTest::invalidRequestsDoNotStartResources()
 
     QObject receiver;
     ExtractionHarness harness;
-    std::optional<VideoThumbnailExtractionResult> result;
+    std::optional<VideoThumbnailExtractionResult> result = std::nullopt;
 
     auto job = kiriview::detail::startVideoThumbnailExtractionWithDependencies(
         &receiver, { sourceUrl, maximumLongEdge },
@@ -93,7 +93,7 @@ void VideoThumbnailExtractionContractTest::admittedRequestStartsExtractionResour
 {
     QObject receiver;
     ExtractionHarness harness;
-    std::optional<VideoThumbnailExtractionResult> result;
+    std::optional<VideoThumbnailExtractionResult> result = std::nullopt;
 
     auto job = kiriview::detail::startVideoThumbnailExtractionWithDependencies(
         &receiver, kiriview::test::validRequest(),
@@ -124,7 +124,7 @@ void VideoThumbnailExtractionContractTest::coverPrecedesThumbnailAndOutputIsBoun
 {
     QObject receiver;
     ExtractionHarness harness;
-    std::optional<VideoThumbnailExtractionResult> result;
+    std::optional<VideoThumbnailExtractionResult> result = std::nullopt;
 
     auto job = kiriview::detail::startVideoThumbnailExtractionWithDependencies(
         &receiver, kiriview::test::validRequest(8),
@@ -153,7 +153,7 @@ void VideoThumbnailExtractionContractTest::unusableCoverFallsBackToThumbnail()
 {
     QObject receiver;
     ExtractionHarness harness;
-    std::optional<VideoThumbnailExtractionResult> result;
+    std::optional<VideoThumbnailExtractionResult> result = std::nullopt;
 
     auto job = kiriview::detail::startVideoThumbnailExtractionWithDependencies(
         &receiver, kiriview::test::validRequest(8),
@@ -180,7 +180,7 @@ void VideoThumbnailExtractionContractTest::aggregateMetadataCoverFallsBackToThum
 {
     QObject receiver;
     ExtractionHarness harness;
-    std::optional<VideoThumbnailExtractionResult> result;
+    std::optional<VideoThumbnailExtractionResult> result = std::nullopt;
 
     auto job = kiriview::detail::startVideoThumbnailExtractionWithDependencies(
         &receiver,
@@ -227,7 +227,7 @@ void VideoThumbnailExtractionContractTest::frameOutputIsDetachedFromBackendStora
 {
     QObject receiver;
     ExtractionHarness harness;
-    std::optional<VideoThumbnailExtractionResult> result;
+    std::optional<VideoThumbnailExtractionResult> result = std::nullopt;
 
     auto job = kiriview::detail::startVideoThumbnailExtractionWithDependencies(
         &receiver, kiriview::test::validRequest(4),
@@ -254,7 +254,7 @@ void VideoThumbnailExtractionContractTest::nonSeekableMediaUsesFirstUsableFrame(
 {
     QObject receiver;
     ExtractionHarness harness;
-    std::optional<VideoThumbnailExtractionResult> result;
+    std::optional<VideoThumbnailExtractionResult> result = std::nullopt;
 
     auto job = kiriview::detail::startVideoThumbnailExtractionWithDependencies(
         &receiver, kiriview::test::validRequest(64),
@@ -280,7 +280,7 @@ void VideoThumbnailExtractionContractTest::oversizedFrameDoesNotMaterialize()
 {
     QObject receiver;
     ExtractionHarness harness;
-    std::optional<VideoThumbnailExtractionResult> result;
+    std::optional<VideoThumbnailExtractionResult> result = std::nullopt;
     bool materialized = false;
 
     auto job = kiriview::detail::startVideoThumbnailExtractionWithDependencies(
@@ -292,7 +292,8 @@ void VideoThumbnailExtractionContractTest::oversizedFrameDoesNotMaterialize()
     harness.backend->instance->emitMediaFacts(
         { VideoThumbnailBackendMediaStatus::Ready, 0, false, true });
     harness.backend->instance->emitFrame(kiriview::detail::VideoThumbnailBackendFrame(
-        QSize(std::numeric_limits<int>::max(), std::numeric_limits<int>::max()), [&materialized]() {
+        QSize(std::numeric_limits<int>::max(), (std::numeric_limits<int>::max)()),
+        [&materialized]() {
             materialized = true;
             return QImage(1, 1, QImage::Format_RGBA8888);
         }));
@@ -310,7 +311,7 @@ void VideoThumbnailExtractionContractTest::admissibleFrameMaterializesOnce()
 {
     QObject receiver;
     ExtractionHarness harness;
-    std::optional<VideoThumbnailExtractionResult> result;
+    std::optional<VideoThumbnailExtractionResult> result = std::nullopt;
     int materializationCount = 0;
 
     auto job = kiriview::detail::startVideoThumbnailExtractionWithDependencies(
@@ -342,7 +343,7 @@ void VideoThumbnailExtractionContractTest::frameConversionFailureIsTyped()
 {
     QObject receiver;
     ExtractionHarness harness;
-    std::optional<VideoThumbnailExtractionResult> result;
+    std::optional<VideoThumbnailExtractionResult> result = std::nullopt;
 
     auto job = kiriview::detail::startVideoThumbnailExtractionWithDependencies(
         &receiver, kiriview::test::validRequest(),
@@ -388,7 +389,7 @@ void VideoThumbnailExtractionContractTest::resourceLimitIsTyped()
 {
     QObject receiver;
     ExtractionHarness harness;
-    std::optional<VideoThumbnailExtractionResult> result;
+    std::optional<VideoThumbnailExtractionResult> result = std::nullopt;
 
     auto job = kiriview::detail::startVideoThumbnailExtractionWithDependencies(
         &receiver, kiriview::test::validRequest(),
@@ -433,7 +434,7 @@ void VideoThumbnailExtractionContractTest::backendFailuresAreTyped()
 
     QObject receiver;
     ExtractionHarness harness;
-    std::optional<VideoThumbnailExtractionResult> result;
+    std::optional<VideoThumbnailExtractionResult> result = std::nullopt;
 
     auto job = kiriview::detail::startVideoThumbnailExtractionWithDependencies(
         &receiver, kiriview::test::validRequest(),
@@ -464,7 +465,7 @@ void VideoThumbnailExtractionContractTest::deadlineAndTerminalMediaAreTyped()
     const auto run = [](bool timeout) -> std::optional<VideoThumbnailExtractionFailureCause> {
         QObject receiver;
         ExtractionHarness harness;
-        std::optional<VideoThumbnailExtractionResult> result;
+        std::optional<VideoThumbnailExtractionResult> result = std::nullopt;
         auto job = kiriview::detail::startVideoThumbnailExtractionWithDependencies(
             &receiver, kiriview::test::validRequest(),
             [&result](VideoThumbnailExtractionResult value) { result = std::move(value); },

@@ -33,7 +33,7 @@ void ImageViewportProviderTerminalPlaybackTest::providerTimedPlaybackStopsOnFram
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -102,7 +102,7 @@ void ImageViewportProviderTerminalPlaybackTest::
         metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount,
         playbackRequestCount, lastPlaybackFrame, lastPlaybackPosition);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -201,7 +201,7 @@ void ImageViewportProviderTerminalPlaybackTest::
         metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount,
         playbackRequestCount, lastPlaybackFrame, lastPlaybackPosition);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -274,7 +274,7 @@ void ImageViewportProviderTerminalPlaybackTest::
         metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount,
         playbackRequestCount, lastPlaybackFrame, lastPlaybackPosition);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -369,7 +369,7 @@ void ImageViewportProviderTerminalPlaybackTest::
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -441,7 +441,7 @@ void ImageViewportProviderTerminalPlaybackTest::
         metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount,
         playbackRequestCount, lastPlaybackFrame, lastPlaybackPosition);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;

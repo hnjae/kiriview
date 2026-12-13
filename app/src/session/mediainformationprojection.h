@@ -60,7 +60,8 @@ struct MediaInformationProjectionSnapshot
     bool available = false;
     MediaInformationKind kind = MediaInformationKind::Empty;
     QUrl targetUrl;
-    std::optional<MediaInformationOpenContainingFolderRequest> openContainingFolderRequest;
+    std::optional<MediaInformationOpenContainingFolderRequest> openContainingFolderRequest
+        = std::nullopt;
     QString title;
     QString summary;
     QString mediaSectionTitle;

@@ -11,8 +11,8 @@
 namespace kiriview {
 inline qsizetype saturatedQtByteSize(std::int64_t byteSize)
 {
-    constexpr qsizetype maximumByteSize = std::numeric_limits<qsizetype>::max();
-    constexpr qsizetype minimumByteSize = std::numeric_limits<qsizetype>::min();
+    constexpr qsizetype maximumByteSize = (std::numeric_limits<qsizetype>::max)();
+    constexpr qsizetype minimumByteSize = (std::numeric_limits<qsizetype>::min)();
     if (byteSize > static_cast<std::int64_t>(maximumByteSize)) {
         return maximumByteSize;
     }
@@ -28,8 +28,8 @@ inline std::int64_t saturatedPositiveByteProduct(std::int64_t left, std::int64_t
     if (left <= 0 || right <= 0) {
         return 0;
     }
-    if (left > std::numeric_limits<std::int64_t>::max() / right) {
-        return std::numeric_limits<std::int64_t>::max();
+    if (left > (std::numeric_limits<std::int64_t>::max)() / right) {
+        return (std::numeric_limits<std::int64_t>::max)();
     }
 
     return left * right;
@@ -48,8 +48,8 @@ inline qsizetype saturatedQtByteSum(qsizetype left, qsizetype right)
     if (right <= 0) {
         return left;
     }
-    if (left > std::numeric_limits<qsizetype>::max() - right) {
-        return std::numeric_limits<qsizetype>::max();
+    if (left > (std::numeric_limits<qsizetype>::max)() - right) {
+        return (std::numeric_limits<qsizetype>::max)();
     }
 
     return left + right;

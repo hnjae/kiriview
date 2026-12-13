@@ -25,7 +25,7 @@ std::optional<std::size_t> currentUrlIndex(const std::vector<QUrl>& urls, const 
 
 int boundedIndex(std::size_t index)
 {
-    return std::in_range<int>(index) ? static_cast<int>(index) : std::numeric_limits<int>::max();
+    return std::in_range<int>(index) ? static_cast<int>(index) : (std::numeric_limits<int>::max)();
 }
 }
 

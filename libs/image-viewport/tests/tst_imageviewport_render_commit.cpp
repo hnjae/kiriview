@@ -59,7 +59,7 @@ void ImageViewportRenderCommitTest::renderingQualityFallbackOwnsWarningAndDispla
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::red);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -109,7 +109,7 @@ void ImageViewportRenderCommitTest::renderingQualityFallbackFollowsRequestedPref
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::red);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -167,7 +167,7 @@ void ImageViewportRenderCommitTest::
     TimedImageFrameList frames;
     QVERIFY(frames.appendFrame(&firstFrame, 100));
     QVERIFY(frames.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&frames));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&frames));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -200,7 +200,7 @@ void ImageViewportRenderCommitTest::replacedGenerationCannotRestoreRenderingQual
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::red);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     const auto sessionCount = std::make_shared<int>(0);
@@ -211,7 +211,7 @@ void ImageViewportRenderCommitTest::replacedGenerationCannotRestoreRenderingQual
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> replacement(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> replacement(factory.fromProvider(&adapter));
     QVERIFY(replacement->sequence());
 
     ImageViewport item;
@@ -249,7 +249,7 @@ void ImageViewportRenderCommitTest::stillAssignmentWaitsForRenderCommitWithPosit
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(QColor(255, 0, 0, 255));
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -288,7 +288,7 @@ void ImageViewportRenderCommitTest::timedListAssignmentWaitsForRenderCommitWithP
     TimedImageFrameList list;
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -322,13 +322,13 @@ void ImageViewportRenderCommitTest::builtInTwoPageSpreadWaitsForCompleteRenderCo
     QImage primaryImage(10, 20, QImage::Format_ARGB32_Premultiplied);
     primaryImage.fill(QColor(0, 255, 0, 255));
     ImageFrame primaryFrame(primaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
     QVERIFY(primaryResult->sequence());
 
     QImage secondaryImage(30, 20, QImage::Format_ARGB32_Premultiplied);
     secondaryImage.fill(QColor(0, 0, 255, 255));
     ImageFrame secondaryFrame(secondaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
     QVERIFY(secondaryResult->sequence());
 
     ImageViewport item;
@@ -394,7 +394,7 @@ void ImageViewportRenderCommitTest::mixedBuiltInProviderSpreadWaitsForCompleteRe
     QImage builtInImage(10, 20, QImage::Format_ARGB32_Premultiplied);
     builtInImage.fill(QColor(0, 255, 0, 255));
     ImageFrame builtInFrame(builtInImage);
-    QScopedPointer<ImageSequenceFactoryResult> builtInResult(factory.fromFrame(&builtInFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> builtInResult(factory.fromFrame(&builtInFrame));
     QVERIFY(builtInResult->sequence());
 
     const auto sessionCount = std::make_shared<int>(0);
@@ -405,7 +405,7 @@ void ImageViewportRenderCommitTest::mixedBuiltInProviderSpreadWaitsForCompleteRe
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> providerResult(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> providerResult(factory.fromProvider(&adapter));
     QVERIFY(providerResult->sequence());
 
     ImageViewport item;
@@ -471,7 +471,7 @@ void ImageViewportRenderCommitTest::mixedSpreadSeekReusesUnchangedProviderRole()
     TimedImageFrameList builtInFrames;
     QVERIFY(builtInFrames.appendFrame(&firstBuiltInFrame, 100));
     QVERIFY(builtInFrames.appendFrame(&secondBuiltInFrame, 100));
-    QScopedPointer<ImageSequenceFactoryResult> builtInResult(
+    std::unique_ptr<ImageSequenceFactoryResult> builtInResult(
         factory.fromTimedFrameList(&builtInFrames));
     QVERIFY(builtInResult->sequence());
 
@@ -483,7 +483,7 @@ void ImageViewportRenderCommitTest::mixedSpreadSeekReusesUnchangedProviderRole()
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> providerResult(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> providerResult(factory.fromProvider(&adapter));
     QVERIFY(providerResult->sequence());
 
     ImageViewport item;
@@ -533,7 +533,7 @@ void ImageViewportRenderCommitTest::staleBuiltInRenderAcknowledgementIsIgnored()
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(QColor(255, 0, 0, 255));
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -575,7 +575,7 @@ void ImageViewportRenderCommitTest::stillImagePaintFailureReportsRenderFailure()
     QImage image(4, 2, QImage::Format_ARGB32_Premultiplied);
     image.fill(QColor(255, 0, 0, 255));
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -618,7 +618,7 @@ void ImageViewportRenderCommitTest::timedFrameListPaintFailureRetainsPreviousDis
     TimedImageFrameList list;
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -670,7 +670,7 @@ void ImageViewportRenderCommitTest::timedFrameListPlaybackPaintFailureStopsPlayb
     TimedImageFrameList list;
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -725,7 +725,7 @@ void ImageViewportRenderCommitTest::timedFrameListPlayAfterPaintFailureRestartsD
     TimedImageFrameList list;
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -771,7 +771,7 @@ void ImageViewportRenderCommitTest::committedDisplayRebuildFailureUsesNormalFail
     QImage image(4, 2, QImage::Format_ARGB32_Premultiplied);
     image.fill(QColor(255, 0, 0, 255));
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -802,7 +802,7 @@ void ImageViewportRenderCommitTest::builtInSameFrameSeekCreatesFreshRequestIdent
     QImage image(4, 2, QImage::Format_ARGB32_Premultiplied);
     image.fill(QColor(255, 0, 0, 255));
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -843,7 +843,7 @@ void ImageViewportRenderCommitTest::providerTimedFramePaintFailureRetainsPreviou
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -912,7 +912,7 @@ void ImageViewportRenderCommitTest::providerTimedPlaybackPaintFailureStopsPlayba
         metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount,
         playbackRequestCount, lastPlaybackFrame, lastPlaybackPosition);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -991,7 +991,7 @@ void ImageViewportRenderCommitTest::providerTimedPlayAfterPaintFailureRestartsPl
         metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount,
         playbackRequestCount, lastPlaybackFrame, lastPlaybackPosition);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1063,7 +1063,7 @@ void ImageViewportRenderCommitTest::providerStaleRenderWaitingClearsPendingRende
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1118,7 +1118,7 @@ void ImageViewportRenderCommitTest::providerStaleRenderFailureIsIgnored()
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1183,7 +1183,7 @@ void ImageViewportRenderCommitTest::
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1232,13 +1232,13 @@ void ImageViewportRenderCommitTest::secondaryProviderSpreadRenderFailureRetainsP
     QImage previousImage(4, 2, QImage::Format_ARGB32_Premultiplied);
     previousImage.fill(QColor(255, 0, 0, 255));
     ImageFrame previousFrame(previousImage);
-    QScopedPointer<ImageSequenceFactoryResult> previousResult(factory.fromFrame(&previousFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> previousResult(factory.fromFrame(&previousFrame));
     QVERIFY(previousResult->sequence());
 
     QImage primaryImage(10, 20, QImage::Format_ARGB32_Premultiplied);
     primaryImage.fill(QColor(0, 255, 0, 255));
     ImageFrame primaryFrame(primaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
     QVERIFY(primaryResult->sequence());
 
     const auto sessionCount = std::make_shared<int>(0);
@@ -1249,7 +1249,7 @@ void ImageViewportRenderCommitTest::secondaryProviderSpreadRenderFailureRetainsP
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromProvider(&adapter));
     QVERIFY(secondaryResult->sequence());
 
     ImageViewport item;
@@ -1315,7 +1315,7 @@ void ImageViewportRenderCommitTest::twoPageSinglePayloadCommitAcknowledgementIsI
     QImage primaryImage(10, 20, QImage::Format_ARGB32_Premultiplied);
     primaryImage.fill(QColor(0, 255, 0, 255));
     ImageFrame primaryFrame(primaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
     QVERIFY(primaryResult->sequence());
 
     const auto sessionCount = std::make_shared<int>(0);
@@ -1326,7 +1326,7 @@ void ImageViewportRenderCommitTest::twoPageSinglePayloadCommitAcknowledgementIsI
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromProvider(&adapter));
     QVERIFY(secondaryResult->sequence());
 
     ImageViewport item;
@@ -1390,7 +1390,7 @@ void ImageViewportRenderCommitTest::secondaryRoleRenderFailureReportsFailureWith
     QImage primaryImage(10, 20, QImage::Format_ARGB32_Premultiplied);
     primaryImage.fill(QColor(0, 255, 0, 255));
     ImageFrame primaryFrame(primaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
     QVERIFY(primaryResult->sequence());
 
     const auto sessionCount = std::make_shared<int>(0);
@@ -1401,7 +1401,7 @@ void ImageViewportRenderCommitTest::secondaryRoleRenderFailureReportsFailureWith
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromProvider(&adapter));
     QVERIFY(secondaryResult->sequence());
 
     ImageViewport item;
@@ -1449,7 +1449,7 @@ void ImageViewportRenderCommitTest::staleSecondaryRoleRenderFailureIsIgnoredWith
     QImage primaryImage(10, 20, QImage::Format_ARGB32_Premultiplied);
     primaryImage.fill(QColor(0, 255, 0, 255));
     ImageFrame primaryFrame(primaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
     QVERIFY(primaryResult->sequence());
 
     const auto sessionCount = std::make_shared<int>(0);
@@ -1460,7 +1460,7 @@ void ImageViewportRenderCommitTest::staleSecondaryRoleRenderFailureIsIgnoredWith
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromProvider(&adapter));
     QVERIFY(secondaryResult->sequence());
 
     ImageViewport item;
@@ -1520,7 +1520,7 @@ void ImageViewportRenderCommitTest::staleRenderCommitAcknowledgementIsIgnoredWit
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1578,7 +1578,7 @@ void ImageViewportRenderCommitTest::staleRenderFailureAcknowledgementIsIgnoredWi
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1644,7 +1644,7 @@ void ImageViewportRenderCommitTest::
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1716,7 +1716,7 @@ void ImageViewportRenderCommitTest::activeRenderFailureDiagnosticsPreserveCause(
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1755,7 +1755,7 @@ void ImageViewportRenderCommitTest::staleRenderFailureDoesNotOverwriteActiveDiag
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1816,7 +1816,7 @@ void ImageViewportRenderCommitTest::
         metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount,
         playbackRequestCount, lastPlaybackFrame, lastPlaybackPosition);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1884,7 +1884,7 @@ void ImageViewportRenderCommitTest::geometryChangeRecoversRenderWaitingWithoutSc
     TimedImageFrameList list;
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport item;

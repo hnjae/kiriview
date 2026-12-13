@@ -85,7 +85,7 @@ public:
 
 private:
     ImageAsyncOperationState m_operation;
-    std::optional<Scope> m_scope;
+    std::optional<Scope> m_scope = std::nullopt;
 };
 }
 

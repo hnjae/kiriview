@@ -36,7 +36,7 @@ struct PredecodeWindowPlan
 struct PredecodeWindowStartPlan
 {
     PredecodeWindowPlan fallbackWindow;
-    std::optional<PredecodeCandidateListLoadPlan> candidateList;
+    std::optional<PredecodeCandidateListLoadPlan> candidateList = std::nullopt;
 
     [[nodiscard]] bool shouldLoadCandidates() const;
 };

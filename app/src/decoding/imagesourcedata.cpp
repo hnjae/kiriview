@@ -92,7 +92,7 @@ ImageSourceDataBudget::ImageSourceDataBudget(
     qsizetype aggregateByteLimit, qsizetype perSourceByteLimit)
     : m_state(std::make_shared<ImageSourceDataDetail::BudgetState>())
 {
-    m_state->aggregateByteLimit = std::max(qsizetype(0), aggregateByteLimit);
+    m_state->aggregateByteLimit = (std::max)(qsizetype(0), aggregateByteLimit);
     m_state->perSourceByteLimit
         = std::clamp(perSourceByteLimit, qsizetype(0), m_state->aggregateByteLimit);
 }
@@ -140,7 +140,7 @@ bool ImageSourceData::tryReserveExpectedByteCount(qint64 expectedByteCount)
 {
     if (expectedByteCount < 0
         || static_cast<quint64>(expectedByteCount)
-            > static_cast<quint64>(std::numeric_limits<qsizetype>::max())) {
+            > static_cast<quint64>((std::numeric_limits<qsizetype>::max)())) {
         return false;
     }
 
@@ -151,7 +151,7 @@ bool ImageSourceData::tryReserveExpectedByteCount(qint64 expectedByteCount)
 
 bool ImageSourceData::tryAppend(QByteArrayView chunk)
 {
-    if (chunk.size() > std::numeric_limits<qsizetype>::max() - data.size()) {
+    if (chunk.size() > (std::numeric_limits<qsizetype>::max)() - data.size()) {
         return false;
     }
     const qsizetype requiredByteCount = data.size() + chunk.size();
@@ -172,11 +172,11 @@ ImageSourceDataBudgetLimits resolvedImageSourceDataBudgetLimits(
     if (aggregateByteLimit <= 0) {
         aggregateByteLimit = preferredAggregateByteLimit;
         if (systemMemory.physicalByteSize > 0) {
-            aggregateByteLimit
-                = std::min(aggregateByteLimit, systemMemory.physicalByteSize / systemMemoryDivisor);
+            aggregateByteLimit = (std::min)(aggregateByteLimit,
+                systemMemory.physicalByteSize / systemMemoryDivisor);
         }
     }
-    aggregateByteLimit = std::max(qsizetype(1), aggregateByteLimit);
+    aggregateByteLimit = (std::max)(qsizetype(1), aggregateByteLimit);
 
     const qsizetype perSourceByteLimit = std::clamp(
         request.perSourceByteLimit > 0 ? request.perSourceByteLimit : preferredPerSourceByteLimit,

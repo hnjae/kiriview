@@ -34,8 +34,8 @@ QRectF imageTargetRect(QSize imageSize, QSizeF boundsSize)
     if (imageSize.isEmpty() || boundsSize.isEmpty()) {
         return {};
     }
-    const qreal scale = std::min(
-        boundsSize.width() / imageSize.width(), boundsSize.height() / imageSize.height());
+    const qreal scale = (std::min)(boundsSize.width() / imageSize.width(),
+        boundsSize.height() / imageSize.height());
     const QSizeF targetSize = QSizeF(imageSize) * scale;
     return QRectF(QPointF((boundsSize.width() - targetSize.width()) / 2.0,
                       (boundsSize.height() - targetSize.height()) / 2.0),
@@ -48,7 +48,7 @@ QSize scaledImageSizeToFit(QSizeF imageSize, QSize boundsSize)
         || !std::isfinite(imageSize.height())) {
         return {};
     }
-    const qreal scale = std::min({ qreal(1), boundsSize.width() / imageSize.width(),
+    const qreal scale = (std::min)({ qreal(1), boundsSize.width() / imageSize.width(),
         boundsSize.height() / imageSize.height() });
     if (!std::isfinite(scale) || scale <= 0.0) {
         return {};
@@ -130,7 +130,7 @@ QImage displayReadyImageRetainingDecodeWorkspace(
     }
     qsizetype requiredPeakByteCount = inputByteCount;
     if (image.format() != QImage::Format_RGBA8888_Premultiplied) {
-        if (inputByteCount > std::numeric_limits<qsizetype>::max() - inputByteCount) {
+        if (inputByteCount > (std::numeric_limits<qsizetype>::max)() - inputByteCount) {
             return {};
         }
         requiredPeakByteCount += inputByteCount;

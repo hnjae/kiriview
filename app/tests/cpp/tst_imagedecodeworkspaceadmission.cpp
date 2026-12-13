@@ -53,7 +53,7 @@ void TestImageDecodeWorkspaceAdmission::rejectsInvalidAndIntrinsicHardLimitViola
     const auto callback = [](ImageDecodeWorkspaceLease) { };
 
     auto invalid = budget.requestAdmission(&receiver,
-        { std::numeric_limits<qsizetype>::max(), 1, ImageDecodeWorkspacePriority::Interactive },
+        { (std::numeric_limits<qsizetype>::max)(), 1, ImageDecodeWorkspacePriority::Interactive },
         callback);
     QVERIFY(!invalid.has_value());
     QCOMPARE(invalid.error(), ImageDecodeWorkspaceAdmissionFailure::InvalidRequest);
@@ -136,7 +136,7 @@ void TestImageDecodeWorkspaceAdmission::preservesEqualPriorityFifoWithoutBypass(
 
     QObject receiver;
     std::vector<int> grantOrder;
-    std::optional<ImageDecodeWorkspaceLease> firstLease;
+    std::optional<ImageDecodeWorkspaceLease> firstLease = std::nullopt;
     auto first
         = budget.requestAdmission(&receiver, { 6, 0, ImageDecodeWorkspacePriority::Demanded },
             [&grantOrder, &firstLease](ImageDecodeWorkspaceLease lease) {
@@ -404,7 +404,7 @@ void TestImageDecodeWorkspaceAdmission::foregroundPrecedesFurtherSpeculationAfte
     QCOMPARE(budget.reservedByteCount(), qsizetype(1830));
 
     std::vector<kiriview::ImageDecodeWorkspacePriority> grantOrder;
-    std::optional<kiriview::ImageDecodeWorkspaceLease> foregroundLease;
+    std::optional<kiriview::ImageDecodeWorkspaceLease> foregroundLease = std::nullopt;
     auto foreground = budget.requestAdmission(&receiver,
         { 610, 0, kiriview::ImageDecodeWorkspacePriority::Interactive },
         [&grantOrder, &foregroundLease](kiriview::ImageDecodeWorkspaceLease lease) {
@@ -414,7 +414,7 @@ void TestImageDecodeWorkspaceAdmission::foregroundPrecedesFurtherSpeculationAfte
     QVERIFY(foreground.has_value());
     admissions.push_back(std::move(*foreground));
 
-    std::optional<kiriview::ImageDecodeWorkspaceLease> laterSpeculativeLease;
+    std::optional<kiriview::ImageDecodeWorkspaceLease> laterSpeculativeLease = std::nullopt;
     auto laterSpeculative = budget.requestAdmission(&receiver,
         { 100, 0, kiriview::ImageDecodeWorkspacePriority::Speculative },
         [&grantOrder, &laterSpeculativeLease](kiriview::ImageDecodeWorkspaceLease lease) {

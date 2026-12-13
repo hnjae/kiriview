@@ -150,7 +150,7 @@ void ImageOpenController::cancel()
 
 quint64 ImageOpenController::beginOperation()
 {
-    if (m_operationRevision == std::numeric_limits<quint64>::max()) {
+    if (m_operationRevision == (std::numeric_limits<quint64>::max)()) {
         qFatal("Image-open operation revision exhausted");
     }
     return ++m_operationRevision;

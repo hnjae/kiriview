@@ -367,7 +367,7 @@ public:
         int frameLeaseCount = 0;
         DisplayImageReuseKey reuseKey;
         std::vector<DisplayImageReuseKey> reuseAliases;
-        std::optional<EvictionKey> evictionKey;
+        std::optional<EvictionKey> evictionKey = std::nullopt;
     };
 
     using EntryList = std::list<Entry>;
@@ -716,7 +716,7 @@ qsizetype DisplayImageStore::availableOutputBytesForRequest(qsizetype requestedB
             d->trimToBudget(reclaimTarget);
         }
     }
-    const qsizetype aggregateByteCost = std::min(d->aggregateByteCost(), d->byteBudget);
+    const qsizetype aggregateByteCost = (std::min)(d->aggregateByteCost(), d->byteBudget);
     const qsizetype availableBytes = d->byteBudget - aggregateByteCost;
     if (minimumRequiredByteCost > availableBytes) {
         const qsizetype budgetBytes = d->byteBudget;
@@ -755,7 +755,7 @@ std::shared_ptr<DisplayImageOutputAdmission> DisplayImageStore::outputAdmissionF
 qsizetype DisplayImageStore::availableOutputBytes() const
 {
     QMutexLocker locker(&d->mutex);
-    const qsizetype aggregateByteCost = std::min(d->aggregateByteCost(), d->byteBudget);
+    const qsizetype aggregateByteCost = (std::min)(d->aggregateByteCost(), d->byteBudget);
     return d->byteBudget - aggregateByteCost;
 }
 

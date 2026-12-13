@@ -88,7 +88,7 @@ private:
         ActionId actionId = ActionId::ActionCount;
         ApplicationShortcutActivationScope activationScope
             = ApplicationShortcutActivationScope::ProgramWide;
-        std::optional<ImageShortcutScope> shortcutScope;
+        std::optional<ImageShortcutScope> shortcutScope = std::nullopt;
         QList<QKeySequence> shortcuts;
         bool enabled = false;
     };

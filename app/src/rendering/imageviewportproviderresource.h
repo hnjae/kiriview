@@ -53,9 +53,9 @@ enum class ImageViewportProviderFrameStage {
 
 struct ImageViewportProviderMetadataResult
 {
-    std::optional<ImageSequenceProviderMetadata> metadata;
+    std::optional<ImageSequenceProviderMetadata> metadata = std::nullopt;
     ImageSequenceProviderFailureCause failureCause = ImageSequenceProviderFailureCause::Unavailable;
-    std::optional<ImageLoadFailure> failure;
+    std::optional<ImageLoadFailure> failure = std::nullopt;
 
     static ImageViewportProviderMetadataResult ready(ImageSequenceProviderMetadata metadata);
     static ImageViewportProviderMetadataResult failed(
@@ -72,12 +72,12 @@ struct ImageViewportProviderFrameResult
     ImageViewportProviderFrameResult& operator=(ImageViewportProviderFrameResult&& other) noexcept;
 
     std::shared_ptr<DisplayImageOutputAdmission> outputAdmission;
-    std::optional<StaticDisplayImagePayload> displayImage;
+    std::optional<StaticDisplayImagePayload> displayImage = std::nullopt;
     ImageSequenceProviderFrameEnvelope envelope;
     QString formatIdentifier;
     ImageSequenceProviderFailureCause failureCause = ImageSequenceProviderFailureCause::Unavailable;
-    std::optional<ImageLoadFailure> failure;
-    std::optional<ImageSequenceProviderUnsupportedCause> unsupportedCause;
+    std::optional<ImageLoadFailure> failure = std::nullopt;
+    std::optional<ImageSequenceProviderUnsupportedCause> unsupportedCause = std::nullopt;
     ImageViewportProviderFrameStage stage = ImageViewportProviderFrameStage::Authoritative;
 
     static ImageViewportProviderFrameResult ready(StaticDisplayImagePayload displayImage,
@@ -135,11 +135,11 @@ struct ImageViewportProviderPreparedFrame
     ImageSequenceProviderFrameEnvelope envelope;
     QString formatIdentifier;
     ImageSequenceProviderFailureCause failureCause = ImageSequenceProviderFailureCause::Unavailable;
-    std::optional<ImageLoadFailure> failure;
-    std::optional<ImageSequenceProviderUnsupportedCause> unsupportedCause;
+    std::optional<ImageLoadFailure> failure = std::nullopt;
+    std::optional<ImageSequenceProviderUnsupportedCause> unsupportedCause = std::nullopt;
     ImageViewportProviderFrameStage stage = ImageViewportProviderFrameStage::Authoritative;
     std::shared_ptr<DisplayImageOutputAdmission> outputAdmission;
-    std::optional<StaticDisplayImagePayload> authoritativeStillDisplayImage;
+    std::optional<StaticDisplayImagePayload> authoritativeStillDisplayImage = std::nullopt;
 
     [[nodiscard]] bool isReady() const { return !storeEntryId.isEmpty(); }
     [[nodiscard]] bool isUnsupported() const { return unsupportedCause.has_value(); }
@@ -242,8 +242,9 @@ private:
     std::vector<ImageViewportProviderWorkIdentity> m_activeMetadataWork;
     std::vector<ImageViewportProviderWorkIdentity> m_activeFrameWork;
     std::vector<AuthoritativeFrameCandidate> m_authoritativeFrameCandidates;
-    std::optional<AuthoritativeStillDisplayImage> m_authoritativeStillDisplayImageCandidate;
-    std::optional<AuthoritativeStillDisplayImage> m_currentStillDisplayImage;
+    std::optional<AuthoritativeStillDisplayImage> m_authoritativeStillDisplayImageCandidate
+        = std::nullopt;
+    std::optional<AuthoritativeStillDisplayImage> m_currentStillDisplayImage = std::nullopt;
     std::vector<std::unique_ptr<ActiveFrameConstruction>> m_activeFrameConstructions;
     quint64 m_nextFrameConstructionId = 1;
     bool m_displayLocationIdentityBound = false;

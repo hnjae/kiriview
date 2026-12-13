@@ -20,7 +20,7 @@ std::optional<qsizetype> qImageReaderGifTransientWorkspaceByteCount(QSize logica
         = checkedImageDecodeWorkspaceByteCount(logicalSize, 8, 3);
     if (!pixelByteCount.has_value()
         || *pixelByteCount
-            > std::numeric_limits<qsizetype>::max() - fixedDecoderHeadroomByteCount) {
+            > (std::numeric_limits<qsizetype>::max)() - fixedDecoderHeadroomByteCount) {
         return std::nullopt;
     }
     return *pixelByteCount + fixedDecoderHeadroomByteCount;

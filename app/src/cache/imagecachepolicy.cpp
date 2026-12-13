@@ -22,7 +22,7 @@ qsizetype systemMemoryCappedByteBudget(
     if (systemMemoryByteSize <= 0 || memoryDivisor <= 0) {
         return preferredByteBudget;
     }
-    return std::min(preferredByteBudget, systemMemoryByteSize / memoryDivisor);
+    return (std::min)(preferredByteBudget, systemMemoryByteSize / memoryDivisor);
 }
 }
 

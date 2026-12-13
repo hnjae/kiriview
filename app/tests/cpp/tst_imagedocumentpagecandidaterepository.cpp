@@ -66,7 +66,7 @@ void TestImageDocumentPageCandidateRepository::
 
     kiriview::ImageDocumentPageCandidateRepository repository(fakeProvider.provider());
     int successCount = 0;
-    std::optional<kiriview::ImageDocumentPageCandidateLoadError> actualError;
+    std::optional<kiriview::ImageDocumentPageCandidateLoadError> actualError = std::nullopt;
     repository.loadImages(
         nullptr, ImageDocumentPageCandidateListSource::forDirectory(directoryUrl),
         [&successCount](std::vector<ImageDocumentPageCandidate>) { ++successCount; },
@@ -116,7 +116,7 @@ void TestImageDocumentPageCandidateRepository::loadImagesPreservesTypedDirectory
     fakeProvider.setDirectoryImageFailure(directoryUrl, expected);
 
     kiriview::ImageDocumentPageCandidateRepository repository(fakeProvider.provider());
-    std::optional<kiriview::ImageDocumentPageCandidateLoadError> actualError;
+    std::optional<kiriview::ImageDocumentPageCandidateLoadError> actualError = std::nullopt;
     repository.loadImages(nullptr, ImageDocumentPageCandidateListSource::forDirectory(directoryUrl),
         {}, [&actualError](kiriview::ImageDocumentPageCandidateLoadError error) {
             actualError = std::move(error);

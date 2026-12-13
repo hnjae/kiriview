@@ -23,7 +23,7 @@ QSize normalizedVideoSize(QSize size)
     return size;
 }
 
-int nonNegative(int value) { return std::max(0, value); }
+int nonNegative(int value) { return (std::max)(0, value); }
 }
 
 namespace kiriview {

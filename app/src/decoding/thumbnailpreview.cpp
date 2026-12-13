@@ -60,7 +60,7 @@ bool aspectCompatible(QSize thumbnailSize, QSize originalSize)
         = static_cast<long double>(thumbnailSize.width()) * originalSize.height();
     const long double right
         = static_cast<long double>(thumbnailSize.height()) * originalSize.width();
-    const long double maximum = std::max(std::fabsl(left), std::fabsl(right));
+    const long double maximum = (std::max)(std::fabsl(left), std::fabsl(right));
     if (maximum <= 0.0L) {
         return false;
     }

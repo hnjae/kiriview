@@ -52,8 +52,9 @@ private:
     std::shared_ptr<void> m_callbackLifetime = std::make_shared<char>();
     DocumentSessionProjectionRuntimePorts m_ports;
     ImageAsyncTicket m_publicationAdmission;
-    std::optional<DocumentSessionPublicSnapshotInput> m_publicDependencyInput;
-    std::optional<ActiveNavigationThumbnailRowSetIdentity> m_activeNavigationThumbnailIdentity;
+    std::optional<DocumentSessionPublicSnapshotInput> m_publicDependencyInput = std::nullopt;
+    std::optional<ActiveNavigationThumbnailRowSetIdentity> m_activeNavigationThumbnailIdentity
+        = std::nullopt;
     int m_activeNavigationThumbnailCurrentNumber = 0;
     bool m_activeNavigationThumbnailProjectionInitialized = false;
 };

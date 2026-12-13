@@ -56,7 +56,7 @@ private:
     QRectF m_contentRect;
     QRectF m_sourceRect;
     QPointer<QObject> m_committedVideoOutput;
-    std::optional<int> m_committedZoomPercent;
+    std::optional<int> m_committedZoomPercent = std::nullopt;
     QMetaObject::Connection m_videoOutputDestroyedConnection;
     quint64 m_desiredOutputGeneration = 0;
     quint64 m_observerAppliedOutputGeneration = 0;

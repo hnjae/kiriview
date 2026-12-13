@@ -741,7 +741,7 @@ struct ProviderRequestRecord
     ProviderRequestOwnership ownership = ProviderRequestOwnership::Metadata;
     DisplayRequestTarget target;
     ResolvedFrameIdentity resolvedFrame;
-    std::optional<ImageSequenceProviderDisplayDemand> demand;
+    std::optional<ImageSequenceProviderDisplayDemand> demand = std::nullopt;
     bool provisionalDelivered = false;
 
     [[nodiscard]] bool isMetadata() const
@@ -926,8 +926,8 @@ struct ProviderRequestLedger
 
     quint64 nextRequestToken = 0;
     QVector<ProviderRequestRecord> active;
-    std::optional<ImageSequenceProviderDisplayDemand> lastIssuedFrameDemand;
-    std::optional<QueuedProviderFrameRequest> queuedFrame;
+    std::optional<ImageSequenceProviderDisplayDemand> lastIssuedFrameDemand = std::nullopt;
+    std::optional<QueuedProviderFrameRequest> queuedFrame = std::nullopt;
 };
 
 struct ProviderFactsState

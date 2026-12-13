@@ -82,7 +82,7 @@ struct ViewportEngineRenderCoordinationState
     };
 
     quint64 nextSynchronizationAttempt = 0;
-    std::optional<AttemptContext> activeAttempt;
+    std::optional<AttemptContext> activeAttempt = std::nullopt;
 };
 
 struct ViewportEngineRevisionState
@@ -129,6 +129,7 @@ struct ViewportEngineCanonicalState
     ViewportEngineRenderCoordinationState renderCoordination;
     ViewportEngineCommandState commandState;
     ViewportEngineRevisionState revisions;
-    std::optional<ViewportEngineRestorationState> restoration;
-    std::optional<ViewportEngineRecoveredTransitionFailure> recoveredTransitionFailure;
+    std::optional<ViewportEngineRestorationState> restoration = std::nullopt;
+    std::optional<ViewportEngineRecoveredTransitionFailure> recoveredTransitionFailure
+        = std::nullopt;
 };

@@ -115,9 +115,9 @@ private:
     struct RowState
     {
         ThumbnailSourceRevisionKey sourceKey;
-        std::optional<Demand> acceptedDemand;
-        std::optional<Claim> activeWork;
-        std::optional<ActiveNavigationThumbnailDemandBucket> completedDemandBucket;
+        std::optional<Demand> acceptedDemand = std::nullopt;
+        std::optional<Claim> activeWork = std::nullopt;
+        std::optional<ActiveNavigationThumbnailDemandBucket> completedDemandBucket = std::nullopt;
         std::vector<ActiveNavigationThumbnailDemandBucket> completedBackgroundBuckets;
         quint64 demandSnapshotEpoch = 0;
         bool residencyBlocked = false;
@@ -172,8 +172,8 @@ private:
     bool m_continuationOutstanding = false;
     std::size_t m_backgroundCursor = 0;
     std::size_t m_backgroundRemaining = 0;
-    std::optional<std::size_t> m_currentRow;
-    std::optional<std::size_t> m_activeBackgroundRow;
+    std::optional<std::size_t> m_currentRow = std::nullopt;
+    std::optional<std::size_t> m_activeBackgroundRow = std::nullopt;
     std::set<std::size_t> m_acceptedDemandRows;
     std::set<std::size_t> m_highDemandRows;
     std::set<std::size_t> m_nearbyDemandRows;

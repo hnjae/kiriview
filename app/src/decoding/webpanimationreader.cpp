@@ -72,7 +72,7 @@ std::optional<QImage> imageFromRgbaFrame(const std::uint8_t* bytes, QSize size)
         return std::nullopt;
     }
     const auto width = static_cast<std::size_t>(size.width());
-    if (width > static_cast<std::size_t>(std::numeric_limits<qsizetype>::max()) / 4U) {
+    if (width > static_cast<std::size_t>((std::numeric_limits<qsizetype>::max)()) / 4U) {
         return std::nullopt;
     }
 
@@ -98,7 +98,7 @@ std::optional<qsizetype> webpAnimationTransientWorkspaceByteCount(
         return std::nullopt;
     }
 
-    constexpr quint64 maximum = static_cast<quint64>(std::numeric_limits<qsizetype>::max());
+    constexpr quint64 maximum = static_cast<quint64>((std::numeric_limits<qsizetype>::max)());
     const auto checkedAdd = [](quint64 left, quint64 right) -> std::optional<quint64> {
         return right <= maximum - left ? std::optional<quint64>(left + right) : std::nullopt;
     };
@@ -124,8 +124,8 @@ std::optional<qsizetype> webpAnimationTransientWorkspaceByteCount(
     // - G is bounded by the larger of the <=1000 direct-index case and the
     //   4x4-subsampled meta-Huffman image, capped by its 16-bit group index.
     // - Demux owns fixed nodes that are bounded by 32 bytes per source byte.
-    const quint64 groupCount = std::max(std::min(*pixelCount, quint64 { 1000 }),
-        std::min(*huffmanPositionCount, quint64 { 65536 }));
+    const quint64 groupCount = (std::max)(std::min(*pixelCount, quint64 { 1000 }),
+        (std::min)(*huffmanPositionCount, quint64 { 65536 }));
     const std::optional<quint64> canvasAndCodecBytes = checkedMultiply(*pixelCount, 28);
     const std::optional<quint64> rowBytes = checkedMultiply(width, 256);
     const std::optional<quint64> huffmanBytes = checkedMultiply(groupCount, 40600);
@@ -273,8 +273,8 @@ public:
             return notAnimationResult();
         }
         if (info.canvas_width == 0 || info.canvas_height == 0
-            || info.canvas_width > static_cast<std::uint32_t>(std::numeric_limits<int>::max())
-            || info.canvas_height > static_cast<std::uint32_t>(std::numeric_limits<int>::max())) {
+            || info.canvas_width > static_cast<std::uint32_t>((std::numeric_limits<int>::max)())
+            || info.canvas_height > static_cast<std::uint32_t>((std::numeric_limits<int>::max)())) {
             reset();
             return errorOpenResult(webpAnimationDecodeErrorString());
         }
@@ -342,7 +342,8 @@ public:
             return std::unexpected(imageDecodeWorkspaceResourceLimitDiagnostic());
         }
 
-        const int delay = frameTimestamp < 0 ? timestamp : std::max(0, timestamp - frameTimestamp);
+        const int delay
+            = frameTimestamp < 0 ? timestamp : (std::max)(0, timestamp - frameTimestamp);
         frameTimestamp = timestamp;
         return std::optional<AnimationFrame>(
             AnimationFrame { std::move(*image), delay, outputLease.sharedHold() });

@@ -31,8 +31,8 @@ public:
 private:
     struct SourceVersion
     {
-        std::optional<qint64> byteSize;
-        std::optional<qint64> modificationTimeSeconds;
+        std::optional<qint64> byteSize = std::nullopt;
+        std::optional<qint64> modificationTimeSeconds = std::nullopt;
 
         friend bool operator==(const SourceVersion&, const SourceVersion&) = default;
     };

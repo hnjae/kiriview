@@ -44,7 +44,7 @@ struct DirectMediaNavigationOpenRequest
 struct DirectMediaNavigationOpenPlan
 {
     DirectMediaNavigationBoundaryState boundaryState;
-    std::optional<QUrl> targetUrl;
+    std::optional<QUrl> targetUrl = std::nullopt;
 };
 
 DirectMediaNavigationOpenRequest previousDirectMediaNavigationOpenRequest();

@@ -99,7 +99,7 @@ private Q_SLOTS:
 };
 
 namespace {
-std::optional<kiriview::ImageWorkerScheduler> toolbarImageWorkerSchedulerOverride;
+std::optional<kiriview::ImageWorkerScheduler> toolbarImageWorkerSchedulerOverride = std::nullopt;
 
 kiriview::ThumbnailGenerationProvider disabledThumbnailGenerationProvider()
 {
@@ -793,7 +793,7 @@ bool pointsApproximatelyEqual(QPointF left, QPointF right, qreal tolerance = 0.0
 
 bool valuesApproximatelyEqual(double left, double right, double relativeTolerance = 0.000001)
 {
-    const double scale = std::max({ 1.0, std::abs(left), std::abs(right) });
+    const double scale = (std::max)({ 1.0, std::abs(left), std::abs(right) });
     return std::abs(left - right) <= relativeTolerance * scale;
 }
 
@@ -2220,7 +2220,7 @@ void TestMainWindowToolBar::touchscreenPinchZoomsAndTranslates()
     flushTouchEvents(*fixture.window);
 
     const int activationExpansion
-        = std::max(48, QGuiApplication::styleHints()->startDragDistance() * 4 + 8);
+        = (std::max)(48, QGuiApplication::styleHints()->startDragDistance() * 4 + 8);
     firstPoint -= QPoint(activationExpansion, 0);
     secondPoint += QPoint(activationExpansion, 0);
     QVERIFY(sequence.stationary(0)
@@ -2422,12 +2422,12 @@ void TestMainWindowToolBar::viewportPinchRuntimeBoundaryBehavior()
     const double minimumZoomPercent = imageDocument->minimumManualZoomPercent();
     QVERIFY(maximumZoomPercent >= minimumZoomPercent);
     QVERIFY(imageDocument->requestViewportPinchUpdate(
-        std::numeric_limits<double>::max(), previousCentroid, previousCentroid));
+        (std::numeric_limits<double>::max)(), previousCentroid, previousCentroid));
     QCOMPARE(imageDocument->zoomMode(), KiriImageDocument::ZoomMode::Manual);
     QVERIFY(valuesApproximatelyEqual(imageDocument->zoomPercent(), maximumZoomPercent));
 
     QVERIFY(imageDocument->requestViewportPinchUpdate(
-        std::numeric_limits<double>::min(), previousCentroid, previousCentroid));
+        (std::numeric_limits<double>::min)(), previousCentroid, previousCentroid));
     QCOMPARE(imageDocument->zoomMode(), KiriImageDocument::ZoomMode::Manual);
     QVERIFY(valuesApproximatelyEqual(imageDocument->zoomPercent(), minimumZoomPercent));
 
@@ -2494,7 +2494,7 @@ void TestMainWindowToolBar::staleTouchscreenPinchCannotMutateReplacementImage()
 
     const QPointF contentPositionBeforeActivation = viewport->state().display().contentPosition();
     const int activationDistance
-        = std::max(48, QGuiApplication::styleHints()->startDragDistance() * 4 + 8);
+        = (std::max)(48, QGuiApplication::styleHints()->startDragDistance() * 4 + 8);
     const QPoint activationTranslation(0, activationDistance);
     firstPoint += activationTranslation;
     secondPoint += activationTranslation;

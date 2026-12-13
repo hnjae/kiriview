@@ -136,9 +136,9 @@ private:
     ImageDecodeDependencies m_imageDecodeDependencies;
     std::shared_ptr<PreparedViewportTargetState> m_preparedViewportTarget;
     std::shared_ptr<PendingSpreadReplacement> m_pendingSpreadReplacement;
-    std::optional<PendingViewportImageLoad> m_pendingViewportImageLoad;
+    std::optional<PendingViewportImageLoad> m_pendingViewportImageLoad = std::nullopt;
     std::unique_ptr<ImageViewportIntegrationTarget> m_viewportTarget;
-    std::optional<ImageLoadSession> m_viewportSecondaryLoadSession;
+    std::optional<ImageLoadSession> m_viewportSecondaryLoadSession = std::nullopt;
     bool m_nextViewportTargetAnchorAtEnd = false;
     quint64 m_sourceLoadPlanRevision = 0;
 };

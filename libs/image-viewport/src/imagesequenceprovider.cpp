@@ -202,7 +202,7 @@ ImageSequenceProviderKnownFacts ImageSequenceProviderKnownFacts::fixedDurationFr
     facts.m_frameCount = frameCount;
     if (frameCount > 0) {
         const int retainedFrameCount
-            = std::min(frameCount, ImageSequenceLimits::maximumFrameCount() + 1);
+            = (std::min)(frameCount, ImageSequenceLimits::maximumFrameCount() + 1);
         facts.m_frameDurations = QVector<int>(retainedFrameCount, frameDuration);
     }
     return facts;
@@ -308,7 +308,7 @@ ImageSequenceProviderMetadata ImageSequenceProviderMetadata::fixedDurationFrames
     metadata.m_logicalSize = logicalSize;
     if (frameCount > 0) {
         const int retainedFrameCount
-            = std::min(frameCount, ImageSequenceLimits::maximumFrameCount() + 1);
+            = (std::min)(frameCount, ImageSequenceLimits::maximumFrameCount() + 1);
         metadata.m_frameDurations = QVector<int>(retainedFrameCount, frameDuration);
     }
     return metadata;
@@ -422,7 +422,7 @@ int ImageSequenceProviderMetadata::totalDuration() const
     for (int duration : m_frameDurations) {
         total += duration;
     }
-    return total <= std::numeric_limits<int>::max() ? static_cast<int>(total) : -1;
+    return total <= (std::numeric_limits<int>::max)() ? static_cast<int>(total) : -1;
 }
 
 QVector<int> ImageSequenceProviderMetadata::frameDurations() const { return m_frameDurations; }

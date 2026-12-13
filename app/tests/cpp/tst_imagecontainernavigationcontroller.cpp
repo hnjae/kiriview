@@ -391,7 +391,7 @@ void TestImageContainerNavigationController::forwardsAdjacentContainerListingErr
     QUrl reportedCurrentContainerUrl;
     QUrl reportedParentUrl;
     NavigationDirection reportedDirection = NavigationDirection::Previous;
-    std::optional<kiriview::KioOperationFailure> reportedFailure;
+    std::optional<kiriview::KioOperationFailure> reportedFailure = std::nullopt;
     kiriview::ImageContainerNavigationController controller(nullptr, repository,
         controllerCallbacks([&openedImage](const QUrl&, const QUrl&) { openedImage = true; },
             [&openErrorCount](

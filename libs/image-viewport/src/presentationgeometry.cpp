@@ -88,7 +88,7 @@ QSizeF spreadSizeForState(const PresentationGeometry::State& state)
     }
     return positiveSizeOrEmpty(
         QSizeF(state.primaryImageSize.width() + state.pageGap + state.secondaryImageSize.width(),
-            std::max(state.primaryImageSize.height(), state.secondaryImageSize.height())));
+            (std::max)(state.primaryImageSize.height(), state.secondaryImageSize.height())));
 }
 
 QRectF primaryPageRectForState(const PresentationGeometry::State& state)
@@ -221,10 +221,10 @@ QRectF spreadRectToOrientedRect(const PresentationGeometry::State& state, const 
     double top = points[0].y();
     double bottom = points[0].y();
     for (const QPointF point : points) {
-        left = std::min(left, point.x());
-        right = std::max(right, point.x());
-        top = std::min(top, point.y());
-        bottom = std::max(bottom, point.y());
+        left = (std::min)(left, point.x());
+        right = (std::max)(right, point.x());
+        top = (std::min)(top, point.y());
+        bottom = (std::max)(bottom, point.y());
     }
     return positiveRectOrEmpty(QRectF(QPointF(left, top), QPointF(right, bottom)));
 }
@@ -247,10 +247,10 @@ QRectF orientedRectToSpreadRect(const PresentationGeometry::State& state, const 
     double top = points[0].y();
     double bottom = points[0].y();
     for (const QPointF point : points) {
-        left = std::min(left, point.x());
-        right = std::max(right, point.x());
-        top = std::min(top, point.y());
-        bottom = std::max(bottom, point.y());
+        left = (std::min)(left, point.x());
+        right = (std::max)(right, point.x());
+        top = (std::min)(top, point.y());
+        bottom = (std::max)(bottom, point.y());
     }
     return positiveRectOrEmpty(QRectF(QPointF(left, top), QPointF(right, bottom)));
 }
@@ -281,7 +281,7 @@ QSizeF placedContentSizeForReadyState(const PresentationGeometry::State& state)
             fittingSize * (state.effectiveManualZoom / state.devicePixelRatio));
     }
 
-    const double scale = std::min(state.itemBounds.width() / fittingSize.width(),
+    const double scale = (std::min)(state.itemBounds.width() / fittingSize.width(),
         state.itemBounds.height() / fittingSize.height());
     return positiveSizeOrEmpty(fittingSize * scale);
 }

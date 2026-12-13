@@ -509,7 +509,7 @@ void TestImageDecodeJob::loadErrorsAreDeliveredForCurrentRequest()
 {
     ManualImageDataLoader dataLoader;
     std::vector<kiriview::ImageDecodeRequest> errorRequests;
-    std::optional<kiriview::ImageDataLoadError> deliveredError;
+    std::optional<kiriview::ImageDataLoadError> deliveredError = std::nullopt;
     const QUrl imageUrl = indexedImageUrl(3);
     const kiriview::KioOperationFailure expectedFailure {
         kiriview::KioOperationKind::ImageDataRead,
@@ -556,7 +556,7 @@ void TestImageDecodeJob::unmanagedLoadedDataOverBudgetReturnsTypedResourceFailur
     kiriview::ImageDecodeDependencies dependencies
         = imageDecodeDependenciesFor(dataLoader, staticImageDataDecoderRejectingBadData());
     dependencies.sourceDataBudget = budget;
-    std::optional<kiriview::ImageDataLoadError> deliveredError;
+    std::optional<kiriview::ImageDataLoadError> deliveredError = std::nullopt;
     int decodedCount = 0;
     const QUrl imageUrl = indexedImageUrl(4);
     kiriview::ImageDecodeJob decodeJob(this, std::move(dependencies),
@@ -586,7 +586,7 @@ void TestImageDecodeJob::unmanagedLoadedDataOverBudgetReturnsTypedResourceFailur
 void TestImageDecodeJob::decodeErrorsAreDeliveredAsResults()
 {
     ManualImageDataLoader dataLoader;
-    std::optional<kiriview::DecodedImageResult> decodedResult;
+    std::optional<kiriview::DecodedImageResult> decodedResult = std::nullopt;
     kiriview::ImageDecodeJob decodeJob(this,
         imageDecodeDependenciesFor(dataLoader, staticImageDataDecoderRejectingBadData()),
         decodeJobCallbacks(
@@ -607,7 +607,7 @@ void TestImageDecodeJob::decodeErrorsAreDeliveredAsResults()
 void TestImageDecodeJob::decodeRequestIsPassedToDecoder()
 {
     ManualImageDataLoader dataLoader;
-    std::optional<kiriview::ImageDecodeRequest> decoderRequest;
+    std::optional<kiriview::ImageDecodeRequest> decoderRequest = std::nullopt;
     const QUrl imageUrl = indexedImageUrl(5);
     kiriview::ImageDecodeJob decodeJob(this,
         imageDecodeDependenciesFor(dataLoader,
@@ -682,7 +682,7 @@ void TestImageDecodeJob::temporaryWorkspaceContentionWaitsWithoutFailure()
         = kiriview::ImageDecodeWorkspaceDetail::startLease(*workspaceBudget);
     QVERIFY(kiriview::ImageDecodeWorkspaceDetail::tryReserve(blocker, 10));
     int producerCount = 0;
-    std::optional<kiriview::DecodedImageResult> decodedResult;
+    std::optional<kiriview::DecodedImageResult> decodedResult = std::nullopt;
     kiriview::ImageDecodeDependencies dependencies
         = imageDecodeDependenciesFor(dataLoader, kiriview::TestSupport::staticImageDataDecoder());
     dependencies.workerScheduler = workerScheduler.scheduler();
@@ -736,7 +736,7 @@ void TestImageDecodeJob::intrinsicWorkspaceRejectionPreservesTypedFailure()
     ManualImageWorkerScheduler workerScheduler;
     auto workspaceBudget = std::make_shared<kiriview::ImageDecodeWorkspaceBudget>(10, 6);
     int producerCount = 0;
-    std::optional<kiriview::DecodedImageResult> decodedResult;
+    std::optional<kiriview::DecodedImageResult> decodedResult = std::nullopt;
     kiriview::ImageDecodeDependencies dependencies
         = imageDecodeDependenciesFor(dataLoader, kiriview::TestSupport::staticImageDataDecoder());
     dependencies.workerScheduler = workerScheduler.scheduler();
@@ -1024,7 +1024,7 @@ void TestImageDecodeJob::retainedDecodedPayloadRetainsSourceDataReservation()
     ManualImageDataLoader dataLoader;
     ManualImageWorkerScheduler workerScheduler;
     auto budget = std::make_shared<kiriview::ImageSourceDataBudget>(16, 16);
-    std::optional<kiriview::DecodedImageResult> retainedResult;
+    std::optional<kiriview::DecodedImageResult> retainedResult = std::nullopt;
     kiriview::ImageDecodeDependencies dependencies
         = imageDecodeDependenciesFor(dataLoader, kiriview::TestSupport::staticImageDataDecoder());
     dependencies.workerScheduler = workerScheduler.scheduler();
@@ -1107,7 +1107,7 @@ void TestImageDecodeJob::xdgThumbnailPreviewIsDeliveredBeforeDecodeCompletes()
     ManualImageDataLoader dataLoader;
     ManualThumbnailLookupProvider thumbnailLookup;
     QSemaphore decoderMayFinish;
-    std::optional<kiriview::StaticDisplayImagePayload> previewPayload;
+    std::optional<kiriview::StaticDisplayImagePayload> previewPayload = std::nullopt;
     int decodedCount = 0;
     kiriview::ImageDecodeJob decodeJob(this,
         imageDecodeDependenciesForThumbnailPreview(
@@ -1234,7 +1234,7 @@ void TestImageDecodeJob::rawEmbeddedPreviewIsDeliveredAfterXdgMiss()
     ManualRawEmbeddedThumbnailPreviewExtractor rawExtractor;
     QSemaphore decoderMayFinish;
     SemaphoreReleaseOnExit releaseDecoderOnExit(decoderMayFinish);
-    std::optional<kiriview::StaticDisplayImagePayload> previewPayload;
+    std::optional<kiriview::StaticDisplayImagePayload> previewPayload = std::nullopt;
     int decodedCount = 0;
     kiriview::ImageDecodeJob decodeJob(this,
         imageDecodeDependenciesForThumbnailPreview(
@@ -1672,7 +1672,7 @@ void TestImageDecodeJob::readyXdgThumbnailPreviewSuppressesRawEmbeddedPreview()
     ManualThumbnailLookupProvider thumbnailLookup;
     ManualRawEmbeddedThumbnailPreviewExtractor rawExtractor;
     QSemaphore decoderMayFinish;
-    std::optional<kiriview::StaticDisplayImagePayload> previewPayload;
+    std::optional<kiriview::StaticDisplayImagePayload> previewPayload = std::nullopt;
     int decodedCount = 0;
     kiriview::ImageDecodeJob decodeJob(this,
         imageDecodeDependenciesForThumbnailPreview(

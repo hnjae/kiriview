@@ -136,8 +136,8 @@ int frameStartPosition(const QVector<int>& durations, int frame)
     }
     return std::ranges::fold_left(
         durations | std::views::take(frame), 0, [](int total, int duration) {
-            return total > std::numeric_limits<int>::max() - duration
-                ? std::numeric_limits<int>::max()
+            return total > (std::numeric_limits<int>::max)() - duration
+                ? (std::numeric_limits<int>::max)()
                 : total + duration;
         });
 }
@@ -203,7 +203,7 @@ struct StaticPayloadLimits
 void tightenLimit(qint64& current, qint64 candidate)
 {
     if (candidate >= 0) {
-        current = std::min(current, candidate);
+        current = (std::min)(current, candidate);
     }
 }
 
@@ -244,7 +244,7 @@ QSize sourceRasterForLongEdge(QSize sourceSize, int longEdge)
     const qint64 sourceLongEdge = widthIsLongEdge ? sourceSize.width() : sourceSize.height();
     const qint64 sourceShortEdge = widthIsLongEdge ? sourceSize.height() : sourceSize.width();
     const qint64 shortEdge = (sourceShortEdge * longEdge + sourceLongEdge - 1) / sourceLongEdge;
-    if (shortEdge <= 0 || shortEdge > std::numeric_limits<int>::max()) {
+    if (shortEdge <= 0 || shortEdge > (std::numeric_limits<int>::max)()) {
         return {};
     }
 
@@ -268,7 +268,7 @@ qint64 integerPixelCoverage(qreal value)
     if (!std::isfinite(value) || value <= 0.0) {
         return 0;
     }
-    constexpr qint64 maximumCoverage = std::numeric_limits<int>::max();
+    constexpr qint64 maximumCoverage = (std::numeric_limits<int>::max)();
     return value >= qreal(maximumCoverage) ? maximumCoverage
                                            : static_cast<qint64>(std::ceil(value));
 }
@@ -298,15 +298,15 @@ int desiredStaticLongEdge(QSize sourceSize, kiriview::StaticImageSourceDetailMod
     if (positiveFinite(targetSize)) {
         const qint64 targetWidth = integerPixelCoverage(targetSize.width());
         const qint64 targetHeight = integerPixelCoverage(targetSize.height());
-        desiredLongEdge = std::max(
-            minimumLongEdgeForAxisCoverage(sourceSize.width(), sourceLongEdge, targetWidth),
+        desiredLongEdge = (std::max)(minimumLongEdgeForAxisCoverage(
+                                         sourceSize.width(), sourceLongEdge, targetWidth),
             minimumLongEdgeForAxisCoverage(sourceSize.height(), sourceLongEdge, targetHeight));
     }
     if (detailModel == kiriview::StaticImageSourceDetailModel::FiniteRaster) {
-        desiredLongEdge = std::min(desiredLongEdge, sourceLongEdge);
+        desiredLongEdge = (std::min)(desiredLongEdge, sourceLongEdge);
     }
     return static_cast<int>(
-        std::clamp<qint64>(desiredLongEdge, 1, std::numeric_limits<int>::max()));
+        std::clamp<qint64>(desiredLongEdge, 1, (std::numeric_limits<int>::max)()));
 }
 
 int largestFittingLongEdge(QSize sourceSize, int desiredLongEdge, const StaticPayloadLimits& limits)
@@ -397,7 +397,7 @@ RefinementProducerPlan largestProducerRasterWithinBudget(
     }
 
     int lower = 1;
-    int upper = std::max(upperRasterSize.width(), upperRasterSize.height());
+    int upper = (std::max)(upperRasterSize.width(), upperRasterSize.height());
     int acceptedLongEdge = 0;
     qsizetype acceptedPeakByteCost = 0;
     while (lower <= upper) {
@@ -445,7 +445,7 @@ StaticPayloadAdmission staticPayloadAdmission(const kiriview::StaticDisplayImage
         = std::abs(qint64(rasterSize.width()) * expectedOriginalSize.height()
             - qint64(rasterSize.height()) * expectedOriginalSize.width());
     const qint64 aspectRoundingTolerance
-        = std::max(expectedOriginalSize.width(), expectedOriginalSize.height());
+        = (std::max)(expectedOriginalSize.width(), expectedOriginalSize.height());
     if (rasterSize.isEmpty() || byteCost <= 0 || aspectDifference > aspectRoundingTolerance) {
         return StaticPayloadAdmission::Invalid;
     }
@@ -1109,7 +1109,7 @@ void ImageViewportDecodeProviderSource::startStaticRefinement(
         };
         finishStaticFrameAttempt(std::move(attempt), diagnostics, std::nullopt, true, resolution);
     };
-    std::optional<qsizetype> producerPeakByteCost;
+    std::optional<qsizetype> producerPeakByteCost = std::nullopt;
     if (existingWork == m_staticRefinementWorks.end()) {
         if (pending.request.outputStore == nullptr || plan.requireExact) {
             producerPeakByteCost
@@ -1381,7 +1381,7 @@ void ImageViewportDecodeProviderSource::finishStaticRefinement(
     StaticRefinementWork& work = *currentWork;
     work.retiring = true;
     work.retainWithoutSubscribers = true;
-    std::optional<StaticDisplayImagePayload> refinementCandidate;
+    std::optional<StaticDisplayImagePayload> refinementCandidate = std::nullopt;
     StaticFrameResolution resolution = StaticFrameResolution::CandidateSelection;
     if (result.image.isNull()) {
         resolution = result.failureCause == StaticImageDisplayDecodeFailureCause::ResourceExhausted
@@ -1534,7 +1534,7 @@ void ImageViewportDecodeProviderSource::finishStaticFrameAttempt(StaticFrameAtte
         = attempt.fallbackBasis.sourceDetailModel;
     const StaticDisplayImagePayload* matchingCandidate = nullptr;
     const StaticDisplayImagePayload* admissibleCandidate = nullptr;
-    std::optional<StaticPayloadAdmission> preferredAdmission;
+    std::optional<StaticPayloadAdmission> preferredAdmission = std::nullopt;
     bool publicPayloadRejected = false;
     bool privatePayloadRejected = false;
     const auto preferHigherDetail

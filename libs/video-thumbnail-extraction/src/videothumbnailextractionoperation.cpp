@@ -57,7 +57,7 @@ auto combinedSourcePixelBytes(const VideoThumbnailEmbeddedImages& images) -> qsi
     const qsizetype thumbnailBytes = sourcePixelBytes(images.thumbnail);
     if (!images.coverArt.isNull() && !images.thumbnail.isNull()
         && images.coverArt.cacheKey() == images.thumbnail.cacheKey()) {
-        return std::max(coverBytes, thumbnailBytes);
+        return (std::max)(coverBytes, thumbnailBytes);
     }
     const qsizetype maximum = kiriview::VideoThumbnailExtractionLimits::maximumWorkingBytes;
     if (coverBytes > maximum || thumbnailBytes > maximum - coverBytes) {
@@ -486,7 +486,7 @@ private:
     std::unique_ptr<VideoThumbnailBackend> retiredBackend_;
     std::unique_ptr<VideoThumbnailDeadline> retiredDeadline_;
     std::deque<ExtractionEvent> pendingEvents_;
-    std::optional<kiriview::VideoThumbnailExtractionResult> terminalResult_;
+    std::optional<kiriview::VideoThumbnailExtractionResult> terminalResult_ = std::nullopt;
     std::vector<qint64> candidatePositions_;
     std::size_t candidateIndex_ = 0;
     Phase phase_ = Phase::Active;

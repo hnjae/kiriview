@@ -171,7 +171,7 @@ void ImageViewportPublicApiCommandsTest::presentationTargetAssignmentAdvancesCom
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -203,7 +203,7 @@ void ImageViewportPublicApiCommandsTest::
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -240,7 +240,7 @@ void ImageViewportPublicApiCommandsTest::commandResultsExposeSnapshotRevisionsAn
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -288,13 +288,13 @@ void ImageViewportPublicApiCommandsTest::setPresentationTargetAcceptsPrimaryAndS
     QImage primaryImage(16, 8, QImage::Format_ARGB32_Premultiplied);
     primaryImage.fill(Qt::transparent);
     ImageFrame primaryFrame(primaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
     QVERIFY(primaryResult->sequence());
 
     QImage secondaryImage(10, 20, QImage::Format_ARGB32_Premultiplied);
     secondaryImage.fill(Qt::transparent);
     ImageFrame secondaryFrame(secondaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
     QVERIFY(secondaryResult->sequence());
 
     ImageViewport item;
@@ -328,19 +328,19 @@ void ImageViewportPublicApiCommandsTest::
     QImage primaryImage(16, 8, QImage::Format_ARGB32_Premultiplied);
     primaryImage.fill(Qt::transparent);
     ImageFrame primaryFrame(primaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
     QVERIFY(primaryResult->sequence());
 
     QImage secondaryImage(10, 20, QImage::Format_ARGB32_Premultiplied);
     secondaryImage.fill(Qt::transparent);
     ImageFrame secondaryFrame(secondaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
     QVERIFY(secondaryResult->sequence());
 
     QImage replacementImage(12, 6, QImage::Format_ARGB32_Premultiplied);
     replacementImage.fill(Qt::transparent);
     ImageFrame replacementFrame(replacementImage);
-    QScopedPointer<ImageSequenceFactoryResult> replacementResult(
+    std::unique_ptr<ImageSequenceFactoryResult> replacementResult(
         factory.fromFrame(&replacementFrame));
     QVERIFY(replacementResult->sequence());
 
@@ -377,13 +377,13 @@ void ImageViewportPublicApiCommandsTest::canonicalPresentationTargetValueDefault
     QImage primaryImage(16, 8, QImage::Format_ARGB32_Premultiplied);
     primaryImage.fill(Qt::transparent);
     ImageFrame primaryFrame(primaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
     QVERIFY(primaryResult->sequence());
 
     QImage secondaryImage(10, 20, QImage::Format_ARGB32_Premultiplied);
     secondaryImage.fill(Qt::transparent);
     ImageFrame secondaryFrame(secondaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
     QVERIFY(secondaryResult->sequence());
 
     const ImageViewportPresentationTarget defaultPresentationTarget;
@@ -419,13 +419,13 @@ void ImageViewportPublicApiCommandsTest::
     QImage primaryImage(16, 8, QImage::Format_ARGB32_Premultiplied);
     primaryImage.fill(Qt::transparent);
     ImageFrame primaryFrame(primaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
     QVERIFY(primaryResult->sequence());
 
     QImage secondaryImage(10, 20, QImage::Format_ARGB32_Premultiplied);
     secondaryImage.fill(Qt::transparent);
     ImageFrame secondaryFrame(secondaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
     QVERIFY(secondaryResult->sequence());
 
     ImageViewport item;
@@ -460,13 +460,13 @@ void ImageViewportPublicApiCommandsTest::canonicalPresentationTargetRejectsSecon
     QImage primaryImage(16, 8, QImage::Format_ARGB32_Premultiplied);
     primaryImage.fill(Qt::transparent);
     ImageFrame primaryFrame(primaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
     QVERIFY(primaryResult->sequence());
 
     QImage secondaryImage(10, 20, QImage::Format_ARGB32_Premultiplied);
     secondaryImage.fill(Qt::transparent);
     ImageFrame secondaryFrame(secondaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
     QVERIFY(secondaryResult->sequence());
 
     ImageViewport item;
@@ -499,13 +499,13 @@ void ImageViewportPublicApiCommandsTest::
     QImage primaryImage(16, 8, QImage::Format_ARGB32_Premultiplied);
     primaryImage.fill(Qt::transparent);
     ImageFrame primaryFrame(primaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
     QVERIFY(primaryResult->sequence());
 
     QImage secondaryImage(8, 16, QImage::Format_ARGB32_Premultiplied);
     secondaryImage.fill(Qt::transparent);
     ImageFrame secondaryFrame(secondaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
     QVERIFY(secondaryResult->sequence());
 
     ImageViewport item;
@@ -561,13 +561,13 @@ void ImageViewportPublicApiCommandsTest::
     QImage primaryImage(16, 8, QImage::Format_ARGB32_Premultiplied);
     primaryImage.fill(Qt::transparent);
     ImageFrame primaryFrame(primaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
     QVERIFY(primaryResult->sequence());
 
     QImage secondaryImage(10, 20, QImage::Format_ARGB32_Premultiplied);
     secondaryImage.fill(Qt::transparent);
     ImageFrame secondaryFrame(secondaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
     QVERIFY(secondaryResult->sequence());
 
     const auto sessionCount = std::make_shared<int>(0);
@@ -657,7 +657,7 @@ ImageViewport {
         QVariant::fromValue<QObject*>(primaryResult->sequence()));
     initialProperties.insert(QStringLiteral("suppliedSecondary"),
         QVariant::fromValue<QObject*>(secondaryResult->sequence()));
-    QScopedPointer<QObject> object(component.createWithInitialProperties(initialProperties));
+    std::unique_ptr<QObject> object(component.createWithInitialProperties(initialProperties));
     QVERIFY2(object, qPrintable(componentErrors(component)));
     QCOMPARE(object->property("typedAccepted").toBool(), true);
     QCOMPARE(object->property("typedPolicyAccepted").toBool(), true);
@@ -676,9 +676,9 @@ void ImageViewportPublicApiCommandsTest::primaryOnlyPresentationTargetClearsSeco
     ImageFrame firstFrame(image);
     ImageFrame secondFrame(image);
     ImageFrame replacementFrame(image);
-    QScopedPointer<ImageSequenceFactoryResult> firstResult(factory.fromFrame(&firstFrame));
-    QScopedPointer<ImageSequenceFactoryResult> secondResult(factory.fromFrame(&secondFrame));
-    QScopedPointer<ImageSequenceFactoryResult> replacementResult(
+    std::unique_ptr<ImageSequenceFactoryResult> firstResult(factory.fromFrame(&firstFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondResult(factory.fromFrame(&secondFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> replacementResult(
         factory.fromFrame(&replacementFrame));
     QVERIFY(firstResult->sequence());
     QVERIFY(secondResult->sequence());
@@ -708,8 +708,8 @@ void ImageViewportPublicApiCommandsTest::
     image.fill(Qt::transparent);
     ImageFrame primaryFrame(image);
     ImageFrame secondaryFrame(image);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
     QVERIFY(primaryResult->sequence());
     QVERIFY(secondaryResult->sequence());
 
@@ -738,7 +738,7 @@ void ImageViewportPublicApiCommandsTest::
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame primaryFrame(image);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
     QVERIFY(primaryResult->sequence());
 
     const auto sessionCount = std::make_shared<int>(0);
@@ -749,7 +749,7 @@ void ImageViewportPublicApiCommandsTest::
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromProvider(&adapter));
     QVERIFY(secondaryResult->sequence());
 
     ImageViewport item;
@@ -784,7 +784,7 @@ void ImageViewportPublicApiCommandsTest::
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -858,8 +858,8 @@ void ImageViewportPublicApiCommandsTest::invalidPresentationTargetSecondaryPrese
     image.fill(Qt::transparent);
     ImageFrame primaryFrame(image);
     ImageFrame secondaryFrame(image);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
     QVERIFY(primaryResult->sequence());
     QVERIFY(secondaryResult->sequence());
 
@@ -894,8 +894,8 @@ void ImageViewportPublicApiCommandsTest::invalidPresentationTargetCommandsPreser
     image.fill(Qt::transparent);
     ImageFrame primaryFrame(image);
     ImageFrame secondaryFrame(image);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
     QVERIFY(primaryResult->sequence());
     QVERIFY(secondaryResult->sequence());
 
@@ -963,7 +963,7 @@ void ImageViewportPublicApiCommandsTest::roleCommandsWithInvalidRolePublishComma
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1006,7 +1006,7 @@ void ImageViewportPublicApiCommandsTest::
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1047,7 +1047,7 @@ void ImageViewportPublicApiCommandsTest::
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> readyResult(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> readyResult(factory.fromFrame(&frame));
     QVERIFY(readyResult->sequence());
 
     const auto sessionCount = std::make_shared<int>(0);
@@ -1058,7 +1058,7 @@ void ImageViewportPublicApiCommandsTest::
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> loadingResult(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> loadingResult(factory.fromProvider(&adapter));
     QVERIFY(loadingResult->sequence());
 
     ImageViewport item;
@@ -1093,7 +1093,7 @@ void ImageViewportPublicApiCommandsTest::presentationCommandAppliesAndRejectsTra
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1327,8 +1327,8 @@ void ImageViewportPublicApiCommandsTest::invalidPresentationTargetTransitionPoli
     image.fill(Qt::transparent);
     ImageFrame firstFrame(image);
     ImageFrame replacementFrame(image);
-    QScopedPointer<ImageSequenceFactoryResult> firstResult(factory.fromFrame(&firstFrame));
-    QScopedPointer<ImageSequenceFactoryResult> replacementResult(
+    std::unique_ptr<ImageSequenceFactoryResult> firstResult(factory.fromFrame(&firstFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> replacementResult(
         factory.fromFrame(&replacementFrame));
     QVERIFY(firstResult->sequence());
     QVERIFY(replacementResult->sequence());
@@ -1373,8 +1373,8 @@ void ImageViewportPublicApiCommandsTest::invalidClearStyleTransitionPolicyPreser
     image.fill(Qt::transparent);
     ImageFrame primaryFrame(image);
     ImageFrame secondaryFrame(image);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
     QVERIFY(primaryResult->sequence());
     QVERIFY(secondaryResult->sequence());
 
@@ -1408,7 +1408,7 @@ void ImageViewportPublicApiCommandsTest::relativeRotationCommandsAccumulateAndWr
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1456,7 +1456,7 @@ void ImageViewportPublicApiCommandsTest::relativeMirrorCommandsToggleAndCompose(
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1519,7 +1519,7 @@ void ImageViewportPublicApiCommandsTest::invalidPresentationCommandsPreserveDiag
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1617,10 +1617,10 @@ void ImageViewportPublicApiCommandsTest::
     QVERIFY(incompatibleList.appendFrame(&secondFrame, 100));
     QVERIFY(incompatibleList.appendFrame(&firstFrame, 251));
 
-    QScopedPointer<ImageSequenceFactoryResult> original(factory.fromTimedFrameList(&originalList));
-    QScopedPointer<ImageSequenceFactoryResult> refinement(
+    std::unique_ptr<ImageSequenceFactoryResult> original(factory.fromTimedFrameList(&originalList));
+    std::unique_ptr<ImageSequenceFactoryResult> refinement(
         factory.fromTimedFrameList(&refinementList));
-    QScopedPointer<ImageSequenceFactoryResult> incompatible(
+    std::unique_ptr<ImageSequenceFactoryResult> incompatible(
         factory.fromTimedFrameList(&incompatibleList));
     QVERIFY(original->sequence());
     QVERIFY(refinement->sequence());
@@ -1676,7 +1676,7 @@ void ImageViewportPublicApiCommandsTest::unresolvedTargetAnchorResolvesWhenProvi
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;

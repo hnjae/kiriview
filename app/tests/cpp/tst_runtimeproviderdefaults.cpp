@@ -183,8 +183,8 @@ void TestRuntimeProviderDefaults::candidateLoadingPreservesTypedDirectoryFailure
               errorCallback(expected);
               return kiriview::ImageIoJob();
           };
-    std::optional<kiriview::KioOperationFailure> pageFailure;
-    std::optional<kiriview::KioOperationFailure> containerFailure;
+    std::optional<kiriview::KioOperationFailure> pageFailure = std::nullopt;
+    std::optional<kiriview::KioOperationFailure> containerFailure = std::nullopt;
 
     kiriview::startDirectoryImageDocumentPageCandidateList(
         this, expected.targetUrl, {},
@@ -230,9 +230,9 @@ void TestRuntimeProviderDefaults::siblingProvidersRejectOverLimitListingsWithTyp
     int pageCandidateCount = 0;
     int directCandidateCount = 0;
     int containerCandidateCount = 0;
-    std::optional<kiriview::KioOperationFailure> pageFailure;
-    std::optional<kiriview::KioOperationFailure> directFailure;
-    std::optional<kiriview::KioOperationFailure> containerFailure;
+    std::optional<kiriview::KioOperationFailure> pageFailure = std::nullopt;
+    std::optional<kiriview::KioOperationFailure> directFailure = std::nullopt;
+    std::optional<kiriview::KioOperationFailure> containerFailure = std::nullopt;
 
     kiriview::startDirectoryImageDocumentPageCandidateList(
         this, directoryUrl,
@@ -391,7 +391,7 @@ void TestRuntimeProviderDefaults::directMediaProviderDefaultPreservesTypedDirect
     kiriview::DirectMediaNavigationCandidateProvider resolved
         = kiriview::defaultDirectMediaNavigationCandidateProvider(
             std::move(directoryItemListProvider));
-    std::optional<kiriview::KioOperationFailure> actual;
+    std::optional<kiriview::KioOperationFailure> actual = std::nullopt;
 
     resolved.directoryCandidateLoader(this, expected.targetUrl, {},
         [&actual](kiriview::KioOperationFailure failure) { actual = std::move(failure); });

@@ -65,7 +65,7 @@ namespace Detail {
         static int qtInterval(TimerDuration interval)
         {
             return static_cast<int>(std::clamp<TimerDuration::rep>(
-                interval.count(), 0, std::numeric_limits<int>::max()));
+                interval.count(), 0, (std::numeric_limits<int>::max)()));
         }
 
         QTimer m_timer;

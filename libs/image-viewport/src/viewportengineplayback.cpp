@@ -203,7 +203,7 @@ ViewportPlaybackScheduleBatch ViewportEngine::currentPlaybackSchedules()
         effect.generation = m_state->requestState.request.sequenceGeneration;
         auto& rolePlayback = m_state->playbackState.playback.forRole(role);
         if (effect.action == ViewportPlaybackScheduleEffect::Action::ArmAfter) {
-            if (rolePlayback.nextScheduleIdentity == std::numeric_limits<quint64>::max()) {
+            if (rolePlayback.nextScheduleIdentity == (std::numeric_limits<quint64>::max)()) {
                 qFatal("ImageViewport playback schedule identity exhausted");
             }
             effect.scheduleIdentity = ++rolePlayback.nextScheduleIdentity;

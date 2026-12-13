@@ -173,7 +173,7 @@ ViewportEngineProviderRoleMaterializationResult materializeViewportEngineProvide
     effect.command.position = active.target.position;
     effect.command.targetKind = active.target.providerTargetKind;
 
-    if (access.nextRevision == std::numeric_limits<quint64>::max()) {
+    if (access.nextRevision == (std::numeric_limits<quint64>::max)()) {
         qFatal("ImageViewport revision token allocator exhausted");
     }
     active.demandRevision = DemandRevisionTokenPrivateAccess::fromValue(++access.nextRevision);

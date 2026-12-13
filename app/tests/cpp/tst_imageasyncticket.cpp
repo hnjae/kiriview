@@ -53,7 +53,7 @@ void TestImageAsyncTicket::invalidateRejectsPreviousTicket()
 
 void TestImageAsyncTicket::ticketsStayNonZeroAfterWrap()
 {
-    kiriview::ImageAsyncTicket ticket(std::numeric_limits<quint64>::max());
+    kiriview::ImageAsyncTicket ticket((std::numeric_limits<quint64>::max)());
 
     QCOMPARE(ticket.next(), quint64(1));
     QVERIFY(ticket.accepts(1));

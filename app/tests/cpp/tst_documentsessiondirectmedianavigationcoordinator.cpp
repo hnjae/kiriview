@@ -202,7 +202,7 @@ struct CoordinatorFixture
         = kiriview::DocumentSessionDirectMediaNavigationRevealAction::None;
     QUrl predecodeTargetUrl;
     QUrl routeTargetUrl;
-    std::optional<QUrl> recoveryTargetUrl;
+    std::optional<QUrl> recoveryTargetUrl = std::nullopt;
     std::function<bool()> recoveryCurrent;
     std::function<void()> onPublish;
     std::function<void()> onCaptureRefreshTransitionCurrent;

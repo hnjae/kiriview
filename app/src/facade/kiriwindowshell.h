@@ -84,7 +84,8 @@ private:
     std::vector<QMetaObject::Connection> m_applicationConnections;
     std::vector<QMetaObject::Connection> m_documentSessionConnections;
     QString m_windowTitle;
-    std::optional<kiriview::NavigationBoundaryCorrelation> m_navigationBoundaryCorrelation;
+    std::optional<kiriview::NavigationBoundaryCorrelation> m_navigationBoundaryCorrelation
+        = std::nullopt;
     kiriview::WindowChromeRuntime m_chromeRuntime;
     kiriview::WindowNotificationRuntime m_notificationRuntime;
 };

@@ -27,7 +27,7 @@ std::optional<qsizetype> webpAnimationCatalogWorkspaceByteCount(qsizetype inputB
 {
     constexpr qsizetype fixedParserByteCount = 4096;
     constexpr qsizetype parserBytesPerInputByte = 32;
-    constexpr qsizetype maximum = std::numeric_limits<qsizetype>::max();
+    constexpr qsizetype maximum = (std::numeric_limits<qsizetype>::max)();
     if (inputByteCount < 0
         || inputByteCount > (maximum - fixedParserByteCount) / parserBytesPerInputByte) {
         return std::nullopt;
@@ -244,12 +244,12 @@ CatalogResult apngCatalog(const kiriview::ApngAnimationPlaybackRequest& request)
 
     QSize logicalSize;
     QVector<int> durations;
-    std::optional<std::uint32_t> declaredFrameCount;
+    std::optional<std::uint32_t> declaredFrameCount = std::nullopt;
     int repeatCount = 0;
     qsizetype offset = static_cast<qsizetype>(std::size(signature));
     while (hasBytes(data, offset, 12)) {
         const std::uint32_t payloadSize = readBigEndian32(data, offset);
-        if (payloadSize > static_cast<std::uint32_t>(std::numeric_limits<qsizetype>::max())
+        if (payloadSize > static_cast<std::uint32_t>((std::numeric_limits<qsizetype>::max)())
             || !hasBytes(data, offset + 8, static_cast<qsizetype>(payloadSize) + 4)) {
             return failedCatalog();
         }
@@ -262,8 +262,8 @@ CatalogResult apngCatalog(const kiriview::ApngAnimationPlaybackRequest& request)
             const std::uint32_t width = readBigEndian32(data, payloadOffset);
             const std::uint32_t height = readBigEndian32(data, payloadOffset + 4);
             if (width == 0 || height == 0
-                || width > static_cast<std::uint32_t>(std::numeric_limits<int>::max())
-                || height > static_cast<std::uint32_t>(std::numeric_limits<int>::max())) {
+                || width > static_cast<std::uint32_t>((std::numeric_limits<int>::max)())
+                || height > static_cast<std::uint32_t>((std::numeric_limits<int>::max)())) {
                 return failedCatalog();
             }
             logicalSize = QSize(static_cast<int>(width), static_cast<int>(height));
@@ -354,8 +354,8 @@ CatalogResult webpCatalog(const kiriview::WebPAnimationPlaybackRequest& request)
     const std::uint32_t height = WebPDemuxGetI(demuxer.get(), WEBP_FF_CANVAS_HEIGHT);
     const std::uint32_t frameCount = WebPDemuxGetI(demuxer.get(), WEBP_FF_FRAME_COUNT);
     if (width == 0 || height == 0
-        || width > static_cast<std::uint32_t>(std::numeric_limits<int>::max())
-        || height > static_cast<std::uint32_t>(std::numeric_limits<int>::max())) {
+        || width > static_cast<std::uint32_t>((std::numeric_limits<int>::max)())
+        || height > static_cast<std::uint32_t>((std::numeric_limits<int>::max)())) {
         return failedCatalog();
     }
     if (std::cmp_greater(frameCount, kiriview::maximumImageAnimationSourceFrameCount())) {

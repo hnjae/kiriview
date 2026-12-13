@@ -86,7 +86,7 @@ quint64 allocateProviderLeaseId()
     static QMutex mutex;
     static quint64 nextId = 0;
     QMutexLocker locker(&mutex);
-    if (nextId == std::numeric_limits<quint64>::max()) {
+    if (nextId == (std::numeric_limits<quint64>::max)()) {
         qFatal("ImageViewport provider frame lease identity exhausted");
     }
     return ++nextId;
@@ -97,7 +97,7 @@ quint64 allocateProviderDeliveryId()
     static QMutex mutex;
     static quint64 nextId = 0;
     QMutexLocker locker(&mutex);
-    if (nextId == std::numeric_limits<quint64>::max()) {
+    if (nextId == (std::numeric_limits<quint64>::max)()) {
         qFatal("ImageViewport provider event delivery identity exhausted");
     }
     return ++nextId;

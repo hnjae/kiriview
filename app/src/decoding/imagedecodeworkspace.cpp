@@ -21,7 +21,7 @@
 namespace {
 constexpr qsizetype qtSizeLimit(quint64 byteCount)
 {
-    constexpr qsizetype maximum = std::numeric_limits<qsizetype>::max();
+    constexpr qsizetype maximum = (std::numeric_limits<qsizetype>::max)();
     return byteCount > static_cast<quint64>(maximum) ? maximum : static_cast<qsizetype>(byteCount);
 }
 
@@ -74,7 +74,7 @@ struct BudgetState
     qsizetype aggregateByteLimit = 0;
     qsizetype perOperationByteLimit = 0;
     qsizetype reservedByteCount = 0;
-    std::optional<ImageDecodeWorkspaceLease> upstreamGrant;
+    std::optional<ImageDecodeWorkspaceLease> upstreamGrant = std::nullopt;
     bool precharged = false;
     bool prechargedFinalized = false;
     std::array<std::deque<std::shared_ptr<AdmissionState>>, admissionPriorityCount> admissions;
@@ -174,7 +174,7 @@ struct AdmissionState final : std::enable_shared_from_this<AdmissionState>
     void cancel()
     {
         ImageDecodeWorkspaceGranted abandonedCallback;
-        std::optional<ImageDecodeWorkspaceLease> abandonedLease;
+        std::optional<ImageDecodeWorkspaceLease> abandonedLease = std::nullopt;
         AdmissionDeliveryRelay* abandonedRelay = nullptr;
         std::shared_ptr<BudgetState> activeBudget;
         bool shouldRepump = false;
@@ -212,7 +212,7 @@ struct AdmissionState final : std::enable_shared_from_this<AdmissionState>
     void deliver()
     {
         ImageDecodeWorkspaceGranted callback;
-        std::optional<ImageDecodeWorkspaceLease> lease;
+        std::optional<ImageDecodeWorkspaceLease> lease = std::nullopt;
         AdmissionDeliveryRelay* deliveredRelay = nullptr;
         {
             const std::scoped_lock lock(mutex);
@@ -314,7 +314,7 @@ struct AdmissionState final : std::enable_shared_from_this<AdmissionState>
     AdmissionDeliveryRelay* relay = nullptr;
     ImageDecodeWorkspaceAdmissionRequest request;
     ImageDecodeWorkspaceGranted granted;
-    std::optional<ImageDecodeWorkspaceLease> grantedLease;
+    std::optional<ImageDecodeWorkspaceLease> grantedLease = std::nullopt;
     AdmissionStatus status = AdmissionStatus::Pending;
     mutable std::mutex mutex;
 };
@@ -325,7 +325,7 @@ std::optional<ImageDecodeWorkspaceAdmissionFailure> admissionRequestFailure(
     if (!admissionPriorityIndex(request.priority).has_value() || request.additionalPeakByteCount < 0
         || request.perOperationBaselineByteCount < 0
         || request.additionalPeakByteCount
-            > std::numeric_limits<qsizetype>::max() - request.perOperationBaselineByteCount) {
+            > (std::numeric_limits<qsizetype>::max)() - request.perOperationBaselineByteCount) {
         return ImageDecodeWorkspaceAdmissionFailure::InvalidRequest;
     }
 
@@ -629,7 +629,7 @@ ImageDecodeWorkspaceBudget::ImageDecodeWorkspaceBudget(
     qsizetype aggregateByteLimit, qsizetype perOperationByteLimit)
     : m_state(std::make_shared<ImageDecodeWorkspaceDetail::BudgetState>())
 {
-    m_state->aggregateByteLimit = std::max(qsizetype(0), aggregateByteLimit);
+    m_state->aggregateByteLimit = (std::max)(qsizetype(0), aggregateByteLimit);
     m_state->perOperationByteLimit
         = std::clamp(perOperationByteLimit, qsizetype(0), m_state->aggregateByteLimit);
 }
@@ -764,11 +764,11 @@ ImageDecodeWorkspaceBudgetLimits resolvedImageDecodeWorkspaceBudgetLimits(
     if (aggregateByteLimit <= 0) {
         aggregateByteLimit = preferredAggregateByteLimit;
         if (systemMemory.physicalByteSize > 0) {
-            aggregateByteLimit
-                = std::min(aggregateByteLimit, systemMemory.physicalByteSize / systemMemoryDivisor);
+            aggregateByteLimit = (std::min)(aggregateByteLimit,
+                systemMemory.physicalByteSize / systemMemoryDivisor);
         }
     }
-    aggregateByteLimit = std::max(qsizetype(1), aggregateByteLimit);
+    aggregateByteLimit = (std::max)(qsizetype(1), aggregateByteLimit);
 
     const qsizetype perOperationByteLimit
         = std::clamp(request.perOperationByteLimit > 0 ? request.perOperationByteLimit
@@ -801,7 +801,8 @@ std::shared_ptr<ImageDecodeWorkspaceBudget> prechargedImageDecodeWorkspaceBudget
     }
 
     const qsizetype admittedByteCount = grant.reservedByteCount();
-    if (admittedByteCount > std::numeric_limits<qsizetype>::max() - perOperationBaselineByteCount) {
+    if (admittedByteCount
+        > (std::numeric_limits<qsizetype>::max)() - perOperationBaselineByteCount) {
         return {};
     }
 
@@ -826,7 +827,7 @@ std::optional<qsizetype> checkedImageDecodeWorkspaceByteCount(
         return std::nullopt;
     }
 
-    constexpr qsizetype maximum = std::numeric_limits<qsizetype>::max();
+    constexpr qsizetype maximum = (std::numeric_limits<qsizetype>::max)();
     const qsizetype width = imageSize.width();
     const qsizetype height = imageSize.height();
     if (width > maximum / height) {

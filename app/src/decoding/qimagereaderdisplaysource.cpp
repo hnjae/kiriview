@@ -35,7 +35,7 @@ qsizetype estimatedAlignedPixelByteCost(QSize size, qsizetype bitsPerPixel)
         return 0;
     }
 
-    constexpr qsizetype maximum = std::numeric_limits<qsizetype>::max();
+    constexpr qsizetype maximum = (std::numeric_limits<qsizetype>::max)();
     const qsizetype width = size.width();
     const qsizetype height = size.height();
     if (width > (maximum - 31) / bitsPerPixel) {
@@ -275,7 +275,7 @@ std::optional<qsizetype> QImageReaderDisplaySource::rasterDisplayRefinementPeakB
         || m_transform.transformations == QImageIOHandler::TransformationFlipAndRotate90;
     const qsizetype transformPeakByteCost
         = saturatedQtByteProduct(outputByteCost, compoundTransform ? 3 : 2);
-    return std::max({ readerPeakByteCost, conversionPeakByteCost, transformPeakByteCost });
+    return (std::max)({ readerPeakByteCost, conversionPeakByteCost, transformPeakByteCost });
 }
 
 StaticImageDisplayDecodeResult QImageReaderDisplaySource::decodeRasterDisplayImage(

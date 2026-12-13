@@ -313,7 +313,8 @@ private:
     const kiriview::ImageDecodeCompatibleDataTransform& m_compatibleDataTransform;
     std::shared_ptr<kiriview::ImageDecodeWorkspaceBudget> m_workspaceBudget;
     kiriview::ImageDecodeWorkspaceLease m_workspaceLease;
-    std::optional<kiriview::ImageDecodeCompatibleDataTransform::Result> m_compatibleData;
+    std::optional<kiriview::ImageDecodeCompatibleDataTransform::Result> m_compatibleData
+        = std::nullopt;
     bool m_resourceExhausted = false;
 };
 
@@ -1009,18 +1010,18 @@ namespace {
     bool hasInvalidPreparedPeakByteCost(const std::optional<qsizetype>& peakByteCost)
     {
         return !peakByteCost.has_value() || *peakByteCost <= 0
-            || *peakByteCost == std::numeric_limits<qsizetype>::max();
+            || *peakByteCost == (std::numeric_limits<qsizetype>::max)();
     }
 
     bool hasInvalidPreparedWorkspaceByteCost(const std::optional<qsizetype>& workspaceByteCost)
     {
         return !workspaceByteCost.has_value() || *workspaceByteCost < 0
-            || *workspaceByteCost == std::numeric_limits<qsizetype>::max();
+            || *workspaceByteCost == (std::numeric_limits<qsizetype>::max)();
     }
 
     std::optional<qsizetype> checkedPreparedByteSum(qsizetype left, qsizetype right)
     {
-        if (left < 0 || right < 0 || right > std::numeric_limits<qsizetype>::max() - left) {
+        if (left < 0 || right < 0 || right > (std::numeric_limits<qsizetype>::max)() - left) {
             return std::nullopt;
         }
         return left + right;
@@ -1328,7 +1329,7 @@ namespace {
             = webpAnimationCatalogWorkspaceByteCount(sourceData.data.size());
         const std::optional<qsizetype> producerTransientByteCount = catalogByteCount.has_value()
             ? std::optional<qsizetype>(
-                  std::max(*catalogByteCount, planning.plan.transientByteCount))
+                  (std::max)(*catalogByteCount, planning.plan.transientByteCount))
             : std::nullopt;
         const std::optional<qsizetype> peakByteCount = producerTransientByteCount.has_value()
             ? checkedPreparedByteSum(
@@ -1759,7 +1760,7 @@ namespace {
                     return failedDecodedImageResult(preparedHardLimitFailure(
                         route.handlerKind, DecodedImageFailureOperation::DecodeHeifSequenceFrame));
                 }
-                std::optional<DecodedImageResult> decoded;
+                std::optional<DecodedImageResult> decoded = std::nullopt;
                 try {
                     decoded = decodePlannedHeifSequenceImageData(sourceData.data, request, plan,
                         producerBudget, retainedInputWorkspaceByteCount);

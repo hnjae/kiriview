@@ -97,10 +97,11 @@ struct ImageDocumentRuntimeGraph::PreparedViewportTargetState
     };
 
     ImageLoadSession selectedSession;
-    std::optional<ImageLoadSession> resolvedSession;
+    std::optional<ImageLoadSession> resolvedSession = std::nullopt;
     ImageDecodeDependencies dependencies;
-    std::optional<PredecodedImage> predecoded;
-    std::optional<ImageViewportProvisionalPreviewPolicy> provisionalPreviewPolicyOverride;
+    std::optional<PredecodedImage> predecoded = std::nullopt;
+    std::optional<ImageViewportProvisionalPreviewPolicy> provisionalPreviewPolicyOverride
+        = std::nullopt;
     std::function<bool()> hasAuthoritativeDisplay;
     std::function<std::optional<PredecodedImage>(const DisplayedImageLocation&)>
         findPredecodedImage;
@@ -208,7 +209,7 @@ struct ImageDocumentRuntimeGraph::PreparedViewportRole
 
     ImageLoadSession session;
     ImageDecodeDependencies dependencies;
-    std::optional<PredecodedImage> predecoded;
+    std::optional<PredecodedImage> predecoded = std::nullopt;
     FindPredecodedImageCallback findPredecodedImage;
     std::shared_ptr<ImageViewportDecodeProviderSource> stagedSource;
     std::weak_ptr<ImageViewportDecodeProviderSource> activeSource;
@@ -929,7 +930,7 @@ bool ImageDocumentRuntimeGraph::commitViewportPresentation(
         return false;
     }
 
-    std::optional<ImageSpreadPreparedSecondaryPage> secondary;
+    std::optional<ImageSpreadPreparedSecondaryPage> secondary = std::nullopt;
     if (replacement->expectsSecondary) {
         if (replacement->secondary == nullptr || replacement->secondaryImageSize.isEmpty()) {
             return false;

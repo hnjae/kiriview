@@ -349,7 +349,7 @@ void TestVideoOutputRuntime::sameOutputGeometryReentryPreservesPendingOutputPubl
     const QRectF replacementSourceRect(0.0, 0.0, 1280.0, 720.0);
     QPointer<QObject> backendOutput;
     QPointer<QObject> lastPublishedOutput;
-    std::optional<int> lastPublishedZoom;
+    std::optional<int> lastPublishedZoom = std::nullopt;
     std::unique_ptr<kiriview::VideoOutputRuntime> runtime;
     bool reentered = false;
     int backendSetCount = 0;
@@ -403,8 +403,8 @@ void TestVideoOutputRuntime::outputPublicationKeepsGetterCoherentDuringReentry()
     const QRectF replacementContentRect(0.0, 0.0, 640.0, 360.0);
     std::unique_ptr<kiriview::VideoOutputRuntime> runtime;
     QObject* getterAfterReentry = nullptr;
-    std::optional<int> zoomBeforeReentry;
-    std::optional<int> zoomAfterReentry;
+    std::optional<int> zoomBeforeReentry = std::nullopt;
+    std::optional<int> zoomAfterReentry = std::nullopt;
     bool reentered = false;
     int outputPublicationCount = 0;
 

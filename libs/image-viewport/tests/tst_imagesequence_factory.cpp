@@ -74,7 +74,7 @@ void ImageSequenceFactoryTest::exposesTypedSequenceFactorySurface()
     QVERIFY(metaObject->indexOfMethod("fromTimedFrameList(TimedImageFrameList*)") >= 0);
     QVERIFY(metaObject->indexOfMethod("fromProvider(ImageSequenceProviderAdapter*)") >= 0);
 
-    QScopedPointer<QObject> result(factory.fromFrame(nullptr));
+    std::unique_ptr<QObject> result(factory.fromFrame(nullptr));
     QVERIFY(result);
     const QMetaObject* resultMetaObject = result->metaObject();
     QVERIFY(resultMetaObject->indexOfProperty("sequence") >= 0);
@@ -97,19 +97,19 @@ void ImageSequenceFactoryTest::factoryRejectsNullTypedInputs()
 {
     ImageSequenceFactory factory;
 
-    QScopedPointer<ImageSequenceFactoryResult> frameResult(factory.fromFrame(nullptr));
+    std::unique_ptr<ImageSequenceFactoryResult> frameResult(factory.fromFrame(nullptr));
     QVERIFY(frameResult);
     QCOMPARE(frameResult->sequence(), nullptr);
     QCOMPARE(frameResult->outcome(), ImageSequenceFactoryOutcome::Rejected);
     QVERIFY(!frameResult->errorString().isEmpty());
 
-    QScopedPointer<ImageSequenceFactoryResult> listResult(factory.fromTimedFrameList(nullptr));
+    std::unique_ptr<ImageSequenceFactoryResult> listResult(factory.fromTimedFrameList(nullptr));
     QVERIFY(listResult);
     QCOMPARE(listResult->sequence(), nullptr);
     QCOMPARE(listResult->outcome(), ImageSequenceFactoryOutcome::Rejected);
     QVERIFY(!listResult->errorString().isEmpty());
 
-    QScopedPointer<ImageSequenceFactoryResult> providerResult(factory.fromProvider(nullptr));
+    std::unique_ptr<ImageSequenceFactoryResult> providerResult(factory.fromProvider(nullptr));
     QVERIFY(providerResult);
     QCOMPARE(providerResult->sequence(), nullptr);
     QCOMPARE(providerResult->outcome(), ImageSequenceFactoryOutcome::Rejected);
@@ -122,14 +122,14 @@ void ImageSequenceFactoryTest::timedFrameListNativeFactoryRejectsMismatchedCount
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
 
-    QScopedPointer<ImageSequenceFactoryResult> missingDurationResult(
+    std::unique_ptr<ImageSequenceFactoryResult> missingDurationResult(
         factory.fromTimedFrameList({ image }, {}));
     QVERIFY(missingDurationResult);
     QCOMPARE(missingDurationResult->sequence(), nullptr);
     QCOMPARE(missingDurationResult->outcome(), ImageSequenceFactoryOutcome::Rejected);
     QVERIFY(missingDurationResult->errorString().contains(QStringLiteral("same count")));
 
-    QScopedPointer<ImageSequenceFactoryResult> missingImageResult(
+    std::unique_ptr<ImageSequenceFactoryResult> missingImageResult(
         factory.fromTimedFrameList({}, { 100 }));
     QVERIFY(missingImageResult);
     QCOMPARE(missingImageResult->sequence(), nullptr);
@@ -143,18 +143,18 @@ void ImageSequenceFactoryTest::timedFrameListNativeFactoryClassifiesSemanticFail
     QImage validImage(16, 8, QImage::Format_ARGB32_Premultiplied);
     validImage.fill(Qt::transparent);
 
-    QScopedPointer<ImageSequenceFactoryResult> invalidFrameResult(
+    std::unique_ptr<ImageSequenceFactoryResult> invalidFrameResult(
         factory.fromTimedFrameList({ QImage() }, { 0 }));
     QCOMPARE(invalidFrameResult->reason(), ImageSequenceFactoryReason::InvalidFrame);
 
-    QScopedPointer<ImageSequenceFactoryResult> invalidTimingResult(
+    std::unique_ptr<ImageSequenceFactoryResult> invalidTimingResult(
         factory.fromTimedFrameList({ validImage }, { 0 }));
     QCOMPARE(invalidTimingResult->reason(), ImageSequenceFactoryReason::InvalidTiming);
 
     QImage oversizedImage(ImageSequenceLimits::maximumPayloadRasterWidth() + 1, 1,
         QImage::Format_ARGB32_Premultiplied);
     oversizedImage.fill(Qt::transparent);
-    QScopedPointer<ImageSequenceFactoryResult> limitResult(
+    std::unique_ptr<ImageSequenceFactoryResult> limitResult(
         factory.fromTimedFrameList({ oversizedImage }, { 1 }));
     QCOMPARE(limitResult->reason(), ImageSequenceFactoryReason::LimitExceeded);
 }
@@ -169,7 +169,7 @@ void ImageSequenceFactoryTest::timedFrameListNativeFactoryRejectsCollectionLimit
     ImageSequenceFactory factory;
 
     ImageViewportInternal::ImageFramePrivateAccess::resetPayloadCopyAttemptCountForTest();
-    QScopedPointer<ImageSequenceFactoryResult> result(
+    std::unique_ptr<ImageSequenceFactoryResult> result(
         factory.fromTimedFrameList(images, durations));
 
     QCOMPARE(result->outcome(), ImageSequenceFactoryOutcome::Rejected);
@@ -181,7 +181,7 @@ void ImageSequenceFactoryTest::timedFrameListNativeFactoryRejectsEmptyInput()
 {
     ImageSequenceFactory factory;
 
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList({}, {}));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList({}, {}));
 
     QVERIFY(result);
     QCOMPARE(result->sequence(), nullptr);
@@ -224,7 +224,7 @@ Item {
         QUrl());
 
     QVERIFY2(component.isReady(), qPrintable(componentErrors(component)));
-    QScopedPointer<QObject> object(component.create());
+    std::unique_ptr<QObject> object(component.create());
     QVERIFY2(object, qPrintable(componentErrors(component)));
     QCOMPARE(object->property("initialCountIsZero").toBool(), true);
     QCOMPARE(object->property("appendNullRejected").toBool(), true);
@@ -300,7 +300,7 @@ Item {
     QVariantMap initialProperties;
     initialProperties.insert(
         QStringLiteral("suppliedFrame"), QVariant::fromValue<QObject*>(&frame));
-    QScopedPointer<QObject> object(component.createWithInitialProperties(initialProperties));
+    std::unique_ptr<QObject> object(component.createWithInitialProperties(initialProperties));
     QVERIFY2(object, qPrintable(componentErrors(component)));
     auto* viewport = object->findChild<ImageViewport*>(QStringLiteral("viewport"));
     QVERIFY(viewport);
@@ -314,7 +314,7 @@ Item {
 void ImageSequenceFactoryTest::factoryResultDiagnosticsArePublicSafe()
 {
     ImageSequenceFactory factory;
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(nullptr));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(nullptr));
 
     const QString errorString = result->errorString();
     QVERIFY(!errorString.isEmpty());
@@ -337,11 +337,11 @@ void ImageSequenceFactoryTest::exposesImageSequenceLimits()
 
     const LimitExpectation expectations[] = {
         { "maximumSourceLogicalWidth", ImageSequenceLimits::maximumSourceLogicalWidth(),
-            std::numeric_limits<int>::max() },
+            (std::numeric_limits<int>::max)() },
         { "maximumSourceLogicalHeight", ImageSequenceLimits::maximumSourceLogicalHeight(),
-            std::numeric_limits<int>::max() },
+            (std::numeric_limits<int>::max)() },
         { "maximumSourceLogicalPixels", ImageSequenceLimits::maximumSourceLogicalPixels(),
-            qint64(std::numeric_limits<int>::max()) * qint64(std::numeric_limits<int>::max()) },
+            qint64((std::numeric_limits<int>::max)()) * qint64((std::numeric_limits<int>::max)()) },
         { "maximumPayloadRasterWidth", ImageSequenceLimits::maximumPayloadRasterWidth(), 16384 },
         { "maximumPayloadRasterHeight", ImageSequenceLimits::maximumPayloadRasterHeight(), 16384 },
         { "maximumPayloadBytes", ImageSequenceLimits::maximumPayloadBytes(), 536870912LL },
@@ -536,13 +536,14 @@ void ImageSequenceFactoryTest::providerTimingCountPreservesScalarFailurePriority
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter completeAdapter(sessionFactory, metadata);
-    QScopedPointer<ImageSequenceFactoryResult> completeResult(
+    std::unique_ptr<ImageSequenceFactoryResult> completeResult(
         factory.fromProvider(&completeAdapter));
     QCOMPARE(completeResult->reason(), ImageSequenceFactoryReason::InvalidProviderDescriptor);
 
     CountingProviderAdapter partialAdapter(
         sessionFactory, ImageSequenceProviderMetadata::timedFrameCount(QSizeF(), retainedLimit));
-    QScopedPointer<ImageSequenceFactoryResult> partialResult(factory.fromProvider(&partialAdapter));
+    std::unique_ptr<ImageSequenceFactoryResult> partialResult(
+        factory.fromProvider(&partialAdapter));
     QCOMPARE(partialResult->reason(), ImageSequenceFactoryReason::InvalidProviderDescriptor);
     QCOMPARE(*sessionCount, 0);
 }
@@ -562,7 +563,7 @@ void ImageSequenceFactoryTest::providerConstructionClassifiesPublicMetadataLimit
     CountingProviderAdapter adapter(
         sessionFactory, ImageSequenceProviderMetadata::still(oversizedLogicalSize));
 
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
 
     QCOMPARE(result->outcome(), ImageSequenceFactoryOutcome::Rejected);
     QCOMPARE(result->reason(), ImageSequenceFactoryReason::LimitExceeded);
@@ -584,7 +585,7 @@ void ImageSequenceFactoryTest::providerConstructionRejectsStillFactsWithFrameSee
         ImageViewportCapabilitySupport::Unavailable, ImageViewportCapabilitySupport::False,
         ImageViewportCapabilitySupport::Unavailable);
 
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
 
     QVERIFY(result);
     QCOMPARE(result->sequence(), nullptr);
@@ -680,7 +681,7 @@ void ImageSequenceFactoryTest::timedFrameListSequencePreservesExplicitPayloadFac
     QVERIFY(list.appendFrame(&previewFrame, 100));
     QVERIFY(list.appendFrame(&exactFrame, 250));
     ImageSequenceFactory factory;
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     const ImageViewportInternal::ImageSequenceSource source
@@ -735,7 +736,7 @@ void ImageSequenceFactoryTest::factoryResultSequenceSurvivesFactoryDestruction()
 
     QVERIFY(observedResult);
     QVERIFY(observedSequence);
-    QScopedPointer<ImageSequenceFactoryResult> result(rawResult);
+    std::unique_ptr<ImageSequenceFactoryResult> result(rawResult);
 
     {
         ImageViewport item;
@@ -767,7 +768,7 @@ void ImageSequenceFactoryTest::factorySequenceSourceCarriesOwnerAndConstructionF
     TimedImageFrameList list;
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> timedResult(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> timedResult(factory.fromTimedFrameList(&list));
     QVERIFY(timedResult->sequence());
 
     const ImageViewportInternal::ImageSequenceSource timedSource
@@ -794,7 +795,7 @@ void ImageSequenceFactoryTest::factorySequenceSourceCarriesOwnerAndConstructionF
     CountingProviderAdapter adapter(sessionFactory, knownFacts,
         ImageViewportCapabilitySupport::True, ImageViewportCapabilitySupport::True,
         ImageViewportCapabilitySupport::True, ImageSequenceProviderThreadingContract::ThreadSafe);
-    QScopedPointer<ImageSequenceFactoryResult> providerResult(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> providerResult(factory.fromProvider(&adapter));
     QVERIFY(providerResult->sequence());
 
     const ImageViewportInternal::ImageSequenceSource providerSource
@@ -826,7 +827,7 @@ void ImageSequenceFactoryTest::assignedFactorySequenceSurvivesResultDestruction(
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -862,7 +863,7 @@ void ImageSequenceFactoryTest::assignedProviderSequenceSurvivesResultDestruction
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
     QPointer<ImageSequence> observedSequence = result->sequence();
 
@@ -918,7 +919,7 @@ void ImageSequenceFactoryTest::sharedFactorySequenceSurvivesFirstViewportDestruc
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport second;
@@ -957,7 +958,7 @@ void ImageSequenceFactoryTest::clearReleasesAssignedFactorySequenceOwner()
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
     QPointer<ImageSequence> observedSequence = result->sequence();
 
@@ -1054,7 +1055,7 @@ void ImageSequenceFactoryTest::imageFrameDerivesPayloadFacts()
     QCOMPARE(previewFrame.hasAlpha(), true);
 
     ImageSequenceFactory factory;
-    QScopedPointer<ImageSequenceFactoryResult> previewResult(factory.fromFrame(&previewFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> previewResult(factory.fromFrame(&previewFrame));
     QVERIFY(previewResult);
     QVERIFY(previewResult->sequence());
     QCOMPARE(previewResult->outcome(), ImageSequenceFactoryOutcome::Created);
@@ -1080,7 +1081,7 @@ void ImageSequenceFactoryTest::imageFrameFormatIdentifierLimitCountsScalarsBefor
     QCOMPARE(imageForTest(acceptedFrame).size(), QSize(2, 3));
 
     ImageSequenceFactory factory;
-    QScopedPointer<ImageSequenceFactoryResult> acceptedResult(factory.fromFrame(&acceptedFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> acceptedResult(factory.fromFrame(&acceptedFrame));
     QCOMPARE(acceptedResult->outcome(), ImageSequenceFactoryOutcome::Created);
 
     ImageFrame rejectedFrame(image, QSizeF(2.0, 3.0), image.sizeInBytes(),
@@ -1090,7 +1091,7 @@ void ImageSequenceFactoryTest::imageFrameFormatIdentifierLimitCountsScalarsBefor
     QCOMPARE(rejectedFrame.formatIdentifier(), formatAboveLimit);
     QVERIFY(imageForTest(rejectedFrame).isNull());
 
-    QScopedPointer<ImageSequenceFactoryResult> rejectedResult(factory.fromFrame(&rejectedFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> rejectedResult(factory.fromFrame(&rejectedFrame));
     QCOMPARE(rejectedResult->outcome(), ImageSequenceFactoryOutcome::Rejected);
     QCOMPARE(rejectedResult->reason(), ImageSequenceFactoryReason::LimitExceeded);
 
@@ -1185,7 +1186,7 @@ void ImageSequenceFactoryTest::imageFrameUsesDeviceIndependentLogicalSize()
     QCOMPARE(frame.payloadByteSize(), static_cast<qint64>(image.sizeInBytes()));
 
     ImageSequenceFactory factory;
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1197,7 +1198,7 @@ void ImageSequenceFactoryTest::imageFrameUsesDeviceIndependentLogicalSize()
     QCOMPARE(displayedImageSize(item), QSizeF(2.0, 1.0));
     QCOMPARE(contentRect(item), QRectF(0.0, 5.0, 20.0, 10.0));
 
-    QScopedPointer<ImageSequenceFactoryResult> nativeFrameResult(factory.fromFrame(image));
+    std::unique_ptr<ImageSequenceFactoryResult> nativeFrameResult(factory.fromFrame(image));
     QVERIFY(nativeFrameResult->sequence());
     ImageViewport nativeFrameItem;
     nativeFrameItem.setSize(QSizeF(20.0, 20.0));
@@ -1208,7 +1209,7 @@ void ImageSequenceFactoryTest::imageFrameUsesDeviceIndependentLogicalSize()
     QCOMPARE(displayedImageSize(nativeFrameItem), QSizeF(2.0, 1.0));
     QCOMPARE(contentRect(nativeFrameItem), QRectF(0.0, 5.0, 20.0, 10.0));
 
-    QScopedPointer<ImageSequenceFactoryResult> nativeTimedResult(
+    std::unique_ptr<ImageSequenceFactoryResult> nativeTimedResult(
         factory.fromTimedFrameList({ image, image }, { 100, 200 }));
     QVERIFY(nativeTimedResult->sequence());
     ImageViewport nativeTimedItem;
@@ -1264,7 +1265,7 @@ void ImageSequenceFactoryTest::timingIntervalsRejectInvalidDurations()
 void ImageSequenceFactoryTest::stillImageSequenceRetainsFactoryPayload()
 {
     ImageSequenceFactory factory;
-    QScopedPointer<ImageSequenceFactoryResult> result;
+    std::unique_ptr<ImageSequenceFactoryResult> result;
     {
         QImage image(2, 1, QImage::Format_ARGB32_Premultiplied);
         image.setPixelColor(0, 0, QColor(255, 0, 0, 255));
@@ -1284,7 +1285,7 @@ void ImageSequenceFactoryTest::stillImageSequenceRetainsFactoryPayload()
 void ImageSequenceFactoryTest::timedFrameListSequenceRetainsFactoryPayloads()
 {
     ImageSequenceFactory factory;
-    QScopedPointer<ImageSequenceFactoryResult> result;
+    std::unique_ptr<ImageSequenceFactoryResult> result;
     {
         QImage firstImage(2, 1, QImage::Format_ARGB32_Premultiplied);
         firstImage.fill(QColor(255, 0, 0, 255));

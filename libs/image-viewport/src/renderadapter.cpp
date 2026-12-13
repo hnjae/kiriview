@@ -63,7 +63,7 @@ bool invertedRect(const QRectF& rect) { return rect.width() < 0.0 || rect.height
 
 bool sceneGraphRect(const QRectF& rect)
 {
-    constexpr double maximum = std::numeric_limits<float>::max();
+    constexpr double maximum = (std::numeric_limits<float>::max)();
     return finiteRect(rect) && qAbs(rect.x()) <= maximum && qAbs(rect.y()) <= maximum
         && qAbs(rect.width()) <= maximum && qAbs(rect.height()) <= maximum
         && qAbs(rect.right()) <= maximum && qAbs(rect.bottom()) <= maximum;

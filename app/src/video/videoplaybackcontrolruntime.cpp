@@ -106,7 +106,7 @@ void VideoPlaybackControlRuntime::acceptMediaSnapshot(VideoPlaybackControlMediaS
     snapshot.durationMsec = std::max<qint64>(0, snapshot.durationMsec);
     snapshot.positionMsec = std::max<qint64>(0, snapshot.positionMsec);
     if (snapshot.durationMsec > 0) {
-        snapshot.positionMsec = std::min(snapshot.positionMsec, snapshot.durationMsec);
+        snapshot.positionMsec = (std::min)(snapshot.positionMsec, snapshot.durationMsec);
     }
 
     const bool readinessChanged = m_media.ready != snapshot.ready;
@@ -374,7 +374,7 @@ VideoPlaybackTimelineKind VideoPlaybackControlRuntime::timelineKind() const
 qint64 VideoPlaybackControlRuntime::normalizedPosition(qint64 positionMsec) const
 {
     const qint64 nonNegativePosition = std::max<qint64>(0, positionMsec);
-    return m_media.durationMsec > 0 ? std::min(nonNegativePosition, m_media.durationMsec)
+    return m_media.durationMsec > 0 ? (std::min)(nonNegativePosition, m_media.durationMsec)
                                     : nonNegativePosition;
 }
 

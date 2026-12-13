@@ -12,7 +12,7 @@ int imageSpreadNavigationCurrentLastPageNumber(ImageSpreadNavigationState state)
     if (state.currentPageNumber <= 0) {
         return 0;
     }
-    return state.secondaryPageVisible && state.currentPageNumber < std::numeric_limits<int>::max()
+    return state.secondaryPageVisible && state.currentPageNumber < (std::numeric_limits<int>::max)()
         ? state.currentPageNumber + 1
         : state.currentPageNumber;
 }

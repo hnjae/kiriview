@@ -28,7 +28,7 @@ inline rust::Slice<const std::uint8_t> rustBytes(const QByteArray& bytes)
 
 inline QByteArray qtByteArray(const rust::Vec<std::uint8_t>& bytes)
 {
-    if (bytes.size() > static_cast<std::size_t>(std::numeric_limits<qsizetype>::max())) {
+    if (bytes.size() > static_cast<std::size_t>((std::numeric_limits<qsizetype>::max)())) {
         return {};
     }
 

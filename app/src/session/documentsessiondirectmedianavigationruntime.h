@@ -22,7 +22,7 @@ struct DocumentSessionDirectMediaNavigationCandidatesResult
     std::vector<DirectMediaNavigationCandidate> candidates;
     bool succeeded = false;
     QString errorString;
-    std::optional<KioOperationFailure> failure;
+    std::optional<KioOperationFailure> failure = std::nullopt;
 };
 
 struct DocumentSessionDirectMediaNavigationRefreshResult
@@ -31,7 +31,7 @@ struct DocumentSessionDirectMediaNavigationRefreshResult
     DirectMediaNavigationBoundaryState boundaryState;
     bool succeeded = false;
     QString errorString;
-    std::optional<KioOperationFailure> failure;
+    std::optional<KioOperationFailure> failure = std::nullopt;
 };
 
 struct DocumentSessionDirectMediaNavigationOpenResult
@@ -40,7 +40,7 @@ struct DocumentSessionDirectMediaNavigationOpenResult
     DirectMediaNavigationOpenPlan plan;
     bool succeeded = false;
     QString errorString;
-    std::optional<KioOperationFailure> failure;
+    std::optional<KioOperationFailure> failure = std::nullopt;
 };
 
 class DocumentSessionDirectMediaNavigationRuntime final

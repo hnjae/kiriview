@@ -18,7 +18,7 @@
 namespace kiriview {
 struct DocumentSessionRuntimeDependencies
 {
-    std::optional<NavigationSourceResolver> navigationSourceResolver;
+    std::optional<NavigationSourceResolver> navigationSourceResolver = std::nullopt;
     DirectMediaNavigationCandidateProvider directMediaNavigationCandidateProvider;
     FileDeletionProvider fileDeletionProvider;
     MediaOpenWithProvider mediaOpenWithProvider;

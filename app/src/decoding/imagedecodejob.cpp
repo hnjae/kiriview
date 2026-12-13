@@ -185,13 +185,13 @@ namespace {
 
     struct ThumbnailPreviewPlanningResult
     {
-        std::optional<XdgThumbnailPreviewRequest> previewRequest;
+        std::optional<XdgThumbnailPreviewRequest> previewRequest = std::nullopt;
         ImageSourceData sourceData;
     };
 
     struct RawEmbeddedThumbnailPreviewWorkerResult
     {
-        std::optional<StaticDisplayImagePayload> payload;
+        std::optional<StaticDisplayImagePayload> payload = std::nullopt;
         ImageSourceData sourceData;
     };
 }

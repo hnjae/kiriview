@@ -155,7 +155,7 @@ QSize boundedSize(QSize size, int maximumLongEdge)
         return {};
     }
 
-    const int longEdge = std::max(size.width(), size.height());
+    const int longEdge = (std::max)(size.width(), size.height());
     if (longEdge <= maximumLongEdge) {
         return size;
     }
@@ -243,7 +243,7 @@ std::optional<qsizetype> thumbnailSmoothScaleTransientByteCount(QSize sourceSize
         = kiriview::saturatedQtByteProduct(targetSize.height(), schedulingBytesPerOutputRow);
     const qsizetype transientByteCount = kiriview::saturatedQtByteSum(
         fixedByteCount, kiriview::saturatedQtByteSum(coordinateByteCount, schedulingByteCount));
-    return transientByteCount == std::numeric_limits<qsizetype>::max()
+    return transientByteCount == (std::numeric_limits<qsizetype>::max)()
         ? std::nullopt
         : std::optional<qsizetype>(transientByteCount);
 }
@@ -318,7 +318,7 @@ std::optional<qsizetype> thumbnailTransformationAdditionalPeakByteCount(
     if (plan.renderCreatesOutput) {
         peakByteCount = kiriview::saturatedQtByteSum(peakByteCount, plan.outputByteCount);
     }
-    return peakByteCount == std::numeric_limits<qsizetype>::max()
+    return peakByteCount == (std::numeric_limits<qsizetype>::max)()
         ? std::nullopt
         : std::optional<qsizetype>(peakByteCount);
 }
@@ -354,7 +354,7 @@ kiriview::ThumbnailGenerationImageDecodeResult renderDecodedThumbnailImageImpl(
             *workspaceBudget, decodedImageWorkspaceByteCount);
     const qsizetype transformationReservationByteCount = kiriview::saturatedQtByteSum(
         transformationPlan->outputByteCount, transformationPlan->transientByteCount);
-    if (transformationReservationByteCount == std::numeric_limits<qsizetype>::max()
+    if (transformationReservationByteCount == (std::numeric_limits<qsizetype>::max)()
         || !kiriview::ImageDecodeWorkspaceDetail::tryReserve(
             transformationLease, transformationReservationByteCount)) {
         return {
@@ -441,7 +441,7 @@ std::optional<kiriview::ThumbnailOriginalIdentity> openedCollectionVirtualOrigin
     const kiriview::MediaEntrySourceThumbnailMetadata& metadata)
 {
     if (metadata.checksum.algorithm != kiriview::MediaEntryContentChecksumAlgorithm::Crc32
-        || metadata.checksum.value > std::numeric_limits<std::uint32_t>::max()
+        || metadata.checksum.value > (std::numeric_limits<std::uint32_t>::max)()
         || metadata.uncompressedSize < 0) {
         return std::nullopt;
     }
@@ -825,7 +825,7 @@ kiriview::ThumbnailGenerationResult generateThumbnailWithDependencies(
 
 struct ThumbnailIdentityPreparationResult
 {
-    std::optional<kiriview::ThumbnailOriginalIdentity> identity;
+    std::optional<kiriview::ThumbnailOriginalIdentity> identity = std::nullopt;
     QString errorString;
 };
 
@@ -1540,7 +1540,7 @@ public:
         kiriview::ImageDecodeWorkspaceAdmission admission;
         kiriview::ImageIoJob providerJob;
         kiriview::ImageWorkerTask worker;
-        std::optional<kiriview::ImageDecodeWorkspaceLease> unusedWorkingLease;
+        std::optional<kiriview::ImageDecodeWorkspaceLease> unusedWorkingLease = std::nullopt;
         {
             const std::scoped_lock lock(m_mutex);
             if (m_logicalFinished) {
@@ -1611,7 +1611,7 @@ private:
     void publish(kiriview::ThumbnailGenerationResult result)
     {
         kiriview::ThumbnailGenerationCallback callback;
-        std::optional<kiriview::ImageDecodeWorkspaceLease> unusedWorkingLease;
+        std::optional<kiriview::ImageDecodeWorkspaceLease> unusedWorkingLease = std::nullopt;
         QPointer<QObject> token;
         {
             const std::scoped_lock lock(m_mutex);
@@ -1676,7 +1676,7 @@ private:
 
     void providerRetired()
     {
-        std::optional<kiriview::ImageDecodeWorkspaceLease> unusedWorkingLease;
+        std::optional<kiriview::ImageDecodeWorkspaceLease> unusedWorkingLease = std::nullopt;
         QImage readyImage;
         QImage unusedReadyImage;
         {
@@ -1741,7 +1741,7 @@ private:
 
     void startReadyPostprocess(QImage image)
     {
-        std::optional<kiriview::ImageDecodeWorkspaceLease> workingLease;
+        std::optional<kiriview::ImageDecodeWorkspaceLease> workingLease = std::nullopt;
         {
             const std::scoped_lock lock(m_mutex);
             workingLease = std::move(m_workingLease);
@@ -1818,7 +1818,7 @@ private:
     kiriview::ImageDecodeWorkspaceAdmission m_admission;
     kiriview::ImageIoJob m_providerJob;
     kiriview::ImageWorkerTask m_worker;
-    std::optional<kiriview::ImageDecodeWorkspaceLease> m_workingLease;
+    std::optional<kiriview::ImageDecodeWorkspaceLease> m_workingLease = std::nullopt;
     QImage m_pendingReadyImage;
     std::shared_ptr<VideoThumbnailGenerationAdmissionJobState> m_self;
     qsizetype m_childCount = 0;

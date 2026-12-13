@@ -945,7 +945,7 @@ void TestVideoDocumentRuntime::sourcePreparationFailuresPublishTypedDiagnostics(
     const auto expectedKind = static_cast<kiriview::VideoSourceLoadFailureKind>(failureKind);
     const QUrl sourceUrl(QStringLiteral("https://example.invalid/private/clip.mp4"));
     std::vector<kiriview::VideoSourceLoadFailure> diagnostics;
-    std::optional<kiriview::VideoSourceLoadFailure> stateFailure;
+    std::optional<kiriview::VideoSourceLoadFailure> stateFailure = std::nullopt;
     const kiriview::VideoSourceLoadFailureDiagnosticCallback diagnosticCallback
         = [&diagnostics](
               const kiriview::VideoSourceLoadFailure& failure) { diagnostics.push_back(failure); };

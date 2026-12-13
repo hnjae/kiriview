@@ -138,7 +138,7 @@ std::optional<qsizetype> frameConstructionPeakByteCount(
     const qsizetype retainedByteCount = image.sizeInBytes();
     const qsizetype bufferCount = frameConstructionBufferCount(orientation);
     if (retainedByteCount <= 0 || bufferCount <= 0
-        || retainedByteCount > std::numeric_limits<qsizetype>::max() / bufferCount) {
+        || retainedByteCount > (std::numeric_limits<qsizetype>::max)() / bufferCount) {
         return std::nullopt;
     }
     return retainedByteCount * bufferCount;
@@ -458,7 +458,7 @@ void ImageViewportProviderResource::requestFrame(const ImageViewportProviderWork
     const qint64 displayStoreEntryBudget = m_displayStore->byteBudget();
     request.maximumStoreEntryBytes = request.maximumStoreEntryBytes < 0
         ? displayStoreEntryBudget
-        : std::min(request.maximumStoreEntryBytes, displayStoreEntryBudget);
+        : (std::min)(request.maximumStoreEntryBytes, displayStoreEntryBudget);
     request.outputStore = m_displayStore;
     const std::weak_ptr<ImageViewportProviderResource> resource = weak_from_this();
     m_source->requestFrame(identity, request,

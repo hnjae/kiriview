@@ -81,7 +81,7 @@ std::optional<BoxHeader> readBox(QByteArrayView data, qsizetype offset, qsizetyp
         const std::optional<quint64> largeSize
             = readBigEndian<quint64>(data, offset + boxHeaderSize);
         if (!largeSize.has_value()
-            || *largeSize > static_cast<quint64>(std::numeric_limits<qsizetype>::max())) {
+            || *largeSize > static_cast<quint64>((std::numeric_limits<qsizetype>::max)())) {
             return std::nullopt;
         }
         box.headerSize = 16;
@@ -199,7 +199,7 @@ std::optional<quint32> readItemId(QByteArrayView data, qsizetype offset, qsizety
 bool writeItemId(QByteArray& data, qsizetype offset, qsizetype size, quint32 value)
 {
     if (size == 2) {
-        return value <= std::numeric_limits<quint16>::max()
+        return value <= (std::numeric_limits<quint16>::max)()
             && writeBigEndian<quint16>(data, offset, static_cast<quint16>(value));
     }
     return size == 4 && writeBigEndian<quint32>(data, offset, value);
@@ -207,7 +207,7 @@ bool writeItemId(QByteArray& data, qsizetype offset, qsizetype size, quint32 val
 
 std::optional<quint32> primaryItemId(QByteArrayView data, const FullBox& meta)
 {
-    std::optional<quint32> primary;
+    std::optional<quint32> primary = std::nullopt;
     (void)forEachChildBox(
         data, meta.payloadOffset, meta.box.endOffset(), [&](const BoxHeader& box) {
             if (primary.has_value()) {
@@ -287,7 +287,7 @@ std::optional<IpmaBox> readIpma(QByteArrayView data, BoxHeader box)
 bool writeIpmaHeader(QByteArray& target, qsizetype offset, qsizetype size,
     const std::array<char, 4>& flags, quint32 count)
 {
-    if (size < ipmaEntriesOffset || std::cmp_greater(size, std::numeric_limits<quint32>::max())
+    if (size < ipmaEntriesOffset || std::cmp_greater(size, (std::numeric_limits<quint32>::max)())
         || offset < 0 || offset > target.size() - size
         || !writeBigEndian<quint32>(target, offset, static_cast<quint32>(size))) {
         return false;
@@ -301,8 +301,8 @@ bool mergeIpma(QByteArray& target, const IpmaBox& first, const IpmaBox& second)
 {
     if (first.versionAndFlags != second.versionAndFlags
         || first.box.endOffset() != second.box.offset
-        || first.entryCount > std::numeric_limits<quint32>::max() - second.entryCount
-        || first.entries.size() > std::numeric_limits<qsizetype>::max() - second.entries.size()) {
+        || first.entryCount > (std::numeric_limits<quint32>::max)() - second.entryCount
+        || first.entries.size() > (std::numeric_limits<qsizetype>::max)() - second.entries.size()) {
         return false;
     }
     const qsizetype entriesSize = first.entries.size() + second.entries.size();
@@ -330,7 +330,7 @@ bool patchDuplicateIpma(QByteArray& target, QByteArrayView source, const FullBox
 {
     bool changed = false;
     forEachIprpGroup(source, meta, [&](const BoxHeader& iprp) {
-        std::optional<IpmaBox> previous;
+        std::optional<IpmaBox> previous = std::nullopt;
         (void)forEachChildBox(
             source, iprp.bodyOffset(), iprp.endOffset(), [&](const BoxHeader& box) {
                 const std::optional<IpmaBox> current = readIpma(source, box);

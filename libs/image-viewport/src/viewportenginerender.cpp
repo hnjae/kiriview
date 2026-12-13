@@ -132,7 +132,7 @@ ViewportEngineViewportState normalizedViewportState(ViewportEngineViewportState 
 {
     const double width = viewport.itemBounds.width();
     const double height = viewport.itemBounds.height();
-    constexpr double maximumSceneCoordinate = std::numeric_limits<float>::max();
+    constexpr double maximumSceneCoordinate = (std::numeric_limits<float>::max)();
     viewport.itemBounds = std::isfinite(width) && std::isfinite(height) && width > 0.0
             && height > 0.0 && width <= maximumSceneCoordinate && height <= maximumSceneCoordinate
         ? QRectF(0.0, 0.0, width, height)
@@ -387,7 +387,7 @@ ViewportEngineTransition ViewportEngine::handleViewportChanged(ViewportEngineVie
     const bool availabilityChanged = viewport.renderAvailable != m_state->viewport.renderAvailable;
     m_state->viewport = viewport;
 
-    std::optional<ViewportEngineGeometryInput> providerDemandGeometry;
+    std::optional<ViewportEngineGeometryInput> providerDemandGeometry = std::nullopt;
     if (geometryInputChanged) {
         auto transitionChanges
             = resolveViewportEnginePendingPresentationTargetTransition(rawAcceptedGeometry(),

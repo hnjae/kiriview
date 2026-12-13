@@ -573,7 +573,7 @@ RevisionToken ViewportEngine::nextCommandRevision()
 
 quint64 ViewportEngine::allocateRevisionValue()
 {
-    if (m_state->revisions.nextRevision == std::numeric_limits<quint64>::max()) {
+    if (m_state->revisions.nextRevision == (std::numeric_limits<quint64>::max)()) {
         qFatal("ImageViewport revision token allocator exhausted");
     }
     return ++m_state->revisions.nextRevision;

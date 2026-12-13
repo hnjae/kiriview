@@ -30,7 +30,7 @@ int animationFrameDelayFromTimescale(
     }
     delayMs /= timescale;
     return static_cast<int>(
-        std::min(delayMs, static_cast<std::uint64_t>(std::numeric_limits<int>::max())));
+        (std::min)(delayMs, static_cast<std::uint64_t>((std::numeric_limits<int>::max)())));
 }
 }
 
@@ -47,19 +47,19 @@ int jxlFrameDelay(std::uint32_t duration, std::uint32_t ticksPerSecondNumerator,
         return 0;
     }
 
-    const std::uint64_t maxDelay = static_cast<std::uint64_t>(std::numeric_limits<int>::max());
+    const std::uint64_t maxDelay = static_cast<std::uint64_t>((std::numeric_limits<int>::max)());
     std::uint64_t delayMs = static_cast<std::uint64_t>(duration);
-    if (delayMs > std::numeric_limits<std::uint64_t>::max() / ticksPerSecondDenominator) {
-        return std::numeric_limits<int>::max();
+    if (delayMs > (std::numeric_limits<std::uint64_t>::max)() / ticksPerSecondDenominator) {
+        return (std::numeric_limits<int>::max)();
     }
     delayMs *= ticksPerSecondDenominator;
-    if (delayMs > std::numeric_limits<std::uint64_t>::max() / millisecondsPerSecond) {
-        return std::numeric_limits<int>::max();
+    if (delayMs > (std::numeric_limits<std::uint64_t>::max)() / millisecondsPerSecond) {
+        return (std::numeric_limits<int>::max)();
     }
     delayMs *= millisecondsPerSecond;
     delayMs += ticksPerSecondNumerator - 1;
     delayMs /= ticksPerSecondNumerator;
-    return static_cast<int>(std::min(delayMs, maxDelay));
+    return static_cast<int>((std::min)(delayMs, maxDelay));
 }
 
 int apngFrameDelay(std::uint32_t numerator, std::uint32_t denominator)
@@ -74,7 +74,7 @@ int animationLoopCountForPlayCount(std::uint32_t playCount)
         return -1;
     }
     return static_cast<int>(
-        std::min(playCount - 1, static_cast<std::uint32_t>(std::numeric_limits<int>::max())));
+        (std::min)(playCount - 1, static_cast<std::uint32_t>((std::numeric_limits<int>::max)())));
 }
 
 int normalizedAnimationFrameDelay(int delayMs)
@@ -83,7 +83,7 @@ int normalizedAnimationFrameDelay(int delayMs)
         return defaultAnimationFrameDelayMs;
     }
 
-    return std::max(delayMs, minimumAnimationFrameDelayMs);
+    return (std::max)(delayMs, minimumAnimationFrameDelayMs);
 }
 
 }

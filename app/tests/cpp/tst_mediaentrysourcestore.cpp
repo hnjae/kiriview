@@ -243,7 +243,7 @@ void TestMediaEntrySourceStore::candidateWrapperPreservesTypedFailure()
         });
     kiriview::ImageDocumentPageCandidateProvider provider = candidateProviderForStore(&store);
     bool candidatesReported = false;
-    std::optional<kiriview::MediaEntrySourceError> preservedFailure;
+    std::optional<kiriview::MediaEntrySourceError> preservedFailure = std::nullopt;
 
     provider.openedCollectionCandidates(
         nullptr, *archiveCollection,
@@ -279,7 +279,7 @@ void TestMediaEntrySourceStore::dataWrapperPreservesTypedFailure()
     store.prepareForOpenedCollectionScope(*archiveCollection);
     kiriview::ImageDecodeDependencies dependencies = store.wrapDecodeDependencies({});
     bool dataReported = false;
-    std::optional<kiriview::ImageDataLoadError> loadError;
+    std::optional<kiriview::ImageDataLoadError> loadError = std::nullopt;
 
     dependencies.dataLoader(
         nullptr,
@@ -309,7 +309,7 @@ void TestMediaEntrySourceStore::missingDirectDataLoaderReportsTypedValidationFai
     kiriview::ImageDecodeDependencies dependencies = store.wrapDecodeDependencies({});
     const QUrl imageUrl = localUrl(QStringLiteral("/images/direct.png"));
     bool dataReported = false;
-    std::optional<kiriview::ImageDataLoadError> loadError;
+    std::optional<kiriview::ImageDataLoadError> loadError = std::nullopt;
 
     dependencies.dataLoader(
         nullptr, kiriview::ImageDecodeRequest::fromUrl(1, imageUrl),
@@ -450,7 +450,8 @@ void TestMediaEntrySourceStore::videoPlaybackDeviceKeepsSourceAliveAfterStoreCle
     const QUrl videoUrl = archivePageUrl(archiveCollection->rootUrl(), QStringLiteral("01.mp4"));
     addInstrumentedMediaEntrySourceFixture(state, *archiveCollection, { videoCandidate(videoUrl) });
 
-    std::optional<kiriview::MediaEntrySourceVideoPlaybackDeviceResult> retainedResult;
+    std::optional<kiriview::MediaEntrySourceVideoPlaybackDeviceResult> retainedResult
+        = std::nullopt;
     {
         kiriview::MediaEntrySourceStore store(instrumentedMediaEntrySourceFactory(state));
         store.prepareForOpenedCollectionScope(*archiveCollection);

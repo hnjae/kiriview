@@ -69,7 +69,7 @@ heif_error writeHeifBytes(heif_context*, const void* data, size_t size, void* us
         error.message = "Null writer argument";
         return error;
     }
-    if (size > static_cast<size_t>(std::numeric_limits<qsizetype>::max())) {
+    if (size > static_cast<size_t>((std::numeric_limits<qsizetype>::max)())) {
         error.code = heif_error_Encoding_error;
         error.subcode = heif_suberror_Cannot_write_output_data;
         error.message = "Output chunk is too large";

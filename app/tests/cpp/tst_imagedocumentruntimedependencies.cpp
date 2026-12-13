@@ -137,7 +137,7 @@ void TestImageDocumentRuntimeDependencies::
     QVERIFY(resolved.mediaEntrySourceStore);
 
     bool candidatesReported = false;
-    std::optional<kiriview::MediaEntrySourceError> sourceError;
+    std::optional<kiriview::MediaEntrySourceError> sourceError = std::nullopt;
     resolved.candidateProvider.openedCollectionCandidates(
         nullptr, testArchiveCollection(),
         [&candidatesReported](

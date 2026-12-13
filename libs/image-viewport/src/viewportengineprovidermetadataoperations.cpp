@@ -118,7 +118,7 @@ ViewportEngineProviderMetadataReadyAccess::startFrameRequest(ImageViewportPageRo
 
 void ViewportEngineProviderMetadataReadyAccess::advanceTargetPresentationRevision()
 {
-    if (m_nextRevision == std::numeric_limits<quint64>::max()) {
+    if (m_nextRevision == (std::numeric_limits<quint64>::max)()) {
         qFatal("ImageViewport revision token allocator exhausted");
     }
     m_targetPresentationRevision = ++m_nextRevision;
@@ -381,7 +381,7 @@ ViewportEngineProviderMetadataReadyReduction reduceViewportEngineProviderMetadat
                         ImageViewportRequestReason::UnsupportedRequest });
                     return result;
                 }
-                target.frame = std::max(target.frame, 0);
+                target.frame = (std::max)(target.frame, 0);
                 target.position = target.frame < frameCount
                     ? facts.timingIntervals.frameStartPosition(target.frame)
                     : -1;

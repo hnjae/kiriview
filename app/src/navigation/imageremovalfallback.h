@@ -38,8 +38,8 @@ using ImageRemovalFallbackPlan
 
 struct ComicBookRemovalFallbackCandidates
 {
-    std::optional<ContainerNavigationCandidate> preferred;
-    std::optional<ContainerNavigationCandidate> fallback;
+    std::optional<ContainerNavigationCandidate> preferred = std::nullopt;
+    std::optional<ContainerNavigationCandidate> fallback = std::nullopt;
 };
 
 struct ImageRemovalPlan

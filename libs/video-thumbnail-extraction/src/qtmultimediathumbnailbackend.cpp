@@ -175,7 +175,7 @@ public:
             }
             if (!deadline_.hasExpired()) {
                 timer_.setInterval(
-                    std::max(deadline_.remainingTimeAsDuration(), std::chrono::nanoseconds(1)));
+                    (std::max)(deadline_.remainingTimeAsDuration(), std::chrono::nanoseconds(1)));
                 timer_.start();
                 return;
             }
@@ -189,7 +189,7 @@ public:
         expired_ = std::move(expired);
         deadline_ = QDeadlineTimer(interval, Qt::PreciseTimer);
         timer_.setInterval(
-            std::max(deadline_.remainingTimeAsDuration(), std::chrono::nanoseconds(1)));
+            (std::max)(deadline_.remainingTimeAsDuration(), std::chrono::nanoseconds(1)));
         timer_.start();
     }
 

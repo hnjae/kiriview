@@ -112,7 +112,7 @@ void TestImageDecodeJobState::cancelInvalidatesActiveTicket()
 
 void TestImageDecodeJobState::operationIdsStayNonZeroAfterWrap()
 {
-    kiriview::ImageDecodeJobState state(std::numeric_limits<quint64>::max());
+    kiriview::ImageDecodeJobState state((std::numeric_limits<quint64>::max)());
 
     const kiriview::ImageDecodeJobTicket ticket = state.start(request(7));
 

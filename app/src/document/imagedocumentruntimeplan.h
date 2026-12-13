@@ -33,7 +33,7 @@ struct CancelPredecodeOperation
 };
 struct ScheduleAdjacentImagePredecodeOperation
 {
-    std::optional<ImageDocumentPageTarget> target;
+    std::optional<ImageDocumentPageTarget> target = std::nullopt;
     int targetPageIndex = -1;
 };
 struct ResetRightToLeftReadingOperation

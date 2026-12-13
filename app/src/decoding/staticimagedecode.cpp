@@ -90,7 +90,7 @@ std::optional<kiriview::StaticDisplayImagePayload> staticDisplayPayload(
     }
     const qsizetype retainedByteCost = kiriview::imageByteCost(displayImage);
     if (displayImage.isNull() || retainedByteCost <= 0
-        || retainedByteCost == std::numeric_limits<qsizetype>::max()) {
+        || retainedByteCost == (std::numeric_limits<qsizetype>::max)()) {
         return {};
     }
 
@@ -138,7 +138,7 @@ DecodedImageResult staticDecodedImageResult(std::shared_ptr<StaticImageDisplaySo
     const std::optional<qsizetype> peakByteCost = source->initialDisplayDecodePeakByteCost(
         request.firstDisplay(), imageBlockingDisplayLongEdgeMax);
     if (!peakByteCost.has_value() || *peakByteCost <= 0
-        || *peakByteCost == std::numeric_limits<qsizetype>::max()) {
+        || *peakByteCost == (std::numeric_limits<qsizetype>::max)()) {
         return failedStaticWorkspaceResult(
             decodeRoute, DecodedImageFailureOperation::DecodeBlockingDisplayImage, errorString);
     }

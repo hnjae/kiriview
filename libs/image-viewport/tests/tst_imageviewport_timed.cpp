@@ -71,7 +71,7 @@ void ImageViewportTimedTest::stillImageFactoryRejectsInvalidPayloadByteSize()
     image.fill(Qt::transparent);
     const std::unique_ptr<ImageFrame> frame = makeImageFrameWithPayloadByteSizeForTest(image, -1);
 
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(frame.get()));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(frame.get()));
 
     QVERIFY(result);
     QCOMPARE(result->sequence(), nullptr);
@@ -187,7 +187,7 @@ void ImageViewportTimedTest::timedFrameListEnforcesAggregatePayloadBudget()
     QCOMPARE(list.errorString(), QString());
 
     ImageSequenceFactory factory;
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
     QCOMPARE(result->outcome(), ImageSequenceFactoryOutcome::Created);
     QCOMPARE(result->reason(), ImageSequenceFactoryReason::NoError);
@@ -249,7 +249,7 @@ void ImageViewportTimedTest::timedFrameListAssignmentPublishesInitialTimedState(
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
 
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result);
     QCOMPARE(result->outcome(), ImageSequenceFactoryOutcome::Created);
     QVERIFY(result->sequence());
@@ -299,7 +299,7 @@ void ImageViewportTimedTest::timedFrameListSeekCommandsSelectDocumentedTargets()
     TimedImageFrameList list;
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -369,7 +369,7 @@ void ImageViewportTimedTest::timedFrameListRequireExactRejectsNewInexactFrame()
     QVERIFY(list.appendFrame(&exactFrame, 100));
     QVERIFY(list.appendFrame(&previewFrame, 250));
     ImageSequenceFactory factory;
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -428,14 +428,14 @@ void ImageViewportTimedTest::timedFrameListSecondarySeekCommandsSelectRoleTarget
     TimedImageFrameList primaryList;
     QVERIFY(primaryList.appendFrame(&firstFrame, 100));
     QVERIFY(primaryList.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(
         factory.fromTimedFrameList(&primaryList));
     QVERIFY(primaryResult->sequence());
 
     TimedImageFrameList secondaryList;
     QVERIFY(secondaryList.appendFrame(&firstFrame, 100));
     QVERIFY(secondaryList.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(
         factory.fromTimedFrameList(&secondaryList));
     QVERIFY(secondaryResult->sequence());
 
@@ -500,14 +500,14 @@ void ImageViewportTimedTest::timedFrameListSecondaryPlaybackAdvancesRoleTarget()
     TimedImageFrameList primaryList;
     QVERIFY(primaryList.appendFrame(&firstFrame, 100));
     QVERIFY(primaryList.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(
         factory.fromTimedFrameList(&primaryList));
     QVERIFY(primaryResult->sequence());
 
     TimedImageFrameList secondaryList;
     QVERIFY(secondaryList.appendFrame(&firstFrame, 100));
     QVERIFY(secondaryList.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(
         factory.fromTimedFrameList(&secondaryList));
     QVERIFY(secondaryResult->sequence());
 
@@ -568,14 +568,14 @@ void ImageViewportTimedTest::timedFrameListRolesPlayAndPauseIndependently()
     TimedImageFrameList primaryList;
     QVERIFY(primaryList.appendFrame(&firstFrame, 100));
     QVERIFY(primaryList.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(
         factory.fromTimedFrameList(&primaryList));
     QVERIFY(primaryResult->sequence());
 
     TimedImageFrameList secondaryList;
     QVERIFY(secondaryList.appendFrame(&firstFrame, 120));
     QVERIFY(secondaryList.appendFrame(&secondFrame, 230));
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(
         factory.fromTimedFrameList(&secondaryList));
     QVERIFY(secondaryResult->sequence());
 
@@ -622,7 +622,7 @@ void ImageViewportTimedTest::timedFrameListSeekWhilePlayingWaitsForRenderCommit(
     TimedImageFrameList list;
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -670,7 +670,7 @@ void ImageViewportTimedTest::timedFrameListSeekPreservesGeometryObservations()
     TimedImageFrameList list;
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -706,7 +706,7 @@ void ImageViewportTimedTest::timedFrameListPlaybackCommandsUpdatePhase()
     TimedImageFrameList list;
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -750,14 +750,14 @@ void ImageViewportTimedTest::timedFrameListSecondaryPauseStopNoopWhenPrimaryPlay
     TimedImageFrameList primaryList;
     QVERIFY(primaryList.appendFrame(&firstFrame, 100));
     QVERIFY(primaryList.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(
         factory.fromTimedFrameList(&primaryList));
     QVERIFY(primaryResult->sequence());
 
     TimedImageFrameList secondaryList;
     QVERIFY(secondaryList.appendFrame(&firstFrame, 100));
     QVERIFY(secondaryList.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(
         factory.fromTimedFrameList(&secondaryList));
     QVERIFY(secondaryResult->sequence());
 
@@ -804,14 +804,14 @@ void ImageViewportTimedTest::timedFrameListSecondaryStopRestoresRoleTarget()
     TimedImageFrameList primaryList;
     QVERIFY(primaryList.appendFrame(&firstFrame, 100));
     QVERIFY(primaryList.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(
         factory.fromTimedFrameList(&primaryList));
     QVERIFY(primaryResult->sequence());
 
     TimedImageFrameList secondaryList;
     QVERIFY(secondaryList.appendFrame(&firstFrame, 100));
     QVERIFY(secondaryList.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(
         factory.fromTimedFrameList(&secondaryList));
     QVERIFY(secondaryResult->sequence());
 
@@ -873,14 +873,14 @@ void ImageViewportTimedTest::timedFrameListSecondaryInvalidSeekUsesPresentRolePr
     TimedImageFrameList primaryList;
     QVERIFY(primaryList.appendFrame(&firstFrame, 100));
     QVERIFY(primaryList.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(
         factory.fromTimedFrameList(&primaryList));
     QVERIFY(primaryResult->sequence());
 
     TimedImageFrameList secondaryList;
     QVERIFY(secondaryList.appendFrame(&firstFrame, 100));
     QVERIFY(secondaryList.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(
         factory.fromTimedFrameList(&secondaryList));
     QVERIFY(secondaryResult->sequence());
 
@@ -938,7 +938,7 @@ void ImageViewportTimedTest::timedFrameListAuthoredAutoplayStartsInitialPlayback
     ImageSequenceAuthoredAnimationFacts facts;
     facts.setAutoplay(true);
     list.setAuthoredAnimationFacts(facts);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -986,7 +986,7 @@ void ImageViewportTimedTest::timedFrameListAuthoredAutoplaySelectsEligibleRole()
     QVERIFY(primaryList.appendFrame(&firstFrame, 100));
     QVERIFY(primaryList.appendFrame(&secondFrame, 100));
     primaryList.setAutoplay(primaryAutoplay);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(
         factory.fromTimedFrameList(&primaryList));
     QVERIFY(primaryResult->sequence());
 
@@ -994,7 +994,7 @@ void ImageViewportTimedTest::timedFrameListAuthoredAutoplaySelectsEligibleRole()
     QVERIFY(secondaryList.appendFrame(&firstFrame, 100));
     QVERIFY(secondaryList.appendFrame(&secondFrame, 100));
     secondaryList.setAutoplay(true);
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(
         factory.fromTimedFrameList(&secondaryList));
     QVERIFY(secondaryResult->sequence());
 
@@ -1037,7 +1037,7 @@ void ImageViewportTimedTest::timedFrameListAuthoredInfiniteLoopControlsDefaultPl
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 100));
     list.setAuthoredAnimationFacts(ImageSequenceAuthoredAnimationFacts::infiniteLoop());
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1072,7 +1072,7 @@ void ImageViewportTimedTest::timedFrameListAuthoredFiniteLoopStopsAfterFinalIter
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 100));
     list.setAuthoredAnimationFacts(ImageSequenceAuthoredAnimationFacts::finiteLoop(2));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1112,7 +1112,7 @@ void ImageViewportTimedTest::timedFrameListSupersededWrapDoesNotConsumeFiniteIte
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 100));
     list.setAuthoredAnimationFacts(ImageSequenceAuthoredAnimationFacts::finiteLoop(2));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1159,8 +1159,8 @@ void ImageViewportTimedTest::timedFrameListSiblingRequestRebindsPendingFiniteWra
     QVERIFY(secondaryList.appendFrame(&firstFrame, 100));
     QVERIFY(secondaryList.appendFrame(&secondFrame, 100));
     secondaryList.setAuthoredAnimationFacts(ImageSequenceAuthoredAnimationFacts::finiteLoop(2));
-    QScopedPointer<ImageSequenceFactoryResult> primary(factory.fromTimedFrameList(&primaryList));
-    QScopedPointer<ImageSequenceFactoryResult> secondary(
+    std::unique_ptr<ImageSequenceFactoryResult> primary(factory.fromTimedFrameList(&primaryList));
+    std::unique_ptr<ImageSequenceFactoryResult> secondary(
         factory.fromTimedFrameList(&secondaryList));
     QVERIFY(primary->sequence());
     QVERIFY(secondary->sequence());
@@ -1210,8 +1210,8 @@ void ImageViewportTimedTest::timedFrameListSiblingStopPreservesPendingFiniteWrap
     QVERIFY(secondaryList.appendFrame(&firstFrame, 100));
     QVERIFY(secondaryList.appendFrame(&secondFrame, 100));
     secondaryList.setAuthoredAnimationFacts(ImageSequenceAuthoredAnimationFacts::finiteLoop(2));
-    QScopedPointer<ImageSequenceFactoryResult> primary(factory.fromTimedFrameList(&primaryList));
-    QScopedPointer<ImageSequenceFactoryResult> secondary(
+    std::unique_ptr<ImageSequenceFactoryResult> primary(factory.fromTimedFrameList(&primaryList));
+    std::unique_ptr<ImageSequenceFactoryResult> secondary(
         factory.fromTimedFrameList(&secondaryList));
     QVERIFY(primary->sequence());
     QVERIFY(secondary->sequence());
@@ -1279,8 +1279,8 @@ void ImageViewportTimedTest::timedFrameListSameTargetRefinementRebindsPendingFin
     QVERIFY(refinementList.appendFrame(&secondFrame, 100));
     QVERIFY(refinementList.appendFrame(&firstFrame, 100));
     refinementList.setAuthoredAnimationFacts(ImageSequenceAuthoredAnimationFacts::finiteLoop(2));
-    QScopedPointer<ImageSequenceFactoryResult> original(factory.fromTimedFrameList(&originalList));
-    QScopedPointer<ImageSequenceFactoryResult> refinement(
+    std::unique_ptr<ImageSequenceFactoryResult> original(factory.fromTimedFrameList(&originalList));
+    std::unique_ptr<ImageSequenceFactoryResult> refinement(
         factory.fromTimedFrameList(&refinementList));
     QVERIFY(original->sequence());
     QVERIFY(refinement->sequence());
@@ -1332,7 +1332,7 @@ void ImageViewportTimedTest::timedFrameListPauseWhileStoppedAndRenderWaitingPres
     TimedImageFrameList list;
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1377,7 +1377,7 @@ void ImageViewportTimedTest::timedFrameListPlayCommandPreservesElapsedPosition()
     TimedImageFrameList list;
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport playingItem;
@@ -1440,10 +1440,10 @@ void ImageViewportTimedTest::timedFrameListSameTargetRefinementPreservesSchedule
     TimedImageFrameList incompatibleList;
     QVERIFY(incompatibleList.appendFrame(&secondFrame, 100));
     QVERIFY(incompatibleList.appendFrame(&firstFrame, 251));
-    QScopedPointer<ImageSequenceFactoryResult> original(factory.fromTimedFrameList(&originalList));
-    QScopedPointer<ImageSequenceFactoryResult> refinement(
+    std::unique_ptr<ImageSequenceFactoryResult> original(factory.fromTimedFrameList(&originalList));
+    std::unique_ptr<ImageSequenceFactoryResult> refinement(
         factory.fromTimedFrameList(&refinementList));
-    QScopedPointer<ImageSequenceFactoryResult> incompatible(
+    std::unique_ptr<ImageSequenceFactoryResult> incompatible(
         factory.fromTimedFrameList(&incompatibleList));
     QVERIFY(original->sequence());
     QVERIFY(refinement->sequence());
@@ -1495,7 +1495,7 @@ void ImageViewportTimedTest::timedFrameListBackgroundOnlyChangesPreserveRequestA
     TimedImageFrameList list;
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1554,7 +1554,7 @@ void ImageViewportTimedTest::timedFrameListPlaybackAdvancesDeterministically()
     TimedImageFrameList list;
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1627,7 +1627,7 @@ void ImageViewportTimedTest::timedFrameListPlaybackAdvancesFromRuntimeTimer()
     TimedImageFrameList list;
     QVERIFY(list.appendFrame(&firstFrame, 20));
     QVERIFY(list.appendFrame(&secondFrame, 1000));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1666,7 +1666,7 @@ void ImageViewportTimedTest::timedFrameListPlaybackPreservesGeometryObservations
     TimedImageFrameList list;
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1699,7 +1699,7 @@ void ImageViewportTimedTest::timedFrameListStopWhileRenderWaitingRestoresPreviou
     TimedImageFrameList list;
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1751,7 +1751,7 @@ void ImageViewportTimedTest::timedFrameListPausedRenderWaitingCommitStaysPaused(
     TimedImageFrameList list;
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1806,7 +1806,7 @@ void ImageViewportTimedTest::timedFrameListPlayWhilePausedAndRenderWaitingResume
     TimedImageFrameList list;
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1868,7 +1868,7 @@ void ImageViewportTimedTest::timedFrameListStopAfterPauseWhileRenderWaitingResto
     TimedImageFrameList list;
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport item;

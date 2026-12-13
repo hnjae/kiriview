@@ -207,7 +207,7 @@ void DocumentSessionVideoOutputRuntime::disconnectActiveEndpointObservers()
 void DocumentSessionVideoOutputRuntime::invalidateIssuedClaims()
 {
     m_lastObservedSurfaceClaimRevision
-        = std::max(m_lastObservedSurfaceClaimRevision, m_lastIssuedSurfaceClaimRevision);
+        = (std::max)(m_lastObservedSurfaceClaimRevision, m_lastIssuedSurfaceClaimRevision);
 }
 
 std::optional<quint64> DocumentSessionVideoOutputRuntime::consumeSurfaceClaimToken(

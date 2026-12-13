@@ -68,8 +68,8 @@ void PlaybackClockTest::largeElapsedClampsToIntegerMaximum()
     ImageViewportInternal::PlaybackClock clock;
 
     clock.restart(0);
-    QCOMPARE(clock.takeElapsed(qint64 { std::numeric_limits<int>::max() } + 1),
-        std::numeric_limits<int>::max());
+    QCOMPARE(clock.takeElapsed(qint64 { (std::numeric_limits<int>::max)() } + 1),
+        (std::numeric_limits<int>::max)());
 }
 
 QTEST_MAIN(PlaybackClockTest)

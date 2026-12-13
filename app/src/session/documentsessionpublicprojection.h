@@ -88,7 +88,7 @@ struct DocumentSessionPublicImageLeafSnapshot
     int minimumManualZoomPercent = 0;
     int maximumManualZoomPercent = 0;
     QString errorString;
-    std::optional<DisplayedPredecodeImage> primaryDisplayedPredecodeImage;
+    std::optional<DisplayedPredecodeImage> primaryDisplayedPredecodeImage = std::nullopt;
     ImageFirstDisplayDecodeContext firstDisplayDecodeContext;
 };
 

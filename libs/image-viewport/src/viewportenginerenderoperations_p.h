@@ -25,7 +25,7 @@ struct ViewportEngineGeometryChangeInput
 struct ViewportEngineGeometryChangeReduction
 {
     ImageViewportInternal::ViewportChangeSet changes;
-    std::optional<ViewportEngineGeometryInput> providerDemandGeometry;
+    std::optional<ViewportEngineGeometryInput> providerDemandGeometry = std::nullopt;
 };
 
 struct ViewportEngineRenderSynchronizationInput

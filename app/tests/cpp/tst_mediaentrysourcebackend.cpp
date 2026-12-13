@@ -565,7 +565,7 @@ void TestMediaEntrySourceBackend::enumerationEntryLimitRejectsWholeSnapshot()
 
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    std::optional<kiriview::OpenedCollectionScopeLocation> collection;
+    std::optional<kiriview::OpenedCollectionScopeLocation> collection = std::nullopt;
     if (backend == QStringLiteral("directory")) {
         writeFile(dir.filePath(QStringLiteral("01.png")), QByteArrayLiteral("one"));
         writeFile(dir.filePath(QStringLiteral("02.jpg")), QByteArrayLiteral("two"));

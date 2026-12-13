@@ -35,8 +35,8 @@ void TestAnimationTiming::heifFrameDelayRejectsMissingDurationOrTimescale()
 
 void TestAnimationTiming::heifFrameDelayClampsToTimerRange()
 {
-    QCOMPARE(kiriview::heifFrameDelay(std::numeric_limits<std::uint32_t>::max(), 1),
-        std::numeric_limits<int>::max());
+    QCOMPARE(kiriview::heifFrameDelay((std::numeric_limits<std::uint32_t>::max)(), 1),
+        (std::numeric_limits<int>::max)());
 }
 
 void TestAnimationTiming::apngFrameDelayUsesDefaultDenominatorAndFloorRounding()
@@ -48,8 +48,8 @@ void TestAnimationTiming::apngFrameDelayUsesDefaultDenominatorAndFloorRounding()
 
 void TestAnimationTiming::apngFrameDelayClampsToTimerRange()
 {
-    QCOMPARE(kiriview::apngFrameDelay(std::numeric_limits<std::uint32_t>::max(), 1),
-        std::numeric_limits<int>::max());
+    QCOMPARE(kiriview::apngFrameDelay((std::numeric_limits<std::uint32_t>::max)(), 1),
+        (std::numeric_limits<int>::max)());
 }
 
 void TestAnimationTiming::animationLoopCountMapsZeroToInfiniteAndClampsFiniteLoops()
@@ -57,8 +57,8 @@ void TestAnimationTiming::animationLoopCountMapsZeroToInfiniteAndClampsFiniteLoo
     QCOMPARE(kiriview::animationLoopCountForPlayCount(0), -1);
     QCOMPARE(kiriview::animationLoopCountForPlayCount(1), 0);
     QCOMPARE(kiriview::animationLoopCountForPlayCount(2), 1);
-    QCOMPARE(kiriview::animationLoopCountForPlayCount(std::numeric_limits<std::uint32_t>::max()),
-        std::numeric_limits<int>::max());
+    QCOMPARE(kiriview::animationLoopCountForPlayCount((std::numeric_limits<std::uint32_t>::max)()),
+        (std::numeric_limits<int>::max)());
 }
 
 QTEST_GUILESS_MAIN(TestAnimationTiming)

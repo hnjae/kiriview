@@ -152,7 +152,7 @@ void TestImageDocumentPageCandidateWatchProvider::
     int initialSnapshotCount = 0;
     int changedSnapshotCount = 0;
     std::vector<kiriview::ImageDocumentPageCandidate> recoveredCandidates;
-    std::optional<kiriview::ImageDocumentPageCandidateLoadError> failure;
+    std::optional<kiriview::ImageDocumentPageCandidateLoadError> failure = std::nullopt;
 
     kiriview::ImageIoJob watch = provider(
         this, directoryUrl(directory),

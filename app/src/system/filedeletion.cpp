@@ -228,7 +228,7 @@ kiriview::ImageIoJob invokeTrashPortal(
         portalService, portalPath, trashPortalInterface, trashPortalMethod);
     message << QVariant::fromValue(descriptor);
     auto* watcher = new QDBusPendingCallWatcher(
-        QDBusConnection::sessionBus().asyncCall(message, std::numeric_limits<int>::max()),
+        QDBusConnection::sessionBus().asyncCall(message, (std::numeric_limits<int>::max)()),
         receiver);
     kiriview::ImageIoJob job(watcher, deleteQObjectLater);
     const kiriview::ImageIoJobCompletion completion = job.completion();

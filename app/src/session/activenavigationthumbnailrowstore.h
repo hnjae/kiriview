@@ -84,7 +84,7 @@ struct ActiveNavigationThumbnailRowCommit
     ActiveNavigationThumbnailRowUpdateKind kind
         = ActiveNavigationThumbnailRowUpdateKind::ProjectionOnly;
     int currentNumber = 0;
-    std::optional<ActiveNavigationThumbnailSchedulingSnapshot> schedulingSnapshot;
+    std::optional<ActiveNavigationThumbnailSchedulingSnapshot> schedulingSnapshot = std::nullopt;
 };
 
 struct ActiveNavigationThumbnailResidencyChange

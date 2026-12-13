@@ -123,7 +123,7 @@ void PlaybackTimelineTest::loopingEndWrapsToSequenceStart()
 void PlaybackTimelineTest::playOnceLongStallSelectsFinalFrame()
 {
     const auto target = ImageViewportInternal::playbackAdvanceTarget(
-        std::numeric_limits<int>::max(), 1, 100, false, 350, 2, frameStartFor, frameIndexFor);
+        (std::numeric_limits<int>::max)(), 1, 100, false, 350, 2, frameStartFor, frameIndexFor);
 
     QVERIFY(target.valid);
     QCOMPARE(target.displayTarget.frame, 1);
@@ -136,7 +136,7 @@ void PlaybackTimelineTest::playOnceLongStallSelectsFinalFrame()
 void PlaybackTimelineTest::loopingLongStallWrapsWithoutOverflow()
 {
     const auto target = ImageViewportInternal::playbackAdvanceTarget(
-        std::numeric_limits<int>::max(), 1, 100, true, 350, 2, frameStartFor, frameIndexFor);
+        (std::numeric_limits<int>::max)(), 1, 100, true, 350, 2, frameStartFor, frameIndexFor);
 
     QVERIFY(target.valid);
     QCOMPARE(target.displayTarget.frame, 1);

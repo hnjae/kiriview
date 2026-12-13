@@ -51,7 +51,7 @@ struct ProviderLifecycleTarget
     std::shared_ptr<int> closeCount = std::make_shared<int>(0);
     std::shared_ptr<CountingProviderSessionFactory> sessionFactory;
     CountingProviderAdapter adapter;
-    QScopedPointer<ImageSequenceFactoryResult> result;
+    std::unique_ptr<ImageSequenceFactoryResult> result;
 };
 
 class DeferredProviderAdmissionScenario final
@@ -197,7 +197,7 @@ void ImageViewportProviderLifecycleTest::replacementClearsRetainedDisplayDiagnos
     TimedImageFrameList list;
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> firstResult(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> firstResult(factory.fromTimedFrameList(&list));
     QVERIFY(firstResult->sequence());
 
     const auto sessionCount = std::make_shared<int>(0);
@@ -208,7 +208,7 @@ void ImageViewportProviderLifecycleTest::replacementClearsRetainedDisplayDiagnos
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> replacementResult(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> replacementResult(factory.fromProvider(&adapter));
     QVERIFY(replacementResult->sequence());
 
     ImageViewport item;
@@ -265,7 +265,7 @@ void ImageViewportProviderLifecycleTest::restorePreviousPinsProviderSessionAndFr
         firstCloseCount);
     CountingProviderAdapter firstAdapter(
         firstSessionFactory, ImageSequenceProviderMetadata::still(QSizeF(16.0, 8.0)));
-    QScopedPointer<ImageSequenceFactoryResult> first(factory.fromProvider(&firstAdapter));
+    std::unique_ptr<ImageSequenceFactoryResult> first(factory.fromProvider(&firstAdapter));
     QVERIFY(first->sequence());
 
     const auto replacementSessionCount = std::make_shared<int>(0);
@@ -278,7 +278,7 @@ void ImageViewportProviderLifecycleTest::restorePreviousPinsProviderSessionAndFr
         replacementLastRequestedFrame, replacementCloseCount);
     CountingProviderAdapter replacementAdapter(
         replacementSessionFactory, ImageSequenceProviderMetadata::still(QSizeF(8.0, 16.0)));
-    QScopedPointer<ImageSequenceFactoryResult> replacement(
+    std::unique_ptr<ImageSequenceFactoryResult> replacement(
         factory.fromProvider(&replacementAdapter));
     QVERIFY(replacement->sequence());
 
@@ -479,7 +479,7 @@ void ImageViewportProviderLifecycleTest::providerTokenOverflowClosesSessionWitho
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
     QCOMPARE(*sessionCount, 0);
     QCOMPARE(*metadataRequestCount, 0);
@@ -487,7 +487,7 @@ void ImageViewportProviderLifecycleTest::providerTokenOverflowClosesSessionWitho
 
     ImageViewport item;
     useSynchronousProviderExecutorForTest(item);
-    setNextProviderRequestTokenForTest(item, std::numeric_limits<quint64>::max());
+    setNextProviderRequestTokenForTest(item, (std::numeric_limits<quint64>::max)());
     item.setPresentationTarget(
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
@@ -509,7 +509,7 @@ void ImageViewportProviderLifecycleTest::
     QImage primaryImage(16, 8, QImage::Format_ARGB32_Premultiplied);
     primaryImage.fill(Qt::transparent);
     ImageFrame primaryFrame(primaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
     QVERIFY(primaryResult->sequence());
 
     const auto sessionCount = std::make_shared<int>(0);
@@ -520,14 +520,14 @@ void ImageViewportProviderLifecycleTest::
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromProvider(&adapter));
     QVERIFY(secondaryResult->sequence());
 
     ImageViewport item;
     useSynchronousProviderExecutorForTest(item);
     item.setSize(QSizeF(100.0, 100.0));
     setNextProviderRequestTokenForTest(
-        item, ImageViewportPageRole::Secondary, std::numeric_limits<quint64>::max());
+        item, ImageViewportPageRole::Secondary, (std::numeric_limits<quint64>::max)());
     QCOMPARE(item.setPresentationTarget(ImageViewportPresentationTarget(
                                             primaryResult->sequence(), secondaryResult->sequence()),
                      PresentationTargetTransitionPolicy {})
@@ -561,12 +561,12 @@ void ImageViewportProviderLifecycleTest::
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory,
         ImageSequenceProviderMetadata::timedFrameList(QSizeF(16.0, 8.0), { 100, 250 }));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
     useSynchronousProviderExecutorForTest(item);
-    setNextProviderRequestTokenForTest(item, std::numeric_limits<quint64>::max());
+    setNextProviderRequestTokenForTest(item, (std::numeric_limits<quint64>::max)());
     item.setPresentationTarget(
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
@@ -597,11 +597,11 @@ void ImageViewportProviderLifecycleTest::providerTokenOverflowDoesNotPoisonRepla
         firstMetadataRequestCount, firstFrameRequestCount, firstLastRequestedFrame,
         firstCloseCount);
     CountingProviderAdapter firstAdapter(firstSessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> firstResult(factory.fromProvider(&firstAdapter));
+    std::unique_ptr<ImageSequenceFactoryResult> firstResult(factory.fromProvider(&firstAdapter));
     QVERIFY(firstResult->sequence());
 
     ImageViewport item;
-    setNextProviderRequestTokenForTest(item, std::numeric_limits<quint64>::max());
+    setNextProviderRequestTokenForTest(item, (std::numeric_limits<quint64>::max)());
     item.setPresentationTarget(ImageViewportPresentationTarget(firstResult->sequence()),
         PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
@@ -623,7 +623,7 @@ void ImageViewportProviderLifecycleTest::providerTokenOverflowDoesNotPoisonRepla
         replacementSessionCount, replacementMetadataRequestCount, replacementFrameRequestCount,
         replacementLastRequestedFrame, replacementCloseCount);
     CountingProviderAdapter replacementAdapter(replacementSessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> replacementResult(
+    std::unique_ptr<ImageSequenceFactoryResult> replacementResult(
         factory.fromProvider(&replacementAdapter));
     QVERIFY(replacementResult->sequence());
 
@@ -653,7 +653,7 @@ void ImageViewportProviderLifecycleTest::providerTokenOverflowDuringSeekFailsAcc
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -677,7 +677,7 @@ void ImageViewportProviderLifecycleTest::providerTokenOverflowDuringSeekFailsAcc
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Ready"));
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Ready"));
 
-    setNextProviderRequestTokenForTest(item, std::numeric_limits<quint64>::max());
+    setNextProviderRequestTokenForTest(item, (std::numeric_limits<quint64>::max)());
     QCOMPARE(item.seek(ImageViewportPageRole::Primary, 1).outcome(),
         ImageViewportCommandOutcome::Accepted);
 
@@ -718,7 +718,7 @@ void ImageViewportProviderLifecycleTest::
         playbackRequestCount, lastPlaybackFrame, lastPlaybackPosition);
     CountingProviderAdapter adapter(sessionFactory);
     adapter.setAuthoredAnimationFacts(ImageSequenceAuthoredAnimationFacts::finiteLoop(2));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -743,7 +743,7 @@ void ImageViewportProviderLifecycleTest::
     const ImageSequenceProviderRequestToken playbackToken = session->lastFrameToken();
     QCOMPARE(*playbackRequestCount, 1);
 
-    setNextProviderRequestTokenForTest(item, std::numeric_limits<quint64>::max());
+    setNextProviderRequestTokenForTest(item, (std::numeric_limits<quint64>::max)());
     emitProviderEndOfSequence(session, playbackToken);
 
     QCOMPARE(item.state().request().status(), ImageViewportRequestStatus::Error);
@@ -765,7 +765,7 @@ void ImageViewportProviderLifecycleTest::providerAssignmentPublishesBeforeDispat
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -833,7 +833,7 @@ void ImageViewportProviderLifecycleTest::
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -866,7 +866,7 @@ void ImageViewportProviderLifecycleTest::
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -898,7 +898,7 @@ void ImageViewportProviderLifecycleTest::
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame primaryFrame(image);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
     QVERIFY(primaryResult->sequence());
 
     const auto secondarySessionCount = std::make_shared<int>(0);
@@ -910,7 +910,7 @@ void ImageViewportProviderLifecycleTest::
         secondarySessionCount, secondaryMetadataRequestCount, secondaryFrameRequestCount,
         secondaryLastRequestedFrame, secondaryCloseCount);
     CountingProviderAdapter secondaryAdapter(secondarySessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(
         factory.fromProvider(&secondaryAdapter));
     QVERIFY(secondaryResult->sequence());
 
@@ -944,7 +944,8 @@ void ImageViewportProviderLifecycleTest::
     auto primarySessionFactory
         = std::make_shared<FailingProviderSessionFactory>(primarySessionCount);
     CountingProviderAdapter primaryAdapter(primarySessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromProvider(&primaryAdapter));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(
+        factory.fromProvider(&primaryAdapter));
     QVERIFY(primaryResult->sequence());
 
     const auto secondarySessionCount = std::make_shared<int>(0);
@@ -956,7 +957,7 @@ void ImageViewportProviderLifecycleTest::
         secondarySessionCount, secondaryMetadataRequestCount, secondaryFrameRequestCount,
         secondaryLastRequestedFrame, secondaryCloseCount);
     CountingProviderAdapter secondaryAdapter(secondarySessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(
         factory.fromProvider(&secondaryAdapter));
     QVERIFY(secondaryResult->sequence());
 
@@ -985,14 +986,14 @@ void ImageViewportProviderLifecycleTest::secondarySessionOpenFailureIsGeneration
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame primaryFrame(image);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
     QVERIFY(primaryResult->sequence());
 
     const auto secondarySessionCount = std::make_shared<int>(0);
     auto secondarySessionFactory
         = std::make_shared<FailingProviderSessionFactory>(secondarySessionCount);
     CountingProviderAdapter secondaryAdapter(secondarySessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(
         factory.fromProvider(&secondaryAdapter));
     QVERIFY(secondaryResult->sequence());
 
@@ -1038,7 +1039,7 @@ void ImageViewportProviderLifecycleTest::providerSessionClosesWhenViewportIsDest
             frameRequestCount, lastRequestedFrame, closeCount, std::shared_ptr<int>(),
             std::shared_ptr<int>(), std::shared_ptr<int>(), cancelRequestCount, lastCancelledToken);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageSequenceProviderRequestToken metadataToken;
@@ -1075,7 +1076,7 @@ void ImageViewportProviderLifecycleTest::providerQueuedFrameIsReleasedWhenViewpo
         ImageSequenceProviderMetadata::still(QSizeF(16.0, 8.0)),
         ImageViewportCapabilitySupport::False, ImageViewportCapabilitySupport::True,
         ImageViewportCapabilitySupport::False);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     int releaseCount = 0;
@@ -1124,7 +1125,7 @@ void ImageViewportProviderLifecycleTest::providerDestructionCancelsActiveFrameRe
             frameRequestCount, lastRequestedFrame, closeCount, std::shared_ptr<int>(),
             std::shared_ptr<int>(), std::shared_ptr<int>(), cancelRequestCount, lastCancelledToken);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageSequenceProviderRequestToken frameToken;
@@ -1167,13 +1168,13 @@ void ImageViewportProviderLifecycleTest::providerReplacementCancelsActiveFrameRe
             frameRequestCount, lastRequestedFrame, closeCount, std::shared_ptr<int>(),
             std::shared_ptr<int>(), std::shared_ptr<int>(), cancelRequestCount, lastCancelledToken);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     QImage replacementImage(16, 8, QImage::Format_ARGB32_Premultiplied);
     replacementImage.fill(Qt::transparent);
     ImageFrame replacementFrame(replacementImage);
-    QScopedPointer<ImageSequenceFactoryResult> replacementResult(
+    std::unique_ptr<ImageSequenceFactoryResult> replacementResult(
         factory.fromFrame(&replacementFrame));
     QVERIFY(replacementResult->sequence());
 
@@ -1223,7 +1224,7 @@ void ImageViewportProviderLifecycleTest::providerClearCancelsActiveFrameRequestB
             frameRequestCount, lastRequestedFrame, closeCount, std::shared_ptr<int>(),
             std::shared_ptr<int>(), std::shared_ptr<int>(), cancelRequestCount, lastCancelledToken);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1270,7 +1271,8 @@ void ImageViewportProviderLifecycleTest::
             primaryCloseCount, std::shared_ptr<int>(), std::shared_ptr<int>(),
             std::shared_ptr<int>(), primaryCancelRequestCount, primaryLastCancelledToken);
     CountingProviderAdapter primaryAdapter(primarySessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromProvider(&primaryAdapter));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(
+        factory.fromProvider(&primaryAdapter));
     QVERIFY(primaryResult->sequence());
 
     const auto secondarySessionCount = std::make_shared<int>(0);
@@ -1286,7 +1288,7 @@ void ImageViewportProviderLifecycleTest::
             secondaryCloseCount, std::shared_ptr<int>(), std::shared_ptr<int>(),
             std::shared_ptr<int>(), secondaryCancelRequestCount, secondaryLastCancelledToken);
     CountingProviderAdapter secondaryAdapter(secondarySessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(
         factory.fromProvider(&secondaryAdapter));
     QVERIFY(secondaryResult->sequence());
 
@@ -1333,7 +1335,7 @@ void ImageViewportProviderLifecycleTest::providerClearIgnoresLateSecondaryCallba
     QImage primaryImage(16, 8, QImage::Format_ARGB32_Premultiplied);
     primaryImage.fill(Qt::transparent);
     ImageFrame primaryFrame(primaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
     QVERIFY(primaryResult->sequence());
 
     const auto sessionCount = std::make_shared<int>(0);
@@ -1348,7 +1350,7 @@ void ImageViewportProviderLifecycleTest::providerClearIgnoresLateSecondaryCallba
             frameRequestCount, lastRequestedFrame, closeCount, std::shared_ptr<int>(),
             std::shared_ptr<int>(), std::shared_ptr<int>(), cancelRequestCount, lastCancelledToken);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromProvider(&adapter));
     QVERIFY(secondaryResult->sequence());
 
     ImageViewport item;
@@ -1432,7 +1434,7 @@ void ImageViewportProviderLifecycleTest::providerClearDoesNotBlockOnSessionClean
     auto sessionFactory = std::make_shared<SlowCleanupProviderSessionFactory>(
         &workerThread, cancelRequestCount, closeCount, 250);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1466,7 +1468,7 @@ void ImageViewportProviderLifecycleTest::
         metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount,
         std::shared_ptr<int>(), std::shared_ptr<int>(), std::shared_ptr<int>(), cancelRequestCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1533,7 +1535,7 @@ void ImageViewportProviderLifecycleTest::providerCancelDeliveryFailurePreservesQ
                 std::shared_ptr<int>(), std::shared_ptr<int>(), cancelRequestCount);
         CountingProviderAdapter adapter(sessionFactory,
             ImageSequenceProviderMetadata::timedFrameList(QSizeF(16.0, 8.0), { 100, 250 }));
-        QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+        std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
         QVERIFY(result->sequence());
 
         ImageViewport item;
@@ -1652,7 +1654,7 @@ void ImageViewportProviderLifecycleTest::
                 frameRequestCount, lastRequestedFrame, closeCount, std::shared_ptr<int>(),
                 std::shared_ptr<int>(), std::shared_ptr<int>(), cancelRequestCount);
         CountingProviderAdapter adapter(sessionFactory);
-        QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+        std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
         QVERIFY(result->sequence());
 
         ImageViewport item;
@@ -1744,7 +1746,7 @@ void ImageViewportProviderLifecycleTest::providerCloseDeliveryFailureRetriesClea
         metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount,
         std::shared_ptr<int>(), std::shared_ptr<int>(), std::shared_ptr<int>(), cancelRequestCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1787,7 +1789,7 @@ void ImageViewportProviderLifecycleTest::
         metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount,
         std::shared_ptr<int>(), std::shared_ptr<int>(), std::shared_ptr<int>(), cancelRequestCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     {
@@ -1855,7 +1857,7 @@ void ImageViewportProviderLifecycleTest::providerNullSequenceCancelsActiveFrameR
             frameRequestCount, lastRequestedFrame, closeCount, std::shared_ptr<int>(),
             std::shared_ptr<int>(), std::shared_ptr<int>(), cancelRequestCount, lastCancelledToken);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1905,13 +1907,13 @@ void ImageViewportProviderLifecycleTest::
     auto sessionFactory = std::make_shared<CancellingAcknowledgementProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, cancelRequestCount, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     QImage replacementImage(16, 8, QImage::Format_ARGB32_Premultiplied);
     replacementImage.fill(Qt::transparent);
     ImageFrame replacementFrame(replacementImage);
-    QScopedPointer<ImageSequenceFactoryResult> replacementResult(
+    std::unique_ptr<ImageSequenceFactoryResult> replacementResult(
         factory.fromFrame(&replacementFrame));
     QVERIFY(replacementResult->sequence());
 
@@ -1964,7 +1966,7 @@ void ImageViewportProviderLifecycleTest::providerClearIgnoresCancelledMetadataAc
     auto sessionFactory = std::make_shared<CancellingAcknowledgementProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, cancelRequestCount, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -2012,7 +2014,7 @@ void ImageViewportProviderLifecycleTest::providerClosedGenerationTokenCollisionI
         staleSessionCount, staleMetadataRequestCount, staleFrameRequestCount,
         staleCancelRequestCount, staleCloseCount);
     CountingProviderAdapter staleAdapter(staleSessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> staleResult(factory.fromProvider(&staleAdapter));
+    std::unique_ptr<ImageSequenceFactoryResult> staleResult(factory.fromProvider(&staleAdapter));
     QVERIFY(staleResult->sequence());
 
     const auto replacementSessionCount = std::make_shared<int>(0);
@@ -2024,7 +2026,7 @@ void ImageViewportProviderLifecycleTest::providerClosedGenerationTokenCollisionI
         replacementSessionCount, replacementMetadataRequestCount, replacementFrameRequestCount,
         replacementLastRequestedFrame, replacementCloseCount);
     CountingProviderAdapter replacementAdapter(replacementSessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> replacementResult(
+    std::unique_ptr<ImageSequenceFactoryResult> replacementResult(
         factory.fromProvider(&replacementAdapter));
     QVERIFY(replacementResult->sequence());
 
@@ -2078,7 +2080,7 @@ void ImageViewportProviderLifecycleTest::providerClearIgnoresCancelledFrameAckno
     auto sessionFactory = std::make_shared<CancellingAcknowledgementProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, cancelRequestCount, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -2129,7 +2131,7 @@ void ImageViewportProviderLifecycleTest::providerResultsAreQueuedFromSessionEntr
     auto sessionFactory = std::make_shared<SynchronousMetadataProviderSessionFactory>(
         metadataRequestCount, frameRequestCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -2170,7 +2172,7 @@ void ImageViewportProviderLifecycleTest::afterPublicationRequestObservesCurrentS
         ImageViewportCapabilitySupport::False, ImageViewportCapabilitySupport::True,
         ImageViewportCapabilitySupport::False);
     ImageSequenceFactory factory;
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     QCOMPARE(item.setPresentationTarget(ImageViewportPresentationTarget(result->sequence()),
@@ -2193,7 +2195,7 @@ void ImageViewportProviderLifecycleTest::reentrantClearSuppressesRetiredProvider
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -2231,7 +2233,7 @@ void ImageViewportProviderLifecycleTest::reentrantReplacementIgnoresRetiredSessi
         replacementSessionCount, replacementMetadataRequestCount, replacementFrameRequestCount,
         replacementLastRequestedFrame, replacementCloseCount);
     CountingProviderAdapter replacementAdapter(replacementSessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> replacementResult(
+    std::unique_ptr<ImageSequenceFactoryResult> replacementResult(
         factory.fromProvider(&replacementAdapter));
     QVERIFY(replacementResult->sequence());
 
@@ -2253,7 +2255,8 @@ void ImageViewportProviderLifecycleTest::reentrantReplacementIgnoresRetiredSessi
             new CountingProviderSession(retiredMetadataRequestCount, retiredFrameRequestCount,
                 retiredLastRequestedFrame, retiredCloseCount));
     });
-    QScopedPointer<ImageSequenceFactoryResult> retiredResult(factory.fromProvider(&retiredAdapter));
+    std::unique_ptr<ImageSequenceFactoryResult> retiredResult(
+        factory.fromProvider(&retiredAdapter));
     QVERIFY(retiredResult->sequence());
 
     QCOMPARE(item.setPresentationTarget(ImageViewportPresentationTarget(retiredResult->sequence()),
@@ -2297,7 +2300,7 @@ void ImageViewportProviderLifecycleTest::reentrantReplacementIgnoresRetiredSessi
         replacementSessionCount, replacementMetadataRequestCount, replacementFrameRequestCount,
         replacementLastRequestedFrame, replacementCloseCount);
     CountingProviderAdapter replacementAdapter(replacementSessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> replacementResult(
+    std::unique_ptr<ImageSequenceFactoryResult> replacementResult(
         factory.fromProvider(&replacementAdapter));
     QVERIFY(replacementResult->sequence());
 
@@ -2315,7 +2318,8 @@ void ImageViewportProviderLifecycleTest::reentrantReplacementIgnoresRetiredSessi
         return ImageSequenceProviderSessionFactoryResult::failed(ImageSequenceProviderFailure(
             ImageSequenceProviderFailureCause::ProviderInternal, failureHandle));
     });
-    QScopedPointer<ImageSequenceFactoryResult> retiredResult(factory.fromProvider(&retiredAdapter));
+    std::unique_ptr<ImageSequenceFactoryResult> retiredResult(
+        factory.fromProvider(&retiredAdapter));
     QVERIFY(retiredResult->sequence());
 
     QCOMPARE(item.setPresentationTarget(ImageViewportPresentationTarget(retiredResult->sequence()),
@@ -2356,7 +2360,7 @@ void ImageViewportProviderLifecycleTest::
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -2390,7 +2394,7 @@ void ImageViewportProviderLifecycleTest::
     auto staleSessionFactory = std::make_shared<SynchronousMetadataProviderSessionFactory>(
         staleMetadataRequestCount, staleFrameRequestCount);
     CountingProviderAdapter staleAdapter(staleSessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> staleResult(factory.fromProvider(&staleAdapter));
+    std::unique_ptr<ImageSequenceFactoryResult> staleResult(factory.fromProvider(&staleAdapter));
     QVERIFY(staleResult->sequence());
 
     const auto replacementSessionCount = std::make_shared<int>(0);
@@ -2402,7 +2406,7 @@ void ImageViewportProviderLifecycleTest::
         replacementSessionCount, replacementMetadataRequestCount, replacementFrameRequestCount,
         replacementLastRequestedFrame, replacementCloseCount);
     CountingProviderAdapter replacementAdapter(replacementSessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> replacementResult(
+    std::unique_ptr<ImageSequenceFactoryResult> replacementResult(
         factory.fromProvider(&replacementAdapter));
     QVERIFY(replacementResult->sequence());
 
@@ -2475,7 +2479,7 @@ void ImageViewportProviderLifecycleTest::providerFrameResultsAreQueuedFromSessio
         ImageSequenceProviderMetadata::still(QSizeF(16.0, 8.0)),
         ImageViewportCapabilitySupport::False, ImageViewportCapabilitySupport::True,
         ImageViewportCapabilitySupport::False);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -2509,7 +2513,7 @@ void ImageViewportProviderLifecycleTest::providerTerminalResultsAreQueuedFromSes
     auto sessionFactory
         = std::make_shared<SynchronousFailureProviderSessionFactory>(metadataRequestCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -2541,7 +2545,7 @@ void ImageViewportProviderLifecycleTest::providerUnsupportedResultsAreQueuedFrom
     auto sessionFactory
         = std::make_shared<SynchronousUnsupportedProviderSessionFactory>(metadataRequestCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport item;

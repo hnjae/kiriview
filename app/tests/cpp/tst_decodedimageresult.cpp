@@ -73,7 +73,7 @@ void TestDecodedImageResult::takeImageMovesImagePayloadOnly()
 {
     kiriview::DecodedImageResult result
         = kiriview::successfulDecodedImageResult(kiriview::TestSupport::staticDecodedTestImage());
-    std::optional<kiriview::DecodedImage> image;
+    std::optional<kiriview::DecodedImage> image = std::nullopt;
     if (result) {
         image = std::move(*result);
     }

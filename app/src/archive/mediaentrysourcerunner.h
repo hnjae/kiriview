@@ -32,7 +32,7 @@ private:
     OpenedCollectionScopeLocation m_openedCollectionScope;
     MediaEntrySourceFactory m_sourceFactory;
     MediaEntrySourcePtr m_source;
-    std::optional<MediaEntrySourceError> m_openError;
+    std::optional<MediaEntrySourceError> m_openError = std::nullopt;
     std::optional<std::vector<MediaEntrySourceEntry>> m_cachedEntries;
     bool m_openAttempted = false;
     std::mutex m_mutex;

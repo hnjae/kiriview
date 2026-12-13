@@ -45,7 +45,7 @@ void TestHeifTilingPlan::gridRejectsInvalidAndSingleTileLayouts()
     QVERIFY(!kiriview::heifTileGridForTiling(tiling(2, 2, 64, 0)).has_value());
     QVERIFY(!kiriview::heifTileGridForTiling(tiling(1, 1, 64, 64)).has_value());
     QVERIFY(!kiriview::heifTileGridForTiling(
-        tiling(static_cast<std::uint32_t>(std::numeric_limits<int>::max()) + 1U, 2, 64, 64))
+        tiling(static_cast<std::uint32_t>((std::numeric_limits<int>::max)()) + 1U, 2, 64, 64))
             .has_value());
 }
 

@@ -25,12 +25,12 @@ std::optional<int> videoZoomPercentForRects(
         = contentRect.width() * devicePixelRatio / sourceRect.width() * 100.0;
     const qreal heightZoomPercent
         = contentRect.height() * devicePixelRatio / sourceRect.height() * 100.0;
-    const qreal zoomPercent = std::min(widthZoomPercent, heightZoomPercent);
+    const qreal zoomPercent = (std::min)(widthZoomPercent, heightZoomPercent);
     if (!positiveFinite(zoomPercent)) {
         return std::nullopt;
     }
-    if (zoomPercent >= std::numeric_limits<int>::max()) {
-        return std::numeric_limits<int>::max();
+    if (zoomPercent >= (std::numeric_limits<int>::max)()) {
+        return (std::numeric_limits<int>::max)();
     }
 
     return static_cast<int>(std::round(zoomPercent));

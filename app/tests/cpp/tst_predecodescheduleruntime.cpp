@@ -81,7 +81,7 @@ void TestPredecodeScheduleRuntime::scheduleCachesDisplayedImagesAndStartsAdjacen
     kiriview::PredecodeLoadController loadController(
         this, kiriview::ImageDecodeDependencies {}, testCacheByteBudget);
     int startCount = 0;
-    std::optional<kiriview::PredecodePendingSchedule> capturedSchedule;
+    std::optional<kiriview::PredecodePendingSchedule> capturedSchedule = std::nullopt;
     ManualTimerScheduler timerScheduler;
     kiriview::PredecodeScheduleRuntime runtime(
         this, loadController,
@@ -112,7 +112,7 @@ void TestPredecodeScheduleRuntime::immediateScheduleStartsAdjacentWithoutDebounc
     kiriview::PredecodeLoadController loadController(
         this, kiriview::ImageDecodeDependencies {}, testCacheByteBudget);
     int startCount = 0;
-    std::optional<kiriview::PredecodePendingSchedule> capturedSchedule;
+    std::optional<kiriview::PredecodePendingSchedule> capturedSchedule = std::nullopt;
     ManualTimerScheduler timerScheduler;
     kiriview::PredecodeScheduleRuntime runtime(
         this, loadController,
@@ -142,7 +142,7 @@ void TestPredecodeScheduleRuntime::manualTimerSchedulerFiresDebouncedPredecode()
         this, kiriview::ImageDecodeDependencies {}, testCacheByteBudget);
     ManualTimerScheduler timerScheduler;
     int startCount = 0;
-    std::optional<kiriview::PredecodePendingSchedule> capturedSchedule;
+    std::optional<kiriview::PredecodePendingSchedule> capturedSchedule = std::nullopt;
     kiriview::PredecodeScheduleRuntime runtime(
         this, loadController,
         [&startCount, &capturedSchedule](const kiriview::PredecodePendingSchedule& schedule) {
@@ -213,7 +213,7 @@ void TestPredecodeScheduleRuntime::powerSaverSuppressesAndReschedulesPendingPred
     ManualPowerSaverMonitor* powerSaverMonitor = nullptr;
     ManualTimerScheduler timerScheduler;
     int startCount = 0;
-    std::optional<kiriview::PredecodePendingSchedule> capturedSchedule;
+    std::optional<kiriview::PredecodePendingSchedule> capturedSchedule = std::nullopt;
     kiriview::PredecodeScheduleRuntime runtime(
         this, loadController,
         [&startCount, &capturedSchedule](const kiriview::PredecodePendingSchedule& schedule) {

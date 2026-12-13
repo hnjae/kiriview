@@ -72,7 +72,7 @@ enum class GenericShortcutDispatchKind {
 struct GenericShortcutBinding
 {
     ActionId actionId = ActionId::ActionCount;
-    std::optional<ImageShortcutScope> shortcutScope;
+    std::optional<ImageShortcutScope> shortcutScope = std::nullopt;
     QList<QKeySequence> shortcuts;
     bool actionEnabled = false;
     ApplicationShortcutActivationScope activationScope
