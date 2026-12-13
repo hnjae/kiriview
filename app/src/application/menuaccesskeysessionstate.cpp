@@ -25,7 +25,8 @@ MenuAccessKeySessionPlan MenuAccessKeySessionState::handleSessionEvent(
 MenuAccessKeySessionPlan MenuAccessKeySessionState::beginSession()
 {
     m_active = true;
-    return { MenuAccessKeyVisualEffect::Activate, false, false, m_active };
+    return { .visualEffect = MenuAccessKeyVisualEffect::Activate,
+        .accessKeySessionActive = m_active };
 }
 
 MenuAccessKeySessionPlan MenuAccessKeySessionState::releaseAltKey()
@@ -35,13 +36,15 @@ MenuAccessKeySessionPlan MenuAccessKeySessionState::releaseAltKey()
     }
 
     m_active = false;
-    return { MenuAccessKeyVisualEffect::Clear, true, false, m_active };
+    return { .visualEffect = MenuAccessKeyVisualEffect::Clear,
+        .consumeEvent = true,
+        .accessKeySessionActive = m_active };
 }
 
 MenuAccessKeySessionPlan MenuAccessKeySessionState::clearSession()
 {
     m_active = false;
-    return { MenuAccessKeyVisualEffect::Clear, false, false, m_active };
+    return { .visualEffect = MenuAccessKeyVisualEffect::Clear, .accessKeySessionActive = m_active };
 }
 
 MenuAccessKeySessionPlan MenuAccessKeySessionState::routeOpenMenuKey(
@@ -66,7 +69,9 @@ MenuAccessKeySessionPlan MenuAccessKeySessionState::routeOpenMenuKey(
         if (phase == MenuAccessKeyRoutingPhase::ShortcutOverride) {
             return {};
         }
-        return { MenuAccessKeyVisualEffect::None, false, true, m_active };
+        return { .visualEffect = MenuAccessKeyVisualEffect::None,
+            .triggerMnemonic = true,
+            .accessKeySessionActive = m_active };
     case MenuAccessKeyInputKind::Other:
         return {};
     }

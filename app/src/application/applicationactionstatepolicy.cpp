@@ -27,16 +27,13 @@ bool videoSeekActionEnabled(const kiriview::ApplicationActions::ApplicationActio
 
 kiriview::ApplicationActions::ApplicationActionState state(bool enabled)
 {
-    return kiriview::ApplicationActions::ApplicationActionState { enabled, true, false, false };
+    return kiriview::ApplicationActions::ApplicationActionState { .actionEnabled = enabled };
 }
 
 kiriview::ApplicationActions::ApplicationActionState checkableState(bool enabled, bool checked)
 {
     return kiriview::ApplicationActions::ApplicationActionState {
-        enabled,
-        true,
-        true,
-        checked,
+        .actionEnabled = enabled, .checkable = true, .checked = checked
     };
 }
 

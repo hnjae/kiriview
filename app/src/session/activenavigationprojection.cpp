@@ -14,7 +14,7 @@ ActiveNavigationSnapshot normalizedSnapshot(ActiveNavigationSnapshot snapshot)
 {
     if (!snapshot.available || !snapshot.known || snapshot.currentNumber < 1 || snapshot.count < 1
         || snapshot.currentNumber > snapshot.count) {
-        return { snapshot.available, false, false, false, false, false, false, 0, 0 };
+        return { .available = snapshot.available };
     }
     snapshot.editable = true;
     return snapshot;
@@ -97,17 +97,26 @@ ActiveNavigationSnapshot projectActiveNavigation(ActiveNavigationSourceKind sour
             snapshot.available = true;
             break;
         }
-        snapshot = normalizedSnapshot({ true, true, true,
-            directMediaInput.boundaryState.canOpenPrevious,
-            directMediaInput.boundaryState.canOpenNext, directMediaInput.boundaryState.atKnownFirst,
-            directMediaInput.boundaryState.atKnownLast,
-            directMediaInput.boundaryState.currentNumber, directMediaInput.boundaryState.count });
+        snapshot = normalizedSnapshot({ .available = true,
+            .known = true,
+            .editable = true,
+            .canOpenPrevious = directMediaInput.boundaryState.canOpenPrevious,
+            .canOpenNext = directMediaInput.boundaryState.canOpenNext,
+            .atKnownFirst = directMediaInput.boundaryState.atKnownFirst,
+            .atKnownLast = directMediaInput.boundaryState.atKnownLast,
+            .currentNumber = directMediaInput.boundaryState.currentNumber,
+            .count = directMediaInput.boundaryState.count });
         break;
     case ActiveNavigationSourceKind::ImageDocumentPages:
-        snapshot = normalizedSnapshot({ true, imageDocumentPageSnapshot.known, true,
-            imageDocumentPageSnapshot.canOpenPrevious, imageDocumentPageSnapshot.canOpenNext,
-            imageDocumentPageSnapshot.atKnownFirst, imageDocumentPageSnapshot.atKnownLast,
-            imageDocumentPageSnapshot.currentNumber, imageDocumentPageSnapshot.count });
+        snapshot = normalizedSnapshot({ .available = true,
+            .known = imageDocumentPageSnapshot.known,
+            .editable = true,
+            .canOpenPrevious = imageDocumentPageSnapshot.canOpenPrevious,
+            .canOpenNext = imageDocumentPageSnapshot.canOpenNext,
+            .atKnownFirst = imageDocumentPageSnapshot.atKnownFirst,
+            .atKnownLast = imageDocumentPageSnapshot.atKnownLast,
+            .currentNumber = imageDocumentPageSnapshot.currentNumber,
+            .count = imageDocumentPageSnapshot.count });
         break;
     case ActiveNavigationSourceKind::None:
         break;
