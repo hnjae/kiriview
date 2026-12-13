@@ -26,20 +26,14 @@ class ImageViewportDisplayLimits : public QObject
     Q_OBJECT
     QML_ELEMENT
     QML_SINGLETON
-    Q_PROPERTY(double minimumManualZoomPercent READ getMinimumManualZoomPercent CONSTANT)
-    Q_PROPERTY(double manualZoomStepFactor READ getManualZoomStepFactor CONSTANT)
-    Q_PROPERTY(double maximumPageGap READ getMaximumPageGap CONSTANT)
-    Q_PROPERTY(double minimumCheckerboardCellSize READ getMinimumCheckerboardCellSize CONSTANT)
-    Q_PROPERTY(double maximumCheckerboardCellSize READ getMaximumCheckerboardCellSize CONSTANT)
+    Q_PROPERTY(double minimumManualZoomPercent READ minimumManualZoomPercent CONSTANT)
+    Q_PROPERTY(double manualZoomStepFactor READ manualZoomStepFactor CONSTANT)
+    Q_PROPERTY(double maximumPageGap READ maximumPageGap CONSTANT)
+    Q_PROPERTY(double minimumCheckerboardCellSize READ minimumCheckerboardCellSize CONSTANT)
+    Q_PROPERTY(double maximumCheckerboardCellSize READ maximumCheckerboardCellSize CONSTANT)
 
 public:
     explicit ImageViewportDisplayLimits(QObject* parent = nullptr);
-
-    [[nodiscard]] double getMinimumManualZoomPercent() const;
-    [[nodiscard]] double getManualZoomStepFactor() const;
-    [[nodiscard]] double getMaximumPageGap() const;
-    [[nodiscard]] double getMinimumCheckerboardCellSize() const;
-    [[nodiscard]] double getMaximumCheckerboardCellSize() const;
 
     static double minimumManualZoomPercent();
     static double manualZoomStepFactor();
