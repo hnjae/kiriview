@@ -270,13 +270,14 @@ FixedShortcutDispatchOutcome fixedShortcutDispatchOutcome(
     }
 
     const VideoShortcutAvailabilityInput videoShortcutInput {
-        input.helpActionsEnabled,
-        input.viewerShortcutsEnabled,
-        input.videoFileDeletionInProgress,
-        input.activeNavigationActionsAvailable,
+        .videoMode = input.videoMode,
+        .helpShortcutsEnabled = input.helpActionsEnabled,
+        .viewerShortcutsEnabled = input.viewerShortcutsEnabled,
+        .fileDeletionInProgress = input.videoFileDeletionInProgress,
+        .directMediaNavigationActive = input.activeNavigationActionsAvailable,
+        .imageReadyViewerShortcutsEnabled = input.readyViewerShortcutsEnabled,
     };
-    const bool horizontalArrowEnabled = mediaHorizontalArrowShortcutsEnabled(
-        input.videoMode, input.readyViewerShortcutsEnabled, videoShortcutInput);
+    const bool horizontalArrowEnabled = mediaHorizontalArrowShortcutsEnabled(videoShortcutInput);
     const bool videoSeekEnabled = input.videoMode
         && videoShortcutsEnabledForScope(
             videoShortcutInput, ImageShortcutScope::ReadyViewerShortcutScope);

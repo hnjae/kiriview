@@ -415,7 +415,7 @@ bool exceedsTimedMetadataIngressLimit(const ViewportProviderEvent& event)
 ImageViewportInternal::ProviderTransportDiagnostic providerTransportDiagnostic(
     ImageViewportPageRole role, ImageViewportInternal::ProviderTransportOperation operation,
     ImageSequenceProviderRequestToken metadataToken, ImageSequenceProviderRequestToken frameToken,
-    bool queued, bool pendingCleanup, quint64 generation = 0, quint64 sessionSerial = 0,
+    bool pendingCleanup, quint64 generation = 0, quint64 sessionSerial = 0,
     quint64 providerLeaseId = 0)
 {
     return {
@@ -430,7 +430,6 @@ ImageViewportInternal::ProviderTransportDiagnostic providerTransportDiagnostic(
         frameToken.isValid()
             ? ImageViewportInternal::ProviderRequestTokenPrivateAccess::value(frameToken)
             : 0,
-        queued,
         pendingCleanup,
         generation,
         sessionSerial,
@@ -448,8 +447,8 @@ ImageViewportInternal::ProviderTransportDiagnostic providerTransportDiagnostic(
     const QVector<ImageSequenceProviderRequestToken> tokens = request.tokens();
     return providerTransportDiagnostic(role,
         ImageViewportInternal::ProviderTransportOperation::Cancel, {},
-        tokens.isEmpty() ? ImageSequenceProviderRequestToken {} : tokens.first(), false, false,
-        generation, sessionSerial);
+        tokens.isEmpty() ? ImageSequenceProviderRequestToken {} : tokens.first(), false, generation,
+        sessionSerial);
 }
 }
 
@@ -1833,7 +1832,7 @@ ViewportProviderTransportResult ViewportProviderBridge::closeSession(quint64 gen
     if (takeForcedDeliveryFailureForTest()) {
         result.diagnostic = providerTransportDiagnostic(role,
             ImageViewportInternal::ProviderTransportOperation::Close, metadataToken, frameToken,
-            false, true, record.generation, record.sessionSerial);
+            true, record.generation, record.sessionSerial);
         record.lifecycle = SessionLifecycle::CleanupPending;
         qCWarning(imageViewportProviderLog)
             << "provider session close delivery failed"
@@ -1848,7 +1847,7 @@ ViewportProviderTransportResult ViewportProviderBridge::closeSession(quint64 gen
     if (!result.delivered) {
         result.diagnostic = providerTransportDiagnostic(role,
             ImageViewportInternal::ProviderTransportOperation::Close, metadataToken, frameToken,
-            false, true, record.generation, record.sessionSerial);
+            true, record.generation, record.sessionSerial);
         record.lifecycle = SessionLifecycle::CleanupPending;
         qCWarning(imageViewportProviderLog)
             << "provider session close delivery failed"
@@ -2245,7 +2244,7 @@ ViewportProviderCleanupResult ViewportProviderBridge::releaseLease(quint64 lease
     if (!executorAccepted(outcome)) {
         leaseRegistry->releaseSchedulingFailed(leaseId);
         result.diagnostics.append(providerTransportDiagnostic(role,
-            ImageViewportInternal::ProviderTransportOperation::Release, {}, {}, false, true,
+            ImageViewportInternal::ProviderTransportOperation::Release, {}, {}, true,
             lease->generation, lease->sessionSerial, leaseId));
         result.pending = true;
         return result;
@@ -2281,7 +2280,7 @@ void ViewportProviderBridge::retrySessionCleanup(
             if (!executorAccepted(outcome)) {
                 result.diagnostics.append(providerTransportDiagnostic(role,
                     ImageViewportInternal::ProviderTransportOperation::Close, record.metadataToken,
-                    record.frameToken, false, true, record.generation, record.sessionSerial));
+                    record.frameToken, true, record.generation, record.sessionSerial));
                 result.pending = true;
                 continue;
             }

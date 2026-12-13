@@ -1612,7 +1612,6 @@ void ImageViewportProviderLifecycleTest::providerCancelDeliveryFailurePreservesQ
     QCOMPARE(failed.diagnostic.metadataTokenValue, 0U);
     QVERIFY(failed.diagnostic.frameTokenValid);
     QCOMPARE(failed.diagnostic.frameTokenValue, failed.cancelTokenValue);
-    QVERIFY(!failed.diagnostic.queued);
     QVERIFY(!failed.diagnostic.pendingCleanup);
 }
 
@@ -1724,7 +1723,6 @@ void ImageViewportProviderLifecycleTest::
     QCOMPARE(failed.diagnostic.metadataTokenValue, failed.metadataTokenValue);
     QVERIFY(!failed.diagnostic.frameTokenValid);
     QCOMPARE(failed.diagnostic.frameTokenValue, 0U);
-    QVERIFY(!failed.diagnostic.queued);
     QVERIFY(failed.diagnostic.pendingCleanup);
     QCOMPARE(failed.observation.subsystem, InternalObservationSubsystemForTest::ProviderHost);
     QCOMPARE(failed.observation.category, InternalObservationCategoryForTest::CleanupFailure);

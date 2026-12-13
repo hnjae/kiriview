@@ -290,16 +290,23 @@ ZoomRangeCommandValidity zoomRangeCommandValidity(
     return ZoomRangeCommandValidity::Valid;
 }
 
-ViewportChangeSet presentationChanges(bool presentationChanged, bool displayChanged,
-    bool affectsGeometry, bool readyDisplay, const QRectF& itemBounds)
+struct PresentationChangeFacts
+{
+    bool presentationChanged = false;
+    bool displayChanged = false;
+    bool affectsGeometry = false;
+    bool readyDisplay = false;
+};
+
+ViewportChangeSet presentationChanges(PresentationChangeFacts facts, const QRectF& itemBounds)
 {
     ViewportChangeSet changes;
-    if (!presentationChanged) {
+    if (!facts.presentationChanged) {
         return changes;
     }
-    changes.displayRevision = displayChanged;
-    changes.presentationRevision = presentationChanged;
-    changes.geometryState = affectsGeometry && readyDisplay && !itemBounds.isEmpty();
+    changes.displayRevision = facts.displayChanged;
+    changes.presentationRevision = facts.presentationChanged;
+    changes.geometryState = facts.affectsGeometry && facts.readyDisplay && !itemBounds.isEmpty();
     changes.scheduleUpdate = true;
     return changes;
 }
@@ -477,8 +484,11 @@ ViewportEnginePresentationCommandReduction reduceViewportEnginePresentationComma
         = !targetPresentationProjectionsEqual(previousPresentation, next);
     const bool displayChanged = !backingPresentationEqual(previousPresentation, next)
         || (state.readyDisplay() && result.targetPresentationChanged);
-    result.changes = presentationChanges(
-        changed, displayChanged, affectsGeometry, state.readyDisplay(), input.geometry.itemBounds);
+    result.changes = presentationChanges({ .presentationChanged = changed,
+                                             .displayChanged = displayChanged,
+                                             .affectsGeometry = affectsGeometry,
+                                             .readyDisplay = state.readyDisplay() },
+        input.geometry.itemBounds);
     result.restageProviderDemands = affectsGeometry
         || previousPresentation.qualityPreference != next.qualityPreference
         || previousPresentation.exactnessPreference != next.exactnessPreference;
@@ -620,8 +630,11 @@ reduceViewportEnginePresentationTargetTransition(
         return result;
     }
     result.presentation = next;
-    result.changes = presentationChanges(
-        true, input.readyDisplay, true, input.readyDisplay, input.acceptedGeometry.itemBounds);
+    result.changes = presentationChanges({ .presentationChanged = true,
+                                             .displayChanged = input.readyDisplay,
+                                             .affectsGeometry = true,
+                                             .readyDisplay = input.readyDisplay },
+        input.acceptedGeometry.itemBounds);
     return result;
 }
 
@@ -664,5 +677,9 @@ ImageViewportInternal::ViewportChangeSet resolveViewportEnginePendingPresentatio
         break;
     }
     target.pendingPresentationTransition = {};
-    return presentationChanges(changed, readyDisplay, true, readyDisplay, input.itemBounds);
+    return presentationChanges({ .presentationChanged = changed,
+                                   .displayChanged = readyDisplay,
+                                   .affectsGeometry = true,
+                                   .readyDisplay = readyDisplay },
+        input.itemBounds);
 }

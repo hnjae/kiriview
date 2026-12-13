@@ -70,7 +70,6 @@ struct ProviderTransportDiagnostic
     quint64 metadataTokenValue = 0;
     bool frameTokenValid = false;
     quint64 frameTokenValue = 0;
-    bool queued = false;
     bool pendingCleanup = false;
     quint64 generation = 0;
     quint64 sessionSerial = 0;
@@ -329,6 +328,12 @@ struct PayloadAllocationState
 
 struct RenderQualityFallbackState
 {
+    struct Fallbacks
+    {
+        bool smoothing = false;
+        bool mipmap = false;
+    };
+
     [[nodiscard]] bool activeFor(
         quint64 acceptedGeneration, const PresentationState& presentation) const
     {
@@ -337,15 +342,15 @@ struct RenderQualityFallbackState
                 || (mipmapUnavailable && presentation.mipmap));
     }
 
-    void assign(quint64 ownerGeneration, bool smoothingFallback, bool mipmapFallback)
+    void assign(quint64 ownerGeneration, Fallbacks fallbacks)
     {
-        if (ownerGeneration == 0 || (!smoothingFallback && !mipmapFallback)) {
+        if (ownerGeneration == 0 || (!fallbacks.smoothing && !fallbacks.mipmap)) {
             clear();
             return;
         }
         generation = ownerGeneration;
-        smoothingUnavailable = smoothingFallback;
-        mipmapUnavailable = mipmapFallback;
+        smoothingUnavailable = fallbacks.smoothing;
+        mipmapUnavailable = fallbacks.mipmap;
     }
 
     void reconcile(const PresentationState& presentation)
