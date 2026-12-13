@@ -330,60 +330,6 @@ ImageSequenceLimits::ImageSequenceLimits(QObject* parent)
 {
 }
 
-int ImageSequenceLimits::getMaximumSourceLogicalWidth() const
-{
-    return maximumSourceLogicalWidth();
-}
-
-int ImageSequenceLimits::getMaximumSourceLogicalHeight() const
-{
-    return maximumSourceLogicalHeight();
-}
-
-qint64 ImageSequenceLimits::getMaximumSourceLogicalPixels() const
-{
-    return maximumSourceLogicalPixels();
-}
-
-int ImageSequenceLimits::getMaximumPayloadRasterWidth() const
-{
-    return maximumPayloadRasterWidth();
-}
-
-int ImageSequenceLimits::getMaximumPayloadRasterHeight() const
-{
-    return maximumPayloadRasterHeight();
-}
-
-qint64 ImageSequenceLimits::getMaximumPayloadBytes() const { return maximumPayloadBytes(); }
-
-qint64 ImageSequenceLimits::getMaximumTimedListPayloadBytes() const
-{
-    return maximumTimedListPayloadBytes();
-}
-
-int ImageSequenceLimits::getMaximumFrameCount() const { return maximumFrameCount(); }
-
-int ImageSequenceLimits::getMaximumFrameDurationMilliseconds() const
-{
-    return maximumFrameDurationMilliseconds();
-}
-
-int ImageSequenceLimits::getMaximumTotalDurationMilliseconds() const
-{
-    return maximumTotalDurationMilliseconds();
-}
-
-int ImageSequenceLimits::getMaximumDiagnosticCharacters() const
-{
-    return maximumDiagnosticCharacters();
-}
-
-int ImageSequenceLimits::getMaximumFormatIdentifierCharacters() const
-{
-    return maximumFormatIdentifierCharacters();
-}
-
 int ImageSequenceLimits::maximumSourceLogicalWidth() { return minimumMaximumLogicalSide; }
 
 int ImageSequenceLimits::maximumSourceLogicalHeight() { return minimumMaximumLogicalSide; }

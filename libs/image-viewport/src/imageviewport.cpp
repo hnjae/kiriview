@@ -16,28 +16,6 @@ ImageViewportDisplayLimits::ImageViewportDisplayLimits(QObject* parent)
 {
 }
 
-double ImageViewportDisplayLimits::getMinimumManualZoomPercent() const
-{
-    return minimumManualZoomPercent();
-}
-
-double ImageViewportDisplayLimits::getManualZoomStepFactor() const
-{
-    return manualZoomStepFactor();
-}
-
-double ImageViewportDisplayLimits::getMaximumPageGap() const { return maximumPageGap(); }
-
-double ImageViewportDisplayLimits::getMinimumCheckerboardCellSize() const
-{
-    return minimumCheckerboardCellSize();
-}
-
-double ImageViewportDisplayLimits::getMaximumCheckerboardCellSize() const
-{
-    return maximumCheckerboardCellSize();
-}
-
 double ImageViewportDisplayLimits::minimumManualZoomPercent()
 {
     return ViewportDisplayLimits::minimumManualZoomPercent();

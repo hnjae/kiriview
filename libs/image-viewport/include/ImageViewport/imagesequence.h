@@ -254,37 +254,22 @@ class ImageSequenceLimits : public QObject
     Q_OBJECT
     QML_ELEMENT
     QML_SINGLETON
-    Q_PROPERTY(int maximumSourceLogicalWidth READ getMaximumSourceLogicalWidth CONSTANT)
-    Q_PROPERTY(int maximumSourceLogicalHeight READ getMaximumSourceLogicalHeight CONSTANT)
-    Q_PROPERTY(qint64 maximumSourceLogicalPixels READ getMaximumSourceLogicalPixels CONSTANT)
-    Q_PROPERTY(int maximumPayloadRasterWidth READ getMaximumPayloadRasterWidth CONSTANT)
-    Q_PROPERTY(int maximumPayloadRasterHeight READ getMaximumPayloadRasterHeight CONSTANT)
-    Q_PROPERTY(qint64 maximumPayloadBytes READ getMaximumPayloadBytes CONSTANT)
-    Q_PROPERTY(qint64 maximumTimedListPayloadBytes READ getMaximumTimedListPayloadBytes CONSTANT)
-    Q_PROPERTY(int maximumFrameCount READ getMaximumFrameCount CONSTANT)
+    Q_PROPERTY(int maximumSourceLogicalWidth READ maximumSourceLogicalWidth CONSTANT)
+    Q_PROPERTY(int maximumSourceLogicalHeight READ maximumSourceLogicalHeight CONSTANT)
+    Q_PROPERTY(qint64 maximumSourceLogicalPixels READ maximumSourceLogicalPixels CONSTANT)
+    Q_PROPERTY(int maximumPayloadRasterWidth READ maximumPayloadRasterWidth CONSTANT)
+    Q_PROPERTY(int maximumPayloadRasterHeight READ maximumPayloadRasterHeight CONSTANT)
+    Q_PROPERTY(qint64 maximumPayloadBytes READ maximumPayloadBytes CONSTANT)
+    Q_PROPERTY(qint64 maximumTimedListPayloadBytes READ maximumTimedListPayloadBytes CONSTANT)
+    Q_PROPERTY(int maximumFrameCount READ maximumFrameCount CONSTANT)
+    Q_PROPERTY(int maximumFrameDurationMilliseconds READ maximumFrameDurationMilliseconds CONSTANT)
+    Q_PROPERTY(int maximumTotalDurationMilliseconds READ maximumTotalDurationMilliseconds CONSTANT)
+    Q_PROPERTY(int maximumDiagnosticCharacters READ maximumDiagnosticCharacters CONSTANT)
     Q_PROPERTY(
-        int maximumFrameDurationMilliseconds READ getMaximumFrameDurationMilliseconds CONSTANT)
-    Q_PROPERTY(
-        int maximumTotalDurationMilliseconds READ getMaximumTotalDurationMilliseconds CONSTANT)
-    Q_PROPERTY(int maximumDiagnosticCharacters READ getMaximumDiagnosticCharacters CONSTANT)
-    Q_PROPERTY(
-        int maximumFormatIdentifierCharacters READ getMaximumFormatIdentifierCharacters CONSTANT)
+        int maximumFormatIdentifierCharacters READ maximumFormatIdentifierCharacters CONSTANT)
 
 public:
     explicit ImageSequenceLimits(QObject* parent = nullptr);
-
-    [[nodiscard]] int getMaximumSourceLogicalWidth() const;
-    [[nodiscard]] int getMaximumSourceLogicalHeight() const;
-    [[nodiscard]] qint64 getMaximumSourceLogicalPixels() const;
-    [[nodiscard]] int getMaximumPayloadRasterWidth() const;
-    [[nodiscard]] int getMaximumPayloadRasterHeight() const;
-    [[nodiscard]] qint64 getMaximumPayloadBytes() const;
-    [[nodiscard]] qint64 getMaximumTimedListPayloadBytes() const;
-    [[nodiscard]] int getMaximumFrameCount() const;
-    [[nodiscard]] int getMaximumFrameDurationMilliseconds() const;
-    [[nodiscard]] int getMaximumTotalDurationMilliseconds() const;
-    [[nodiscard]] int getMaximumDiagnosticCharacters() const;
-    [[nodiscard]] int getMaximumFormatIdentifierCharacters() const;
 
     static int maximumSourceLogicalWidth();
     static int maximumSourceLogicalHeight();
