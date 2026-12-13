@@ -52,8 +52,7 @@ public:
         QObject* receiver, ThumbnailImageStoreMutationCallback callback);
 
 Q_SIGNALS:
-    void mutated(
-        const QStringList& removedIds, bool pressureConstrained, bool admissionOpportunity);
+    void mutated(const ThumbnailImageStoreMutation& mutation);
 
 private:
     class Private;

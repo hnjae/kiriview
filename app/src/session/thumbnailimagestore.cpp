@@ -193,7 +193,9 @@ QString ThumbnailImageStore::insert(QImage image, ThumbnailImageRetentionPriorit
         admissionOpportunity = d->byteBudget - d->byteCost > freeBytesBefore;
     }
     if (!evictedIds.isEmpty() || admissionOpportunity) {
-        Q_EMIT mutated(evictedIds, !evictedIds.isEmpty(), admissionOpportunity);
+        Q_EMIT mutated({ .removedIds = evictedIds,
+            .pressureConstrained = !evictedIds.isEmpty(),
+            .admissionOpportunity = admissionOpportunity });
     }
     return id;
 }
@@ -219,7 +221,9 @@ void ThumbnailImageStore::updatePriority(
         evictedIds = d->trimToBudget();
     }
     if (!evictedIds.isEmpty() || admissionOpportunity) {
-        Q_EMIT mutated(evictedIds, !evictedIds.isEmpty(), admissionOpportunity);
+        Q_EMIT mutated({ .removedIds = evictedIds,
+            .pressureConstrained = !evictedIds.isEmpty(),
+            .admissionOpportunity = admissionOpportunity });
     }
 }
 
@@ -238,7 +242,7 @@ void ThumbnailImageStore::release(const QString& id)
 
         d->eraseEntry(entry);
     }
-    Q_EMIT mutated(QStringList { id }, false, true);
+    Q_EMIT mutated({ .removedIds = QStringList { id }, .admissionOpportunity = true });
 }
 
 void ThumbnailImageStore::clear()
@@ -256,7 +260,7 @@ void ThumbnailImageStore::clear()
         d->byteCost = 0;
     }
     if (!evictedIds.isEmpty()) {
-        Q_EMIT mutated(evictedIds, false, true);
+        Q_EMIT mutated({ .removedIds = evictedIds, .admissionOpportunity = true });
     }
 }
 
@@ -273,7 +277,9 @@ void ThumbnailImageStore::setByteBudget(qsizetype byteBudget)
         evictedIds = d->trimToBudget();
     }
     if (!evictedIds.isEmpty() || admissionOpportunity) {
-        Q_EMIT mutated(evictedIds, !evictedIds.isEmpty(), admissionOpportunity);
+        Q_EMIT mutated({ .removedIds = evictedIds,
+            .pressureConstrained = !evictedIds.isEmpty(),
+            .admissionOpportunity = admissionOpportunity });
     }
 }
 
@@ -313,12 +319,7 @@ QMetaObject::Connection ThumbnailImageStore::subscribeToMutations(
     if (receiver == nullptr || !callback) {
         return {};
     }
-    return QObject::connect(this, &ThumbnailImageStore::mutated, receiver,
-        [callback = std::move(callback)](
-            const QStringList& removedIds, bool pressureConstrained, bool admissionOpportunity) {
-            callback(ThumbnailImageStoreMutation {
-                removedIds, pressureConstrained, admissionOpportunity });
-        });
+    return QObject::connect(this, &ThumbnailImageStore::mutated, receiver, std::move(callback));
 }
 
 ThumbnailImageProvider::ThumbnailImageProvider(std::shared_ptr<ThumbnailImageStore> store)

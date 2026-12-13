@@ -309,8 +309,7 @@ ViewportEngineProviderMetadataReadyReduction reduceViewportEngineProviderMetadat
         target.frame = request.target.frame >= 0 ? request.target.frame : 0;
         target.position = position ? request.target.position : -1;
         if (playback && (!facts.timedMetadata || !provider.facts.timedPlaybackSupport)) {
-            rejectTarget({ ImageViewportRequestStatus::Unsupported,
-                ImageViewportRequestReason::UnsupportedRequest, -1, false, false, true });
+            rejectTarget({ .clearPlaybackStartPending = true });
             return result;
         }
         if (position) {
