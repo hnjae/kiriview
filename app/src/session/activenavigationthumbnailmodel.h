@@ -19,7 +19,7 @@ class ActiveNavigationThumbnailModel final : public QAbstractListModel
 {
     Q_OBJECT
 public:
-    enum Role {
+    enum Role : int {
         NumberRole = Qt::UserRole + 1,
         UrlRole,
         LabelRole,

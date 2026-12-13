@@ -28,7 +28,7 @@ class KiriMediaInformationRowModel : public QAbstractListModel
     QML_ANONYMOUS
 
 public:
-    enum Role {
+    enum Role : int {
         LabelRole = Qt::UserRole + 1,
         ValueRole,
     };

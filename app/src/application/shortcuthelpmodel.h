@@ -36,7 +36,7 @@ class ShortcutHelpModel : public QAbstractListModel
 {
     Q_OBJECT
 public:
-    enum Role {
+    enum Role : int {
         ActionIdRole = Qt::UserRole + 1,
         ActionNameRole,
         ActionTextRole,

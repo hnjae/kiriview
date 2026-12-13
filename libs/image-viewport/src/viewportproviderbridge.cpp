@@ -572,7 +572,7 @@ public:
         case ImageSequenceProviderRequestKind::Frame:
         case ImageSequenceProviderRequestKind::Position:
         case ImageSequenceProviderRequestKind::Playback:
-            highestIssuedToken = qMax(highestIssuedToken,
+            highestIssuedToken = (std::max)(highestIssuedToken,
                 ImageViewportInternal::ProviderRequestTokenPrivateAccess::value(request.token()));
             if (activeTokenIndexLocked(request.token()) < 0) {
                 activeTokens.append({ request.token(), request.kind(), false, false });
