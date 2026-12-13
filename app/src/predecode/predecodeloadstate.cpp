@@ -107,7 +107,7 @@ std::optional<PredecodeLoadStart> PredecodeLoadState::takeNextLoad(
                                   << "generation" << m_activeWindow->generation << "url"
                                   << diagnosticSourceReference(request->location.imageUrl())
                                   << "activeLoads" << activeLoads.size();
-    std::optional<StaticDisplayImagePayload> authoritativeSeed;
+    std::optional<StaticDisplayImagePayload> authoritativeSeed = std::nullopt;
     if (std::optional<PredecodedImage> candidate = m_cache.findCandidate(request->location)) {
         authoritativeSeed = std::move(candidate->displayImage);
     }

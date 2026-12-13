@@ -131,7 +131,7 @@ void TestImageDocumentPredecodeController::scheduleAdjacentImagePredecodeUsesPre
     FakeCandidateProvider candidateProvider;
     ManualImageDataLoader dataLoader;
     kiriview::ImageDocumentState state;
-    std::optional<kiriview::DisplayedPredecodeImage> primary;
+    std::optional<kiriview::DisplayedPredecodeImage> primary = std::nullopt;
     kiriview::ImageDocumentPredecodeController controller(
         state, [&primary]() { return primary; }, firstDisplayContext,
         imageDecodeDependenciesFor(dataLoader, staticImageDataDecoder()), testCacheByteBudget, {},
@@ -167,7 +167,7 @@ void TestImageDocumentPredecodeController::
     FakeCandidateProvider candidateProvider;
     ManualImageDataLoader dataLoader;
     kiriview::ImageDocumentState state;
-    std::optional<kiriview::DisplayedPredecodeImage> primary;
+    std::optional<kiriview::DisplayedPredecodeImage> primary = std::nullopt;
     const kiriview::OpenedCollectionScopeLocation directoryCollection
         = kiriview::OpenedCollectionScopeLocation::fromUrls(imagesDirectoryUrl(),
             imagesDirectoryUrl(), kiriview::OpenedCollectionScopeKind::Directory);
@@ -213,7 +213,7 @@ void TestImageDocumentPredecodeController::selectedImageNavigationTargetRemainsF
     FakeCandidateProvider candidateProvider;
     ManualImageDataLoader dataLoader;
     kiriview::ImageDocumentState state;
-    std::optional<kiriview::DisplayedPredecodeImage> primary;
+    std::optional<kiriview::DisplayedPredecodeImage> primary = std::nullopt;
     kiriview::ImageDocumentPredecodeController controller(
         state, [&primary]() { return primary; }, firstDisplayContext,
         imageDecodeDependenciesFor(dataLoader, staticImageDataDecoder()), testCacheByteBudget, {},
@@ -249,7 +249,7 @@ void TestImageDocumentPredecodeController::
 {
     ManualImageDataLoader dataLoader;
     kiriview::ImageDocumentState state;
-    std::optional<kiriview::DisplayedPredecodeImage> primary;
+    std::optional<kiriview::DisplayedPredecodeImage> primary = std::nullopt;
     const QUrl requestedDisplayedUrl
         = QUrl::fromLocalFile(QStringLiteral("/portal/document/current.png"));
     const QUrl navigationDisplayedUrl
@@ -327,7 +327,7 @@ void TestImageDocumentPredecodeController::
     ManualImageDataLoader dataLoader;
     ManualTimerScheduler timerScheduler;
     kiriview::ImageDocumentState state;
-    std::optional<kiriview::DisplayedPredecodeImage> primary;
+    std::optional<kiriview::DisplayedPredecodeImage> primary = std::nullopt;
     std::vector<kiriview::ImageDocumentPageCandidateListContext> requestedContexts;
     std::vector<kiriview::ImageDocumentPageCandidateListSnapshotCallback> snapshotCallbacks;
     kiriview::ImageDocumentPredecodeController controller(
@@ -390,7 +390,7 @@ void TestImageDocumentPredecodeController::
     ManualImageDataLoader dataLoader;
     ManualTimerScheduler timerScheduler;
     kiriview::ImageDocumentState state;
-    std::optional<kiriview::DisplayedPredecodeImage> primary;
+    std::optional<kiriview::DisplayedPredecodeImage> primary = std::nullopt;
     std::vector<kiriview::ImageDocumentPageCandidateListContext> requestedContexts;
     std::vector<kiriview::ImageDocumentPageCandidateListSnapshotCallback> snapshotCallbacks;
     kiriview::ImageDocumentPredecodeController controller(
@@ -448,7 +448,7 @@ void TestImageDocumentPredecodeController::
     ManualImageDataLoader dataLoader;
     ManualTimerScheduler timerScheduler;
     kiriview::ImageDocumentState state;
-    std::optional<kiriview::DisplayedPredecodeImage> primary;
+    std::optional<kiriview::DisplayedPredecodeImage> primary = std::nullopt;
     std::vector<kiriview::ImageDocumentPageCandidateListContext> requestedContexts;
     std::vector<kiriview::ImageDocumentPageCandidateListSnapshotCallback> snapshotCallbacks;
     kiriview::ImageDocumentPredecodeController controller(
@@ -498,7 +498,7 @@ void TestImageDocumentPredecodeController::
 {
     ManualImageDataLoader dataLoader;
     kiriview::ImageDocumentState state;
-    std::optional<kiriview::DisplayedPredecodeImage> primary;
+    std::optional<kiriview::DisplayedPredecodeImage> primary = std::nullopt;
     const kiriview::OpenedCollectionScopeLocation directoryCollection
         = kiriview::OpenedCollectionScopeLocation::fromUrls(imagesDirectoryUrl(),
             imagesDirectoryUrl(), kiriview::OpenedCollectionScopeKind::Directory);
@@ -553,7 +553,7 @@ void TestImageDocumentPredecodeController::
     FakeCandidateProvider candidateProvider;
     ManualImageDataLoader dataLoader;
     kiriview::ImageDocumentState state;
-    std::optional<kiriview::DisplayedPredecodeImage> primary;
+    std::optional<kiriview::DisplayedPredecodeImage> primary = std::nullopt;
     kiriview::ImageDocumentPredecodeController controller(
         state, [&primary]() { return primary; }, firstDisplayContext,
         imageDecodeDependenciesFor(dataLoader, staticImageDataDecoder()), testCacheByteBudget, {},
@@ -589,7 +589,7 @@ void TestImageDocumentPredecodeController::
     ManualPowerSaverMonitor* powerSaverMonitor = nullptr;
     ManualTimerScheduler timerScheduler;
     kiriview::ImageDocumentState state;
-    std::optional<kiriview::DisplayedPredecodeImage> primary;
+    std::optional<kiriview::DisplayedPredecodeImage> primary = std::nullopt;
     kiriview::ImageDecodeDependencies decodeDependencies
         = imageDecodeDependenciesFor(dataLoader, staticImageDataDecoder());
     decodeDependencies.workerScheduler = immediateWorkerScheduler();

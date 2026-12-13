@@ -184,7 +184,7 @@ QImage imageFromPremultipliedRgbaBytes(const QByteArray& bytes, QSize size, bool
 
     const std::uint64_t expectedSize
         = static_cast<std::uint64_t>(size.width()) * static_cast<std::uint64_t>(size.height()) * 4;
-    if (expectedSize > static_cast<std::uint64_t>(std::numeric_limits<qsizetype>::max())
+    if (expectedSize > static_cast<std::uint64_t>((std::numeric_limits<qsizetype>::max)())
         || bytes.size() != static_cast<qsizetype>(expectedSize)) {
         return {};
     }
@@ -250,7 +250,7 @@ std::optional<qsizetype> svgParserWorkspaceByteCost(qsizetype sourceByteCount)
     }
     const qsizetype peakByteCost
         = saturatedQtByteSum(svgWorkerAddressSpaceByteLimit, sourceByteCount);
-    return peakByteCost == std::numeric_limits<qsizetype>::max()
+    return peakByteCost == (std::numeric_limits<qsizetype>::max)()
         ? std::nullopt
         : std::optional<qsizetype>(peakByteCost);
 }
@@ -363,7 +363,7 @@ std::optional<qsizetype> SvgDisplaySource::rasterDisplayRefinementPeakByteCost(
     }
     const qsizetype peakByteCost
         = saturatedQtByteSum(*parserByteCost, saturatedQtByteProduct(outputByteCost, 2));
-    return peakByteCost == std::numeric_limits<qsizetype>::max()
+    return peakByteCost == (std::numeric_limits<qsizetype>::max)()
         ? std::nullopt
         : std::optional<qsizetype>(peakByteCost);
 }

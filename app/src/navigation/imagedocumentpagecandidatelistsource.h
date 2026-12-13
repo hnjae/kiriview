@@ -87,7 +87,7 @@ using ImageDocumentPageCandidateRows = std::vector<ImageDocumentPageCandidate>;
 
 struct ImageDocumentPageCandidateListSnapshot
 {
-    std::optional<ImageDocumentPageCandidateListSource> source;
+    std::optional<ImageDocumentPageCandidateListSource> source = std::nullopt;
     quint64 revision = 0;
     std::shared_ptr<const ImageDocumentPageCandidateRows> candidates
         = std::make_shared<const ImageDocumentPageCandidateRows>();
@@ -98,7 +98,7 @@ struct ImageDocumentPageCandidateListSnapshotResult
 {
     ImageDocumentPageCandidateListSnapshot snapshot;
     bool succeeded = false;
-    std::optional<ImageDocumentPageCandidateLoadError> error;
+    std::optional<ImageDocumentPageCandidateLoadError> error = std::nullopt;
 };
 
 using ImageDocumentPageCandidateListSnapshotCallback

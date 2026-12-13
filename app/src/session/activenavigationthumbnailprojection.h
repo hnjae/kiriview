@@ -49,8 +49,8 @@ struct ActiveNavigationThumbnailRow
 struct ActiveNavigationThumbnailRowSetIdentity
 {
     ActiveNavigationSourceKind sourceKind = ActiveNavigationSourceKind::None;
-    std::optional<DirectMediaScope> directMediaSource;
-    std::optional<ImageDocumentPageCandidateListSource> imageDocumentPageSource;
+    std::optional<DirectMediaScope> directMediaSource = std::nullopt;
+    std::optional<ImageDocumentPageCandidateListSource> imageDocumentPageSource = std::nullopt;
     quint64 candidateRevision = 0;
     int count = 0;
     bool known = false;

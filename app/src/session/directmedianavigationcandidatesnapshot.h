@@ -17,7 +17,7 @@ using DirectMediaNavigationCandidateRows = std::vector<DirectMediaNavigationCand
 
 struct DirectMediaNavigationCandidateSnapshot
 {
-    std::optional<DirectMediaScope> source;
+    std::optional<DirectMediaScope> source = std::nullopt;
     quint64 revision = 0;
     std::shared_ptr<const DirectMediaNavigationCandidateRows> candidates
         = std::make_shared<const DirectMediaNavigationCandidateRows>();

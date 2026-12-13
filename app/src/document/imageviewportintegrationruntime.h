@@ -61,10 +61,10 @@ struct ImageViewportIntegrationProjection
     ImageViewportFitMode fitMode = ImageViewportFitMode::Contain;
     QString errorString;
     QString diagnosticDetail;
-    std::optional<ImageLoadFailure> failure;
+    std::optional<ImageLoadFailure> failure = std::nullopt;
     ImageViewportFailureContext viewportFailureContext = ImageViewportFailureContext::Unavailable;
     ImageViewportRequestReason viewportFailureReason = ImageViewportRequestReason::NoRequest;
-    std::optional<ImageViewportPageRole> viewportFailureRole;
+    std::optional<ImageViewportPageRole> viewportFailureRole = std::nullopt;
     ImageViewportFailureScope viewportFailureScope = ImageViewportFailureScope::Unavailable;
     ImageSequenceProviderFailureCause providerFailureCause
         = ImageSequenceProviderFailureCause::Unavailable;
@@ -151,7 +151,7 @@ private:
     QPointer<ImageViewport> m_viewport;
     QMetaObject::Connection m_stateConnection;
     QMetaObject::Connection m_destroyedConnection;
-    std::optional<ImageViewportIntegrationTarget> m_target;
+    std::optional<ImageViewportIntegrationTarget> m_target = std::nullopt;
     std::vector<std::unique_ptr<TargetRecord>> m_records;
     TargetRecord* m_activeRecord = nullptr;
     ImageViewportIntegrationProjection m_projection;

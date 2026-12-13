@@ -103,8 +103,8 @@ std::optional<qsizetype> rawInitialRasterPeakByteCost(QSize imageSize)
     const qsizetype rawConversionPeak = kiriview::saturatedQtByteProduct(fullRasterByteCost, 3);
     const qsizetype previewProductionPeak = kiriview::saturatedQtByteSum(
         fullRasterByteCost, kiriview::saturatedQtByteProduct(previewByteCost, 2));
-    const qsizetype peakByteCost = std::max(rawConversionPeak, previewProductionPeak);
-    return peakByteCost == std::numeric_limits<qsizetype>::max()
+    const qsizetype peakByteCost = (std::max)(rawConversionPeak, previewProductionPeak);
+    return peakByteCost == (std::numeric_limits<qsizetype>::max)()
         ? std::nullopt
         : std::optional<qsizetype>(peakByteCost);
 }
@@ -119,7 +119,7 @@ std::optional<qsizetype> rawDecoderByteLimit(QSize imageSize)
     // Opening is bounded by a fixed cap before the dimensions are trusted. The same live LibRaw
     // state then grows only within this size-derived cap during unpack and processing.
     const qsizetype sizeDerivedLimit = kiriview::saturatedQtByteProduct(fullRasterByteCost, 2);
-    if (sizeDerivedLimit == std::numeric_limits<qsizetype>::max()) {
+    if (sizeDerivedLimit == (std::numeric_limits<qsizetype>::max)()) {
         return std::nullopt;
     }
     return std::clamp(sizeDerivedLimit, kiriview::rawImageOpenWorkspaceByteCount,
@@ -137,7 +137,7 @@ std::optional<qsizetype> rawProductionAdditionalPeakByteCost(QSize imageSize)
 
     const qsizetype decoderGrowth = *decoderByteLimit - kiriview::rawImageOpenWorkspaceByteCount;
     const qsizetype peakByteCost = kiriview::saturatedQtByteSum(decoderGrowth, *rasterPeakByteCost);
-    return peakByteCost == std::numeric_limits<qsizetype>::max()
+    return peakByteCost == (std::numeric_limits<qsizetype>::max)()
         ? std::nullopt
         : std::optional<qsizetype>(peakByteCost);
 }
@@ -147,7 +147,7 @@ unsigned rawDecoderMemoryLimitMiB(qsizetype byteLimit)
     constexpr qsizetype bytesPerMiB = qsizetype { 1024 } * 1024;
     const qsizetype roundedMiB = (byteLimit + bytesPerMiB - 1) / bytesPerMiB;
     return static_cast<unsigned>(std::min<quint64>(static_cast<quint64>(roundedMiB),
-        static_cast<quint64>(std::numeric_limits<unsigned>::max())));
+        static_cast<quint64>((std::numeric_limits<unsigned>::max)())));
 }
 
 QImage rawDisplayImage(const QImage& source, QSize rasterSize)
@@ -229,7 +229,7 @@ std::optional<QImage> qImageFromRawProcessedImage(const libraw_processed_image_t
 
 struct RawImageProduction
 {
-    std::optional<QImage> image;
+    std::optional<QImage> image = std::nullopt;
     bool resourceExhausted = false;
 };
 

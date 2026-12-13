@@ -26,8 +26,8 @@ struct DocumentSessionMediaPredecodeInput
     DocumentSessionKind documentKind = DocumentSessionKind::Empty;
     bool activeImageUsesImageDocumentSourceScope = false;
     bool imageReady = false;
-    std::optional<DirectMediaScope> directMediaScope;
-    std::optional<DisplayedPredecodeImage> primaryDisplayedPredecodeImage;
+    std::optional<DirectMediaScope> directMediaScope = std::nullopt;
+    std::optional<DisplayedPredecodeImage> primaryDisplayedPredecodeImage = std::nullopt;
     ImageFirstDisplayDecodeContext firstDisplayDecodeContext;
 };
 

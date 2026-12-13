@@ -6,7 +6,6 @@
 #include "viewportenginetestaccess_p.h"
 #include "viewportplaybackcontract_p.h"
 
-#include <QtCore/QScopedPointer>
 #include <QtGui/QImage>
 #include <QtTest/QTest>
 
@@ -552,7 +551,7 @@ void ViewportEngineTest::playbackTickRejectsStaleScheduleIdentity()
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
     ImageSequenceFactory factory;
-    QScopedPointer<ImageSequenceFactoryResult> sequence(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> sequence(factory.fromTimedFrameList(&list));
     QVERIFY(sequence->sequence());
 
     ViewportEngine engine;
@@ -760,7 +759,7 @@ void ViewportEngineTest::playbackTickAdvancesBuiltInTargetInEngine()
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
     ImageSequenceFactory factory;
-    QScopedPointer<ImageSequenceFactoryResult> sequence(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> sequence(factory.fromTimedFrameList(&list));
     QVERIFY(sequence->sequence());
 
     ViewportEngine engine;
@@ -953,7 +952,7 @@ void ViewportEngineTest::providerDemandInvalidatesOverflowedPhysicalSize()
         requests, request, providerRequestTokenForTest(4), ImageSequenceProviderRequestKind::Frame);
 
     const auto transition = engine.handleViewportChanged(
-        { QRectF(0.0, 0.0, 200.0, 100.0), std::numeric_limits<double>::max(), true });
+        { QRectF(0.0, 0.0, 200.0, 100.0), (std::numeric_limits<double>::max)(), true });
 
     QVERIFY(!transition.providerTransport().isEmpty());
     const ImageSequenceProviderDisplayDemand demand
@@ -963,7 +962,7 @@ void ViewportEngineTest::providerDemandInvalidatesOverflowedPhysicalSize()
     QVERIFY(!demand.targetDisplaySizePixels().isValid());
     QVERIFY(std::isfinite(demand.targetDisplaySizePixels().width()));
     QVERIFY(std::isfinite(demand.targetDisplaySizePixels().height()));
-    QCOMPARE(demand.effectiveDevicePixelRatio(), std::numeric_limits<double>::max());
+    QCOMPARE(demand.effectiveDevicePixelRatio(), (std::numeric_limits<double>::max)());
 }
 
 void ViewportEngineTest::providerTerminalReducerRejectsStaleFrameToken()
@@ -1228,10 +1227,10 @@ void ViewportEngineTest::secondaryProviderEndOfSequencePromotesMatchingVisibleSp
     QImage primaryImage(16, 8, QImage::Format_ARGB32_Premultiplied);
     primaryImage.fill(Qt::red);
     ImageFrame primaryFrame(primaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primary(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primary(factory.fromFrame(&primaryFrame));
     QVERIFY(primary->sequence());
     StubProviderAdapter adapter;
-    QScopedPointer<ImageSequenceFactoryResult> secondary(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> secondary(factory.fromProvider(&adapter));
     QVERIFY(secondary->sequence());
 
     ViewportEngine engine;
@@ -1858,7 +1857,7 @@ void ViewportEngineTest::validPresentationTargetAssignmentAllocatesGenerationAnd
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> sequence(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> sequence(factory.fromFrame(&frame));
     QVERIFY(sequence->sequence());
 
     ViewportEngine engine;
@@ -1897,7 +1896,7 @@ void ViewportEngineTest::mutatingIngressPublishesCoherentSnapshotBeforeReturn()
     ImageSequenceFactory factory;
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
-    QScopedPointer<ImageSequenceFactoryResult> sequence(factory.fromFrame(image));
+    std::unique_ptr<ImageSequenceFactoryResult> sequence(factory.fromFrame(image));
     QVERIFY(sequence->sequence());
 
     ViewportEngine engine;
@@ -1920,12 +1919,12 @@ void ViewportEngineTest::twoRoleAssignmentIsAcceptedAtomically()
     QImage primaryImage(16, 8, QImage::Format_ARGB32_Premultiplied);
     primaryImage.fill(Qt::transparent);
     ImageFrame primaryFrame(primaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primary(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primary(factory.fromFrame(&primaryFrame));
     QVERIFY(primary->sequence());
     QImage secondaryImage(8, 16, QImage::Format_ARGB32_Premultiplied);
     secondaryImage.fill(Qt::transparent);
     ImageFrame secondaryFrame(secondaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> secondary(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondary(factory.fromFrame(&secondaryFrame));
     QVERIFY(secondary->sequence());
 
     ViewportEngine engine;
@@ -1955,7 +1954,7 @@ void ViewportEngineTest::providerAssignmentRegistersSessionIdentityBeforeHostOpe
 {
     ImageSequenceFactory factory;
     StubProviderAdapter adapter;
-    QScopedPointer<ImageSequenceFactoryResult> sequence(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> sequence(factory.fromProvider(&adapter));
     QVERIFY(sequence->sequence());
 
     ViewportEngine engine;
@@ -1983,8 +1982,8 @@ void ViewportEngineTest::invalidPresentationTargetAssignmentMutatesOnlyCommandDi
     image.fill(Qt::transparent);
     ImageFrame primaryFrame(image);
     ImageFrame secondaryFrame(image);
-    QScopedPointer<ImageSequenceFactoryResult> primary(factory.fromFrame(&primaryFrame));
-    QScopedPointer<ImageSequenceFactoryResult> secondary(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primary(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondary(factory.fromFrame(&secondaryFrame));
     QVERIFY(primary->sequence());
     QVERIFY(secondary->sequence());
 
@@ -2021,8 +2020,8 @@ void ViewportEngineTest::invalidTransitionPolicyMutatesOnlyCommandDiagnostics()
     image.fill(Qt::transparent);
     ImageFrame primaryFrame(image);
     ImageFrame replacementFrame(image);
-    QScopedPointer<ImageSequenceFactoryResult> primary(factory.fromFrame(&primaryFrame));
-    QScopedPointer<ImageSequenceFactoryResult> replacement(factory.fromFrame(&replacementFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primary(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> replacement(factory.fromFrame(&replacementFrame));
     QVERIFY(primary->sequence());
     QVERIFY(replacement->sequence());
 
@@ -2055,7 +2054,7 @@ void ViewportEngineTest::deferredTargetAnchorResolvesWhenItemGeometryArrives()
     QImage image(400, 100, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> sequence(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> sequence(factory.fromFrame(&frame));
     QVERIFY(sequence->sequence());
 
     PresentationTargetTransitionPolicy policy;
@@ -2088,7 +2087,7 @@ void ViewportEngineTest::clearPresentationTargetAllocatesTransactionAndThenNoops
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> sequence(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> sequence(factory.fromFrame(&frame));
     QVERIFY(sequence->sequence());
 
     ViewportEngine engine;
@@ -2132,7 +2131,7 @@ void ViewportEngineTest::presentationTargetAssignmentAdvancesCommandDiagnostic()
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> sequence(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> sequence(factory.fromFrame(&frame));
     QVERIFY(sequence->sequence());
 
     ViewportEngine engine;
@@ -2159,12 +2158,12 @@ void ViewportEngineTest::assignmentAppliesDisplayAndPlaybackTransitionPolicy()
     QImage firstImage(16, 8, QImage::Format_ARGB32_Premultiplied);
     firstImage.fill(Qt::transparent);
     ImageFrame firstFrame(firstImage);
-    QScopedPointer<ImageSequenceFactoryResult> first(factory.fromFrame(&firstFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> first(factory.fromFrame(&firstFrame));
     QVERIFY(first->sequence());
     QImage secondImage(8, 16, QImage::Format_ARGB32_Premultiplied);
     secondImage.fill(Qt::transparent);
     ImageFrame secondFrame(secondImage);
-    QScopedPointer<ImageSequenceFactoryResult> second(factory.fromFrame(&secondFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> second(factory.fromFrame(&secondFrame));
     QVERIFY(second->sequence());
 
     ViewportEngine engine;
@@ -2197,7 +2196,7 @@ void ViewportEngineTest::renderAttemptAuthorityRejectsStaleAndDuplicateFacts()
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::red);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> sequence(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> sequence(factory.fromFrame(&frame));
     QVERIFY(sequence->sequence());
 
     const ViewportEngineViewportState viewport { QRectF(0.0, 0.0, 100.0, 80.0), 1.0, true };

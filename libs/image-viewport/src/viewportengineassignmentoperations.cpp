@@ -370,7 +370,7 @@ reduceViewportEnginePresentationTargetAssignment(ViewportEnginePresentationTarge
     out.resetDisplayRequests = out.closeProviderSessions = out.presentationTargetChanged;
     out.stopPlayback = out.presentationTargetChanged && !refinement;
     if (out.presentationTargetChanged) {
-        if (a.m_mutation.nextTargetGeneration == std::numeric_limits<quint64>::max())
+        if (a.m_mutation.nextTargetGeneration == (std::numeric_limits<quint64>::max)())
             qFatal("ImageViewport presentation target generation exhausted");
         a.m_mutation.target
             = targetState(in.presentationTarget, ++a.m_mutation.nextTargetGeneration);

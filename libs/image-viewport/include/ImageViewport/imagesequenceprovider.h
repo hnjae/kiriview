@@ -196,9 +196,9 @@ private:
     QVector<int> m_frameDurations;
     bool m_hasAuthoredAnimationFacts = false;
     ImageSequenceAuthoredAnimationFacts m_authoredAnimationFacts;
-    std::optional<bool> m_timedPlaybackSupport;
-    std::optional<bool> m_frameSeekSupport;
-    std::optional<bool> m_positionSeekSupport;
+    std::optional<bool> m_timedPlaybackSupport = std::nullopt;
+    std::optional<bool> m_frameSeekSupport = std::nullopt;
+    std::optional<bool> m_positionSeekSupport = std::nullopt;
     int m_constructionFrameCount = -1;
 };
 

@@ -149,7 +149,7 @@ public:
             kiriview::ImageIoJob job
                 = kiriview::TestSupport::Detail::startManualIoJob(receiver, generation);
             generations.push_back(std::move(generation));
-            maximumActiveCount = std::max(maximumActiveCount, activeCount());
+            maximumActiveCount = (std::max)(maximumActiveCount, activeCount());
             return job;
         };
     }
@@ -324,7 +324,7 @@ void TestActiveNavigationThumbnailWorkCoordinator::
     kiriview::ActiveNavigationThumbnailRowStore rows(images);
     const auto schedulingRows = setRows(rows, { row(1, QStringLiteral("/media/one.png")) });
     ManualProviders providers;
-    std::optional<kiriview::ActiveNavigationThumbnailFailureDiagnostic> diagnostic;
+    std::optional<kiriview::ActiveNavigationThumbnailFailureDiagnostic> diagnostic = std::nullopt;
     kiriview::ActiveNavigationThumbnailWorkCoordinator coordinator(this, rows,
         providers.lookupProvider(), providers.generationProvider(), localAdapter(),
         [&diagnostic](const kiriview::ActiveNavigationThumbnailFailureDiagnostic& failure) {
@@ -389,7 +389,8 @@ void TestActiveNavigationThumbnailWorkCoordinator::
     const auto schedulingRows = setRows(rows, { row(1, QStringLiteral("/media/one.png")) });
     ManualProviders providers;
     int failureDiagnosticCount = 0;
-    std::optional<kiriview::ActiveNavigationThumbnailFailureDiagnostic> lastFailureDiagnostic;
+    std::optional<kiriview::ActiveNavigationThumbnailFailureDiagnostic> lastFailureDiagnostic
+        = std::nullopt;
     kiriview::ActiveNavigationThumbnailWorkCoordinator coordinator(this, rows,
         providers.lookupProvider(), providers.generationProvider(), localAdapter(),
         [&failureDiagnosticCount, &lastFailureDiagnostic](
@@ -565,7 +566,7 @@ void TestActiveNavigationThumbnailWorkCoordinator::typedVideoFailureReachesDiagn
     kiriview::ActiveNavigationThumbnailRowStore rows(images);
     const auto schedulingRows = setRows(rows, { videoRow(1, QStringLiteral("/media/one.mp4")) });
     ManualProviders providers;
-    std::optional<kiriview::ActiveNavigationThumbnailFailureDiagnostic> diagnostic;
+    std::optional<kiriview::ActiveNavigationThumbnailFailureDiagnostic> diagnostic = std::nullopt;
     kiriview::ActiveNavigationThumbnailWorkCoordinator coordinator(this, rows,
         providers.lookupProvider(), providers.generationProvider(), localAdapter(),
         [&diagnostic](const kiriview::ActiveNavigationThumbnailFailureDiagnostic& failure) {
@@ -733,7 +734,8 @@ void TestActiveNavigationThumbnailWorkCoordinator::
             kiriview::ThumbnailGenerationCallback callback) {
             ++generationCalls;
             ++generationCallDepth;
-            maximumGenerationCallDepth = std::max(maximumGenerationCallDepth, generationCallDepth);
+            maximumGenerationCallDepth
+                = (std::max)(maximumGenerationCallDepth, generationCallDepth);
             callback({ kiriview::ThumbnailGenerationStatus::ResourceLimitExceeded, {}, {},
                 request.requestedBucket, {}, QStringLiteral("synthetic resource pressure") });
             --generationCallDepth;

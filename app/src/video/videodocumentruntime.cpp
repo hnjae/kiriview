@@ -628,7 +628,7 @@ void VideoDocumentRuntime::executePlaybackSeekRequest(const PlaybackCommandReque
     const std::weak_ptr<void> lifetime = m_callbackLifetime;
     const std::shared_ptr<VideoMediaBackend> mediaBackend = m_mediaBackend;
     const std::optional<PlaybackLifecycle> lifecycle = m_activePlaybackLifecycle;
-    std::optional<VideoPlaybackSeekIntent> intent;
+    std::optional<VideoPlaybackSeekIntent> intent = std::nullopt;
     if (request.kind == PlaybackCommandKind::CommitScrub) {
         intent = m_playbackControls.commitScrub();
     } else {
@@ -1209,7 +1209,7 @@ void VideoDocumentRuntime::refreshPlaybackControlsFromBackend(
         return;
     }
 
-    std::optional<VideoDocumentStatusPlan> statusPlan;
+    std::optional<VideoDocumentStatusPlan> statusPlan = std::nullopt;
     if (reconcileMediaStatus) {
         statusPlan = videoDocumentStatusPlan(VideoDocumentStatusSnapshot {
             m_state.sourceUrl().isEmpty(),

@@ -70,8 +70,8 @@ private:
     DeferredTransportSink deferredTransportSink;
     ViewportProviderBridge providerBridge;
     ViewportProviderBridge secondaryProviderBridge;
-    std::optional<ViewportProviderTransportCommand> deferredPrimarySessionOpen;
-    std::optional<ViewportProviderTransportCommand> deferredSecondarySessionOpen;
+    std::optional<ViewportProviderTransportCommand> deferredPrimarySessionOpen = std::nullopt;
+    std::optional<ViewportProviderTransportCommand> deferredSecondarySessionOpen = std::nullopt;
     QTimer cleanupRetryTimer;
     int cleanupRetryDelayIndex = 0;
 #ifdef IMAGEVIEWPORT_PRIVATE_TEST_PROBES

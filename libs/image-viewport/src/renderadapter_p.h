@@ -86,7 +86,7 @@ public:
         QVector<RolePayload> rolePayloads;
         ImageViewportPageRole failedRole = ImageViewportPageRole::Primary;
         RenderFailureCause failureCause = RenderFailureCause::None;
-        std::optional<BackgroundLayer> backgroundLayer;
+        std::optional<BackgroundLayer> backgroundLayer = std::nullopt;
         QVector<ImageLayer> imageLayers;
         bool smoothing = true;
         bool mipmap = false;

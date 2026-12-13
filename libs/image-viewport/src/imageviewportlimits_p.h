@@ -23,9 +23,9 @@ struct ViewportDisplayLimits
     static constexpr double maximumCheckerboardCellSize() { return 256.0; }
 };
 
-constexpr int minimumMaximumLogicalSide = std::numeric_limits<int>::max();
+constexpr int minimumMaximumLogicalSide = (std::numeric_limits<int>::max)();
 constexpr qint64 minimumMaximumPixelsPerFrame
-    = qint64(std::numeric_limits<int>::max()) * qint64(std::numeric_limits<int>::max());
+    = qint64((std::numeric_limits<int>::max)()) * qint64((std::numeric_limits<int>::max)());
 constexpr int minimumMaximumPayloadRasterSide = 16384;
 constexpr qint64 minimumMaximumPayloadBytesPerFrame = qint64(512) * 1024 * 1024;
 constexpr qint64 minimumMaximumTimedListPayloadBytes = qint64(512) * 1024 * 1024;

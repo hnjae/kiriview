@@ -10,16 +10,16 @@ namespace {
 qint64 clampedPosition(qint64 position, qint64 duration)
 {
     return duration > 0 ? std::clamp(position, qint64 { 0 }, duration)
-                        : std::max(position, qint64 { 0 });
+                        : (std::max)(position, qint64 { 0 });
 }
 
 qint64 saturatedAdd(qint64 left, qint64 right)
 {
-    if (right > 0 && left > std::numeric_limits<qint64>::max() - right) {
-        return std::numeric_limits<qint64>::max();
+    if (right > 0 && left > (std::numeric_limits<qint64>::max)() - right) {
+        return (std::numeric_limits<qint64>::max)();
     }
-    if (right < 0 && left < std::numeric_limits<qint64>::min() - right) {
-        return std::numeric_limits<qint64>::min();
+    if (right < 0 && left < (std::numeric_limits<qint64>::min)() - right) {
+        return (std::numeric_limits<qint64>::min)();
     }
     return left + right;
 }

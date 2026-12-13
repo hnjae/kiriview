@@ -31,7 +31,7 @@ struct KioOperationFailure
 {
     KioOperationKind operationKind = KioOperationKind::Unknown;
     QUrl targetUrl;
-    std::optional<int> rawErrorCode;
+    std::optional<int> rawErrorCode = std::nullopt;
     bool canceled = false;
     QString userMessage;
     QString diagnosticDetail;

@@ -43,6 +43,6 @@ private:
     QElapsedTimer timebase;
     ImageViewportInternal::PlaybackClock clock;
 #ifdef IMAGEVIEWPORT_PRIVATE_TEST_PROBES
-    std::optional<int> pendingElapsedForTest;
+    std::optional<int> pendingElapsedForTest = std::nullopt;
 #endif
 };

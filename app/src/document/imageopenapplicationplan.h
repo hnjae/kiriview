@@ -17,15 +17,15 @@
 namespace kiriview {
 struct ImageOpenResolvedStateDelta
 {
-    std::optional<ImageDocumentSelectedTarget> selectedTarget;
-    std::optional<DisplayedImageLocation> displayedLocation;
-    std::optional<QUrl> containerNavigationUrl;
-    std::optional<bool> loading;
-    std::optional<ImageDocumentStatus> status;
-    std::optional<QString> errorString;
-    std::optional<ImageLoadFailure> loadFailure;
-    std::optional<bool> unsupportedOpenedCollectionVideo;
-    std::optional<EmbeddedMetadata> embeddedMetadata;
+    std::optional<ImageDocumentSelectedTarget> selectedTarget = std::nullopt;
+    std::optional<DisplayedImageLocation> displayedLocation = std::nullopt;
+    std::optional<QUrl> containerNavigationUrl = std::nullopt;
+    std::optional<bool> loading = std::nullopt;
+    std::optional<ImageDocumentStatus> status = std::nullopt;
+    std::optional<QString> errorString = std::nullopt;
+    std::optional<ImageLoadFailure> loadFailure = std::nullopt;
+    std::optional<bool> unsupportedOpenedCollectionVideo = std::nullopt;
+    std::optional<EmbeddedMetadata> embeddedMetadata = std::nullopt;
     bool clearLoadingContainerNavigationUrl = false;
     bool advancePresentationLifecycle = false;
 };

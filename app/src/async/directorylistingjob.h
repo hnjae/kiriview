@@ -22,8 +22,8 @@ struct DirectoryItem
     QUrl url;
     QString name;
     bool isFile = false;
-    std::optional<qint64> byteSize;
-    std::optional<qint64> modificationTimeSeconds;
+    std::optional<qint64> byteSize = std::nullopt;
+    std::optional<qint64> modificationTimeSeconds = std::nullopt;
 };
 
 using DirectoryItemList = std::vector<DirectoryItem>;

@@ -506,7 +506,7 @@ void ActiveNavigationThumbnailScheduler::armBackgroundSweep()
 {
     const std::size_t bucketCount = backgroundBuckets().size();
     if (m_rows.empty() || bucketCount == 0
-        || m_rows.size() > std::numeric_limits<std::size_t>::max() / bucketCount) {
+        || m_rows.size() > (std::numeric_limits<std::size_t>::max)() / bucketCount) {
         m_backgroundArmed = false;
         m_backgroundRemaining = 0;
         return;

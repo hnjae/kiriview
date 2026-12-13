@@ -159,7 +159,8 @@ private:
     ApplicationActionStateSnapshot m_actionStateSnapshot;
     ApplicationActionStateInput m_actionStateInput;
     ImageToolbarPresentationSnapshot m_imageToolbarPresentation;
-    std::optional<ImageToolbarPresentationSnapshot> m_lastCurrentImageToolbarPresentation;
+    std::optional<ImageToolbarPresentationSnapshot> m_lastCurrentImageToolbarPresentation
+        = std::nullopt;
     ApplicationCommandPortSource* m_commandPortSource = nullptr;
     int m_actionStateRevision = 0;
     bool m_applyingActionState = false;

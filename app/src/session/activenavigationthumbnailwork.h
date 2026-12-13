@@ -108,7 +108,7 @@ struct ActiveNavigationThumbnailWorkDiagnostic
 struct ActiveNavigationThumbnailReadyWorkResult
 {
     QImage image;
-    std::optional<ActiveNavigationThumbnailWorkDiagnostic> diagnostic;
+    std::optional<ActiveNavigationThumbnailWorkDiagnostic> diagnostic = std::nullopt;
 };
 
 struct ActiveNavigationThumbnailFailedWorkResult

@@ -107,7 +107,7 @@ private Q_SLOTS:
 void SourceIngressContractTest::factoryUsesCanonicalOutcomeAndReason()
 {
     ImageSequenceFactory factory;
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(nullptr));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(nullptr));
 
     QCOMPARE(result->outcome(), ImageSequenceFactoryOutcome::Rejected);
     QCOMPARE(result->reason(), ImageSequenceFactoryReason::InvalidFrame);
@@ -145,7 +145,7 @@ void SourceIngressContractTest::frameOwnsReusablePayloadFacts()
         QString(ImageSequenceLimits::maximumFormatIdentifierCharacters() + 1, QLatin1Char('x')));
     QVERIFY(unboundedFormat.isValid());
     ImageSequenceFactory factory;
-    QScopedPointer<ImageSequenceFactoryResult> formatResult(factory.fromFrame(&unboundedFormat));
+    std::unique_ptr<ImageSequenceFactoryResult> formatResult(factory.fromFrame(&unboundedFormat));
     QCOMPARE(formatResult->reason(), ImageSequenceFactoryReason::LimitExceeded);
 
     QImage oversizedRaster(ImageSequenceLimits::maximumPayloadRasterWidth() + 1, 1,
@@ -154,7 +154,7 @@ void SourceIngressContractTest::frameOwnsReusablePayloadFacts()
     ImageFrame rasterFrame(oversizedRaster, QSizeF(1, 1), oversizedRaster.sizeInBytes(),
         ImageViewportPayloadQuality::Preview, ImageViewportPayloadExactness::NotExact,
         ImageFrame::OrientationPolicy::Identity, {});
-    QScopedPointer<ImageSequenceFactoryResult> rasterResult(factory.fromFrame(&rasterFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> rasterResult(factory.fromFrame(&rasterFrame));
     QCOMPARE(rasterResult->reason(), ImageSequenceFactoryReason::LimitExceeded);
 
     ImageSequenceProviderFrameEnvelope envelope;
@@ -171,7 +171,7 @@ void SourceIngressContractTest::frameOwnsReusablePayloadFacts()
 
 void SourceIngressContractTest::logicalSourceAndPayloadLimitsAreIndependent()
 {
-    const int maximumLogicalSide = std::numeric_limits<int>::max();
+    const int maximumLogicalSide = (std::numeric_limits<int>::max)();
     const qint64 maximumLogicalPixels = qint64(maximumLogicalSide) * qint64(maximumLogicalSide);
     QCOMPARE(ImageSequenceLimits::maximumSourceLogicalWidth(), maximumLogicalSide);
     QCOMPARE(ImageSequenceLimits::maximumSourceLogicalHeight(), maximumLogicalSide);
@@ -187,7 +187,7 @@ void SourceIngressContractTest::logicalSourceAndPayloadLimitsAreIndependent()
         boundedPreview.sizeInBytes(), ImageViewportPayloadQuality::Preview,
         ImageViewportPayloadExactness::NotExact, ImageFrame::OrientationPolicy::Identity,
         QStringLiteral("bounded-preview"));
-    QScopedPointer<ImageSequenceFactoryResult> largeLogicalResult(
+    std::unique_ptr<ImageSequenceFactoryResult> largeLogicalResult(
         factory.fromFrame(&largeLogicalPreview));
     QCOMPARE(largeLogicalResult->outcome(), ImageSequenceFactoryOutcome::Created);
     QVERIFY(largeLogicalResult->sequence());
@@ -197,7 +197,7 @@ void SourceIngressContractTest::logicalSourceAndPayloadLimitsAreIndependent()
     ImageFrame maximumLogicalFrame(onePixel, QSizeF(maximumLogicalSide, maximumLogicalSide),
         onePixel.sizeInBytes(), ImageViewportPayloadQuality::Preview,
         ImageViewportPayloadExactness::NotExact, ImageFrame::OrientationPolicy::Identity, {});
-    QScopedPointer<ImageSequenceFactoryResult> maximumLogicalResult(
+    std::unique_ptr<ImageSequenceFactoryResult> maximumLogicalResult(
         factory.fromFrame(&maximumLogicalFrame));
     QCOMPARE(maximumLogicalResult->outcome(), ImageSequenceFactoryOutcome::Created);
 
@@ -205,7 +205,7 @@ void SourceIngressContractTest::logicalSourceAndPayloadLimitsAreIndependent()
         QSizeF(static_cast<double>(maximumLogicalSide) + 1.0, maximumLogicalSide),
         onePixel.sizeInBytes(), ImageViewportPayloadQuality::Preview,
         ImageViewportPayloadExactness::NotExact, ImageFrame::OrientationPolicy::Identity, {});
-    QScopedPointer<ImageSequenceFactoryResult> excessiveLogicalResult(
+    std::unique_ptr<ImageSequenceFactoryResult> excessiveLogicalResult(
         factory.fromFrame(&excessiveLogicalFrame));
     QCOMPARE(excessiveLogicalResult->reason(), ImageSequenceFactoryReason::LimitExceeded);
 
@@ -213,7 +213,7 @@ void SourceIngressContractTest::logicalSourceAndPayloadLimitsAreIndependent()
         ImageSequenceLimits::maximumPayloadRasterWidth(), 1, QImage::Format_ARGB32_Premultiplied);
     maximumRaster.fill(Qt::transparent);
     ImageFrame maximumRasterFrame(maximumRaster);
-    QScopedPointer<ImageSequenceFactoryResult> maximumRasterResult(
+    std::unique_ptr<ImageSequenceFactoryResult> maximumRasterResult(
         factory.fromFrame(&maximumRasterFrame));
     QCOMPARE(maximumRasterResult->outcome(), ImageSequenceFactoryOutcome::Created);
 
@@ -221,21 +221,21 @@ void SourceIngressContractTest::logicalSourceAndPayloadLimitsAreIndependent()
         QImage::Format_ARGB32_Premultiplied);
     excessiveRaster.fill(Qt::transparent);
     ImageFrame excessiveRasterFrame(excessiveRaster);
-    QScopedPointer<ImageSequenceFactoryResult> excessiveRasterResult(
+    std::unique_ptr<ImageSequenceFactoryResult> excessiveRasterResult(
         factory.fromFrame(&excessiveRasterFrame));
     QCOMPARE(excessiveRasterResult->reason(), ImageSequenceFactoryReason::LimitExceeded);
 
     ImageFrame maximumByteFrame(onePixel, QSizeF(1, 1), ImageSequenceLimits::maximumPayloadBytes(),
         ImageViewportPayloadQuality::Exact, ImageViewportPayloadExactness::ExactForSource,
         ImageFrame::OrientationPolicy::Identity, {});
-    QScopedPointer<ImageSequenceFactoryResult> maximumByteResult(
+    std::unique_ptr<ImageSequenceFactoryResult> maximumByteResult(
         factory.fromFrame(&maximumByteFrame));
     QCOMPARE(maximumByteResult->outcome(), ImageSequenceFactoryOutcome::Created);
 
     ImageFrame excessiveByteFrame(onePixel, QSizeF(1, 1),
         ImageSequenceLimits::maximumPayloadBytes() + 1, ImageViewportPayloadQuality::Exact,
         ImageViewportPayloadExactness::ExactForSource, ImageFrame::OrientationPolicy::Identity, {});
-    QScopedPointer<ImageSequenceFactoryResult> excessiveByteResult(
+    std::unique_ptr<ImageSequenceFactoryResult> excessiveByteResult(
         factory.fromFrame(&excessiveByteFrame));
     QCOMPARE(excessiveByteResult->reason(), ImageSequenceFactoryReason::LimitExceeded);
 }
@@ -256,7 +256,7 @@ void SourceIngressContractTest::timedFramesCarryContiguousIntervals()
     QVERIFY(!frames.appendFrame(TimedImageFrame(&second, 200, 50)));
 
     ImageSequenceFactory factory;
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&frames));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&frames));
     QCOMPARE(result->outcome(), ImageSequenceFactoryOutcome::Created);
     QVERIFY(
         ImageSequenceEnums::staticMetaObject.indexOfEnumerator("AuthoredAnimationLoopMode") >= 0);
@@ -267,7 +267,7 @@ void SourceIngressContractTest::providerFactoryIsDeferredUntilGenerationAcceptan
     auto invocationCount = std::make_shared<int>(0);
     SourceIngressContractAdapter adapter(invocationCount);
     ImageSequenceFactory factory;
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
 
     QCOMPARE(result->outcome(), ImageSequenceFactoryOutcome::Created);
     QCOMPARE(result->reason(), ImageSequenceFactoryReason::NoError);
@@ -284,7 +284,7 @@ void SourceIngressContractTest::providerSessionCannotBelongToTwoLiveGenerations(
 {
     ReusingSessionAdapter adapter;
     ImageSequenceFactory factory;
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
     ImageViewport first;
@@ -301,7 +301,7 @@ void SourceIngressContractTest::providerSessionFactoryFailureIsGenerationScoped(
 {
     FailingSessionAdapter adapter;
     ImageSequenceFactory factory;
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QCOMPARE(result->outcome(), ImageSequenceFactoryOutcome::Created);
 
     ImageViewport viewport;

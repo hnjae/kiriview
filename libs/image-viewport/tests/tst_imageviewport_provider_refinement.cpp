@@ -100,7 +100,7 @@ private:
 struct ReadyProviderViewport
 {
     RefinementProviderAdapter adapter;
-    QScopedPointer<ImageSequenceFactoryResult> sequence;
+    std::unique_ptr<ImageSequenceFactoryResult> sequence;
     ImageViewport viewport;
 
     explicit ReadyProviderViewport(
@@ -208,7 +208,7 @@ void ImageViewportProviderRefinementTest::firstDisplayTargetCommitIssuesOneNonRe
 {
     ImageSequenceFactory factory;
     RefinementProviderAdapter adapter;
-    QScopedPointer<ImageSequenceFactoryResult> sequence(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> sequence(factory.fromProvider(&adapter));
     QVERIFY(sequence->sequence());
 
     ImageViewport viewport;
@@ -512,8 +512,8 @@ void ImageViewportProviderRefinementTest::spreadRefinementsCommitAsOneCompleteCa
     ImageSequenceFactory factory;
     RefinementProviderAdapter primaryAdapter;
     RefinementProviderAdapter secondaryAdapter;
-    QScopedPointer<ImageSequenceFactoryResult> primary(factory.fromProvider(&primaryAdapter));
-    QScopedPointer<ImageSequenceFactoryResult> secondary(factory.fromProvider(&secondaryAdapter));
+    std::unique_ptr<ImageSequenceFactoryResult> primary(factory.fromProvider(&primaryAdapter));
+    std::unique_ptr<ImageSequenceFactoryResult> secondary(factory.fromProvider(&secondaryAdapter));
     QVERIFY(primary->sequence());
     QVERIFY(secondary->sequence());
 
@@ -567,8 +567,8 @@ void ImageViewportProviderRefinementTest::refinementCarriesAcrossSiblingDisplayR
     ImageSequenceFactory factory;
     RefinementProviderAdapter primaryAdapter;
     RefinementProviderAdapter secondaryAdapter;
-    QScopedPointer<ImageSequenceFactoryResult> primary(factory.fromProvider(&primaryAdapter));
-    QScopedPointer<ImageSequenceFactoryResult> secondary(factory.fromProvider(&secondaryAdapter));
+    std::unique_ptr<ImageSequenceFactoryResult> primary(factory.fromProvider(&primaryAdapter));
+    std::unique_ptr<ImageSequenceFactoryResult> secondary(factory.fromProvider(&secondaryAdapter));
     QVERIFY(primary->sequence());
     QVERIFY(secondary->sequence());
 

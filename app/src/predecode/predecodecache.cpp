@@ -205,7 +205,7 @@ std::optional<PredecodeRequest> PredecodeCache::takeNextRequest(
 
     const PredecodeQueuedLoadPlan plan = predecodeNextQueuedLoadPlan(states);
     const std::size_t discardCount
-        = std::min(plan.discardCount, static_cast<std::size_t>(m_queue.size()));
+        = (std::min)(plan.discardCount, static_cast<std::size_t>(m_queue.size()));
     if (!plan.found || plan.index >= m_queue.size()) {
         qCDebug(kiriviewPredecodeLog)
             << "predecode queue exhausted"

@@ -32,7 +32,7 @@ void TestImageDataLoading::directSourceFailurePreservesTypedKioFields()
     const QUrl missingUrl = QUrl::fromLocalFile(directory.filePath(QStringLiteral("missing.png")));
     QObject receiver;
     bool deliveredData = false;
-    std::optional<kiriview::ImageDataLoadError> loadError;
+    std::optional<kiriview::ImageDataLoadError> loadError = std::nullopt;
     kiriview::ImageIoJob job = kiriview::startStoredImageDataLoad(
         &receiver, kiriview::ImageDecodeRequest::fromUrl(1, missingUrl),
         [&deliveredData](kiriview::ImageSourceData) { deliveredData = true; },
@@ -65,7 +65,7 @@ void TestImageDataLoading::directSourceStopsAtSourceDataBudget()
     auto budget = std::make_shared<kiriview::ImageSourceDataBudget>(16, 16);
     QObject receiver;
     bool deliveredData = false;
-    std::optional<kiriview::ImageDataLoadError> loadError;
+    std::optional<kiriview::ImageDataLoadError> loadError = std::nullopt;
     const QUrl imageUrl = QUrl::fromLocalFile(path);
     kiriview::ImageIoJob job = kiriview::startStoredImageDataLoad(
         &receiver, kiriview::ImageDecodeRequest::fromUrl(1, imageUrl), {}, budget,

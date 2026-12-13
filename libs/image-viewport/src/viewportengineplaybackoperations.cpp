@@ -779,5 +779,5 @@ ViewportPlaybackScheduleEffect projectViewportPlaybackSchedule(
     const int playbackPosition = access.playback().forRole(role).position >= 0
         ? access.playback().forRole(role).position
         : frameStart;
-    return { Action::ArmAfter, std::max(1, frameStart + frameDuration - playbackPosition), role };
+    return { Action::ArmAfter, (std::max)(1, frameStart + frameDuration - playbackPosition), role };
 }

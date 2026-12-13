@@ -292,7 +292,8 @@ public:
                     opened.diagnosticDetail));
         }
 
-        std::optional<Backend::MediaEntrySourceEnumerationFailure> enumerationFailure;
+        std::optional<Backend::MediaEntrySourceEnumerationFailure> enumerationFailure
+            = std::nullopt;
         QString diagnosticDetail;
         LibArchiveReader reader
             = openLibArchiveReaderOnFd(opened.fileDescriptor.get(), &diagnosticDetail);

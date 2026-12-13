@@ -27,7 +27,7 @@ public:
 struct MediaPredecodeScheduleRequest
 {
     QUrl currentUrl;
-    std::optional<DirectMediaScope> activeScope;
+    std::optional<DirectMediaScope> activeScope = std::nullopt;
     DirectMediaNavigationCandidateSnapshot candidateSnapshot;
     std::vector<DisplayedPredecodeImage> displayedImages;
     ImageFirstDisplayDecodeContext firstDisplayContext;

@@ -66,7 +66,7 @@ void TestDirectoryListingJob::injectedProviderCompletesWithoutFilesystem()
           };
 
     bool listed = false;
-    std::optional<kiriview::KioOperationFailure> failure;
+    std::optional<kiriview::KioOperationFailure> failure = std::nullopt;
     kiriview::ImageIoJob job = kiriview::startDirectoryItemList(
         this, requestedUrl, [&listed](kiriview::DirectoryItemList) { listed = true; },
         [&failure](kiriview::KioOperationFailure error) { failure = std::move(error); },
@@ -96,7 +96,7 @@ void TestDirectoryListingJob::injectedProviderPreservesTypedFailure()
               errorCallback(expected);
               return kiriview::ImageIoJob();
           };
-    std::optional<kiriview::KioOperationFailure> actual;
+    std::optional<kiriview::KioOperationFailure> actual = std::nullopt;
 
     kiriview::startDirectoryItemList(
         this, expected.targetUrl, {},
@@ -163,7 +163,7 @@ void TestDirectoryListingJob::localDirectoryReturnsItemSnapshot()
     QVERIFY(createFile(directory, QStringLiteral("clip.mp4")));
 
     kiriview::DirectoryItemList listedItems;
-    std::optional<kiriview::KioOperationFailure> failure;
+    std::optional<kiriview::KioOperationFailure> failure = std::nullopt;
     bool listed = false;
     kiriview::ImageIoJob job = kiriview::startDirectoryItemList(
         this, directoryUrl(directory),
@@ -188,7 +188,7 @@ void TestDirectoryListingJob::localDirectoryLimitReturnsTypedResourceFailure()
     QVERIFY(createFile(directory, QStringLiteral("02.png")));
 
     bool listed = false;
-    std::optional<kiriview::KioOperationFailure> failure;
+    std::optional<kiriview::KioOperationFailure> failure = std::nullopt;
     kiriview::ImageIoJob job = kiriview::startDirectoryItemList(
         this, directoryUrl(directory), [&listed](kiriview::DirectoryItemList) { listed = true; },
         [&failure](kiriview::KioOperationFailure error) { failure = std::move(error); },
@@ -207,7 +207,7 @@ void TestDirectoryListingJob::cancelDeactivatesDefaultProviderJob()
     QVERIFY(createFile(directory, QStringLiteral("01.png")));
 
     bool listed = false;
-    std::optional<kiriview::KioOperationFailure> failure;
+    std::optional<kiriview::KioOperationFailure> failure = std::nullopt;
     kiriview::ImageIoJob job = kiriview::startDirectoryItemList(
         this, directoryUrl(directory), [&listed](kiriview::DirectoryItemList) { listed = true; },
         [&failure](kiriview::KioOperationFailure error) { failure = std::move(error); });
@@ -223,7 +223,7 @@ void TestDirectoryListingJob::cancelDeactivatesDefaultProviderJob()
 void TestDirectoryListingJob::openUrlFailureLeavesDiagnosticWarning()
 {
     bool listed = false;
-    std::optional<kiriview::KioOperationFailure> failure;
+    std::optional<kiriview::KioOperationFailure> failure = std::nullopt;
 
     QTest::ignoreMessage(QtWarningMsg,
         QRegularExpression(QStringLiteral("KiriView directory listing rejected empty URL")));
@@ -248,7 +248,7 @@ void TestDirectoryListingJob::backendErrorLeavesDiagnosticWarning()
 
     bool listed = false;
     bool errorReceived = false;
-    std::optional<kiriview::KioOperationFailure> failure;
+    std::optional<kiriview::KioOperationFailure> failure = std::nullopt;
 
     QTest::ignoreMessage(
         QtWarningMsg, QRegularExpression(".*KiriView directory listing job failed.*"));

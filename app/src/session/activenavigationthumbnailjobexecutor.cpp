@@ -88,7 +88,7 @@ public:
         quint64 phaseToken = 0;
         PhaseKind phaseKind = PhaseKind::Lookup;
         ImageIoJob job;
-        std::optional<ActiveNavigationThumbnailWorkCompletion> pendingCompletion;
+        std::optional<ActiveNavigationThumbnailWorkCompletion> pendingCompletion = std::nullopt;
         bool publicationCanceled = false;
         bool physicallyRetired = false;
         bool lookupMissing = false;
@@ -265,9 +265,9 @@ public:
 
     void retirePhase(quint64 workValue, quint64 phaseToken)
     {
-        std::optional<ActiveNavigationThumbnailWorkCompletion> completion;
-        std::optional<ActiveNavigationThumbnailWorkId> canceledWorkId;
-        std::optional<quint64> generationPhaseToken;
+        std::optional<ActiveNavigationThumbnailWorkCompletion> completion = std::nullopt;
+        std::optional<ActiveNavigationThumbnailWorkId> canceledWorkId = std::nullopt;
+        std::optional<quint64> generationPhaseToken = std::nullopt;
         auto iterator = records.find(workValue);
         if (iterator == records.end() || iterator->second.phaseToken != phaseToken) {
             return;
@@ -352,7 +352,7 @@ public:
             return;
         }
         if (result.status == ThumbnailGenerationStatus::Ready) {
-            std::optional<ActiveNavigationThumbnailWorkDiagnostic> diagnostic;
+            std::optional<ActiveNavigationThumbnailWorkDiagnostic> diagnostic = std::nullopt;
             if (result.diagnosticKind == ThumbnailGenerationDiagnosticKind::CacheInstallFailed) {
                 diagnostic = ActiveNavigationThumbnailWorkDiagnostic {
                     ActiveNavigationThumbnailDiagnosticKind::CacheInstallFailed,

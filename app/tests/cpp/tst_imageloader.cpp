@@ -62,9 +62,9 @@ void TestImageLoader::directImagePreparesProviderTargetWithValidatedPredecode()
         staticDisplayTestImagePayload(testImage(QSize(24, 12))),
         location,
     };
-    std::optional<kiriview::ImageLoadSession> startedSession;
-    std::optional<kiriview::ImageLoadSession> preparedSession;
-    std::optional<kiriview::PredecodedImage> preparedImage;
+    std::optional<kiriview::ImageLoadSession> startedSession = std::nullopt;
+    std::optional<kiriview::ImageLoadSession> preparedSession = std::nullopt;
+    std::optional<kiriview::PredecodedImage> preparedImage = std::nullopt;
     kiriview::ImageLoader::Callbacks callbacks;
     callbacks.findPredecodedImage
         = [cached](const kiriview::DisplayedImageLocation&) { return cached; };
@@ -110,7 +110,7 @@ void TestImageLoader::openedCollectionPredecodeLookupPreservesExactScope()
         expectedLocation,
     };
     std::vector<kiriview::DisplayedImageLocation> lookups;
-    std::optional<kiriview::PredecodedImage> resolvedPredecode;
+    std::optional<kiriview::PredecodedImage> resolvedPredecode = std::nullopt;
     kiriview::ImageLoader::Callbacks callbacks;
     callbacks.findPredecodedImage
         = [&lookups, wrongLocation, expected](const kiriview::DisplayedImageLocation& location)
@@ -162,10 +162,11 @@ void TestImageLoader::openedCollectionStartsProviderTargetBeforeResolvingFirstPa
     QVERIFY(archiveCollection.has_value());
     const QUrl firstImageUrl
         = archivePageUrl(archiveCollection->rootUrl(), QStringLiteral("01.png"));
-    std::optional<kiriview::ImageDocumentPageCandidateListSnapshotCallback> pendingSnapshot;
-    std::optional<kiriview::ImageLoadSession> targetStarted;
-    std::optional<kiriview::ImageLoadSession> sourcePrepared;
-    std::optional<kiriview::ImageLoadSession> resolvedImage;
+    std::optional<kiriview::ImageDocumentPageCandidateListSnapshotCallback> pendingSnapshot
+        = std::nullopt;
+    std::optional<kiriview::ImageLoadSession> targetStarted = std::nullopt;
+    std::optional<kiriview::ImageLoadSession> sourcePrepared = std::nullopt;
+    std::optional<kiriview::ImageLoadSession> resolvedImage = std::nullopt;
     kiriview::ImageLoader::Callbacks callbacks;
     callbacks.targetStarted = [&targetStarted](kiriview::ImageLoadSession session) {
         targetStarted = std::move(session);
@@ -221,7 +222,8 @@ void TestImageLoader::staleOpenedCollectionSnapshotCannotPrepareAReplacedTarget(
     const QUrl staleImageUrl
         = archivePageUrl(archiveCollection->rootUrl(), QStringLiteral("01.png"));
     const QUrl replacementUrl = localUrl(QStringLiteral("/images/replacement.png"));
-    std::optional<kiriview::ImageDocumentPageCandidateListSnapshotCallback> pendingSnapshot;
+    std::optional<kiriview::ImageDocumentPageCandidateListSnapshotCallback> pendingSnapshot
+        = std::nullopt;
     std::vector<QUrl> startedUrls;
     std::vector<QUrl> resolvedUrls;
     kiriview::ImageLoader::Callbacks callbacks;
@@ -269,7 +271,8 @@ void TestImageLoader::retainedOpenedCollectionSnapshotCompletionIgnoresDestroyed
     QVERIFY(archiveCollection.has_value());
     const QUrl firstImageUrl
         = archivePageUrl(archiveCollection->rootUrl(), QStringLiteral("01.png"));
-    std::optional<kiriview::ImageDocumentPageCandidateListSnapshotCallback> pendingSnapshot;
+    std::optional<kiriview::ImageDocumentPageCandidateListSnapshotCallback> pendingSnapshot
+        = std::nullopt;
     int ownerCallbackCount = 0;
     {
         kiriview::ImageLoader::Callbacks callbacks;
@@ -371,7 +374,7 @@ void TestImageLoader::openedCollectionFailurePreservesTypedSourceDetails()
         QStringLiteral("nested/chapter.cbz"),
         QStringLiteral("candidate traversal stopped at a malformed nested entry"),
     };
-    std::optional<kiriview::ImageLoadFailure> failure;
+    std::optional<kiriview::ImageLoadFailure> failure = std::nullopt;
     kiriview::ImageLoader::Callbacks callbacks;
     callbacks.targetStarted = [](kiriview::ImageLoadSession) { };
     callbacks.ensurePageCandidateSnapshot
@@ -417,7 +420,7 @@ void TestImageLoader::candidateFailurePreservesTypedKioDetails()
         QStringLiteral("listing canceled"),
         false,
     };
-    std::optional<kiriview::ImageLoadFailure> failure;
+    std::optional<kiriview::ImageLoadFailure> failure = std::nullopt;
     kiriview::ImageLoader::Callbacks callbacks;
     callbacks.targetStarted = [](kiriview::ImageLoadSession) { };
     callbacks.ensurePageCandidateSnapshot
@@ -455,7 +458,7 @@ void TestImageLoader::candidateFailurePreservesTypedKioDetails()
 void TestImageLoader::missingProviderTargetOwnerReportsTypedPresentationFailure()
 {
     const QUrl imageUrl = localUrl(QStringLiteral("/images/page.png"));
-    std::optional<kiriview::ImageLoadFailure> failure;
+    std::optional<kiriview::ImageLoadFailure> failure = std::nullopt;
     kiriview::ImageLoader::Callbacks callbacks;
     callbacks.error = [&failure](auto, kiriview::ImageLoadFailure loadFailure) {
         failure = std::move(loadFailure);

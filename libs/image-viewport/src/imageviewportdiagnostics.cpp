@@ -89,7 +89,7 @@ void InternalObservability::recordRenderFailure(const RenderFailureDiagnostic& d
 
 void InternalObservability::record(InternalObservation observation)
 {
-    if (m_nextObservationSequence == std::numeric_limits<quint64>::max()) {
+    if (m_nextObservationSequence == (std::numeric_limits<quint64>::max)()) {
         m_nextObservationSequence = 0;
     }
     observation.sequence = ++m_nextObservationSequence;

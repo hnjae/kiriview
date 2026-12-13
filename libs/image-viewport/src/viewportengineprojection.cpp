@@ -280,17 +280,17 @@ double projectViewportMaximumManualZoomPercent(const ViewportEngineGeometryInput
     const double viewportWidth = input.itemBounds.width();
     const double viewportHeight = input.itemBounds.height();
     const double devicePixelRatio = input.devicePixelRatio;
-    const double fit = std::min(viewportWidth / spread.width(), viewportHeight / spread.height())
+    const double fit = (std::min)(viewportWidth / spread.width(), viewportHeight / spread.height())
         * devicePixelRatio * 100.0;
-    const double maximumViewportSide = std::max(viewportWidth, viewportHeight);
-    const double logicalDisplayLimit = std::max(65536.0, 8.0 * maximumViewportSide);
+    const double maximumViewportSide = (std::max)(viewportWidth, viewportHeight);
+    const double logicalDisplayLimit = (std::max)(65536.0, 8.0 * maximumViewportSide);
     const double sizeLimit = logicalDisplayLimit * devicePixelRatio * 100.0
-        / std::max(spread.width(), spread.height());
+        / (std::max)(spread.width(), spread.height());
     if (!std::isfinite(fit) || !std::isfinite(logicalDisplayLimit) || !std::isfinite(sizeLimit)) {
         return 0.0;
     }
     const double maximum
-        = std::max({ ViewportDisplayLimits::minimumManualZoomPercent(), fit, sizeLimit });
+        = (std::max)({ ViewportDisplayLimits::minimumManualZoomPercent(), fit, sizeLimit });
     return std::isfinite(maximum) ? maximum : 0.0;
 }
 

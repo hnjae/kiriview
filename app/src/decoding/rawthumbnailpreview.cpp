@@ -108,7 +108,7 @@ unsigned rawMemoryLimitMiB(qsizetype byteLimit)
     constexpr qsizetype bytesPerMiB = qsizetype { 1024 } * 1024;
     const qsizetype roundedMiB = (byteLimit + bytesPerMiB - 1) / bytesPerMiB;
     return static_cast<unsigned>(std::min<quint64>(static_cast<quint64>(roundedMiB),
-        static_cast<quint64>(std::numeric_limits<unsigned>::max())));
+        static_cast<quint64>((std::numeric_limits<unsigned>::max)())));
 }
 
 void configureRawPreviewMemoryLimit(LibRaw& processor)
@@ -160,7 +160,7 @@ bool aspectCompatible(QSize thumbnailSize, QSize originalSize)
         = static_cast<long double>(thumbnailSize.width()) * originalSize.height();
     const long double right
         = static_cast<long double>(thumbnailSize.height()) * originalSize.width();
-    const long double maximum = std::max(std::fabsl(left), std::fabsl(right));
+    const long double maximum = (std::max)(std::fabsl(left), std::fabsl(right));
     if (maximum <= 0.0L) {
         return false;
     }
@@ -207,8 +207,8 @@ bool rawProcessedDataSizeFitsQByteArray(decltype(libraw_processed_image_t::data_
     using DataSize = decltype(dataSize);
     using UnsignedQSizeType = std::make_unsigned_t<qsizetype>;
     constexpr UnsignedQSizeType maxQByteArraySize
-        = static_cast<UnsignedQSizeType>(std::numeric_limits<qsizetype>::max());
-    if constexpr (std::numeric_limits<DataSize>::max() > maxQByteArraySize) {
+        = static_cast<UnsignedQSizeType>((std::numeric_limits<qsizetype>::max)());
+    if constexpr ((std::numeric_limits<DataSize>::max)() > maxQByteArraySize) {
         return dataSize <= static_cast<DataSize>(maxQByteArraySize);
     }
 

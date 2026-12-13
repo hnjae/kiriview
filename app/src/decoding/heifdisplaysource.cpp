@@ -34,7 +34,7 @@ std::optional<qsizetype> heifDecoderByteLimit(QSize decodeSize)
     if (rgbaByteCost <= 0) {
         return std::nullopt;
     }
-    return std::max(kiriview::heifDisplaySourceOpenWorkspaceByteCount,
+    return (std::max)(kiriview::heifDisplaySourceOpenWorkspaceByteCount,
         kiriview::saturatedQtByteProduct(rgbaByteCost, 8));
 }
 
@@ -46,8 +46,9 @@ std::optional<qsizetype> heifFullDecodePeakByteCost(QSize sourceSize, QSize targ
     if (sourceByteCost <= 0 || targetByteCost <= 0 || !decoderByteLimit.has_value()) {
         return std::nullopt;
     }
-    const qsizetype applicationPeak = std::max(kiriview::saturatedQtByteProduct(sourceByteCost, 2),
-        kiriview::saturatedQtByteSum(sourceByteCost, targetByteCost));
+    const qsizetype applicationPeak
+        = (std::max)(kiriview::saturatedQtByteProduct(sourceByteCost, 2),
+            kiriview::saturatedQtByteSum(sourceByteCost, targetByteCost));
     return kiriview::saturatedQtByteSum(*decoderByteLimit, applicationPeak);
 }
 
@@ -348,7 +349,7 @@ std::shared_ptr<HeifDisplaySource> openHeifDisplaySource(const QByteArray& data,
     heif_image_tiling tiling {};
     tiling.version = 1;
     const heif_error error = heif_image_handle_get_image_tiling(opened->handle.get(), 1, &tiling);
-    std::optional<HeifTileGrid> tileGrid;
+    std::optional<HeifTileGrid> tileGrid = std::nullopt;
     if (error.code == heif_error_Ok) {
         tileGrid = heifTileGridForTiling(tiling);
     }

@@ -111,7 +111,7 @@ public:
     int preparedCount = 0;
     int clearCount = 0;
     int predecodeScheduleCount = 0;
-    std::optional<kiriview::ImageLoadSession> replacementSession;
+    std::optional<kiriview::ImageLoadSession> replacementSession = std::nullopt;
     QSize replacementPrimarySize;
     kiriview::ImageSpreadPageReplacementPairingResult replacementPairingResult
         = kiriview::ImageSpreadPageReplacementPairingResult::Stale;

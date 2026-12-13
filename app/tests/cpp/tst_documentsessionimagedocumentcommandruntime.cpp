@@ -50,7 +50,7 @@ struct ImageCommandProbe
 
     QUrl sourceUrl;
     int openedPageNumber = 0;
-    std::optional<kiriview::FileDeletionMode> deletionMode;
+    std::optional<kiriview::FileDeletionMode> deletionMode = std::nullopt;
     QStringList events;
 };
 }

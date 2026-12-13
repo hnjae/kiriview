@@ -47,7 +47,7 @@ std::optional<kiriview::ApngAnimationWorkspacePlan> apngWorkspacePlan(quint32 wi
     // Composer canvas and frame, Rust output, and dispose-previous backup. The
     // returned QImage is admitted independently for every frame.
     constexpr quint64 worstCaseCanvasCount = 4;
-    constexpr quint64 byteLimit = static_cast<quint64>(std::numeric_limits<qsizetype>::max());
+    constexpr quint64 byteLimit = static_cast<quint64>((std::numeric_limits<qsizetype>::max)());
 
     if (inputByteCount < 0 || width == 0 || height == 0
         || static_cast<quint64>(width) > byteLimit / static_cast<quint64>(height)) {
@@ -114,8 +114,9 @@ kiriview::ApngFrameControl frameControlFromRust(const kiriview::RustApngFrameRes
 
 bool canRepresentCanvas(quint32 width, quint32 height)
 {
-    return width > 0 && height > 0 && width <= static_cast<quint32>(std::numeric_limits<int>::max())
-        && height <= static_cast<quint32>(std::numeric_limits<int>::max());
+    return width > 0 && height > 0
+        && width <= static_cast<quint32>((std::numeric_limits<int>::max)())
+        && height <= static_cast<quint32>((std::numeric_limits<int>::max)());
 }
 }
 

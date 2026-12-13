@@ -15,7 +15,7 @@
 namespace {
 qsizetype stringStorageByteCost(const QString& value)
 {
-    const qsizetype retainedCodeUnits = std::max(value.size(), value.capacity());
+    const qsizetype retainedCodeUnits = (std::max)(value.size(), value.capacity());
     if (retainedCodeUnits <= 0) {
         return 0;
     }
@@ -43,9 +43,9 @@ qsizetype embeddedMetadataStorageByteCost(const kiriview::EmbeddedMetadata& meta
     }
 
     const std::size_t maximumCountedCapacity
-        = static_cast<std::size_t>(std::numeric_limits<std::int64_t>::max());
+        = static_cast<std::size_t>((std::numeric_limits<std::int64_t>::max)());
     const std::size_t rowCapacity
-        = std::min(metadata.advancedRows.capacity(), maximumCountedCapacity);
+        = (std::min)(metadata.advancedRows.capacity(), maximumCountedCapacity);
     byteCost = kiriview::saturatedQtByteSum(byteCost,
         kiriview::saturatedQtByteProduct(
             static_cast<std::int64_t>(rowCapacity), sizeof(kiriview::EmbeddedMetadataRow)));

@@ -17,8 +17,8 @@ namespace kiriview {
 struct DocumentSessionMediaDeletionFallbackPlan
 {
     QUrl actualTargetUrl;
-    std::optional<QUrl> preferredFallbackUrl;
-    std::optional<QUrl> fallbackUrl;
+    std::optional<QUrl> preferredFallbackUrl = std::nullopt;
+    std::optional<QUrl> fallbackUrl = std::nullopt;
 
     [[nodiscard]] bool hasTarget() const { return !actualTargetUrl.isEmpty(); }
 };

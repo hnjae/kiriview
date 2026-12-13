@@ -69,7 +69,7 @@ ViewportEngineCoordinateQueryResult ViewportEngine::queryCoordinate(
     }
 
     const bool usesPage = coordinateUsesPage(input);
-    std::optional<ImageViewportPageRole> role;
+    std::optional<ImageViewportPageRole> role = std::nullopt;
     if (usesPage) {
         if (input.roleKind != ViewportEngineCoordinateRoleKind::Value
             || !ImageViewportInternal::isValidPageRole(input.role)) {

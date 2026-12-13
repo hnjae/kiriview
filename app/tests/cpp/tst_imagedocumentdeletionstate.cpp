@@ -76,7 +76,7 @@ void TestImageDocumentDeletionState::cancelFileDeletionClearsProgressAndRejectsC
 
 void TestImageDocumentDeletionState::operationIdsStayNonZeroAfterWrap()
 {
-    kiriview::ImageDocumentDeletionState state(std::numeric_limits<quint64>::max());
+    kiriview::ImageDocumentDeletionState state((std::numeric_limits<quint64>::max)());
 
     const kiriview::ImageDocumentDeletionFileOperationStart fileDeletion
         = state.startFileDeletion();

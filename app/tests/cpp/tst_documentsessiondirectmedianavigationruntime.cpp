@@ -379,7 +379,8 @@ void TestDocumentSessionDirectMediaNavigationRuntime::
 {
     RuntimeFixture fixture;
     const QUrl currentUrl = localUrl(QStringLiteral("/media/01.mp4"));
-    std::optional<kiriview::DocumentSessionDirectMediaNavigationRefreshResult> changed;
+    std::optional<kiriview::DocumentSessionDirectMediaNavigationRefreshResult> changed
+        = std::nullopt;
 
     fixture.runtime.refresh(
         &fixture.receiver, directMediaScope(currentUrl),
@@ -767,7 +768,7 @@ void TestDocumentSessionDirectMediaNavigationRuntime::destructionRejectsLateProv
     const QUrl currentUrl = localUrl(QStringLiteral("/media/01.mp4"));
     const kiriview::DirectMediaScope scope = directMediaScope(currentUrl);
     using Runtime = kiriview::DocumentSessionDirectMediaNavigationRuntime;
-    std::optional<Runtime> runtime;
+    std::optional<Runtime> runtime = std::nullopt;
     int retiredCompletionCount = 0;
     int currentCompletionCount = 0;
 

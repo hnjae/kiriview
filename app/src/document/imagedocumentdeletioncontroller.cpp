@@ -142,7 +142,7 @@ void ImageDocumentDeletionController::finishFileDeletion(quint64 operationId,
         return;
     }
 
-    std::optional<QString> failureMessage;
+    std::optional<QString> failureMessage = std::nullopt;
     switch (fileDeletionCompletionAction(result)) {
     case FileDeletionCompletionAction::ClearDeletedTargetAndOpenFallback:
         reportRuntimePlan(imageDocumentClearDeletedImagePlan());

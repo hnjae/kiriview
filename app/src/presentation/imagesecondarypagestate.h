@@ -49,8 +49,8 @@ public:
         const DisplayedImageLocation& location) const;
 
 private:
-    std::optional<ImageSecondaryPageDisplayState> m_displayedPage;
-    std::optional<ImageSecondaryPageDisplayState> m_stagedPageReplacement;
+    std::optional<ImageSecondaryPageDisplayState> m_displayedPage = std::nullopt;
+    std::optional<ImageSecondaryPageDisplayState> m_stagedPageReplacement = std::nullopt;
 };
 }
 

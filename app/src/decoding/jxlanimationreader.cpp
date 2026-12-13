@@ -149,8 +149,8 @@ JxlPixelFormat rgbaPixelFormat()
 std::optional<QSize> imageSizeForInfo(const JxlBasicInfo& info)
 {
     if (info.xsize == 0 || info.ysize == 0
-        || info.xsize > static_cast<std::uint32_t>(std::numeric_limits<int>::max())
-        || info.ysize > static_cast<std::uint32_t>(std::numeric_limits<int>::max())) {
+        || info.xsize > static_cast<std::uint32_t>((std::numeric_limits<int>::max)())
+        || info.ysize > static_cast<std::uint32_t>((std::numeric_limits<int>::max)())) {
         return std::nullopt;
     }
     return QSize(static_cast<int>(info.xsize), static_cast<int>(info.ysize));
@@ -164,15 +164,15 @@ std::optional<QImage> imageFromRgbaBuffer(const std::vector<std::uint8_t>& buffe
 
     const auto width = static_cast<std::size_t>(size.width());
     const auto height = static_cast<std::size_t>(size.height());
-    if (width > std::numeric_limits<std::size_t>::max() / 4U) {
+    if (width > (std::numeric_limits<std::size_t>::max)() / 4U) {
         return std::nullopt;
     }
     const std::size_t rowBytes = width * 4U;
-    if (height != 0 && rowBytes > std::numeric_limits<std::size_t>::max() / height) {
+    if (height != 0 && rowBytes > (std::numeric_limits<std::size_t>::max)() / height) {
         return std::nullopt;
     }
     if (buffer.size() < rowBytes * height
-        || rowBytes > static_cast<std::size_t>(std::numeric_limits<qsizetype>::max())) {
+        || rowBytes > static_cast<std::size_t>((std::numeric_limits<qsizetype>::max)())) {
         return std::nullopt;
     }
 
@@ -199,7 +199,7 @@ std::optional<qsizetype> jxlAnimationOpenWorkspaceByteCount(QSize imageSize)
         = checkedImageDecodeWorkspaceByteCount(imageSize, 4, 3);
     if (!applicationAndOutputByteCount.has_value()
         || *applicationAndOutputByteCount
-            > std::numeric_limits<qsizetype>::max() - jxlAnimationDecoderAllocationByteLimit) {
+            > (std::numeric_limits<qsizetype>::max)() - jxlAnimationDecoderAllocationByteLimit) {
         return std::nullopt;
     }
     return jxlAnimationDecoderAllocationByteLimit + *applicationAndOutputByteCount;
@@ -410,9 +410,9 @@ private:
     {
         auto* self = static_cast<Private*>(opaque);
         if (self == nullptr || byteCount == 0
-            || byteCount > std::numeric_limits<std::size_t>::max() - sizeof(AllocationHeader)
+            || byteCount > (std::numeric_limits<std::size_t>::max)() - sizeof(AllocationHeader)
             || byteCount + sizeof(AllocationHeader)
-                > static_cast<std::size_t>(std::numeric_limits<qsizetype>::max())) {
+                > static_cast<std::size_t>((std::numeric_limits<qsizetype>::max)())) {
             if (self != nullptr) {
                 self->allocationLimitExceeded.store(true, std::memory_order_relaxed);
             }
@@ -427,7 +427,7 @@ private:
                 self->allocationLimitExceeded.store(true, std::memory_order_relaxed);
                 return nullptr;
             }
-            reusedByteCount = std::min(allocationByteCount, self->freeDecoderByteCount);
+            reusedByteCount = (std::min)(allocationByteCount, self->freeDecoderByteCount);
             self->freeDecoderByteCount -= reusedByteCount;
         }
 
@@ -605,7 +605,7 @@ private:
             return false;
         }
         if (bufferSize == 0
-            || bufferSize > static_cast<std::size_t>(std::numeric_limits<qsizetype>::max())) {
+            || bufferSize > static_cast<std::size_t>((std::numeric_limits<qsizetype>::max)())) {
             return false;
         }
 

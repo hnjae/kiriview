@@ -71,7 +71,7 @@ private:
     std::shared_ptr<void> m_callbackLifetime = std::make_shared<char>();
     std::unique_ptr<QObject> m_connectionContext;
     std::function<void(QObject*, const QRectF&, const QRectF&)> m_applyAttachment;
-    std::optional<ActiveSurfaceClaim> m_activeClaim;
+    std::optional<ActiveSurfaceClaim> m_activeClaim = std::nullopt;
     QMetaObject::Connection m_surfaceOwnerDestroyedConnection;
     QMetaObject::Connection m_videoOutputDestroyedConnection;
     bool m_closing = false;

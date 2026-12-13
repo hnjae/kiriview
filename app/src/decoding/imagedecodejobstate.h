@@ -86,7 +86,7 @@ private:
     ImageDecodeJobRuntimePlan claim(const ImageDecodeJobTicket& ticket, Phase phase);
 
     ImageAsyncOperationState m_operation;
-    std::optional<ImageDecodeRequest> m_request;
+    std::optional<ImageDecodeRequest> m_request = std::nullopt;
     Phase m_phase = Phase::LoadingData;
 };
 }

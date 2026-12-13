@@ -21,7 +21,7 @@
 namespace {
 std::optional<qsizetype> checkedByteSum(qsizetype left, qsizetype right)
 {
-    if (left < 0 || right < 0 || left > std::numeric_limits<qsizetype>::max() - right) {
+    if (left < 0 || right < 0 || left > (std::numeric_limits<qsizetype>::max)() - right) {
         return std::nullopt;
     }
     return left + right;

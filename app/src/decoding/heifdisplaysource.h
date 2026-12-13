@@ -45,7 +45,7 @@ private:
 
     QByteArray m_data;
     QSize m_imageSize;
-    std::optional<HeifTileGrid> m_tileGrid;
+    std::optional<HeifTileGrid> m_tileGrid = std::nullopt;
     Q_DISABLE_COPY_MOVE(HeifDisplaySource)
 };
 

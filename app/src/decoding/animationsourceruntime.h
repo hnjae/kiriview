@@ -83,7 +83,7 @@ using ImageAnimationPlaybackSourceFactory
 
 struct AnimationSourceFramePreparation
 {
-    std::optional<ImageDecodeWorkspaceAdmissionRequest> workspaceAdmission;
+    std::optional<ImageDecodeWorkspaceAdmissionRequest> workspaceAdmission = std::nullopt;
     qsizetype outputByteCount = 0;
     bool retirePlaybackSourceBeforeProduction = false;
 };

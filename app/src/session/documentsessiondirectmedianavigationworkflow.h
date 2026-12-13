@@ -38,7 +38,7 @@ struct DocumentSessionDirectMediaNavigationOpenApplication
     DocumentSessionDirectMediaNavigationRevealAction revealAction
         = DocumentSessionDirectMediaNavigationRevealAction::None;
     bool schedulePredecode = false;
-    std::optional<QUrl> routeTargetUrl;
+    std::optional<QUrl> routeTargetUrl = std::nullopt;
 };
 
 DocumentSessionDirectMediaNavigationRefreshApplication

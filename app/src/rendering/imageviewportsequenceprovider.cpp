@@ -316,8 +316,8 @@ private:
     }
 
     std::shared_ptr<kiriview::ImageViewportProviderResource> m_resource;
-    std::optional<kiriview::ImageViewportProviderWorkIdentity> m_metadataWork;
-    std::optional<ActiveFrameWork> m_frameWork;
+    std::optional<kiriview::ImageViewportProviderWorkIdentity> m_metadataWork = std::nullopt;
+    std::optional<ActiveFrameWork> m_frameWork = std::nullopt;
     bool m_closed = false;
 };
 }
@@ -414,7 +414,7 @@ private:
         if (QThread::currentThread() == thread()) {
             return std::invoke(std::forward<Function>(function));
         }
-        std::optional<Result> result;
+        std::optional<Result> result = std::nullopt;
         const bool invoked = QMetaObject::invokeMethod(
             this,
             [&result, function = std::forward<Function>(function)]() mutable {

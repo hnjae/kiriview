@@ -488,7 +488,7 @@ void TestMediaEntrySourceRuntime::nonCurrentScopeAccessIsRejectedWithoutReplacin
     QVERIFY(runtime.hasCurrentOpenedCollectionScope(*currentCollection));
 
     bool imageAccessSucceeded = false;
-    std::optional<kiriview::MediaEntrySourceError> imageAccessError;
+    std::optional<kiriview::MediaEntrySourceError> imageAccessError = std::nullopt;
     runtime.loadOpenedCollectionImageData(
         nullptr,
         kiriview::ImageDecodeRequest::fromLocation(1,
@@ -563,7 +563,7 @@ void TestMediaEntrySourceRuntime::errorsRemainTypedThroughRuntimeCallbacks()
         });
 
     bool candidatesReported = false;
-    std::optional<kiriview::MediaEntrySourceError> failure;
+    std::optional<kiriview::MediaEntrySourceError> failure = std::nullopt;
     runtime.loadOpenedCollectionEntries(
         nullptr, *archiveCollection,
         [&candidatesReported](

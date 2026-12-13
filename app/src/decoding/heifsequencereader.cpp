@@ -27,7 +27,7 @@ int animationRepeatCount(std::uint32_t repetitions)
         return 0;
     }
     return static_cast<int>(
-        std::min(repetitions - 1, static_cast<std::uint32_t>(std::numeric_limits<int>::max())));
+        (std::min)(repetitions - 1, static_cast<std::uint32_t>((std::numeric_limits<int>::max)())));
 }
 
 std::optional<kiriview::HeifSequenceWorkspacePlan> heifSequenceWorkspacePlanForSize(QSize imageSize)
@@ -41,8 +41,8 @@ std::optional<kiriview::HeifSequenceWorkspacePlan> heifSequenceWorkspacePlanForS
     }
 
     const qsizetype decoderByteLimit
-        = std::max(kiriview::heifSequenceProbeWorkspaceByteCount, *decoderCanvasByteCount);
-    constexpr qsizetype maximum = std::numeric_limits<qsizetype>::max();
+        = (std::max)(kiriview::heifSequenceProbeWorkspaceByteCount, *decoderCanvasByteCount);
+    constexpr qsizetype maximum = (std::numeric_limits<qsizetype>::max)();
     if (*outputByteCount > maximum - decoderByteLimit) {
         return std::nullopt;
     }
@@ -159,9 +159,9 @@ public:
     std::uint64_t inheritedMaximumTotalMemory = 0;
     bool lastResourceLimitExceeded = false;
     QByteArray data;
-    std::optional<HeifContext> context;
+    std::optional<HeifContext> context = std::nullopt;
     HeifTrack track;
-    std::optional<HeifDecodingOptions> options;
+    std::optional<HeifDecodingOptions> options = std::nullopt;
     uint32_t timescale = 0;
 };
 
@@ -291,10 +291,10 @@ HeifSequenceOpenResult HeifSequenceReader::open(
     heif_security_limits limits = *heif_context_get_security_limits(d->context->get());
     limits.max_image_size_pixels = limits.max_image_size_pixels == 0
         ? plan.pixelLimit
-        : std::min(limits.max_image_size_pixels, plan.pixelLimit);
+        : (std::min)(limits.max_image_size_pixels, plan.pixelLimit);
     limits.max_total_memory = d->inheritedMaximumTotalMemory == 0
         ? plan.decoderByteLimit
-        : std::min(d->inheritedMaximumTotalMemory, plan.decoderByteLimit);
+        : (std::min)(d->inheritedMaximumTotalMemory, plan.decoderByteLimit);
     const heif_error limitsError = heif_context_set_security_limits(d->context->get(), &limits);
     if (limitsError.code != heif_error_Ok) {
         const bool resourceLimitExceeded = isHeifResourceFailure(limitsError);

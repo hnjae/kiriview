@@ -241,7 +241,7 @@ bool ImageViewportIntegrationRuntime::submitTarget(ImageViewportIntegrationTarge
     }
     const quint64 targetRevision = beginTargetRevision();
     const quint64 attachmentRevision = m_attachmentRevision;
-    std::optional<ImageViewportIntegrationTarget> retiredTarget;
+    std::optional<ImageViewportIntegrationTarget> retiredTarget = std::nullopt;
     retiredTarget.swap(m_target);
     m_target.emplace(std::move(target));
     m_activeRecord = nullptr;
@@ -284,7 +284,7 @@ void ImageViewportIntegrationRuntime::clearTarget()
     const quint64 targetRevision = beginTargetRevision();
     const quint64 attachmentRevision = m_attachmentRevision;
     const QPointer<ImageViewport> viewport = m_viewport;
-    std::optional<ImageViewportIntegrationTarget> retiredTarget;
+    std::optional<ImageViewportIntegrationTarget> retiredTarget = std::nullopt;
     retiredTarget.swap(m_target);
     m_activeRecord = nullptr;
     retiredTarget.reset();
@@ -371,7 +371,7 @@ std::optional<StaticDisplayImagePayload> ImageViewportIntegrationRuntime::displa
 
 quint64 ImageViewportIntegrationRuntime::beginTargetRevision()
 {
-    if (m_targetRevision == std::numeric_limits<quint64>::max()) {
+    if (m_targetRevision == (std::numeric_limits<quint64>::max)()) {
         qFatal("Image-viewport target revision exhausted");
     }
     return ++m_targetRevision;
@@ -379,7 +379,7 @@ quint64 ImageViewportIntegrationRuntime::beginTargetRevision()
 
 quint64 ImageViewportIntegrationRuntime::beginAttachmentRevision()
 {
-    if (m_attachmentRevision == std::numeric_limits<quint64>::max()) {
+    if (m_attachmentRevision == (std::numeric_limits<quint64>::max)()) {
         qFatal("Image-viewport attachment revision exhausted");
     }
     return ++m_attachmentRevision;

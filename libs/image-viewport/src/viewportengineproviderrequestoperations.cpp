@@ -152,7 +152,7 @@ ViewportProviderFrameRequestStartResult startRefinementRequest(RequestContext co
     ImageSequenceProviderDisplayDemand Type::demand(                                               \
         ImageViewportPageRole role, const ViewportEngineGeometryInput& geometry)                   \
     {                                                                                              \
-        if (m_nextRevision == std::numeric_limits<quint64>::max()) {                               \
+        if (m_nextRevision == (std::numeric_limits<quint64>::max)()) {                             \
             qFatal("ImageViewport revision token allocator exhausted");                            \
         }                                                                                          \
         auto& active = requestForRole(m_request, role);                                            \

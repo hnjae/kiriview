@@ -135,7 +135,7 @@ private:
         ImageLoadSession primarySession;
         QSize primaryImageSize;
         PageReplacementPhase phase = PageReplacementPhase::PrimaryOnly;
-        std::optional<ImageSpreadPreparedSecondaryPage> secondary;
+        std::optional<ImageSpreadPreparedSecondaryPage> secondary = std::nullopt;
     };
 
     void startSecondaryPageLoad(const QUrl& url);
@@ -164,7 +164,7 @@ private:
     bool m_twoPageModeEnabled = false;
     bool m_rightToLeftReadingEnabled = false;
     bool m_pendingShapeChange = false;
-    std::optional<PendingPageReplacement> m_pendingPageReplacement;
+    std::optional<PendingPageReplacement> m_pendingPageReplacement = std::nullopt;
 };
 }
 

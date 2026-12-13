@@ -98,7 +98,7 @@ void ImageViewportPresentationStateTest::restorePreviousRejectsWithoutCommittedP
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -123,7 +123,7 @@ void ImageViewportPresentationStateTest::restorePreviousRestoresCompleteCommitte
     QImage image(40, 20, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> first(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> first(factory.fromFrame(&frame));
     QVERIFY(first->sequence());
 
     const auto sessionCount = std::make_shared<int>(0);
@@ -135,7 +135,7 @@ void ImageViewportPresentationStateTest::restorePreviousRestoresCompleteCommitte
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter replacementAdapter(
         sessionFactory, ImageSequenceProviderMetadata::still(QSizeF(20.0, 40.0)));
-    QScopedPointer<ImageSequenceFactoryResult> replacement(
+    std::unique_ptr<ImageSequenceFactoryResult> replacement(
         factory.fromProvider(&replacementAdapter));
     QVERIFY(replacement->sequence());
 
@@ -369,7 +369,7 @@ void ImageViewportPresentationStateTest::backgroundPresentationDoesNotChangeRequ
     TimedImageFrameList list;
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -420,7 +420,7 @@ void ImageViewportPresentationStateTest::qualityPresentationDoesNotChangeRequest
     TimedImageFrameList list;
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -473,7 +473,7 @@ void ImageViewportPresentationStateTest::loopingDoesNotChangeRequestDisplayOrGeo
     TimedImageFrameList list;
     QVERIFY(list.appendFrame(&firstFrame, 100));
     QVERIFY(list.appendFrame(&secondFrame, 250));
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromTimedFrameList(&list));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -522,7 +522,7 @@ void ImageViewportPresentationStateTest::presentationChangesUpdateDisplayRevisio
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -569,8 +569,8 @@ void ImageViewportPresentationStateTest::twoPageSpreadGeometryUsesDirectionAndGa
     secondaryImage.fill(Qt::transparent);
     ImageFrame primaryFrame(primaryImage);
     ImageFrame secondaryFrame(secondaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
     QVERIFY(primaryResult->sequence());
     QVERIFY(secondaryResult->sequence());
 
@@ -620,8 +620,8 @@ void ImageViewportPresentationStateTest::twoPageManualPanUsesSpreadGeometry()
     secondaryImage.fill(Qt::transparent);
     ImageFrame primaryFrame(primaryImage);
     ImageFrame secondaryFrame(secondaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
     QVERIFY(primaryResult->sequence());
     QVERIFY(secondaryResult->sequence());
 
@@ -659,8 +659,8 @@ void ImageViewportPresentationStateTest::rotatedTwoPageManualPanUsesSpreadGeomet
     secondaryImage.fill(Qt::transparent);
     ImageFrame primaryFrame(primaryImage);
     ImageFrame secondaryFrame(secondaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
     QVERIFY(primaryResult->sequence());
     QVERIFY(secondaryResult->sequence());
 
@@ -703,8 +703,8 @@ void ImageViewportPresentationStateTest::twoPageNonPositiveItemGeometrySuppresse
     secondaryImage.fill(Qt::transparent);
     ImageFrame primaryFrame(primaryImage);
     ImageFrame secondaryFrame(secondaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
     QVERIFY(primaryResult->sequence());
     QVERIFY(secondaryResult->sequence());
 
@@ -744,8 +744,8 @@ void ImageViewportPresentationStateTest::retainedTwoPageGeometryUsesDisplayedSec
     secondaryImage.fill(Qt::transparent);
     ImageFrame primaryFrame(primaryImage);
     ImageFrame secondaryFrame(secondaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
     QVERIFY(primaryResult->sequence());
     QVERIFY(secondaryResult->sequence());
 
@@ -769,7 +769,7 @@ void ImageViewportPresentationStateTest::retainedTwoPageGeometryUsesDisplayedSec
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> loadingResult(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> loadingResult(factory.fromProvider(&adapter));
     QVERIFY(loadingResult->sequence());
 
     PresentationTargetTransitionPolicy retainedReplacement;
@@ -822,8 +822,8 @@ void ImageViewportPresentationStateTest::
     secondaryImage.fill(Qt::transparent);
     ImageFrame primaryFrame(primaryImage);
     ImageFrame secondaryFrame(secondaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
     QVERIFY(primaryResult->sequence());
     QVERIFY(secondaryResult->sequence());
 
@@ -845,7 +845,7 @@ void ImageViewportPresentationStateTest::
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> loadingResult(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> loadingResult(factory.fromProvider(&adapter));
     QVERIFY(loadingResult->sequence());
 
     QCOMPARE(item.setPresentationTarget(ImageViewportPresentationTarget(loadingResult->sequence()),
@@ -887,8 +887,8 @@ void ImageViewportPresentationStateTest::spreadCoordinateHelpersRejectGapAndEdge
     secondaryImage.fill(Qt::transparent);
     ImageFrame primaryFrame(primaryImage);
     ImageFrame secondaryFrame(secondaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
     QVERIFY(primaryResult->sequence());
     QVERIFY(secondaryResult->sequence());
 
@@ -933,8 +933,8 @@ void ImageViewportPresentationStateTest::logicalCoordinateMappingsUseFullDisplay
     secondaryImage.fill(Qt::transparent);
     ImageFrame primaryFrame(primaryImage);
     ImageFrame secondaryFrame(secondaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
     QVERIFY(primaryResult->sequence());
     QVERIFY(secondaryResult->sequence());
 
@@ -987,7 +987,7 @@ void ImageViewportPresentationStateTest::fitModesExposeZoomAndPannability()
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1036,8 +1036,9 @@ void ImageViewportPresentationStateTest::targetTransitionPreserveKeepsStoredManu
     image.fill(Qt::transparent);
     ImageFrame firstFrame(image);
     ImageFrame replacementFrame(image);
-    QScopedPointer<ImageSequenceFactoryResult> firstResult(factory.fromFrame(&firstFrame));
-    QScopedPointer<ImageSequenceFactoryResult> preserveResult(factory.fromFrame(&replacementFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> firstResult(factory.fromFrame(&firstFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> preserveResult(
+        factory.fromFrame(&replacementFrame));
     QVERIFY(firstResult->sequence());
     QVERIFY(preserveResult->sequence());
 
@@ -1080,7 +1081,7 @@ void ImageViewportPresentationStateTest::manualZoomCommandUsesItemCenterAnchor()
     QImage image(100, 100, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1111,7 +1112,7 @@ void ImageViewportPresentationStateTest::resizeClampsCanonicalContentPosition()
     QImage image(100, 100, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1136,11 +1137,11 @@ void ImageViewportPresentationStateTest::revisionTokensUseSharedNonWrappingAlloc
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
-    const quint64 firstLargeToken = quint64(std::numeric_limits<uint>::max()) + 1;
+    const quint64 firstLargeToken = quint64((std::numeric_limits<uint>::max)()) + 1;
     setNextRevisionTokenForTest(item, firstLargeToken);
 
     QCOMPARE(setBackgroundCommand(item, ImageViewportBackgroundMode::SolidColor, Qt::black),
@@ -1180,8 +1181,8 @@ void ImageViewportPresentationStateTest::
     replacementImage.fill(Qt::black);
     ImageFrame frame(image);
     ImageFrame replacementFrame(replacementImage);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
-    QScopedPointer<ImageSequenceFactoryResult> replacementResult(
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> replacementResult(
         factory.fromFrame(&replacementFrame));
     QVERIFY(result->sequence());
     QVERIFY(replacementResult->sequence());
@@ -1262,7 +1263,7 @@ void ImageViewportPresentationStateTest::presentationCommandsUpdateCommandDiagno
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1303,7 +1304,7 @@ void ImageViewportPresentationStateTest::manualZoomMaximumTracksAvailabilityAcro
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> stillResult(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> stillResult(factory.fromFrame(&frame));
     QVERIFY(stillResult->sequence());
 
     ImageViewport emptyItem;
@@ -1319,7 +1320,7 @@ void ImageViewportPresentationStateTest::manualZoomMaximumTracksAvailabilityAcro
     auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
         sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
     CountingProviderAdapter adapter(sessionFactory);
-    QScopedPointer<ImageSequenceFactoryResult> loadingResult(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> loadingResult(factory.fromProvider(&adapter));
     QVERIFY(loadingResult->sequence());
 
     ImageViewport loadingItem;
@@ -1330,7 +1331,7 @@ void ImageViewportPresentationStateTest::manualZoomMaximumTracksAvailabilityAcro
 
     CountingProviderAdapter knownAdapter(
         sessionFactory, ImageSequenceProviderMetadata::still(QSizeF(16, 8)));
-    QScopedPointer<ImageSequenceFactoryResult> knownLoadingResult(
+    std::unique_ptr<ImageSequenceFactoryResult> knownLoadingResult(
         factory.fromProvider(&knownAdapter));
     QVERIFY(knownLoadingResult->sequence());
     ImageViewport knownLoadingItem;
@@ -1376,7 +1377,7 @@ void ImageViewportPresentationStateTest::manualZoomMaximumTracksVirtualSpreadAnd
     QImage onePixel(1, 1, QImage::Format_ARGB32_Premultiplied);
     onePixel.fill(Qt::transparent);
     ImageFrame onePixelFrame(onePixel);
-    QScopedPointer<ImageSequenceFactoryResult> onePixelResult(factory.fromFrame(&onePixelFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> onePixelResult(factory.fromFrame(&onePixelFrame));
     QVERIFY(onePixelResult->sequence());
     ImageViewport smallSource;
     smallSource.setSize(QSizeF(100, 100));
@@ -1390,7 +1391,7 @@ void ImageViewportPresentationStateTest::manualZoomMaximumTracksVirtualSpreadAnd
     ImageFrame largeLogicalFrame(preview, QSizeF(200000, 100000), preview.sizeInBytes(),
         ImageViewportPayloadQuality::Preview, ImageViewportPayloadExactness::NotExact,
         ImageFrame::OrientationPolicy::Identity, {});
-    QScopedPointer<ImageSequenceFactoryResult> largeLogicalResult(
+    std::unique_ptr<ImageSequenceFactoryResult> largeLogicalResult(
         factory.fromFrame(&largeLogicalFrame));
     QVERIFY(largeLogicalResult->sequence());
 
@@ -1411,8 +1412,8 @@ void ImageViewportPresentationStateTest::manualZoomMaximumTracksVirtualSpreadAnd
     pageImage.fill(Qt::transparent);
     ImageFrame primaryFrame(pageImage);
     ImageFrame secondaryFrame(pageImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
     QVERIFY(primaryResult->sequence());
     QVERIFY(secondaryResult->sequence());
 
@@ -1453,7 +1454,7 @@ void ImageViewportPresentationStateTest::maximumDecreaseClampsZoomAndContentAtom
     QImage onePixel(1, 1, QImage::Format_ARGB32_Premultiplied);
     onePixel.fill(Qt::transparent);
     ImageFrame onePixelFrame(onePixel);
-    QScopedPointer<ImageSequenceFactoryResult> smallResult(factory.fromFrame(&onePixelFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> smallResult(factory.fromFrame(&onePixelFrame));
     QVERIFY(smallResult->sequence());
 
     QImage preview(200, 100, QImage::Format_ARGB32_Premultiplied);
@@ -1461,7 +1462,7 @@ void ImageViewportPresentationStateTest::maximumDecreaseClampsZoomAndContentAtom
     ImageFrame largeLogicalFrame(preview, QSizeF(200000, 100000), preview.sizeInBytes(),
         ImageViewportPayloadQuality::Preview, ImageViewportPayloadExactness::NotExact,
         ImageFrame::OrientationPolicy::Identity, {});
-    QScopedPointer<ImageSequenceFactoryResult> largeResult(factory.fromFrame(&largeLogicalFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> largeResult(factory.fromFrame(&largeLogicalFrame));
     QVERIFY(largeResult->sequence());
 
     ImageViewport item;
@@ -1510,7 +1511,7 @@ void ImageViewportPresentationStateTest::manualZoomAbovePublishedLimitIsInvalid(
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1554,7 +1555,7 @@ void ImageViewportPresentationStateTest::presentationCommandZoomStepDeltaUsesCur
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     const auto verifyClose = [](double actual, double expected) {
@@ -1639,7 +1640,7 @@ void ImageViewportPresentationStateTest::presentationCommandZoomStepDeltaUsesCur
     QImage wideImage(8192, 1, QImage::Format_ARGB32_Premultiplied);
     wideImage.fill(Qt::transparent);
     ImageFrame wideFrame(wideImage);
-    QScopedPointer<ImageSequenceFactoryResult> wideResult(factory.fromFrame(&wideFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> wideResult(factory.fromFrame(&wideFrame));
     QVERIFY(wideResult->sequence());
     struct FitRangeCase
     {
@@ -1695,14 +1696,14 @@ void ImageViewportPresentationStateTest::presentationCommandZoomStepDeltaUsesCur
     QCOMPARE(item.state(), beforeNoop);
 
     command = {};
-    command.setZoomStepDelta(std::numeric_limits<double>::max());
+    command.setZoomStepDelta((std::numeric_limits<double>::max)());
     QCOMPARE(item.setPresentation(command).outcome(), ImageViewportCommandOutcome::Accepted);
     QCOMPARE(item.state().presentation().preferredManualZoomPercent(),
         item.state().presentation().maximumManualZoomPercent());
     QCOMPARE(item.state().presentation().zoomPercent(), 625.0);
 
     command = {};
-    command.setZoomStepDelta(-std::numeric_limits<double>::max());
+    command.setZoomStepDelta(-(std::numeric_limits<double>::max)());
     QCOMPARE(item.setPresentation(command).outcome(), ImageViewportCommandOutcome::Accepted);
     QCOMPARE(item.state().presentation().preferredManualZoomPercent(),
         item.state().presentation().minimumManualZoomPercent());
@@ -1736,7 +1737,7 @@ void ImageViewportPresentationStateTest::explicitZoomAnchorPreservesSpreadPoint(
     QImage image(200, 160, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     const auto verifyPointClose = [](QPointF actual, QPointF expected) {
@@ -1823,7 +1824,7 @@ void ImageViewportPresentationStateTest::invalidZoomAnchorsDoNotPartiallyMutateP
     QImage image(100, 100, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1895,7 +1896,7 @@ void ImageViewportPresentationStateTest::geometryToleranceIsSharedByPanAndConten
     QImage image(200, 160, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -1945,7 +1946,7 @@ void ImageViewportPresentationStateTest::mirrorPresentationCommandsPreserveItemC
     QImage image(100, 100, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     const auto verifyClose = [](double actual, double expected) {
@@ -2003,7 +2004,7 @@ void ImageViewportPresentationStateTest::rotationAffectsSpreadMapping()
     QImage image(10, 20, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;
@@ -2068,7 +2069,7 @@ void ImageViewportPresentationStateTest::quarterTurnMirroringUsesItemAxes()
     QImage image(10, 20, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    QScopedPointer<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromFrame(&frame));
     QVERIFY(result->sequence());
 
     ImageViewport item;

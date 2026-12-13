@@ -94,8 +94,8 @@ private:
     ImageSecondaryPageState m_displayState;
     quint64 m_pageReplacementPrimarySessionId = 0;
     PageReplacementPhase m_pageReplacementPhase = PageReplacementPhase::PrimaryOnly;
-    std::optional<ImageLoadSession> m_pageReplacementPreparedSession;
-    std::optional<ImageLoadSession> m_pageReplacementSecondarySession;
+    std::optional<ImageLoadSession> m_pageReplacementPreparedSession = std::nullopt;
+    std::optional<ImageLoadSession> m_pageReplacementSecondarySession = std::nullopt;
     QSize m_pageReplacementSecondaryImageSize;
 };
 }

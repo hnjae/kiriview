@@ -77,7 +77,7 @@ bool parsePositiveInt(const char* text, int* value)
     char* end = nullptr;
     const long parsed = std::strtol(text, &end, 10);
     if (errno != 0 || end == text || *end != '\0' || parsed <= 0
-        || parsed > std::numeric_limits<int>::max()) {
+        || parsed > (std::numeric_limits<int>::max)()) {
         return false;
     }
     *value = static_cast<int>(parsed);
@@ -93,7 +93,7 @@ int render(const QByteArray& input, const char* widthText, const char* heightTex
     }
     const std::uint64_t expectedByteCount
         = static_cast<std::uint64_t>(width) * static_cast<std::uint64_t>(height) * 4;
-    if (expectedByteCount > static_cast<std::uint64_t>(std::numeric_limits<qsizetype>::max())) {
+    if (expectedByteCount > static_cast<std::uint64_t>((std::numeric_limits<qsizetype>::max)())) {
         return workerRuntimeFailureExitCode;
     }
 

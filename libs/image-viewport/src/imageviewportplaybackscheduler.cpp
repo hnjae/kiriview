@@ -33,7 +33,7 @@ void ImageViewportPlaybackScheduler::apply(ViewportPlaybackScheduleEffect effect
     generation = effect.generation;
     scheduleIdentity = effect.scheduleIdentity;
     if (preserveElapsed) {
-        timer.start(std::max(1, effect.delayMilliseconds - clock.elapsed(now)));
+        timer.start((std::max)(1, effect.delayMilliseconds - clock.elapsed(now)));
     } else {
         clock.restart(now);
         timer.start(effect.delayMilliseconds);
@@ -80,7 +80,7 @@ int ImageViewportPlaybackScheduler::takeElapsed()
 #ifdef IMAGEVIEWPORT_PRIVATE_TEST_PROBES
 void ImageViewportPlaybackScheduler::setPendingElapsedForTest(int elapsedMilliseconds)
 {
-    pendingElapsedForTest = std::max(0, elapsedMilliseconds);
+    pendingElapsedForTest = (std::max)(0, elapsedMilliseconds);
 }
 #endif
 

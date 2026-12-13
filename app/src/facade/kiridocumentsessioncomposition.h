@@ -36,7 +36,7 @@ struct KiriMediaInformationComposition
 
 struct KiriDocumentSessionDependencies
 {
-    std::optional<SystemMemorySnapshot> systemMemorySnapshot;
+    std::optional<SystemMemorySnapshot> systemMemorySnapshot = std::nullopt;
     DocumentSessionRuntimeDependencies sessionRuntime;
     ImageDocumentRuntimeDependencyOverrides imageDocument;
     TimerScheduler videoPlaybackControlTimerScheduler;

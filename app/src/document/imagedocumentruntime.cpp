@@ -79,7 +79,7 @@ qreal axisScanPosition(qreal position, qreal step, qreal maximum, bool forward)
         if (current >= maximum - positionEpsilon) {
             return current;
         }
-        return std::min(maximum, std::floor(current / step) * step + step);
+        return (std::min)(maximum, std::floor(current / step) * step + step);
     }
     if (current <= positionEpsilon) {
         return current;
@@ -208,7 +208,7 @@ QSize ImageDocumentRuntime::imageSize() const
     const QSize primary = primaryImageSize();
     const QSize secondary = secondaryImageSize();
     return QSize(
-        primary.width() + secondary.width(), std::max(primary.height(), secondary.height()));
+        primary.width() + secondary.width(), (std::max)(primary.height(), secondary.height()));
 }
 
 QSize ImageDocumentRuntime::primaryImageSize() const
@@ -330,7 +330,7 @@ bool ImageDocumentRuntime::requestViewportPinchUpdate(
         return false;
     }
 
-    std::optional<qreal> requestedZoomPercent;
+    std::optional<qreal> requestedZoomPercent = std::nullopt;
     QPointF zoomAnchor;
     if (scaleFactor != 1.0) {
         const qreal currentZoomPercent = projection.zoomPercent;

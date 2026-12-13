@@ -327,7 +327,7 @@ void TestImageLoadSessionTracker::claimCurrentClearsTheActiveSession()
 
 void TestImageLoadSessionTracker::sessionIdsStayNonZeroAfterWrap()
 {
-    kiriview::ImageLoadSessionTracker tracker(std::numeric_limits<quint64>::max());
+    kiriview::ImageLoadSessionTracker tracker((std::numeric_limits<quint64>::max)());
 
     const kiriview::ImageLoadPlan firstPlan
         = tracker.start(kiriview::ImageLoadRequest::fromExternalSource(

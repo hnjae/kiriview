@@ -41,7 +41,8 @@ ImageSpreadSecondaryPageRefreshResult ImageSpreadSecondaryPageRefresh::planRefre
     const ImageSpreadSecondaryPageRefreshRequest& request) const
 {
     const int currentPage = request.navigation.currentPageNumber();
-    const int nextPageNumber = currentPage == std::numeric_limits<int>::max() ? 0 : currentPage + 1;
+    const int nextPageNumber
+        = currentPage == (std::numeric_limits<int>::max)() ? 0 : currentPage + 1;
     std::optional<QUrl> nextUrl = request.navigation.urlAtPage(nextPageNumber);
     if (nextUrl.has_value() && isSupportedDirectVideoUrl(*nextUrl)) {
         nextUrl = std::nullopt;

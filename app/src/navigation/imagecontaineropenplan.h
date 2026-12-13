@@ -20,7 +20,7 @@ enum class ImageContainerOpenError {
 
 struct ImageContainerOpenPlan
 {
-    std::optional<ImageDocumentPageCandidateListSource> source;
+    std::optional<ImageDocumentPageCandidateListSource> source = std::nullopt;
     OpenedCollectionScopeLocation openedCollectionScope;
     ImageContainerOpenError error = ImageContainerOpenError::Generic;
 
@@ -29,7 +29,7 @@ struct ImageContainerOpenPlan
 
 struct ImageContainerOpenResult
 {
-    std::optional<ImageDocumentPageTarget> target;
+    std::optional<ImageDocumentPageTarget> target = std::nullopt;
     ImageContainerOpenError error = ImageContainerOpenError::Generic;
 
     [[nodiscard]] bool openedImage() const;

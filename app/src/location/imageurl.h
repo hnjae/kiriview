@@ -26,10 +26,10 @@ enum class NavigationSourceEntryKind {
 
 struct NavigationSourceEntryFacts
 {
-    std::optional<QString> documentPortalHostPath;
+    std::optional<QString> documentPortalHostPath = std::nullopt;
     QString runtimeDir;
     bool requestedLocalSourceIsDirectory = false;
-    std::optional<QUrl> kioFuseArchiveUrl;
+    std::optional<QUrl> kioFuseArchiveUrl = std::nullopt;
 };
 
 using NavigationSourceEntryFactProvider = std::function<NavigationSourceEntryFacts(const QUrl&)>;

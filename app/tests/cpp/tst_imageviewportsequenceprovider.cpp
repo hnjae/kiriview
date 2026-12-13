@@ -353,7 +353,7 @@ public:
         }
         const qsizetype outputByteCost = kiriview::estimatedRgbaByteCost(rasterSize);
         if (outputByteCost <= 0 || producerBufferCount <= 0
-            || outputByteCost > std::numeric_limits<qsizetype>::max() / producerBufferCount) {
+            || outputByteCost > (std::numeric_limits<qsizetype>::max)() / producerBufferCount) {
             return std::nullopt;
         }
         return outputByteCost * producerBufferCount;
@@ -562,8 +562,8 @@ public:
     }
 
     ImageSequenceProviderMetadata knownMetadata;
-    std::optional<kiriview::ImageViewportProviderMetadataResult> automaticMetadata;
-    std::optional<kiriview::ImageViewportProviderFrameResult> automaticFrame;
+    std::optional<kiriview::ImageViewportProviderMetadataResult> automaticMetadata = std::nullopt;
+    std::optional<kiriview::ImageViewportProviderFrameResult> automaticFrame = std::nullopt;
     std::vector<kiriview::ImageViewportProviderWorkIdentity> metadataRequests;
     std::vector<kiriview::ImageViewportProviderFrameRequest> frameRequests;
     std::vector<kiriview::ImageViewportProviderWorkIdentity> frameIdentities;
@@ -587,7 +587,7 @@ struct ProviderFixture
         = std::make_shared<kiriview::ImageViewportFailureRegistry>();
     std::shared_ptr<kiriview::ImageViewportProviderResource> resource;
     std::unique_ptr<kiriview::ImageViewportSequenceProvider> adapter;
-    QScopedPointer<ImageSequenceFactoryResult> factoryResult;
+    std::unique_ptr<ImageSequenceFactoryResult> factoryResult;
 
     void create()
     {
@@ -724,7 +724,7 @@ void TestImageViewportSequenceProvider::concurrentViewportsUseIndependentProvide
     std::shared_ptr<kiriview::ImageViewportProviderResource> initialResource = makeResource();
     kiriview::ImageViewportSequenceProvider adapter(initialResource, makeResource);
     ImageSequenceFactory factory;
-    QScopedPointer<ImageSequenceFactoryResult> factoryResult(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> factoryResult(factory.fromProvider(&adapter));
     QVERIFY(factoryResult);
     QCOMPARE(factoryResult->outcome(), ImageSequenceFactoryOutcome::Created);
     QVERIFY(factoryResult->sequence());
@@ -789,7 +789,7 @@ void TestImageViewportSequenceProvider::projectionAcknowledgementStaysWithInitia
     std::shared_ptr<kiriview::ImageViewportProviderResource> initialResource = makeResource();
     kiriview::ImageViewportSequenceProvider adapter(initialResource, makeResource);
     ImageSequenceFactory factory;
-    QScopedPointer<ImageSequenceFactoryResult> factoryResult(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> factoryResult(factory.fromProvider(&adapter));
     QVERIFY(factoryResult);
     QCOMPARE(factoryResult->outcome(), ImageSequenceFactoryOutcome::Created);
     QVERIFY(factoryResult->sequence());
@@ -910,7 +910,7 @@ void TestImageViewportSequenceProvider::sourceAccessFailurePreservesTypedSourceD
             kiriview::DisplayedImageLocation::fromUrl(imageUrl)),
         kiriview::TestSupport::imageDecodeDependenciesFor(
             dataLoader, kiriview::TestSupport::staticImageDataDecoder()));
-    std::optional<kiriview::ImageViewportProviderMetadataResult> result;
+    std::optional<kiriview::ImageViewportProviderMetadataResult> result = std::nullopt;
 
     source->requestMetadata(
         kiriview::ImageViewportProviderWorkIdentity {
@@ -979,7 +979,7 @@ void TestImageViewportSequenceProvider::directSourceAccessFailurePreservesTypedK
             kiriview::DisplayedImageLocation::fromUrl(imageUrl)),
         kiriview::TestSupport::imageDecodeDependenciesFor(
             dataLoader, kiriview::TestSupport::staticImageDataDecoder()));
-    std::optional<kiriview::ImageViewportProviderMetadataResult> result;
+    std::optional<kiriview::ImageViewportProviderMetadataResult> result = std::nullopt;
 
     source->requestMetadata(
         kiriview::ImageViewportProviderWorkIdentity {
@@ -1042,7 +1042,7 @@ void TestImageViewportSequenceProvider::decodeResourceFailurePreservesTypedCause
             kiriview::DisplayedImageLocation::fromUrl(
                 QUrl(QStringLiteral("file:///tmp/oversized-animation.png")))),
         std::move(dependencies));
-    std::optional<kiriview::ImageViewportProviderMetadataResult> result;
+    std::optional<kiriview::ImageViewportProviderMetadataResult> result = std::nullopt;
 
     source->requestMetadata(
         kiriview::ImageViewportProviderWorkIdentity {
@@ -2214,7 +2214,7 @@ void TestImageViewportSequenceProvider::
     kiriview::ImageViewportSequenceProvider adapter(
         resource, kiriview::ImageViewportProviderResourceFactory {});
     ImageSequenceFactory factory;
-    QScopedPointer<ImageSequenceFactoryResult> factoryResult(factory.fromProvider(&adapter));
+    std::unique_ptr<ImageSequenceFactoryResult> factoryResult(factory.fromProvider(&adapter));
     QVERIFY(factoryResult);
     QCOMPARE(factoryResult->outcome(), ImageSequenceFactoryOutcome::Created);
 
@@ -2540,7 +2540,7 @@ void TestImageViewportSequenceProvider::seededInsufficientFirstDisplayRefinesBef
     demand.setRotationDegrees(rotationDegrees);
     demand.setEffectiveDevicePixelRatio(effectiveDevicePixelRatio);
     std::vector<kiriview::ImageViewportProviderFrameResult> results;
-    std::optional<kiriview::ImageViewportProviderWorkIdentity> completedIdentity;
+    std::optional<kiriview::ImageViewportProviderWorkIdentity> completedIdentity = std::nullopt;
 
     source->requestFrame(identity,
         kiriview::ImageViewportProviderFrameRequest {
@@ -4710,7 +4710,7 @@ void TestImageViewportSequenceProvider::workerUnitIdentitySkipsLiveIdsAfterWrap(
     kiriview::ImageViewportDecodeProviderSourceTestAccess::setNextWorkerUnitId(*source, 1);
     request(QSize(300, 225), completionCount);
     kiriview::ImageViewportDecodeProviderSourceTestAccess::setNextWorkerUnitId(
-        *source, std::numeric_limits<quint64>::max());
+        *source, (std::numeric_limits<quint64>::max)());
     request(QSize(400, 300), completionCount);
     request(QSize(500, 375), completionCount);
 

@@ -82,7 +82,7 @@ private:
     ImageDecodeWorkspaceAdmission m_workspaceAdmission;
     ImageDecodeWorkspaceAdmission m_previewWorkspaceAdmission;
     ImageDecodeJobState m_state;
-    std::optional<StaticDisplayImagePayload> m_authoritativeSeed;
+    std::optional<StaticDisplayImagePayload> m_authoritativeSeed = std::nullopt;
     std::shared_ptr<class ImageDecodeJobRun> m_run;
 };
 }

@@ -522,13 +522,13 @@ void ImageViewportPublicApiTest::roleGeometrySnapshotFields()
     QImage primaryImage(16, 8, QImage::Format_ARGB32_Premultiplied);
     primaryImage.fill(Qt::transparent);
     ImageFrame primaryFrame(primaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
     QVERIFY(primaryResult->sequence());
 
     QImage secondaryImage(10, 20, QImage::Format_ARGB32_Premultiplied);
     secondaryImage.fill(Qt::transparent);
     ImageFrame secondaryFrame(secondaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
     QVERIFY(secondaryResult->sequence());
 
     ImageViewport item;
@@ -635,8 +635,8 @@ void ImageViewportPublicApiTest::unequalSpreadPagesStayCrossAxisCentered()
     secondaryImage.fill(Qt::transparent);
     ImageFrame primaryFrame(primaryImage);
     ImageFrame secondaryFrame(secondaryImage);
-    QScopedPointer<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
-    QScopedPointer<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromFrame(&secondaryFrame));
     QVERIFY(primaryResult->sequence());
     QVERIFY(secondaryResult->sequence());
 
@@ -751,8 +751,8 @@ void ImageViewportPublicApiTest::typedPresentationTargetTransitionPolicyPreserve
     image.fill(Qt::transparent);
     ImageFrame firstFrame(image);
     ImageFrame replacementFrame(image);
-    QScopedPointer<ImageSequenceFactoryResult> firstResult(factory.fromFrame(&firstFrame));
-    QScopedPointer<ImageSequenceFactoryResult> replacementResult(
+    std::unique_ptr<ImageSequenceFactoryResult> firstResult(factory.fromFrame(&firstFrame));
+    std::unique_ptr<ImageSequenceFactoryResult> replacementResult(
         factory.fromFrame(&replacementFrame));
     QVERIFY(firstResult->sequence());
     QVERIFY(replacementResult->sequence());

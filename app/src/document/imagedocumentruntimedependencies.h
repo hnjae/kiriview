@@ -44,9 +44,9 @@ struct ImageDocumentRuntimeDependencyOverrides
     ExternalPredecodedImageFinder externalPredecodedImageFinder;
     ExternalPredecodeDisplayOutputReclaimer externalPredecodeDisplayOutputReclaimer;
     ImageCacheBudgetRequest cacheBudgetRequest;
-    std::optional<SystemMemorySnapshot> systemMemorySnapshot;
+    std::optional<SystemMemorySnapshot> systemMemorySnapshot = std::nullopt;
     bool ordinaryDirectMediaPredecodeEnabled = true;
-    std::optional<NavigationSourceResolver> navigationSourceResolver;
+    std::optional<NavigationSourceResolver> navigationSourceResolver = std::nullopt;
 };
 
 struct ImageDocumentRuntimeDependencies // NOLINT(cppcoreguidelines-special-member-functions) --

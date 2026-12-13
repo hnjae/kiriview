@@ -67,7 +67,7 @@ struct DocumentSessionImageDocumentSnapshot
     ImageDocumentPageNavigationSnapshot pageNavigationSnapshot;
     ImageDocumentPageCandidateListSnapshot pageCandidateSnapshot;
     ImageDocumentPageActiveNavigationSnapshot activeNavigationSnapshot;
-    std::optional<DisplayedPredecodeImage> primaryDisplayedPredecodeImage;
+    std::optional<DisplayedPredecodeImage> primaryDisplayedPredecodeImage = std::nullopt;
     ImageFirstDisplayDecodeContext firstDisplayDecodeContext;
     ImageDocumentPageKind snapshotSourceKind = ImageDocumentPageKind::Image;
 };

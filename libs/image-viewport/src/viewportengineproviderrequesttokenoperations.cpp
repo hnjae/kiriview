@@ -26,7 +26,7 @@ ViewportProviderRequestTokenAllocationResult allocateViewportProviderRequestToke
 {
     ViewportProviderRequestTokenAllocationResult result;
     auto& requests = access.requests(input.role);
-    if (requests.nextRequestToken != std::numeric_limits<quint64>::max()) {
+    if (requests.nextRequestToken != (std::numeric_limits<quint64>::max)()) {
         result.token = ImageViewportInternal::ProviderRequestTokenPrivateAccess::fromValue(
             ++requests.nextRequestToken);
         return result;

@@ -58,7 +58,7 @@ struct VideoThumbnailExtractionResult
 {
     VideoThumbnailExtractionStatus status = VideoThumbnailExtractionStatus::Failed;
     QImage image;
-    std::optional<VideoThumbnailExtractionFailure> failure;
+    std::optional<VideoThumbnailExtractionFailure> failure = std::nullopt;
 };
 
 class VideoThumbnailExtractionJob final

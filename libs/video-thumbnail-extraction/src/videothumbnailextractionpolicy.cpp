@@ -35,7 +35,7 @@ auto rgbaBytesForSize(const QSize& size) -> std::optional<qsizetype>
     constexpr qsizetype bytesPerPixel = 4;
     const qsizetype width = size.width();
     const qsizetype height = size.height();
-    const qsizetype maximum = std::numeric_limits<qsizetype>::max();
+    const qsizetype maximum = (std::numeric_limits<qsizetype>::max)();
     if (width > maximum / bytesPerPixel || height > maximum / (width * bytesPerPixel)) {
         return std::nullopt;
     }
@@ -54,7 +54,7 @@ auto normalizedDiagnostic(const QString& diagnostic) -> QString
 {
     const QList<uint> scalars = diagnostic.toUcs4();
     std::vector<char32_t> normalized;
-    normalized.reserve(std::min(static_cast<std::size_t>(scalars.size()),
+    normalized.reserve((std::min)(static_cast<std::size_t>(scalars.size()),
         static_cast<std::size_t>(
             kiriview::VideoThumbnailExtractionLimits::maximumDiagnosticCharacters)));
 
@@ -143,7 +143,7 @@ auto admitVideoThumbnailFrameSize(const QSize& size) -> VideoThumbnailImageAdmis
         return VideoThumbnailImageAdmissionStatus::Missing;
     }
 
-    const int sourceLongEdge = std::max(size.width(), size.height());
+    const int sourceLongEdge = (std::max)(size.width(), size.height());
     const qsizetype width = size.width();
     const qsizetype height = size.height();
     const qsizetype maximumInputPixels = maximumInputBytes / maximumMaterializedBytesPerPixel;
@@ -162,7 +162,8 @@ auto admitVideoThumbnailImageResources(const VideoThumbnailImageResources& resou
         return sizeStatus;
     }
 
-    const int sourceLongEdge = std::max(resources.pixelSize.width(), resources.pixelSize.height());
+    const int sourceLongEdge
+        = (std::max)(resources.pixelSize.width(), resources.pixelSize.height());
     if (resources.sourceBytes <= 0 || resources.sourceBytes > maximumInputBytes
         || retainedSourceBytes < resources.sourceBytes) {
         return VideoThumbnailImageAdmissionStatus::ResourceLimit;
@@ -222,7 +223,7 @@ auto admitVideoThumbnailImage(const QImage& source, int maximumLongEdge,
         return { resourceStatus, {} };
     }
 
-    const int sourceLongEdge = std::max(source.width(), source.height());
+    const int sourceLongEdge = (std::max)(source.width(), source.height());
     QSize outputSize = source.size();
     if (sourceLongEdge > maximumLongEdge) {
         outputSize
@@ -250,7 +251,7 @@ auto admitVideoThumbnailImage(const QImage& source, int maximumLongEdge,
         return { VideoThumbnailImageAdmissionStatus::ConversionFailure, {} };
     }
 
-    const int outputLongEdge = std::max(owned.width(), owned.height());
+    const int outputLongEdge = (std::max)(owned.width(), owned.height());
     if (owned.width() <= 0 || owned.height() <= 0 || outputLongEdge > maximumLongEdge
         || owned.sizeInBytes() <= 0
         || owned.sizeInBytes() > VideoThumbnailExtractionLimits::maximumOutputBytes) {

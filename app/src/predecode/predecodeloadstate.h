@@ -31,7 +31,7 @@ struct PredecodeLoadStart
 {
     ImageDecodeRequest request;
     PredecodeWorkKey workKey;
-    std::optional<StaticDisplayImagePayload> authoritativeSeed;
+    std::optional<StaticDisplayImagePayload> authoritativeSeed = std::nullopt;
 };
 
 class PredecodeLoadState final
@@ -68,7 +68,7 @@ private:
 
     bool canStartMoreLoads(const PredecodeActiveLoads& activeLoads) const;
 
-    std::optional<ActiveWindow> m_activeWindow;
+    std::optional<ActiveWindow> m_activeWindow = std::nullopt;
     PredecodeCache m_cache;
 };
 }

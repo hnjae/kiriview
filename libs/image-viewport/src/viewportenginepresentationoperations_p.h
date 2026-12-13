@@ -32,9 +32,9 @@ struct ViewportEnginePresentationTargetTransitionInput
         = ViewportEnginePresentationTargetTransitionPolicy::RotationTransition::Preserve;
     ViewportEnginePresentationTargetTransitionPolicy::MirrorTransition mirrorTransition
         = ViewportEnginePresentationTargetTransitionPolicy::MirrorTransition::Preserve;
-    std::optional<ImageViewportFitMode> explicitFitMode;
-    std::optional<ImageViewportSpreadDirection> explicitSpreadDirection;
-    std::optional<double> explicitPageGap;
+    std::optional<ImageViewportFitMode> explicitFitMode = std::nullopt;
+    std::optional<ImageViewportSpreadDirection> explicitSpreadDirection = std::nullopt;
+    std::optional<double> explicitPageGap = std::nullopt;
     ViewportEngineGeometryInput acceptedGeometry;
     QPointF previousContentPosition;
     bool resolveContentPosition = true;
@@ -110,8 +110,8 @@ private:
 
 struct ViewportEnginePresentationCommandReduction
 {
-    std::optional<ImageViewportInternal::PresentationState> presentation;
-    std::optional<bool> looping;
+    std::optional<ImageViewportInternal::PresentationState> presentation = std::nullopt;
+    std::optional<bool> looping = std::nullopt;
     ImageViewportInternal::ViewportChangeSet changes;
     bool restageProviderDemands = false;
     bool targetPresentationChanged = false;
@@ -119,7 +119,7 @@ struct ViewportEnginePresentationCommandReduction
 
 struct ViewportEnginePresentationTargetTransitionReduction
 {
-    std::optional<ImageViewportInternal::PresentationState> presentation;
+    std::optional<ImageViewportInternal::PresentationState> presentation = std::nullopt;
     ImageViewportInternal::ViewportChangeSet changes;
 };
 

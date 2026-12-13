@@ -35,8 +35,8 @@ qint64 accountedPayloadBytes(const DisplayState& display)
         if (identity.isValid() && identityCount < identities.size()) {
             identities[identityCount++] = identity;
         }
-        const qint64 remaining = std::numeric_limits<qint64>::max() - total;
-        total += std::min(payload.payloadByteSize, remaining);
+        const qint64 remaining = (std::numeric_limits<qint64>::max)() - total;
+        total += (std::min)(payload.payloadByteSize, remaining);
     };
 
     if (display.status == ImageViewportDisplayStatus::Ready
@@ -62,8 +62,8 @@ qint64 viewportEngineDisplayPayloadByteBudget()
 {
     constexpr qint64 roleCapacity = 2;
     const qint64 perPayload = ImageSequenceLimits::maximumPayloadBytes();
-    return perPayload > std::numeric_limits<qint64>::max() / roleCapacity
-        ? std::numeric_limits<qint64>::max()
+    return perPayload > (std::numeric_limits<qint64>::max)() / roleCapacity
+        ? (std::numeric_limits<qint64>::max)()
         : perPayload * roleCapacity;
 }
 
@@ -85,7 +85,7 @@ ViewportEnginePayloadAllocationRebuildResult rebuildViewportEnginePayloadAllocat
 
     auto& allocation = display.payloadAllocation;
     const auto previousRoleBudgets = allocation.roleBudgets;
-    if (allocation.nextGeneration == std::numeric_limits<quint64>::max()) {
+    if (allocation.nextGeneration == (std::numeric_limits<quint64>::max)()) {
         qFatal("ImageViewport payload allocation generation exhausted");
     }
     allocation.generation = ++allocation.nextGeneration;
@@ -94,9 +94,9 @@ ViewportEnginePayloadAllocationRebuildResult rebuildViewportEnginePayloadAllocat
         return result;
     }
 
-    const qint64 available = std::max<qint64>(0, totalBudget - std::min(accounted, totalBudget));
+    const qint64 available = std::max<qint64>(0, totalBudget - (std::min)(accounted, totalBudget));
     const qint64 sharedBudget
-        = std::min(ImageSequenceLimits::maximumPayloadBytes(), available / providers);
+        = (std::min)(ImageSequenceLimits::maximumPayloadBytes(), available / providers);
     for (std::size_t index = 0; index < request.roles.size(); ++index) {
         if (request.roles[index].source.facts.present
             && request.roles[index].source.facts.provider) {

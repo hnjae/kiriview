@@ -63,7 +63,7 @@ struct ResolvedDirectoryEntry
 
 struct DirectoryPathResolution
 {
-    std::optional<ResolvedDirectoryEntry> entry;
+    std::optional<ResolvedDirectoryEntry> entry = std::nullopt;
     QString diagnosticDetail;
 };
 
@@ -86,7 +86,7 @@ struct DirectoryCollectionScan
     DirectoryCollectionMetadata metadata;
     std::set<std::pair<dev_t, ino_t>> activeDirectories;
     Backend::MediaEntrySourceEnumerationBudget* enumerationBudget = nullptr;
-    std::optional<Backend::MediaEntrySourceEnumerationFailure> enumerationFailure;
+    std::optional<Backend::MediaEntrySourceEnumerationFailure> enumerationFailure = std::nullopt;
     QString diagnosticDetail;
 };
 
@@ -181,7 +181,7 @@ std::optional<QByteArray> readSymbolicLinkTarget(
         if (capacity == maximumSymlinkTargetSize) {
             break;
         }
-        capacity = std::min(capacity * 2, maximumSymlinkTargetSize);
+        capacity = (std::min)(capacity * 2, maximumSymlinkTargetSize);
     }
 
     *errorNumber = ENAMETOOLONG;
@@ -622,7 +622,7 @@ kiriview::MediaEntrySourceOpenResult openDirectoryCollectionMediaEntrySource(
                 root.diagnosticDetail));
     }
 
-    std::optional<Backend::MediaEntrySourceEnumerationFailure> enumerationFailure;
+    std::optional<Backend::MediaEntrySourceEnumerationFailure> enumerationFailure = std::nullopt;
     QString diagnosticDetail;
     std::optional<DirectoryCollectionMetadata> metadata
         = scanDirectoryCollectionMetadata(openedCollectionScope, root.fileDescriptor.get(),

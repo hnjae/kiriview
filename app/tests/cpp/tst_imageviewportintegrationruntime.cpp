@@ -174,7 +174,7 @@ public:
     }
 
     std::deque<PendingFrame> pendingFrames;
-    std::optional<kiriview::StaticDisplayImagePayload> authoritativeSeed;
+    std::optional<kiriview::StaticDisplayImagePayload> authoritativeSeed = std::nullopt;
     int closeCount = 0;
 };
 
@@ -192,7 +192,7 @@ struct TargetFixture
         = std::make_shared<PendingProviderSource>();
     std::shared_ptr<PendingProviderSource> secondarySource;
     std::shared_ptr<kiriview::ImageViewportProviderResource> primaryResource;
-    std::optional<kiriview::StaticDisplayImagePayload> primaryPredecodedImage;
+    std::optional<kiriview::StaticDisplayImagePayload> primaryPredecodedImage = std::nullopt;
     bool primaryUrlResolved = true;
     int primaryFactoryCalls = 0;
     int secondaryFactoryCalls = 0;

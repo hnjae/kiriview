@@ -9,7 +9,7 @@ namespace kiriview {
 ImageSpreadSecondaryPageRefreshPlan imageSpreadSecondaryPageRefreshPlan(
     ImageSpreadSecondaryPageRefreshState state)
 {
-    if (state.currentPageNumber == std::numeric_limits<int>::max()) {
+    if (state.currentPageNumber == (std::numeric_limits<int>::max)()) {
         return {};
     }
     const int nextPageNumber = state.currentPageNumber + 1;

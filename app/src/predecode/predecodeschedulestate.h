@@ -102,8 +102,8 @@ private:
     void invalidatePendingSchedule();
     void updateNavigationMomentum(int pageIndex, qint64 monotonicMsec);
 
-    std::optional<PredecodeScheduleContext> m_currentContext;
-    std::optional<PredecodePendingSchedule> m_pendingSchedule;
+    std::optional<PredecodeScheduleContext> m_currentContext = std::nullopt;
+    std::optional<PredecodePendingSchedule> m_pendingSchedule = std::nullopt;
     ImageAsyncTicket m_generation;
     PredecodeMomentumState m_momentumState;
     bool m_powerSaverEnabled = false;

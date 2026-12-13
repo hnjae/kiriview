@@ -160,7 +160,7 @@ public:
 
 private:
     mutable std::mutex m_mutex;
-    std::optional<DirectMediaScope> m_scope;
+    std::optional<DirectMediaScope> m_scope = std::nullopt;
 };
 
 DocumentSessionDirectMediaNavigationCoordinator::DocumentSessionDirectMediaNavigationCoordinator(

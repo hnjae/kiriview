@@ -89,7 +89,7 @@ private:
     struct WorkerUnit
     {
         quint64 id = 0;
-        std::optional<ImageViewportProviderWorkIdentity> identity;
+        std::optional<ImageViewportProviderWorkIdentity> identity = std::nullopt;
         ImageWorkerTask task;
     };
 
@@ -123,7 +123,7 @@ private:
         std::shared_ptr<DisplayImageOutputAdmission> fallbackBasisOutputAdmission;
         StaticDisplayImagePayload fallbackBasis;
         std::shared_ptr<DisplayImageOutputAdmission> deadlineCandidateOutputAdmission;
-        std::optional<StaticDisplayImagePayload> deadlineCandidate;
+        std::optional<StaticDisplayImagePayload> deadlineCandidate = std::nullopt;
         quint64 refinementWorkerUnitId = 0;
         bool initialDemand = false;
         bool deadlineExpired = false;
@@ -195,20 +195,20 @@ private:
     [[nodiscard]] bool detachWorkerUnit(quint64 workerUnitId);
     [[nodiscard]] const ImageLoadSession& resolvedSession() const;
 
-    std::optional<ImageLoadSession> m_session;
+    std::optional<ImageLoadSession> m_session = std::nullopt;
     ImageDecodeDependencies m_dependencies;
     ImageViewportProvisionalPreviewPolicy m_provisionalPreviewPolicy
         = ImageViewportProvisionalPreviewPolicy::Allow;
     TimerScheduler m_initialDetailTimerScheduler;
     ImageDecodeJob m_decodeJob;
     EmbeddedMetadata m_embeddedMetadata;
-    std::optional<ImageSequenceProviderMetadata> m_metadata;
-    std::optional<StaticDisplayImagePayload> m_provisionalPreview;
+    std::optional<ImageSequenceProviderMetadata> m_metadata = std::nullopt;
+    std::optional<StaticDisplayImagePayload> m_provisionalPreview = std::nullopt;
     std::shared_ptr<DisplayImageOutputAdmission> m_authoritativeStaticImageOutputAdmission;
-    std::optional<StaticDisplayImagePayload> m_authoritativeStaticImage;
-    std::optional<StaticDisplayImagePayload> m_authoritativeSeed;
-    std::optional<AnimationState> m_animation;
-    std::optional<ImageLoadFailure> m_failure;
+    std::optional<StaticDisplayImagePayload> m_authoritativeStaticImage = std::nullopt;
+    std::optional<StaticDisplayImagePayload> m_authoritativeSeed = std::nullopt;
+    std::optional<AnimationState> m_animation = std::nullopt;
+    std::optional<ImageLoadFailure> m_failure = std::nullopt;
     ImageSequenceProviderFailureCause m_failureCause
         = ImageSequenceProviderFailureCause::Unavailable;
     std::vector<PendingMetadata> m_pendingMetadata;
@@ -217,7 +217,7 @@ private:
     std::vector<WorkerUnit> m_workerUnits;
     std::list<StaticFrameAttempt> m_staticFrameAttempts;
     std::list<StaticRefinementWork> m_staticRefinementWorks;
-    std::optional<ActiveAnimationFrameWork> m_activeAnimationFrameWork;
+    std::optional<ActiveAnimationFrameWork> m_activeAnimationFrameWork = std::nullopt;
     quint64 m_nextWorkerUnitId = 1;
     quint64 m_nextStaticFrameAttemptId = 1;
     bool m_decodeStarted = false;

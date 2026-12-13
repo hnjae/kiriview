@@ -72,7 +72,7 @@ void VideoThumbnailExtractionLifecycleTest::synchronousDeadlineExpiryStopsStartu
     ExtractionHarness harness;
     harness.deadline->expireSynchronouslyOnStart = true;
     int completionCount = 0;
-    std::optional<VideoThumbnailExtractionResult> result;
+    std::optional<VideoThumbnailExtractionResult> result = std::nullopt;
 
     auto job = kiriview::detail::startVideoThumbnailExtractionWithDependencies(
         &receiver, kiriview::test::validRequest(),
@@ -269,7 +269,7 @@ void VideoThumbnailExtractionLifecycleTest::firstTerminalOutcomeWinsAcrossReentr
     ExtractionHarness harness;
     harness.backend->emitErrorFromStop = true;
     int completionCount = 0;
-    std::optional<VideoThumbnailExtractionResult> result;
+    std::optional<VideoThumbnailExtractionResult> result = std::nullopt;
 
     auto job = kiriview::detail::startVideoThumbnailExtractionWithDependencies(
         &receiver, kiriview::test::validRequest(),
@@ -324,7 +324,7 @@ void VideoThumbnailExtractionLifecycleTest::callbackMayReleaseJobAndReceiver()
 {
     auto receiver = std::make_unique<QObject>();
     ExtractionHarness harness;
-    std::optional<VideoThumbnailExtractionJob> job;
+    std::optional<VideoThumbnailExtractionJob> job = std::nullopt;
     int completionCount = 0;
 
     job.emplace(kiriview::detail::startVideoThumbnailExtractionWithDependencies(

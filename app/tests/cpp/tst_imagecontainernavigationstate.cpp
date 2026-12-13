@@ -48,7 +48,7 @@ void TestImageContainerNavigationState::cancelRejectsPendingOperation()
 
 void TestImageContainerNavigationState::operationIdsStayNonZeroAfterWrap()
 {
-    kiriview::ImageContainerNavigationState state(std::numeric_limits<quint64>::max());
+    kiriview::ImageContainerNavigationState state((std::numeric_limits<quint64>::max)());
 
     QCOMPARE(state.startNavigation(), quint64(1));
     QCOMPARE(state.startNavigation(), quint64(2));

@@ -22,7 +22,7 @@ namespace {
 
     qsizetype stringStorageByteCost(const QString& value)
     {
-        const qsizetype retainedCodeUnits = std::max(value.size(), value.capacity());
+        const qsizetype retainedCodeUnits = (std::max)(value.size(), value.capacity());
         return saturatedQtByteSum(
             saturatedQtByteProduct(retainedCodeUnits, sizeof(QChar)), sizeof(QChar));
     }
@@ -37,9 +37,9 @@ qsizetype imageByteCost(const QImage& image)
     qsizetype byteCost = image.sizeInBytes();
     const QList<QRgb> colorTable = image.colorTable();
     byteCost = saturatedQtByteSum(byteCost,
-        saturatedQtByteProduct(std::max(colorTable.size(), colorTable.capacity()), sizeof(QRgb)));
+        saturatedQtByteProduct((std::max)(colorTable.size(), colorTable.capacity()), sizeof(QRgb)));
     const QByteArray iccProfile = image.colorSpace().iccProfile();
-    byteCost = saturatedQtByteSum(byteCost, std::max(iccProfile.size(), iccProfile.capacity()));
+    byteCost = saturatedQtByteSum(byteCost, (std::max)(iccProfile.size(), iccProfile.capacity()));
     const QStringList textKeys = image.textKeys();
     byteCost = saturatedQtByteSum(
         byteCost, saturatedQtByteProduct(textKeys.size(), imageTextEntryAccountingOverhead));
@@ -58,8 +58,8 @@ qsizetype estimatedRgbaByteCost(QSize size)
     constexpr qsizetype bytesPerPixel = 4;
     const qsizetype width = size.width();
     const qsizetype height = size.height();
-    if (width > std::numeric_limits<qsizetype>::max() / height / bytesPerPixel) {
-        return std::numeric_limits<qsizetype>::max();
+    if (width > (std::numeric_limits<qsizetype>::max)() / height / bytesPerPixel) {
+        return (std::numeric_limits<qsizetype>::max)();
     }
     return width * height * bytesPerPixel;
 }

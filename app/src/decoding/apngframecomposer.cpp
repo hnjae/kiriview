@@ -12,7 +12,7 @@ std::optional<std::size_t> frameRowBytes(quint32 width)
 {
     const auto pixelCount = static_cast<std::size_t>(width);
     if (pixelCount
-        > std::numeric_limits<std::size_t>::max() / kiriview::ApngRgbaBuffer::bytesPerPixel) {
+        > (std::numeric_limits<std::size_t>::max)() / kiriview::ApngRgbaBuffer::bytesPerPixel) {
         return std::nullopt;
     }
     return pixelCount * kiriview::ApngRgbaBuffer::bytesPerPixel;
@@ -37,7 +37,7 @@ unsigned char overChannel(
 {
     const unsigned int value
         = source + (static_cast<unsigned int>(destination) * inverseAlpha + 127) / 255;
-    return static_cast<unsigned char>(std::min(value, 255U));
+    return static_cast<unsigned char>((std::min)(value, 255U));
 }
 
 void blendPixelOver(unsigned char* destination, const unsigned char* source)

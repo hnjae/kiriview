@@ -46,7 +46,7 @@ public:
 private:
     quint64 nextSessionId();
 
-    std::optional<ImageLoadSession> m_session;
+    std::optional<ImageLoadSession> m_session = std::nullopt;
     ImageAsyncTicket m_sessionIds;
 };
 }

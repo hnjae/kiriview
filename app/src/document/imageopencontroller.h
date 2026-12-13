@@ -94,7 +94,7 @@ private:
     ImageDocumentState& m_state;
     Callbacks m_callbacks;
     std::unique_ptr<ImageLoader> m_imageLoader;
-    std::optional<ImageDocumentSourceLoadRequest> m_sourceLoadRequest;
+    std::optional<ImageDocumentSourceLoadRequest> m_sourceLoadRequest = std::nullopt;
     quint64 m_operationRevision = 0;
 };
 }

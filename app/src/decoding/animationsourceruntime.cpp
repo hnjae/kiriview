@@ -17,7 +17,7 @@ QString closedSourceError() { return QStringLiteral("animation source is closed"
 
 std::optional<qsizetype> checkedByteSum(qsizetype left, qsizetype right)
 {
-    if (left < 0 || right < 0 || left > std::numeric_limits<qsizetype>::max() - right) {
+    if (left < 0 || right < 0 || left > (std::numeric_limits<qsizetype>::max)() - right) {
         return std::nullopt;
     }
     return left + right;
@@ -158,7 +158,7 @@ AnimationSourceFrameResult AnimationSourceRuntime::decodeFrame(
         }
     }
 
-    std::optional<AnimationSourceFrame> decodedFrame;
+    std::optional<AnimationSourceFrame> decodedFrame = std::nullopt;
     while (m_sourceFrame < authoredFrameIndex) {
         if (m_closed.load(std::memory_order_relaxed)) {
             return failedFrame(closedSourceError());

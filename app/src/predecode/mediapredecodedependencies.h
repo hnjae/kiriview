@@ -20,7 +20,7 @@ struct MediaPredecodeDependencyOverrides
     PowerSaverProvider powerSaver;
     TimerScheduler timerScheduler;
     ImageCacheBudgetRequest cacheBudgetRequest;
-    std::optional<SystemMemorySnapshot> systemMemorySnapshot;
+    std::optional<SystemMemorySnapshot> systemMemorySnapshot = std::nullopt;
 };
 
 struct MediaPredecodeDependencies

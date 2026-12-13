@@ -15,25 +15,25 @@ constexpr int scrubbingPageJump = 3;
 
 qsizetype saturatedAdd(qsizetype left, qsizetype right)
 {
-    return right > 0 && left > std::numeric_limits<qsizetype>::max() - right
-        ? std::numeric_limits<qsizetype>::max()
+    return right > 0 && left > (std::numeric_limits<qsizetype>::max)() - right
+        ? (std::numeric_limits<qsizetype>::max)()
         : left + right;
 }
 
 qint64 saturatedSubtract(qint64 left, qint64 right)
 {
-    if (right < 0 && left > std::numeric_limits<qint64>::max() + right) {
-        return std::numeric_limits<qint64>::max();
+    if (right < 0 && left > (std::numeric_limits<qint64>::max)() + right) {
+        return (std::numeric_limits<qint64>::max)();
     }
-    if (right > 0 && left < std::numeric_limits<qint64>::min() + right) {
-        return std::numeric_limits<qint64>::min();
+    if (right > 0 && left < (std::numeric_limits<qint64>::min)() + right) {
+        return (std::numeric_limits<qint64>::min)();
     }
     return left - right;
 }
 
 int saturatedIncrement(int value)
 {
-    return value == std::numeric_limits<int>::max() ? value : value + 1;
+    return value == (std::numeric_limits<int>::max)() ? value : value + 1;
 }
 
 struct RetainedImage
@@ -165,8 +165,9 @@ PredecodeSchedulePlan predecodeSchedulePlan(
         nextCount = 1;
         previousCount = input.sourceProfile.biasedDirectionPageCount;
     }
-    for (std::size_t offset = 1; offset <= std::max(nextCount, previousCount); ++offset) {
-        if (offset <= nextCount && offset <= std::numeric_limits<std::size_t>::max() - *currentIndex
+    for (std::size_t offset = 1; offset <= (std::max)(nextCount, previousCount); ++offset) {
+        if (offset <= nextCount
+            && offset <= (std::numeric_limits<std::size_t>::max)() - *currentIndex
             && *currentIndex + offset < candidateCount) {
             plan.targetIndices.push_back(*currentIndex + offset);
         }
@@ -227,7 +228,7 @@ PredecodeQueuedLoadPlan predecodeNextQueuedLoadPlan(
         const PredecodeQueuedLoadState& state = states[index];
         if (state.valid && state.inWindow && !state.cached && !state.inFlight) {
             return { true, index,
-                index == std::numeric_limits<std::size_t>::max() ? index : index + 1 };
+                index == (std::numeric_limits<std::size_t>::max)() ? index : index + 1 };
         }
     }
     return { false, 0, states.size() };
