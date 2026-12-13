@@ -112,9 +112,10 @@ bool activeMediaShortcutsEnabledForScope(const ActiveMediaShortcutAvailabilityIn
     default:
         if (input.videoMode) {
             return kiriview::ApplicationActions::videoShortcutsEnabledForScope(
-                { input.imageProjection.helpShortcutsEnabled,
-                    input.imageProjection.viewerShortcutsEnabled, input.videoFileDeletionInProgress,
-                    input.activeNavigationActionsAvailable },
+                { .helpShortcutsEnabled = input.imageProjection.helpShortcutsEnabled,
+                    .viewerShortcutsEnabled = input.imageProjection.viewerShortcutsEnabled,
+                    .fileDeletionInProgress = input.videoFileDeletionInProgress,
+                    .directMediaNavigationActive = input.activeNavigationActionsAvailable },
                 scope);
         }
         return imageActionAvailabilityShortcutsEnabledForScope(input.imageProjection, scope);
@@ -162,13 +163,12 @@ bool videoShortcutsEnabledForScope(VideoShortcutAvailabilityInput input, ImageSh
     return false;
 }
 
-bool mediaHorizontalArrowShortcutsEnabled(bool videoMode, bool imageReadyViewerShortcutsEnabled,
-    VideoShortcutAvailabilityInput videoInput)
+bool mediaHorizontalArrowShortcutsEnabled(VideoShortcutAvailabilityInput input)
 {
-    if (!videoMode) {
-        return imageReadyViewerShortcutsEnabled;
+    if (!input.videoMode) {
+        return input.imageReadyViewerShortcutsEnabled;
     }
-    return videoInput.directMediaNavigationActive && !videoInput.fileDeletionInProgress
-        && videoInput.viewerShortcutsEnabled;
+    return input.directMediaNavigationActive && !input.fileDeletionInProgress
+        && input.viewerShortcutsEnabled;
 }
 }

@@ -9,10 +9,12 @@
 namespace kiriview::ApplicationActions {
 struct VideoShortcutAvailabilityInput
 {
+    bool videoMode = false;
     bool helpShortcutsEnabled = false;
     bool viewerShortcutsEnabled = false;
     bool fileDeletionInProgress = false;
     bool directMediaNavigationActive = false;
+    bool imageReadyViewerShortcutsEnabled = false;
 };
 }
 
@@ -71,8 +73,7 @@ bool activeMediaShortcutsEnabledForScope(const ActiveMediaShortcutAvailabilityIn
 
 namespace kiriview::ApplicationActions {
 bool videoShortcutsEnabledForScope(VideoShortcutAvailabilityInput input, ImageShortcutScope scope);
-bool mediaHorizontalArrowShortcutsEnabled(bool videoMode, bool imageReadyViewerShortcutsEnabled,
-    VideoShortcutAvailabilityInput videoInput);
+bool mediaHorizontalArrowShortcutsEnabled(VideoShortcutAvailabilityInput input);
 }
 
 #endif

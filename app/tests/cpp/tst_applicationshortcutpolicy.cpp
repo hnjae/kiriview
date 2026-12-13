@@ -485,21 +485,25 @@ void TestApplicationShortcutPolicy::horizontalArrowShortcutPolicyUsesActiveMedia
     input.viewerShortcutsEnabled = true;
     input.directMediaNavigationActive = true;
 
-    QVERIFY(kiriview::ApplicationActions::mediaHorizontalArrowShortcutsEnabled(false, true, input));
-    QVERIFY(
-        !kiriview::ApplicationActions::mediaHorizontalArrowShortcutsEnabled(false, false, input));
-    QVERIFY(kiriview::ApplicationActions::mediaHorizontalArrowShortcutsEnabled(true, false, input));
+    input.imageReadyViewerShortcutsEnabled = true;
+    QVERIFY(kiriview::ApplicationActions::mediaHorizontalArrowShortcutsEnabled(input));
+
+    input.imageReadyViewerShortcutsEnabled = false;
+    QVERIFY(!kiriview::ApplicationActions::mediaHorizontalArrowShortcutsEnabled(input));
+
+    input.videoMode = true;
+    QVERIFY(kiriview::ApplicationActions::mediaHorizontalArrowShortcutsEnabled(input));
 
     input.viewerShortcutsEnabled = false;
-    QVERIFY(!kiriview::ApplicationActions::mediaHorizontalArrowShortcutsEnabled(true, true, input));
+    QVERIFY(!kiriview::ApplicationActions::mediaHorizontalArrowShortcutsEnabled(input));
 
     input.viewerShortcutsEnabled = true;
     input.fileDeletionInProgress = true;
-    QVERIFY(!kiriview::ApplicationActions::mediaHorizontalArrowShortcutsEnabled(true, true, input));
+    QVERIFY(!kiriview::ApplicationActions::mediaHorizontalArrowShortcutsEnabled(input));
 
     input.fileDeletionInProgress = false;
     input.directMediaNavigationActive = false;
-    QVERIFY(!kiriview::ApplicationActions::mediaHorizontalArrowShortcutsEnabled(true, true, input));
+    QVERIFY(!kiriview::ApplicationActions::mediaHorizontalArrowShortcutsEnabled(input));
 }
 
 void TestApplicationShortcutPolicy::fixedShortcutDispatchPlansVideoSeek()

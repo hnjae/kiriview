@@ -345,8 +345,8 @@ ViewportEngineTransition ViewportEngine::handleRenderHostFact(
             && displayedTarget.generation == renderedTarget.generation
             && displayedTarget.request.identity.id == renderedTarget.requestId;
         if (renderedTargetIsCurrent) {
-            display.renderQualityFallback.assign(
-                renderedTarget.generation, smoothingUnavailable, mipmapUnavailable);
+            display.renderQualityFallback.assign(renderedTarget.generation,
+                { .smoothing = smoothingUnavailable, .mipmap = mipmapUnavailable });
         } else if (smoothingUnavailable || mipmapUnavailable) {
             transition.observations.append(staleRenderQualityFallbackObservation(context.attempt));
         }
