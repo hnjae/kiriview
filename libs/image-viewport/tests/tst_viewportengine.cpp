@@ -515,7 +515,7 @@ void ViewportEngineTest::playbackScheduleKeepsPlayingSiblingArmed()
 {
     ViewportEngine engine;
     auto& request = ViewportEngineTestAccess::request(engine);
-    for (const auto& role : request.roles) {
+    for (auto& role : request.roles) {
         role.source.facts.present = true;
         role.source.facts.timed = true;
         role.source.facts.frameCount = 2;
