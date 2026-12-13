@@ -645,7 +645,7 @@ public:
         QMutexLocker locker(&mutex);
         QVector<ViewportProviderEvent> result;
         result.reserve(pendingAdvisories.size());
-        for (auto& pending : pendingAdvisories) {
+        for (const auto& pending : pendingAdvisories) {
             result.append(std::move(pending.event));
         }
         pendingAdvisories.clear();

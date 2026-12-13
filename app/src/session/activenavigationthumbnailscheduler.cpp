@@ -222,7 +222,7 @@ ActiveNavigationThumbnailScheduler::replaceDemandSnapshot(
         ++m_demandSnapshotEpoch;
     }
     std::set<std::size_t> missingRows = m_acceptedDemandRows;
-    for (auto& [row, demand] : demands) {
+    for (const auto& [row, demand] : demands) {
         missingRows.erase(row);
         RowState& state = m_rows.at(row);
         state.demandSnapshotEpoch = m_demandSnapshotEpoch;
