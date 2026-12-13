@@ -7,7 +7,7 @@
 
 namespace {
 
-enum MetadataProjectionScenario {
+enum MetadataProjectionScenario : int {
     UnknownProviderFacts,
     PartialKnownFacts,
     CompleteStillFacts,

@@ -64,7 +64,7 @@ quint64 allocateFailureReferenceValue()
 QVector<int> boundedTimingRepresentative(const QVector<int>& frameDurations)
 {
     const qsizetype maximumRetainedCount = qsizetype(ImageSequenceLimits::maximumFrameCount()) + 1;
-    const qsizetype retainedCount = qMin(frameDurations.size(), maximumRetainedCount);
+    const qsizetype retainedCount = (std::min)(frameDurations.size(), maximumRetainedCount);
     QVector<int> retained(retainedCount);
     std::copy_n(frameDurations.cbegin(), retainedCount, retained.begin());
     return retained;

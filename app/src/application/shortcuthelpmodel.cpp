@@ -53,9 +53,9 @@ QVariant ShortcutHelpModel::data(const QModelIndex& index, int role) const
         return row.categoryLast;
     case ShortcutKeyTextsRole:
         return row.shortcutKeyTexts;
-    default:
-        return {};
     }
+
+    return {};
 }
 
 QHash<int, QByteArray> ShortcutHelpModel::roleNames() const

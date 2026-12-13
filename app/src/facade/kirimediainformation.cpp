@@ -37,8 +37,6 @@ QVariant KiriMediaInformationRowModel::data(const QModelIndex& index, int role) 
         return row.label;
     case ValueRole:
         return row.value;
-    default:
-        break;
     }
 
     return {};

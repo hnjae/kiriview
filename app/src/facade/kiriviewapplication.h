@@ -44,20 +44,20 @@ class KiriViewApplication : public AbstractKirigamiApplication
         QAbstractListModel* shortcutConfigurationModel READ shortcutConfigurationModel CONSTANT)
 
 public:
-    enum MenuPresentation {
+    enum MenuPresentation : int {
         HamburgerMenu = 0,
         MenuBar = 1,
     };
     Q_ENUM(MenuPresentation)
 
-    enum ImageToolbarPresentationPhase {
+    enum ImageToolbarPresentationPhase : int {
         ImageToolbarPresentationUnavailable = 0,
         ImageToolbarPresentationCurrent,
         ImageToolbarPresentationRetainedPrevious,
     };
     Q_ENUM(ImageToolbarPresentationPhase)
 
-    enum ActionId {
+    enum ActionId : int {
         FileOpenAction = 0,
         FileOpenWithAction,
         FileMoveToTrashAction,
@@ -101,13 +101,13 @@ public:
     };
     Q_ENUM(ActionId)
 
-    enum ShortcutScope {
+    enum ShortcutScope : int {
         ProgramWideShortcutScope = 0,
         ViewerLocalShortcutScope,
     };
     Q_ENUM(ShortcutScope)
 
-    enum NavigationPresentationSlot {
+    enum NavigationPresentationSlot : int {
         LeadingImageActionSlot = 0,
         TrailingImageActionSlot,
         LeadingImageMenuActionSlot,

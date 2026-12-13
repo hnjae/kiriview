@@ -43,9 +43,9 @@ QVariant ActiveNavigationThumbnailModel::data(const QModelIndex& index, int role
         return static_cast<int>(m_results.at(static_cast<std::size_t>(index.row())).status);
     case ThumbnailImageSourceRole:
         return m_results.at(static_cast<std::size_t>(index.row())).imageSource;
-    default:
-        return {};
     }
+
+    return {};
 }
 
 QHash<int, QByteArray> ActiveNavigationThumbnailModel::roleNames() const
