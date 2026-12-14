@@ -30,10 +30,16 @@ kiriview::ApplicationActions::ApplicationActionState state(bool enabled)
     return kiriview::ApplicationActions::ApplicationActionState { .actionEnabled = enabled };
 }
 
-kiriview::ApplicationActions::ApplicationActionState checkableState(bool enabled, bool checked)
+struct CheckableStateValues
+{
+    bool enabled = false;
+    bool checked = false;
+};
+
+kiriview::ApplicationActions::ApplicationActionState checkableState(CheckableStateValues values)
 {
     return kiriview::ApplicationActions::ApplicationActionState {
-        .actionEnabled = enabled, .checkable = true, .checked = checked
+        .actionEnabled = values.enabled, .checkable = true, .checked = values.checked
     };
 }
 
@@ -93,27 +99,33 @@ ApplicationActionState applicationActionState(
         return input.videoMode ? state(videoSeekActionEnabled(input) && input.videoDuration > 0)
                                : state(input.readyActionsEnabled);
     case ActionId::ViewFitAction:
-        return checkableState(input.readyActionsEnabled, input.fitModeSelected);
+        return checkableState(
+            { .enabled = input.readyActionsEnabled, .checked = input.fitModeSelected });
     case ActionId::ViewFitHeightAction:
-        return checkableState(input.readyActionsEnabled, input.fitHeightModeSelected);
+        return checkableState(
+            { .enabled = input.readyActionsEnabled, .checked = input.fitHeightModeSelected });
     case ActionId::ViewFitWidthAction:
-        return checkableState(input.readyActionsEnabled, input.fitWidthModeSelected);
+        return checkableState(
+            { .enabled = input.readyActionsEnabled, .checked = input.fitWidthModeSelected });
     case ActionId::ViewRotateClockwiseAction:
     case ActionId::ViewRotateCounterclockwiseAction:
     case ActionId::ViewFlipHorizontallyAction:
     case ActionId::ViewFlipVerticallyAction:
         return state(input.transformActionsEnabled);
     case ActionId::ViewToggleTwoPageModeAction:
-        return checkableState(input.twoPageModeActionsEnabled, input.twoPageModeActive);
-    case ActionId::ViewToggleRightToLeftReadingAction:
         return checkableState(
-            input.rightToLeftReadingActionsEnabled, input.rightToLeftReadingActive);
+            { .enabled = input.twoPageModeActionsEnabled, .checked = input.twoPageModeActive });
+    case ActionId::ViewToggleRightToLeftReadingAction:
+        return checkableState({ .enabled = input.rightToLeftReadingActionsEnabled,
+            .checked = input.rightToLeftReadingActive });
     case ActionId::ViewToggleInfoPanelAction:
-        return checkableState(input.helpActionsEnabled, input.infoPanelVisible);
+        return checkableState(
+            { .enabled = input.helpActionsEnabled, .checked = input.infoPanelVisible });
     case ActionId::ViewToggleThumbnailPanelAction:
-        return checkableState(input.helpActionsEnabled, input.thumbnailPanelVisible);
+        return checkableState(
+            { .enabled = input.helpActionsEnabled, .checked = input.thumbnailPanelVisible });
     case ActionId::WindowFullscreenAction:
-        return checkableState(input.helpActionsEnabled, input.fullscreen);
+        return checkableState({ .enabled = input.helpActionsEnabled, .checked = input.fullscreen });
     case ActionId::OptionsConfigureKeybindingAction:
         return state(true);
     case ActionId::OptionsShowMenubarAction:

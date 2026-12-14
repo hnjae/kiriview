@@ -123,6 +123,39 @@ struct ReadyProviderViewport
     }
 };
 
+struct ReadyProviderSpreadViewport
+{
+    RefinementProviderAdapter primaryAdapter;
+    RefinementProviderAdapter secondaryAdapter;
+    std::unique_ptr<ImageSequenceFactoryResult> primary;
+    std::unique_ptr<ImageSequenceFactoryResult> secondary;
+    ImageViewport viewport;
+
+    ReadyProviderSpreadViewport()
+    {
+        ImageSequenceFactory factory;
+        primary.reset(factory.fromProvider(&primaryAdapter));
+        secondary.reset(factory.fromProvider(&secondaryAdapter));
+        QVERIFY(primary->sequence());
+        QVERIFY(secondary->sequence());
+        viewport.setSize(QSizeF(100.0, 50.0));
+        useSynchronousProviderEventDeliveryForTest(viewport);
+        QCOMPARE(viewport
+                     .setPresentationTarget(ImageViewportPresentationTarget(
+                                                primary->sequence(), secondary->sequence()),
+                         PresentationTargetTransitionPolicy {})
+                     .outcome(),
+            ImageViewportCommandOutcome::Accepted);
+        QVERIFY(primaryAdapter.session);
+        QVERIFY(secondaryAdapter.session);
+        primaryAdapter.session->emitReady(
+            primaryAdapter.session->frameRequests().constFirst(), Qt::red);
+        secondaryAdapter.session->emitReady(
+            secondaryAdapter.session->frameRequests().constFirst(), Qt::green);
+        acknowledgePendingRenderCommitForTest(viewport);
+    }
+};
+
 void setQualityPreference(ImageViewport& viewport, ImageViewportQualityPreference preference)
 {
     ImageViewportPresentationCommand command;
@@ -509,107 +542,62 @@ void ImageViewportProviderRefinementTest::refinementRenderFailureIsIsolatedFromT
 
 void ImageViewportProviderRefinementTest::spreadRefinementsCommitAsOneCompleteCandidateSet()
 {
-    ImageSequenceFactory factory;
-    RefinementProviderAdapter primaryAdapter;
-    RefinementProviderAdapter secondaryAdapter;
-    std::unique_ptr<ImageSequenceFactoryResult> primary(factory.fromProvider(&primaryAdapter));
-    std::unique_ptr<ImageSequenceFactoryResult> secondary(factory.fromProvider(&secondaryAdapter));
-    QVERIFY(primary->sequence());
-    QVERIFY(secondary->sequence());
-
-    ImageViewport viewport;
-    viewport.setSize(QSizeF(100.0, 50.0));
-    useSynchronousProviderEventDeliveryForTest(viewport);
-    QCOMPARE(viewport
-                 .setPresentationTarget(
-                     ImageViewportPresentationTarget(primary->sequence(), secondary->sequence()),
-                     PresentationTargetTransitionPolicy {})
-                 .outcome(),
-        ImageViewportCommandOutcome::Accepted);
-    QVERIFY(primaryAdapter.session);
-    QVERIFY(secondaryAdapter.session);
-    primaryAdapter.session->emitReady(
-        primaryAdapter.session->frameRequests().constFirst(), Qt::red);
-    secondaryAdapter.session->emitReady(
-        secondaryAdapter.session->frameRequests().constFirst(), Qt::green);
-    acknowledgePendingRenderCommitForTest(viewport);
-    const auto committed = viewport.state();
+    ReadyProviderSpreadViewport fixture;
+    const auto committed = fixture.viewport.state();
     QCOMPARE(committed.primary().display().currentForDemand(), true);
     QCOMPARE(committed.secondary().display().currentForDemand(), true);
 
-    setQualityPreference(viewport, ImageViewportQualityPreference::BalancedDetail);
-    QCOMPARE(primaryAdapter.session->frameRequests().size(), 2);
-    QCOMPARE(secondaryAdapter.session->frameRequests().size(), 2);
-    const auto primaryRefinement = primaryAdapter.session->frameRequests().constLast();
-    const auto secondaryRefinement = secondaryAdapter.session->frameRequests().constLast();
-    primaryAdapter.session->emitReady(primaryRefinement, Qt::blue);
-    secondaryAdapter.session->emitReady(secondaryRefinement, Qt::yellow);
+    setQualityPreference(fixture.viewport, ImageViewportQualityPreference::BalancedDetail);
+    QCOMPARE(fixture.primaryAdapter.session->frameRequests().size(), 2);
+    QCOMPARE(fixture.secondaryAdapter.session->frameRequests().size(), 2);
+    const auto primaryRefinement = fixture.primaryAdapter.session->frameRequests().constLast();
+    const auto secondaryRefinement = fixture.secondaryAdapter.session->frameRequests().constLast();
+    fixture.primaryAdapter.session->emitReady(primaryRefinement, Qt::blue);
+    fixture.secondaryAdapter.session->emitReady(secondaryRefinement, Qt::yellow);
 
-    QCOMPARE(requestStatus(viewport), ImageViewportRequestStatus::Ready);
-    QCOMPARE(viewport.state().primary().display().demandRevision(),
+    QCOMPARE(requestStatus(fixture.viewport), ImageViewportRequestStatus::Ready);
+    QCOMPARE(fixture.viewport.state().primary().display().demandRevision(),
         committed.primary().display().demandRevision());
-    QCOMPARE(viewport.state().secondary().display().demandRevision(),
+    QCOMPARE(fixture.viewport.state().secondary().display().demandRevision(),
         committed.secondary().display().demandRevision());
-    acknowledgePendingRenderCommitForTest(viewport);
+    acknowledgePendingRenderCommitForTest(fixture.viewport);
 
-    QCOMPARE(requestStatus(viewport), ImageViewportRequestStatus::Ready);
-    QCOMPARE(displayStatus(viewport), ImageViewportDisplayStatus::Ready);
-    QCOMPARE(viewport.state().primary().display().demandRevision(),
+    QCOMPARE(requestStatus(fixture.viewport), ImageViewportRequestStatus::Ready);
+    QCOMPARE(displayStatus(fixture.viewport), ImageViewportDisplayStatus::Ready);
+    QCOMPARE(fixture.viewport.state().primary().display().demandRevision(),
         primaryRefinement.demand().demandRevision());
-    QCOMPARE(viewport.state().secondary().display().demandRevision(),
+    QCOMPARE(fixture.viewport.state().secondary().display().demandRevision(),
         secondaryRefinement.demand().demandRevision());
-    QCOMPARE(viewport.state().primary().display().currentForDemand(), true);
-    QCOMPARE(viewport.state().secondary().display().currentForDemand(), true);
+    QCOMPARE(fixture.viewport.state().primary().display().currentForDemand(), true);
+    QCOMPARE(fixture.viewport.state().secondary().display().currentForDemand(), true);
 }
 
 void ImageViewportProviderRefinementTest::refinementCarriesAcrossSiblingDisplayRequest()
 {
-    ImageSequenceFactory factory;
-    RefinementProviderAdapter primaryAdapter;
-    RefinementProviderAdapter secondaryAdapter;
-    std::unique_ptr<ImageSequenceFactoryResult> primary(factory.fromProvider(&primaryAdapter));
-    std::unique_ptr<ImageSequenceFactoryResult> secondary(factory.fromProvider(&secondaryAdapter));
-    QVERIFY(primary->sequence());
-    QVERIFY(secondary->sequence());
+    ReadyProviderSpreadViewport fixture;
 
-    ImageViewport viewport;
-    viewport.setSize(QSizeF(100.0, 50.0));
-    useSynchronousProviderEventDeliveryForTest(viewport);
-    QCOMPARE(viewport
-                 .setPresentationTarget(
-                     ImageViewportPresentationTarget(primary->sequence(), secondary->sequence()),
-                     PresentationTargetTransitionPolicy {})
-                 .outcome(),
+    setQualityPreference(fixture.viewport, ImageViewportQualityPreference::BalancedDetail);
+    QCOMPARE(fixture.primaryAdapter.session->frameRequests().size(), 2);
+    QCOMPARE(fixture.secondaryAdapter.session->frameRequests().size(), 2);
+    const auto primaryRefinement = fixture.primaryAdapter.session->frameRequests().constLast();
+
+    QCOMPARE(fixture.viewport.seek(ImageViewportPageRole::Secondary, 0).outcome(),
         ImageViewportCommandOutcome::Accepted);
-    QVERIFY(primaryAdapter.session);
-    QVERIFY(secondaryAdapter.session);
-    primaryAdapter.session->emitReady(
-        primaryAdapter.session->frameRequests().constFirst(), Qt::red);
-    secondaryAdapter.session->emitReady(
-        secondaryAdapter.session->frameRequests().constFirst(), Qt::green);
-    acknowledgePendingRenderCommitForTest(viewport);
+    QCOMPARE(fixture.secondaryAdapter.session->frameRequests().size(), 3);
+    const auto secondaryDisplayRequest
+        = fixture.secondaryAdapter.session->frameRequests().constLast();
 
-    setQualityPreference(viewport, ImageViewportQualityPreference::BalancedDetail);
-    QCOMPARE(primaryAdapter.session->frameRequests().size(), 2);
-    QCOMPARE(secondaryAdapter.session->frameRequests().size(), 2);
-    const auto primaryRefinement = primaryAdapter.session->frameRequests().constLast();
+    fixture.primaryAdapter.session->emitReady(primaryRefinement, Qt::blue);
+    fixture.secondaryAdapter.session->emitReady(secondaryDisplayRequest, Qt::yellow);
+    QVERIFY(hasPendingRenderCommitForTest(fixture.viewport));
+    acknowledgePendingRenderCommitForTest(fixture.viewport);
 
-    QCOMPARE(viewport.seek(ImageViewportPageRole::Secondary, 0).outcome(),
-        ImageViewportCommandOutcome::Accepted);
-    QCOMPARE(secondaryAdapter.session->frameRequests().size(), 3);
-    const auto secondaryDisplayRequest = secondaryAdapter.session->frameRequests().constLast();
-
-    primaryAdapter.session->emitReady(primaryRefinement, Qt::blue);
-    secondaryAdapter.session->emitReady(secondaryDisplayRequest, Qt::yellow);
-    QVERIFY(hasPendingRenderCommitForTest(viewport));
-    acknowledgePendingRenderCommitForTest(viewport);
-
-    QCOMPARE(viewport.state().primary().display().demandRevision(),
+    QCOMPARE(fixture.viewport.state().primary().display().demandRevision(),
         primaryRefinement.demand().demandRevision());
-    QCOMPARE(viewport.state().secondary().display().demandRevision(),
+    QCOMPARE(fixture.viewport.state().secondary().display().demandRevision(),
         secondaryDisplayRequest.demand().demandRevision());
-    QCOMPARE(viewport.state().primary().display().currentForDemand(), true);
-    QCOMPARE(viewport.state().secondary().display().currentForDemand(), true);
+    QCOMPARE(fixture.viewport.state().primary().display().currentForDemand(), true);
+    QCOMPARE(fixture.viewport.state().secondary().display().currentForDemand(), true);
 }
 
 QTEST_MAIN(ImageViewportProviderRefinementTest)

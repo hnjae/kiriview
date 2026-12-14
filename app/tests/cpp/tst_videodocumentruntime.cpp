@@ -520,7 +520,9 @@ kiriview::VideoPlaybackSourceDevice makePlaybackSourceDevice(
 {
     auto buffer = std::make_unique<QBuffer>();
     buffer->setData(std::move(data));
-    buffer->open(QIODevice::ReadOnly);
+    if (!buffer->open(QIODevice::ReadOnly)) {
+        qFatal("cannot open video buffer");
+    }
     return kiriview::VideoPlaybackSourceDevice { std::move(owner), std::move(buffer) };
 }
 }
@@ -2152,8 +2154,15 @@ void TestVideoDocumentRuntime::environmentProjectionReentryPreservesAcceptedSeek
         }
 
         reentered = true;
-        fixture.runtime->reportPlaybackControlEnvironment(
-            { 1280.0, 720.0, 18.0, 360.0, 16.0, false, false, 200, 1500 });
+        fixture.runtime->reportPlaybackControlEnvironment({ .viewportWidth = 1280.0,
+            .viewportHeight = 720.0,
+            .gridUnit = 18.0,
+            .floatingNaturalWidth = 360.0,
+            .floatingSideMargin = 16.0,
+            .mobile = false,
+            .transientTouchInput = false,
+            .longAnimationDurationMsec = 200,
+            .autoHideDelayMsec = 1500 });
     };
 
     fixture.runtime->requestPlaybackControlSeek(45000);
@@ -2251,8 +2260,15 @@ void TestVideoDocumentRuntime::playbackControlAutoHideUsesInjectedTimer()
     kiriview::TestSupport::ManualTimerScheduler timers;
     RuntimeFixture fixture(timers.scheduler());
     const QUrl sourceUrl = QUrl::fromLocalFile(QStringLiteral("/home/me/clip.mp4"));
-    fixture.runtime->reportPlaybackControlEnvironment(
-        { 1280.0, 720.0, 18.0, 360.0, 16.0, false, false, 200, 1500 });
+    fixture.runtime->reportPlaybackControlEnvironment({ .viewportWidth = 1280.0,
+        .viewportHeight = 720.0,
+        .gridUnit = 18.0,
+        .floatingNaturalWidth = 360.0,
+        .floatingSideMargin = 16.0,
+        .mobile = false,
+        .transientTouchInput = false,
+        .longAnimationDurationMsec = 200,
+        .autoHideDelayMsec = 1500 });
     fixture.runtime->setSourceUrl(sourceUrl);
     fixture.resolveLatest(sourceUrl);
     fixture.backend->emitHasVideo(true);
@@ -2576,7 +2592,7 @@ void TestVideoDocumentRuntime::videoOutputDetachAndDestructionClearBackendOutput
 {
     RuntimeFixture fixture;
     const QUrl sourceUrl = QUrl::fromLocalFile(QStringLiteral("/home/me/clip.mp4"));
-    auto* output = new QObject();
+    auto* output = new QObject(&fixture.documentObject);
 
     fixture.runtime->setVideoOutputAttachment(output, {}, {});
     QCOMPARE(fixture.runtime->videoOutput(), output);
@@ -2590,7 +2606,7 @@ void TestVideoDocumentRuntime::videoOutputDetachAndDestructionClearBackendOutput
     QCOMPARE(fixture.runtime->videoOutput(), nullptr);
     QCOMPARE(fixture.backend->videoOutput(), nullptr);
 
-    output = new QObject();
+    output = new QObject(&fixture.documentObject);
     fixture.runtime->setVideoOutputAttachment(output, {}, {});
     delete output;
 

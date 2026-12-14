@@ -444,6 +444,14 @@ private:
     friend class ImageViewportTypesPrivateAccess;
 };
 
+enum class ImageViewportRoleFlag {
+    NoRole = 0,
+    Primary = 1 << 0,
+    Secondary = 1 << 1,
+};
+Q_DECLARE_FLAGS(ImageViewportRoles, ImageViewportRoleFlag)
+Q_DECLARE_OPERATORS_FOR_FLAGS(ImageViewportRoles)
+
 class ImageViewportRoleSet
 {
     Q_GADGET
@@ -453,9 +461,9 @@ class ImageViewportRoleSet
 
 public:
     ImageViewportRoleSet() = default;
-    ImageViewportRoleSet(bool primary, bool secondary)
-        : m_primary(primary)
-        , m_secondary(secondary)
+    explicit ImageViewportRoleSet(ImageViewportRoles roles)
+        : m_primary(roles.testFlag(ImageViewportRoleFlag::Primary))
+        , m_secondary(roles.testFlag(ImageViewportRoleFlag::Secondary))
     {
     }
 

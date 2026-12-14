@@ -3,6 +3,7 @@
 
 #include "applicationshortcutpolicy.h"
 
+#include "keybindingcount.h"
 #include "kiriviewapplicationactions.h"
 
 #include <QStringList>
@@ -12,6 +13,7 @@ using Route = kiriview::ApplicationActions::ApplicationShortcutRoute;
 using ActivationScope = kiriview::ApplicationActions::ApplicationShortcutActivationScope;
 using Scope = kiriview::ApplicationActions::ImageShortcutScope;
 using RouteSpec = kiriview::ApplicationActions::ShortcutRouteSpec;
+using kiriview::ApplicationActions::keyBindingCount;
 
 bool isAsciiPrintableKey(Qt::Key key) { return key >= Qt::Key_Space && key <= Qt::Key_AsciiTilde; }
 
@@ -57,7 +59,7 @@ bool shortcutIsMenuDisplaySafe(const QKeySequence& shortcut)
         return false;
     }
 
-    for (int index = 0; index < shortcut.count(); ++index) {
+    for (int index = 0; index < keyBindingCount(shortcut); ++index) {
         if (!shortcutCombinationIsMenuDisplaySafe(shortcut[static_cast<uint>(index)])) {
             return false;
         }
@@ -74,14 +76,15 @@ bool shortcutCombinationIsUnmodifiedAsciiPrintable(QKeyCombination combination)
 
 bool shortcutIsUnmodifiedAsciiPrintable(const QKeySequence& shortcut)
 {
-    return shortcut.count() == 1 && shortcutCombinationIsUnmodifiedAsciiPrintable(shortcut[0]);
+    return keyBindingCount(shortcut) == 1
+        && shortcutCombinationIsUnmodifiedAsciiPrintable(shortcut[0]);
 }
 
 bool shortcutHasCommandModifier(const QKeySequence& shortcut)
 {
     const Qt::KeyboardModifiers commandModifiers
         = Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier;
-    for (int index = 0; index < shortcut.count(); ++index) {
+    for (int index = 0; index < keyBindingCount(shortcut); ++index) {
         if ((shortcut[static_cast<uint>(index)].keyboardModifiers() & commandModifiers)
             != Qt::NoModifier) {
             return true;
@@ -92,7 +95,7 @@ bool shortcutHasCommandModifier(const QKeySequence& shortcut)
 
 bool shortcutUsesKnownKeys(const QKeySequence& shortcut)
 {
-    for (int index = 0; index < shortcut.count(); ++index) {
+    for (int index = 0; index < keyBindingCount(shortcut); ++index) {
         if (shortcut[static_cast<uint>(index)].key() == Qt::Key_unknown) {
             return false;
         }

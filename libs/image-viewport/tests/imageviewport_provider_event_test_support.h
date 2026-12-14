@@ -79,24 +79,24 @@ void emitProviderEndOfSequence(
 void emitProviderFailed(ImageSequenceProviderSession* session,
     ImageSequenceProviderRequestToken token, const QString& diagnostic)
 {
-    Q_UNUSED(diagnostic);
-    (void)session->submitEvent(ImageSequenceProviderEvent::failed(
-        token, ImageSequenceProviderFailure(ImageSequenceProviderFailureCause::ProviderInternal)));
+    (void)session->submitEvent(ImageSequenceProviderEvent::failed(token,
+        ImageSequenceProviderFailure(ImageSequenceProviderFailureCause::ProviderInternal, nullptr,
+            ImageSequenceUntrustedDiagnostic(diagnostic))));
 }
 
 void emitProviderUnsupported(ImageSequenceProviderSession* session,
     ImageSequenceProviderRequestToken token, ImageSequenceProviderUnsupportedCause cause,
     const QString& diagnostic)
 {
-    Q_UNUSED(diagnostic);
-    (void)session->submitEvent(ImageSequenceProviderEvent::unsupported(token, cause));
+    (void)session->submitEvent(ImageSequenceProviderEvent::unsupported(
+        token, cause, ImageSequenceUntrustedDiagnostic(diagnostic)));
 }
 
 void emitProviderCancelled(ImageSequenceProviderSession* session,
     ImageSequenceProviderRequestToken token, const QString& diagnostic)
 {
-    Q_UNUSED(diagnostic);
-    (void)session->submitEvent(ImageSequenceProviderEvent::cancelled(token));
+    (void)session->submitEvent(
+        ImageSequenceProviderEvent::cancelled(token, ImageSequenceUntrustedDiagnostic(diagnostic)));
 }
 
 }

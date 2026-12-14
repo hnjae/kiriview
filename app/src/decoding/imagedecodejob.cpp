@@ -284,8 +284,8 @@ void ImageDecodeJob::start(ImageDecodeRequest request,
                 StaticDisplayImagePayload seed = std::move(*job->m_authoritativeSeed);
                 job->m_authoritativeSeed.reset();
                 ImageDecodeJobRuntimePlan resultPlan = job->m_state.acceptDecodeResult(ticket);
-                if (!std::holds_alternative<DeliverImageDecodeResultOperation>(
-                        resultPlan.operation)) {
+                if (std::get_if<DeliverImageDecodeResultOperation>(&resultPlan.operation)
+                    == nullptr) {
                     return;
                 }
                 EmbeddedMetadata metadata = seed.embeddedMetadata;
@@ -323,6 +323,11 @@ void ImageDecodeJob::start(ImageDecodeRequest request,
 void ImageDecodeJob::cancel()
 {
     m_state.cancel();
+    // Per started request: one image data load plus at most one thumbnail cache
+    // lookup; one planning task, at most four chained prepared works, and at
+    // most one thumbnail preview planning plus one raw preview validation task.
+    Q_ASSERT(m_ioJobs.size() <= 2);
+    Q_ASSERT(m_workerTasks.size() <= 7);
     std::vector<ImageIoJob> ioJobs = std::move(m_ioJobs);
     std::vector<ImageWorkerTask> workerTasks = std::move(m_workerTasks);
     ImageDecodeWorkspaceAdmission workspaceAdmission = std::move(m_workspaceAdmission);
@@ -446,7 +451,8 @@ void ImageDecodeJob::startPreparedExecution(std::unique_ptr<PreparedImageDecodeW
     ImageWorkerTask producerTask = workerScheduler.run(
         this,
         [prepared = std::move(prepared), lease = std::move(lease)]() mutable {
-            return std::move(*prepared).execute(std::move(lease));
+            auto out = std::move(*prepared).execute(std::move(lease));
+            return out;
         },
         [guardedJob, ticket = std::move(ticket), request = std::move(request)](
             PreparedImageDecodeResult result) mutable {
@@ -466,7 +472,7 @@ void ImageDecodeJob::deliverDecodeResult(
     DecodedImageResult result, const ImageDecodeJobTicket& ticket, ImageDecodeRequest request)
 {
     ImageDecodeJobRuntimePlan plan = m_state.acceptDecodeResult(ticket);
-    if (!std::holds_alternative<DeliverImageDecodeResultOperation>(plan.operation)) {
+    if (std::get_if<DeliverImageDecodeResultOperation>(&plan.operation) == nullptr) {
         return;
     }
 
@@ -596,7 +602,7 @@ void ImageDecodeJob::startThumbnailPreviewCacheLookup(XdgThumbnailPreviewRequest
                 return;
             }
             ImageDecodeJobRuntimePlan plan = job->m_state.acceptThumbnailPreview(ticket);
-            if (!std::holds_alternative<DeliverImageThumbnailPreviewOperation>(plan.operation)) {
+            if (std::get_if<DeliverImageThumbnailPreviewOperation>(&plan.operation) == nullptr) {
                 return;
             }
 
@@ -699,7 +705,7 @@ void ImageDecodeJob::startRawEmbeddedThumbnailPreviewValidation(ImageSourceData 
                 return;
             }
             ImageDecodeJobRuntimePlan plan = job->m_state.acceptThumbnailPreview(ticket);
-            if (!std::holds_alternative<DeliverImageThumbnailPreviewOperation>(plan.operation)) {
+            if (std::get_if<DeliverImageThumbnailPreviewOperation>(&plan.operation) == nullptr) {
                 return;
             }
 

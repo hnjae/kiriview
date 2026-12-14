@@ -471,7 +471,8 @@ std::optional<DirectoryCollectionMetadata> scanDirectoryCollectionMetadata(
         return std::nullopt;
     }
 
-    return std::move(scan.metadata);
+    auto out = std::move(scan.metadata);
+    return out;
 }
 
 class DirectoryCollectionMediaEntrySource final : public Backend::MediaEntrySourceWithEntrySnapshot

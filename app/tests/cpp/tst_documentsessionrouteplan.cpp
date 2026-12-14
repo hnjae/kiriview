@@ -27,7 +27,7 @@ const Operation* operationAt(const kiriview::DocumentSessionRoutePlan& plan, std
 template <typename Operation> bool hasOperation(const kiriview::DocumentSessionRoutePlan& plan)
 {
     for (const kiriview::DocumentSessionRouteMutation& operation : plan.mutations) {
-        if (std::holds_alternative<Operation>(operation)) {
+        if (std::get_if<Operation>(&operation) != nullptr) {
             return true;
         }
     }
@@ -48,7 +48,7 @@ const Effect* followUpEffectAt(const kiriview::DocumentSessionRoutePlan& plan, s
 template <typename Effect> bool hasFollowUpEffect(const kiriview::DocumentSessionRoutePlan& plan)
 {
     for (const kiriview::DocumentSessionRouteFollowUpEffect& effect : plan.followUpEffects) {
-        if (std::holds_alternative<Effect>(effect)) {
+        if (std::get_if<Effect>(&effect) != nullptr) {
             return true;
         }
     }
@@ -410,8 +410,9 @@ void TestDocumentSessionRoutePlan::routePlansExposeTypedFollowUpsOutsideMutation
     QCOMPARE(plan.mutations.size(), std::size_t(8));
     QVERIFY(plan.publishPublicProjection);
     QCOMPARE(plan.followUpEffects.size(), std::size_t(1));
-    QVERIFY(std::holds_alternative<kiriview::RefreshDirectMediaNavigationAfterRoutingRouteEffect>(
-        plan.followUpEffects.at(0)));
+    QVERIFY(std::get_if<kiriview::RefreshDirectMediaNavigationAfterRoutingRouteEffect>(
+                &plan.followUpEffects.at(0))
+        != nullptr);
 }
 
 QTEST_GUILESS_MAIN(TestDocumentSessionRoutePlan)

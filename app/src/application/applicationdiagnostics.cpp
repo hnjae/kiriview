@@ -10,6 +10,7 @@
 #include <QString>
 #include <QStringList>
 #include <cstdio>
+#include <string_view>
 
 namespace {
 QStringList verboseDiagnosticCategoryNames()
@@ -36,9 +37,9 @@ QString verboseDiagnosticFilterRules()
     return rules.join(QLatin1Char('\n'));
 }
 
-bool mustEscapeStartupDiagnosticCharacter(QChar character)
+bool mustEscapeStartupDiagnosticCharacter(char16_t character)
 {
-    switch (character.category()) {
+    switch (QChar::category(character)) {
     case QChar::Other_Control:
     case QChar::Other_Format:
     case QChar::Other_Surrogate:
@@ -51,9 +52,9 @@ bool mustEscapeStartupDiagnosticCharacter(QChar character)
     }
 }
 
-QByteArray escapedStartupDiagnosticCharacter(QChar character)
+QByteArray escapedStartupDiagnosticCharacter(char16_t character)
 {
-    switch (character.unicode()) {
+    switch (character) {
     case '\\':
         return QByteArrayLiteral("\\\\");
     case '\n':
@@ -68,7 +69,7 @@ QByteArray escapedStartupDiagnosticCharacter(QChar character)
 
     if (mustEscapeStartupDiagnosticCharacter(character)) {
         return QByteArrayLiteral("\\u")
-            + QByteArray::number(character.unicode(), 16).rightJustified(4, '0').toUpper();
+            + QByteArray::number(character, 16).rightJustified(4, '0').toUpper();
     }
 
     QString text;
@@ -103,7 +104,7 @@ QByteArray applicationStartupDiagnosticRecord(QStringView detail)
     const qsizetype contentLimit = maximumApplicationStartupDiagnosticBytes
         - static_cast<qsizetype>(sizeof(truncationMarker) - 1) - 1;
     bool truncated = false;
-    for (QChar character : detail) {
+    for (const char16_t character : std::u16string_view(detail.utf16(), detail.size())) {
         const QByteArray escaped = escapedStartupDiagnosticCharacter(character);
         if (record.size() > contentLimit - escaped.size()) {
             truncated = true;

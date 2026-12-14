@@ -47,7 +47,9 @@ void warnDirectoryListingJobFailure(const QUrl& directoryUrl, const QString& err
 
 kiriview::DirectoryItem directoryItem(const KIO::UDSEntry& entry, const QUrl& directoryUrl)
 {
-    const KFileItem item(entry, directoryUrl, true, true);
+    const bool delayedMimeTypes = true;
+    const bool urlIsDirectory = true;
+    const KFileItem item(entry, directoryUrl, delayedMimeTypes, urlIsDirectory);
     kiriview::DirectoryItem result {
         item.url(),
         item.name(),
@@ -118,6 +120,7 @@ bool DirectoryItemListAdmission::admit(DirectoryItem item)
     }
     m_retainedIdentityCodeUnitCount += urlCodeUnitCount;
     m_items.push_back(std::move(item));
+    Q_ASSERT(m_items.size() <= static_cast<std::size_t>(m_limits.maximumEntryCount));
     return true;
 }
 
@@ -133,7 +136,8 @@ DirectoryItemList DirectoryItemListAdmission::takeItems()
     if (m_rejected) {
         return {};
     }
-    return std::move(m_items);
+    auto out = std::move(m_items);
+    return out;
 }
 
 void DirectoryItemListAdmission::reject()

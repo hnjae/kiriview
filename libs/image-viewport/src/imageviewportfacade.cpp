@@ -198,10 +198,10 @@ quint64 currentRenderAttemptForTest(const ImageViewport& item)
 }
 
 void reportRenderQualityFallbackForTest(
-    ImageViewport& item, quint64 renderAttempt, bool smoothingUnavailable, bool mipmapUnavailable)
+    ImageViewport& item, quint64 renderAttempt, ViewportRenderQualityFallbackFact qualityFallback)
 {
     ImageViewportPrivate::get(item)->reportRenderQualityFallbackForTest(
-        renderAttempt, smoothingUnavailable, mipmapUnavailable);
+        renderAttempt, qualityFallback);
 }
 
 void discardRetainedDisplayForResourcePressureForTest(ImageViewport& item)

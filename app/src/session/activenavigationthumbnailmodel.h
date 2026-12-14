@@ -51,6 +51,7 @@ private:
     };
 
     static QString iconName(ActiveNavigationThumbnailKind kind);
+    void applyNavigationGeneration(quint64 navigationGeneration);
     static bool sameRowIdentity(
         const ActiveNavigationThumbnailRow& left, const ActiveNavigationThumbnailRow& right);
     static bool sameRows(const std::vector<ActiveNavigationThumbnailRow>& left,

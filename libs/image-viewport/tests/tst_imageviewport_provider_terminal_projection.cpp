@@ -166,8 +166,10 @@ void ImageViewportProviderTerminalProjectionTest::
                      .outcome(),
             ImageViewportCommandOutcome::Accepted);
     } else {
-        item.setPresentationTarget(ImageViewportPresentationTarget(result->sequence()),
-            PresentationTargetTransitionPolicy {});
+        QCOMPARE(item.setPresentationTarget(ImageViewportPresentationTarget(result->sequence()),
+                         PresentationTargetTransitionPolicy {})
+                     .outcome(),
+            ImageViewportCommandOutcome::Accepted);
     }
     const QMetaObject* metaObject = item.metaObject();
 
@@ -898,15 +900,8 @@ void ImageViewportProviderTerminalProjectionTest::
     QCOMPARE(*frameRequestCount, 1);
     const ImageSequenceProviderRequestToken frameToken
         = sessionFactory->lastSession()->lastFrameToken();
-    if (terminalKind == 0) {
-        emitProviderFailed(sessionFactory->lastSession(), frameToken, diagnostic);
-    } else if (terminalKind == 1) {
-        emitProviderUnsupported(sessionFactory->lastSession(), frameToken,
-            static_cast<ImageSequenceProviderUnsupportedCause>(unsupportedCause), diagnostic);
-    } else {
-        emitProviderCancelled(sessionFactory->lastSession(), frameToken, diagnostic);
-    }
-    drainQueuedProviderResults();
+    emitTerminal(
+        sessionFactory->lastSession(), frameToken, terminalKind, unsupportedCause, diagnostic);
 
     QCOMPARE(*closeCount, 0);
     QCOMPARE(requestStatusValue(item),
@@ -1011,15 +1006,8 @@ void ImageViewportProviderTerminalProjectionTest::
 
     const ImageSequenceProviderRequestToken playbackToken
         = sessionFactory->lastSession()->lastFrameToken();
-    if (terminalKind == 0) {
-        emitProviderFailed(sessionFactory->lastSession(), playbackToken, diagnostic);
-    } else if (terminalKind == 1) {
-        emitProviderUnsupported(sessionFactory->lastSession(), playbackToken,
-            static_cast<ImageSequenceProviderUnsupportedCause>(unsupportedCause), diagnostic);
-    } else {
-        emitProviderCancelled(sessionFactory->lastSession(), playbackToken, diagnostic);
-    }
-    drainQueuedProviderResults();
+    emitTerminal(
+        sessionFactory->lastSession(), playbackToken, terminalKind, unsupportedCause, diagnostic);
 
     QCOMPARE(*closeCount, 0);
     QCOMPARE(playbackPhaseValue(item, ImageViewportPageRole::Secondary),

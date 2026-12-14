@@ -224,77 +224,6 @@ static ImageViewportCommandOutcome setContentAnchor(
     return item.setPresentation(command).outcome();
 }
 
-static ImageViewportCommandOutcome setPanDelta(ImageViewport& item, QPointF delta)
-{
-    ImageViewportPresentationCommand command;
-    command.setPanDelta(delta);
-    return item.setPresentation(command).outcome();
-}
-
-static ImageViewportCommandOutcome setSpreadDirectionCommand(
-    ImageViewport& item, ImageViewportSpreadDirection direction)
-{
-    ImageViewportPresentationCommand command;
-    command.setSpreadDirection(direction);
-    return item.setPresentation(command).outcome();
-}
-
-static ImageViewportCommandOutcome setPageGapCommand(ImageViewport& item, double gap)
-{
-    ImageViewportPresentationCommand command;
-    command.setPageGap(gap);
-    return item.setPresentation(command).outcome();
-}
-
-static ImageViewportCommandOutcome setFitModeCommand(ImageViewport& item, ImageViewportFitMode mode)
-{
-    ImageViewportPresentationCommand command;
-    command.setFitMode(mode);
-    return item.setPresentation(command).outcome();
-}
-
-static ImageViewportCommandOutcome setPreferredManualZoomPercentCommand(
-    ImageViewport& item, double percent)
-{
-    ImageViewportPresentationCommand command;
-    command.setPreferredManualZoomPercent(percent);
-    return item.setPresentation(command).outcome();
-}
-
-static ImageViewportCommandOutcome activateManualZoomPercentCommand(
-    ImageViewport& item, double percent)
-{
-    ImageViewportPresentationCommand command;
-    command.setFitMode(ImageViewportFitMode::Manual);
-    command.setPreferredManualZoomPercent(percent);
-    return item.setPresentation(command).outcome();
-}
-
-static ImageViewportCommandOutcome setQualityTogglesCommand(
-    ImageViewport& item, bool smoothing, bool mipmap)
-{
-    ImageViewportPresentationCommand command;
-    command.setSmoothing(smoothing);
-    command.setMipmap(mipmap);
-    return item.setPresentation(command).outcome();
-}
-
-static ImageViewportCommandOutcome setBackgroundCommand(
-    ImageViewport& item, ImageViewportBackgroundMode mode, QColor color)
-{
-    ImageViewportPresentationCommand command;
-    command.setBackgroundMode(mode);
-    command.setBackgroundColor(color);
-    return item.setPresentation(command).outcome();
-}
-
-static ImageViewportCommandOutcome setLoopingCommand(ImageViewport& item, bool looping)
-{
-    ImageViewportPresentationCommand command;
-    command.setLooping(looping);
-    return item.setPresentation(command).outcome();
-}
-
 void ImageViewportPresentationStateTest::
     invalidPresentationEnumCommandsRejectWithoutDisplayMutation()
 {
@@ -328,7 +257,8 @@ void ImageViewportPresentationStateTest::presentationChangesWithoutDisplayKeepEm
         activateManualZoomPercentCommand(item, 200.0), ImageViewportCommandOutcome::Unsupported);
     QCOMPARE(setFitModeCommand(item, ImageViewportFitMode::FitHeight),
         ImageViewportCommandOutcome::Accepted);
-    QCOMPARE(setQualityTogglesCommand(item, false, true), ImageViewportCommandOutcome::Accepted);
+    QCOMPARE(setQualityTogglesCommand(item, QualityToggles { .smoothing = false, .mipmap = true }),
+        ImageViewportCommandOutcome::Accepted);
     QCOMPARE(setMirrorHorizontallyCommand(item, true), ImageViewportCommandOutcome::Accepted);
     QCOMPARE(setMirrorVerticallyCommand(item, true), ImageViewportCommandOutcome::Accepted);
     QCOMPARE(setBackgroundCommand(item, ImageViewportBackgroundMode::SolidColor, Qt::red),
@@ -337,7 +267,7 @@ void ImageViewportPresentationStateTest::presentationChangesWithoutDisplayKeepEm
     QCOMPARE(contentRect(item), QRectF());
     QCOMPARE(visibleImageRect(item), QRectF());
     verifyRevisionChanged(item, "displayRevision", initialDisplayRevision);
-    QCOMPARE(stateSpy.count(), 6);
+    QCOMPARE(stateSpy.size(), 6);
 
     item.setSize(QSizeF(100.0, 100.0));
 
@@ -354,7 +284,7 @@ void ImageViewportPresentationStateTest::viewportGeometryWithoutTargetIsRevision
     item.setSize(QSizeF(100.0, 100.0));
 
     QCOMPARE(item.state(), before);
-    QCOMPARE(stateSpy.count(), 0);
+    QCOMPARE(stateSpy.size(), 0);
 }
 
 void ImageViewportPresentationStateTest::backgroundPresentationDoesNotChangeRequestOrPlayback()
@@ -405,7 +335,7 @@ void ImageViewportPresentationStateTest::backgroundPresentationDoesNotChangeRequ
     verifyRevisionChanged(item, "displayRevision", displayRevision);
     QCOMPARE(contentRect(item), preservedContentRect);
     QCOMPARE(visibleImageRect(item), preservedVisibleImageRect);
-    QCOMPARE(stateSpy.count(), 1);
+    QCOMPARE(stateSpy.size(), 1);
 }
 
 void ImageViewportPresentationStateTest::qualityPresentationDoesNotChangeRequestGeometryOrPlayback()
@@ -440,7 +370,8 @@ void ImageViewportPresentationStateTest::qualityPresentationDoesNotChangeRequest
     const QRectF preservedVisibleImageRect = visibleImageRect(item);
     QSignalSpy stateSpy(&item, &ImageViewport::stateChanged);
 
-    QCOMPARE(setQualityTogglesCommand(item, false, true), ImageViewportCommandOutcome::Accepted);
+    QCOMPARE(setQualityTogglesCommand(item, QualityToggles { .smoothing = false, .mipmap = true }),
+        ImageViewportCommandOutcome::Accepted);
 
     QCOMPARE(item.state().presentation().smoothing(), false);
     QCOMPARE(item.state().presentation().mipmap(), true);
@@ -458,7 +389,7 @@ void ImageViewportPresentationStateTest::qualityPresentationDoesNotChangeRequest
     QCOMPARE(visibleImageRect(item), preservedVisibleImageRect);
     QCOMPARE(viewportErrorString(item), QString());
     QCOMPARE(viewportWarningString(item), QString());
-    QCOMPARE(stateSpy.count(), 1);
+    QCOMPARE(stateSpy.size(), 1);
 }
 
 void ImageViewportPresentationStateTest::loopingDoesNotChangeRequestDisplayOrGeometry()
@@ -513,7 +444,7 @@ void ImageViewportPresentationStateTest::loopingDoesNotChangeRequestDisplayOrGeo
     QCOMPARE(visibleImageRect(item), preservedVisibleImageRect);
     QCOMPARE(viewportErrorString(item), QString());
     QCOMPARE(viewportWarningString(item), QString());
-    QCOMPARE(stateSpy.count(), 1);
+    QCOMPARE(stateSpy.size(), 1);
 }
 
 void ImageViewportPresentationStateTest::presentationChangesUpdateDisplayRevision()
@@ -536,28 +467,28 @@ void ImageViewportPresentationStateTest::presentationChangesUpdateDisplayRevisio
     QCOMPARE(
         setPreferredManualZoomPercentCommand(item, 1000.0), ImageViewportCommandOutcome::Accepted);
     QCOMPARE(revisionTokenProperty(item, "displayRevision"), displayRevision);
-    QCOMPARE(stateSpy.count(), 1);
+    QCOMPARE(stateSpy.size(), 1);
 
     QCOMPARE(setFitModeCommand(item, ImageViewportFitMode::Manual),
         ImageViewportCommandOutcome::Accepted);
     verifyRevisionChanged(item, "displayRevision", displayRevision);
     displayRevision = revisionTokenProperty(item, "displayRevision");
-    QCOMPARE(stateSpy.count(), 2);
+    QCOMPARE(stateSpy.size(), 2);
 
     QCOMPARE(setPanDelta(item, QPointF(4.0, 0.0)), ImageViewportCommandOutcome::Accepted);
     verifyRevisionChanged(item, "displayRevision", displayRevision);
     displayRevision = revisionTokenProperty(item, "displayRevision");
-    QCOMPARE(stateSpy.count(), 3);
+    QCOMPARE(stateSpy.size(), 3);
 
     QCOMPARE(setFitModeCommand(item, ImageViewportFitMode::FitHeight),
         ImageViewportCommandOutcome::Accepted);
     verifyRevisionChanged(item, "displayRevision", displayRevision);
     displayRevision = revisionTokenProperty(item, "displayRevision");
-    QCOMPARE(stateSpy.count(), 4);
+    QCOMPARE(stateSpy.size(), 4);
 
     QCOMPARE(setMirrorHorizontallyCommand(item, true), ImageViewportCommandOutcome::Accepted);
     verifyRevisionChanged(item, "displayRevision", displayRevision);
-    QCOMPARE(stateSpy.count(), 5);
+    QCOMPARE(stateSpy.size(), 5);
 }
 
 void ImageViewportPresentationStateTest::twoPageSpreadGeometryUsesDirectionAndGap()
@@ -978,7 +909,7 @@ void ImageViewportPresentationStateTest::logicalCoordinateMappingsUseFullDisplay
     QCOMPARE(viewportDisplayRevision(item), displayRevision);
     QCOMPARE(viewportRequestRevision(item), requestRevision);
     QCOMPARE(viewportCommandRevision(item), commandRevision);
-    QCOMPARE(stateSpy.count(), 0);
+    QCOMPARE(stateSpy.size(), 0);
 }
 
 void ImageViewportPresentationStateTest::fitModesExposeZoomAndPannability()
@@ -1284,7 +1215,9 @@ void ImageViewportPresentationStateTest::presentationCommandsUpdateCommandDiagno
         ImageViewportCommandOutcome::Accepted);
     QCOMPARE(commandReasonValue(item), enumValue(metaObject, "CommandReason", "NoCommand"));
     verifyRevisionChanged(item, "commandRevision", invalidSeekCommandRevision);
-    QCOMPARE(stateSpy.count(), 1);
+    QCOMPARE(stateSpy.size(), 1);
+    const ImageViewportRevisionToken fitModeCommandRevision
+        = revisionTokenProperty(item, "commandRevision");
 
     const int rotationDegrees = item.state().presentation().rotationDegrees();
     const ImageViewportRevisionToken displayRevision
@@ -1293,8 +1226,8 @@ void ImageViewportPresentationStateTest::presentationCommandsUpdateCommandDiagno
     QCOMPARE(item.state().presentation().rotationDegrees(), rotationDegrees);
     QCOMPARE(revisionTokenProperty(item, "displayRevision"), displayRevision);
     QCOMPARE(commandReasonValue(item), enumValue(metaObject, "CommandReason", "InvalidRequest"));
-    verifyRevisionChanged(item, "commandRevision", invalidSeekCommandRevision);
-    QCOMPARE(stateSpy.count(), 2);
+    verifyRevisionChanged(item, "commandRevision", fitModeCommandRevision);
+    QCOMPARE(stateSpy.size(), 2);
 }
 
 void ImageViewportPresentationStateTest::manualZoomMaximumTracksAvailabilityAcrossDisplayStates()
@@ -1546,7 +1479,7 @@ void ImageViewportPresentationStateTest::manualZoomAbovePublishedLimitIsInvalid(
     QCOMPARE(revisionTokenProperty(item, "displayRevision"), displayRevision);
     verifyRevisionChanged(item, "commandRevision", commandRevision);
     QCOMPARE(commandReasonValue(item), enumValue(metaObject, "CommandReason", "InvalidRequest"));
-    QCOMPARE(stateSpy.count(), 1);
+    QCOMPARE(stateSpy.size(), 1);
 }
 
 void ImageViewportPresentationStateTest::presentationCommandZoomStepDeltaUsesCurrentEffectiveZoom()

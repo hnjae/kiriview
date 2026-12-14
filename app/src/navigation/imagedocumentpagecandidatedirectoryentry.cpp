@@ -45,7 +45,7 @@ void applyEntryNotificationPlan(kiriview::ImageDocumentPageCandidateStoreEntryNo
             [&]() { kiriview::invokeIfSet(load.callback, plan.candidates); });
     }
     for (const kiriview::ImageDocumentPageCandidateStoreEntrySubscriber& subscriber :
-        plan.changedSubscribers) {
+        std::as_const(plan.changedSubscribers)) {
         if (signalContext.isNull()) {
             return;
         }
@@ -61,7 +61,7 @@ void applyEntryNotificationPlan(kiriview::ImageDocumentPageCandidateStoreEntryNo
             [&]() { kiriview::invokeIfSet(load.errorCallback, plan.error); });
     }
     for (const kiriview::ImageDocumentPageCandidateStoreEntrySubscriber& subscriber :
-        plan.failedSubscribers) {
+        std::as_const(plan.failedSubscribers)) {
         if (signalContext.isNull()) {
             return;
         }

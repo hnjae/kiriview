@@ -260,7 +260,9 @@ void TestDocumentSessionRuntimeLeafSnapshots::
             loadedPlaybackVideoUrl = url;
             auto device = std::make_unique<QBuffer>();
             device->setData(QByteArrayLiteral("collection-video-bytes"));
-            device->open(QIODevice::ReadOnly);
+            if (!device->open(QIODevice::ReadOnly)) {
+                qFatal("cannot open fake video buffer");
+            }
             return kiriview::MediaEntrySourceVideoPlaybackDevice {
                 {},
                 std::move(device),
@@ -444,7 +446,9 @@ void TestDocumentSessionRuntimeLeafSnapshots::
         = [](const kiriview::OpenedCollectionScopeLocation&, const QUrl&) {
               auto device = std::make_unique<QBuffer>();
               device->setData(QByteArrayLiteral("collection-video-bytes"));
-              device->open(QIODevice::ReadOnly);
+              if (!device->open(QIODevice::ReadOnly)) {
+                  qFatal("cannot open fake video buffer");
+              }
               return kiriview::MediaEntrySourceVideoPlaybackDevice {
                   {},
                   std::move(device),
@@ -533,7 +537,9 @@ void TestDocumentSessionRuntimeLeafSnapshots::
         runtime->setSourceUrl(replacementVideoUrl);
         auto device = std::make_unique<QBuffer>();
         device->setData(QByteArrayLiteral("stale-collection-video-bytes"));
-        device->open(QIODevice::ReadOnly);
+        if (!device->open(QIODevice::ReadOnly)) {
+            qFatal("cannot open fake video buffer");
+        }
         return kiriview::MediaEntrySourceVideoPlaybackDevice {
             {},
             std::move(device),
@@ -605,7 +611,9 @@ void TestDocumentSessionRuntimeLeafSnapshots::
         Q_EMIT emitter.imageSnapshotChanged();
         auto device = std::make_unique<QBuffer>();
         device->setData(QByteArrayLiteral("stale-collection-video-bytes"));
-        device->open(QIODevice::ReadOnly);
+        if (!device->open(QIODevice::ReadOnly)) {
+            qFatal("cannot open fake video buffer");
+        }
         return kiriview::MediaEntrySourceVideoPlaybackDevice {
             {},
             std::move(device),
@@ -664,7 +672,9 @@ void TestDocumentSessionRuntimeLeafSnapshots::
               ++playbackDeviceLoadCount;
               auto device = std::make_unique<QBuffer>();
               device->setData(QByteArrayLiteral("unreachable-video-bytes"));
-              device->open(QIODevice::ReadOnly);
+              if (!device->open(QIODevice::ReadOnly)) {
+                  qFatal("cannot open fake video buffer");
+              }
               return kiriview::MediaEntrySourceVideoPlaybackDevice {
                   {},
                   std::move(device),

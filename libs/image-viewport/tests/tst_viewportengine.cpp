@@ -220,6 +220,7 @@ private Q_SLOTS:
     void providerTerminalReducerClosesMetadataGeneration();
     void providerFrameQueueFlushesOnlyCurrentLoadingRequest();
     void providerFrameQueueFlushRejectsStaleRequest();
+    void providerSessionOpenedFrameRequestPublishesStateChanges();
     void defaultPresentationStateMatchesPublicDefaults();
     void geometryProjectionUsesEnginePresentationState();
     void coordinateQueryOwnsValidationAndMapping();
@@ -515,7 +516,7 @@ void ViewportEngineTest::playbackScheduleKeepsPlayingSiblingArmed()
 {
     ViewportEngine engine;
     auto& request = ViewportEngineTestAccess::request(engine);
-    for (auto& role : request.roles) {
+    for (ImageViewportInternal::RequestState::RoleState& role : request.roles) {
         role.source.facts.present = true;
         role.source.facts.timed = true;
         role.source.facts.frameCount = 2;
@@ -1454,6 +1455,45 @@ void ViewportEngineTest::providerFrameQueueFlushRejectsStaleRequest()
         ViewportEngineTestAccess::providerRequests(engine, ImageViewportPageRole::Primary));
 }
 
+void ViewportEngineTest::providerSessionOpenedFrameRequestPublishesStateChanges()
+{
+    ViewportEngine engine;
+    auto& request = ViewportEngineTestAccess::request(engine);
+    request.roles[0].source.facts.present = true;
+    request.roles[0].source.facts.provider = true;
+    request.sequenceGeneration = 7;
+    request.beginDisplayRequest(ImageViewportInternal::DisplayRequestOrigin::Initial,
+        { 0, -1, ImageViewportInternal::ProviderRequestTargetKind::Frame }, { 0, -1 }, false);
+    ViewportEngineTestAccess::activateProviderSession(engine, ImageViewportPageRole::Primary);
+    auto& facts = ViewportEngineTestAccess::providerFacts(engine, ImageViewportPageRole::Primary);
+    facts.metadataReady = true;
+    facts.logicalSize = QSizeF(16.0, 8.0);
+    ViewportEngineTestAccess::providerRequests(engine, ImageViewportPageRole::Primary)
+        .nextRequestToken
+        = 4;
+
+    engine.handleViewportChanged({ QRectF(0.0, 0.0, 200.0, 100.0), 1.0, true });
+    const quint64 requestRevision = request.requestRevision;
+
+    ViewportProviderHostEvent event;
+    event.kind = ViewportProviderHostEvent::Kind::SessionOpened;
+    event.role = ImageViewportPageRole::Primary;
+    event.generation = request.sequenceGeneration;
+    event.sessionSerial
+        = ViewportEngineTestAccess::providerSession(engine, ImageViewportPageRole::Primary)
+              .sessionSerial;
+    const auto transition = engine.handleProviderHostEvent(
+        ViewportEngineProviderHostEventRequest::admit(std::move(event)));
+
+    QCOMPARE(request.status, ImageViewportRequestStatus::Loading);
+    QVERIFY(request.requestRevision != requestRevision);
+    QVERIFY(transition.schedulesRenderUpdate());
+    QCOMPARE(transition.providerTransport().size(), 1);
+    QCOMPARE(transition.providerTransport().constLast().kind,
+        ViewportProviderTransportCommand::Kind::SendRequest);
+    QCOMPARE(transition.providerTransport().constLast().role, ImageViewportPageRole::Primary);
+}
+
 void ViewportEngineTest::defaultPresentationStateMatchesPublicDefaults()
 {
     ViewportEngine engine;
@@ -1704,9 +1744,19 @@ void ViewportEngineTest::geometryProjectionRejectsFiniteOverflow()
 
 void ViewportEngineTest::geometryToleranceNormalizesAllEffectiveBounds()
 {
-    PresentationGeometry::State withinTolerance { true, QRectF(0.0, 0.0, 200.0, 160.0),
-        QSizeF(200.0005, 160.0005), {}, 0.0, ImageViewportSpreadDirection::LeftToRight,
-        ImageViewportFitMode::Manual, 0, false, false, 1.0, 1.0, QPointF(0.0005, 0.0005) };
+    PresentationGeometry::State withinTolerance { .hasReadyDisplay = true,
+        .itemBounds = QRectF(0.0, 0.0, 200.0, 160.0),
+        .primaryImageSize = QSizeF(200.0005, 160.0005),
+        .secondaryImageSize = {},
+        .pageGap = 0.0,
+        .spreadDirection = ImageViewportSpreadDirection::LeftToRight,
+        .fitMode = ImageViewportFitMode::Manual,
+        .rotationDegrees = 0,
+        .mirrorHorizontally = false,
+        .mirrorVertically = false,
+        .effectiveManualZoom = 1.0,
+        .devicePixelRatio = 1.0,
+        .contentPosition = QPointF(0.0005, 0.0005) };
 
     QCOMPARE(PresentationGeometry::contentSize(withinTolerance), QSizeF(200.0005, 160.0005));
     QCOMPARE(PresentationGeometry::maximumContentPosition(withinTolerance), QPointF());
@@ -1805,7 +1855,8 @@ void ViewportEngineTest::renderSnapshotUsesEnginePresentationAndPayloadState()
 
     ViewportRenderSnapshotInput input;
     input.itemSize = QSizeF(100.0, 80.0);
-    input.requiredRoleSet = ImageViewportRoleSet(true, true);
+    input.requiredRoleSet
+        = ImageViewportRoleSet(ImageViewportRoleFlag::Primary | ImageViewportRoleFlag::Secondary);
     input.preparedPayloads
         = { display.roles[0].pendingRenderPayload, display.roles[1].pendingRenderPayload };
     input.geometryState = ViewportEngineTestAccess::geometryState(engine);
@@ -1834,11 +1885,22 @@ void ViewportEngineTest::renderSnapshotUsesEnginePresentationAndPayloadState()
     QCOMPARE(snapshot.imageLayers.at(1).preparedPayload.image, secondaryImage);
     QCOMPARE(snapshot.imageLayers.at(1).rotationDegrees, 90);
 
-    input.geometryState = { true, QRectF(0.0, 0.0, 10.0, 10.0), QSizeF(20.0, 10.0),
-        QSizeF(8.0, 10.0), 0.0, ImageViewportSpreadDirection::LeftToRight,
-        ImageViewportFitMode::Manual, 0, false, false, 1.0, 1.0, {} };
+    input.geometryState = { .hasReadyDisplay = true,
+        .itemBounds = QRectF(0.0, 0.0, 10.0, 10.0),
+        .primaryImageSize = QSizeF(20.0, 10.0),
+        .secondaryImageSize = QSizeF(8.0, 10.0),
+        .pageGap = 0.0,
+        .spreadDirection = ImageViewportSpreadDirection::LeftToRight,
+        .fitMode = ImageViewportFitMode::Manual,
+        .rotationDegrees = 0,
+        .mirrorHorizontally = false,
+        .mirrorVertically = false,
+        .effectiveManualZoom = 1.0,
+        .devicePixelRatio = 1.0,
+        .contentPosition = {} };
     const ViewportRenderSnapshot clipped = ViewportEngineTestAccess::renderSnapshot(engine, input);
-    QCOMPARE(clipped.requiredRoleSet, ImageViewportRoleSet(true, true));
+    QCOMPARE(clipped.requiredRoleSet,
+        ImageViewportRoleSet(ImageViewportRoleFlag::Primary | ImageViewportRoleFlag::Secondary));
     QCOMPARE(clipped.imageLayers.size(), 2);
     QVERIFY(clipped.imageLayers.at(1).targetRect.isEmpty());
     QVERIFY(clipped.imageLayers.at(1).sourceRect.isEmpty());
@@ -1871,8 +1933,8 @@ void ViewportEngineTest::validPresentationTargetAssignmentAllocatesGenerationAnd
     QVERIFY(engine.snapshot().revisions().command().isValid());
     QCOMPARE(targetState.presentationTarget.primary(), sequence->sequence());
     QCOMPARE(targetState.presentationTarget.secondary(), nullptr);
-    QCOMPARE(targetState.acceptedRoleSet, ImageViewportRoleSet(true, false));
-    QCOMPARE(targetState.targetRoleSet, ImageViewportRoleSet(true, false));
+    QCOMPARE(targetState.acceptedRoleSet, ImageViewportRoleSet(ImageViewportRoleFlag::Primary));
+    QCOMPARE(targetState.targetRoleSet, ImageViewportRoleSet(ImageViewportRoleFlag::Primary));
     QCOMPARE(targetState.generation, 1);
     QCOMPARE(targetState.primaryRoleGeneration, 1);
     QCOMPARE(targetState.secondaryRoleGeneration, 0);
@@ -1910,7 +1972,8 @@ void ViewportEngineTest::mutatingIngressPublishesCoherentSnapshotBeforeReturn()
     QVERIFY(after.revisions().command() != before.revisions().command());
     QVERIFY(after.revisions().snapshot() != before.revisions().snapshot());
     QCOMPARE(after.request().acceptedPresentationTargetGeneration().isValid(), true);
-    QCOMPARE(after.request().acceptedRoleSet(), ImageViewportRoleSet(true, false));
+    QCOMPARE(
+        after.request().acceptedRoleSet(), ImageViewportRoleSet(ImageViewportRoleFlag::Primary));
 }
 
 void ViewportEngineTest::twoRoleAssignmentIsAcceptedAtomically()
@@ -1935,8 +1998,10 @@ void ViewportEngineTest::twoRoleAssignmentIsAcceptedAtomically()
     QCOMPARE(result.outcome(), ImageViewportCommandOutcome::Accepted);
     QCOMPARE(targetState.presentationTarget.primary(), primary->sequence());
     QCOMPARE(targetState.presentationTarget.secondary(), secondary->sequence());
-    QCOMPARE(targetState.acceptedRoleSet, ImageViewportRoleSet(true, true));
-    QCOMPARE(targetState.targetRoleSet, ImageViewportRoleSet(true, true));
+    QCOMPARE(targetState.acceptedRoleSet,
+        ImageViewportRoleSet(ImageViewportRoleFlag::Primary | ImageViewportRoleFlag::Secondary));
+    QCOMPARE(targetState.targetRoleSet,
+        ImageViewportRoleSet(ImageViewportRoleFlag::Primary | ImageViewportRoleFlag::Secondary));
     QCOMPARE(targetState.primaryRoleGeneration, targetState.generation);
     QCOMPARE(targetState.secondaryRoleGeneration, targetState.generation);
     QCOMPARE(ViewportEngineTestAccess::request(engine).roles[1].sequence, secondary->sequence());
@@ -2104,8 +2169,8 @@ void ViewportEngineTest::clearPresentationTargetAllocatesTransactionAndThenNoops
 
     QCOMPARE(clearResult.outcome(), ImageViewportCommandOutcome::Accepted);
     QCOMPARE(clearState.presentationTarget, ImageViewportPresentationTarget::clear());
-    QCOMPARE(clearState.acceptedRoleSet, ImageViewportRoleSet(false, false));
-    QCOMPARE(clearState.targetRoleSet, ImageViewportRoleSet(false, false));
+    QCOMPARE(clearState.acceptedRoleSet, ImageViewportRoleSet());
+    QCOMPARE(clearState.targetRoleSet, ImageViewportRoleSet());
     QCOMPARE(clearState.generation, 2);
     QCOMPARE(
         ViewportEngineTestAccess::request(engine).status, ImageViewportRequestStatus::NoRequest);

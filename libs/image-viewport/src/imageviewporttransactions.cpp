@@ -331,7 +331,7 @@ quint64 ImageViewportPrivate::currentRenderAttemptForTest() const
 }
 
 void ImageViewportPrivate::reportRenderQualityFallbackForTest(
-    quint64 renderAttempt, bool smoothingUnavailable, bool mipmapUnavailable)
+    quint64 renderAttempt, ViewportRenderQualityFallbackFact qualityFallback)
 {
     const quint64 previousAttempt = currentRenderAttemptForTest();
     ViewportRenderHostFact fact;
@@ -347,7 +347,7 @@ void ImageViewportPrivate::reportRenderQualityFallbackForTest(
         fact = { ViewportRenderHostFact::Outcome::Committed,
             { attempt.snapshot.targetSpread, attempt.snapshot.presentation, std::move(rolePayloads),
                 PageRole::Primary, RenderFailureCause::None, reportedAttempt },
-            { smoothingUnavailable, mipmapUnavailable }, !attempt.snapshot.imageLayers.isEmpty() };
+            qualityFallback, !attempt.snapshot.imageLayers.isEmpty() };
     }
     discardPendingRenderMailbox(fact.acknowledgement.attempt);
     applyEngineTransition(engine.handleRenderHostFact({ std::move(fact) }));

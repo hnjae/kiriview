@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <utility>
 #include <vector>
 
 namespace kiriview {
@@ -47,8 +48,8 @@ public:
 
     static PredecodeActiveLoads fromEntries(const std::vector<Entry>& entries)
     {
-        PredecodeActiveLoads loads;
-        loads.m_entries.reserve(entries.size());
+        std::vector<Entry> accepted;
+        accepted.reserve(entries.size());
         for (const Entry& entry : entries) {
             const PredecodeWorkKey& key = entry.workKey;
             if (!normalizedValidImageUrl(key.image.location.imageUrl()).has_value()
@@ -56,15 +57,16 @@ public:
                 continue;
             }
 
-            const bool duplicate
-                = std::ranges::any_of(loads.m_entries, [&entry](const Entry& candidate) {
-                      return candidate.sameLocationWildcard == entry.sameLocationWildcard
-                          && samePredecodeWork(candidate.workKey, entry.workKey);
-                  });
+            const bool duplicate = std::ranges::any_of(accepted, [&entry](const Entry& candidate) {
+                return candidate.sameLocationWildcard == entry.sameLocationWildcard
+                    && samePredecodeWork(candidate.workKey, entry.workKey);
+            });
             if (!duplicate) {
-                loads.m_entries.push_back(entry);
+                accepted.push_back(entry);
             }
         }
+        PredecodeActiveLoads loads;
+        loads.m_entries = std::move(accepted);
         return loads;
     }
 

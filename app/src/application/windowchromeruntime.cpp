@@ -43,7 +43,12 @@ void WindowChromeRuntime::observeVisibility(WindowVisibility visibility)
         return;
     }
 
-    if (restorable(visibility)) {
+    // A minimized fullscreen window reports Minimized and reports Fullscreen
+    // again on restore, so the minimize report is transient and must not
+    // replace the pre-fullscreen restore target.
+    const bool transientFullscreenMinimize
+        = visibility == WindowVisibility::Minimized && m_snapshot.fullscreen;
+    if (!transientFullscreenMinimize && restorable(visibility)) {
         m_restoreVisibility = visibility;
     }
     if (m_snapshot.fullscreen) {

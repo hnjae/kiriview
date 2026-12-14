@@ -21,8 +21,8 @@ bool hasUrlScheme(const QString& argument)
         return false;
     }
     for (qsizetype index = 1; index < colon; ++index) {
-        const QChar character = argument.at(index);
-        if (!character.isLetterOrNumber() && character != u'+' && character != u'-'
+        const char16_t character = argument.at(index).unicode();
+        if (!QChar::isLetterOrNumber(character) && character != u'+' && character != u'-'
             && character != u'.') {
             return false;
         }

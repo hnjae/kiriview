@@ -410,6 +410,12 @@ private:
     ImageViewportDemandRevisionToken m_demandRevision;
 };
 
+struct ImageViewportRoleDisplayOwnership
+{
+    bool belongsToAcceptedPresentationTarget = false;
+    bool retained = false;
+};
+
 class ImageViewportRoleDisplaySnapshot
 {
     Q_GADGET
@@ -428,12 +434,12 @@ class ImageViewportRoleDisplaySnapshot
 
 public:
     ImageViewportRoleDisplaySnapshot() = default;
-    ImageViewportRoleDisplaySnapshot(bool belongsToAcceptedPresentationTarget, bool retained,
-        int frame, int position, QSizeF sourceLogicalSize, QSizeF payloadRasterSize,
+    ImageViewportRoleDisplaySnapshot(ImageViewportRoleDisplayOwnership ownership, int frame,
+        int position, QSizeF sourceLogicalSize, QSizeF payloadRasterSize,
         ImageViewportPayloadQuality quality, ImageViewportPayloadExactness exactness,
         bool currentForDemand, ImageViewportDemandRevisionToken demandRevision)
-        : m_belongsToAcceptedPresentationTarget(belongsToAcceptedPresentationTarget)
-        , m_retained(retained)
+        : m_belongsToAcceptedPresentationTarget(ownership.belongsToAcceptedPresentationTarget)
+        , m_retained(ownership.retained)
         , m_frame(frame)
         , m_position(position)
         , m_sourceLogicalSize(sourceLogicalSize)

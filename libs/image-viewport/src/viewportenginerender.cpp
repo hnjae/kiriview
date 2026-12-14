@@ -14,25 +14,6 @@
 #include <utility>
 
 namespace {
-void mergeChanges(ImageViewportInternal::ViewportChangeSet& target,
-    const ImageViewportInternal::ViewportChangeSet& source)
-{
-    target.requestState = target.requestState || source.requestState;
-    target.displayState = target.displayState || source.displayState;
-    target.geometryState = target.geometryState || source.geometryState;
-    target.playbackPhase = target.playbackPhase || source.playbackPhase;
-    target.diagnostics = target.diagnostics || source.diagnostics;
-    target.displayRevision = target.displayRevision || source.displayRevision;
-    target.requestRevision = target.requestRevision || source.requestRevision;
-    target.commandRevision = target.commandRevision || source.commandRevision;
-    target.presentationRevision = target.presentationRevision || source.presentationRevision;
-    target.targetPresentationRevision
-        = target.targetPresentationRevision || source.targetPresentationRevision;
-    target.adoptTargetPresentationRevision
-        = target.adoptTargetPresentationRevision || source.adoptTargetPresentationRevision;
-    target.scheduleUpdate = target.scheduleUpdate || source.scheduleUpdate;
-}
-
 bool identitiesEqual(ImageViewportInternal::PreparedPayloadIdentity lhs,
     ImageViewportInternal::PreparedPayloadIdentity rhs)
 {
@@ -309,10 +290,14 @@ ViewportEngineTransition ViewportEngine::handleRenderHostFact(
                 && !payload.firstDisplayRefinementIssued
                 && payload.quality == ImageViewportPayloadQuality::FirstDisplay;
         };
-        const ImageViewportRoleSet forcedRefinements(context.pendingTargetCommit
-                && needsFirstDisplayRefinement(ImageViewportPageRole::Primary),
+        ImageViewportRoles forcedRefinementRoles;
+        forcedRefinementRoles.setFlag(ImageViewportRoleFlag::Primary,
+            context.pendingTargetCommit
+                && needsFirstDisplayRefinement(ImageViewportPageRole::Primary));
+        forcedRefinementRoles.setFlag(ImageViewportRoleFlag::Secondary,
             context.pendingTargetCommit
                 && needsFirstDisplayRefinement(ImageViewportPageRole::Secondary));
+        const ImageViewportRoleSet forcedRefinements(forcedRefinementRoles);
         const bool provisionalCommit
             = ImageViewportInternal::hasProvisionalDisplayedPayload(m_state->displayState.display);
         const bool restageUnforcedRoles = allocation.roleBudgetsIncreased && !provisionalCommit;
@@ -410,7 +395,7 @@ ViewportEngineTransition ViewportEngine::handleViewportChanged(ViewportEngineVie
         m_state->displayState.display = std::move(mutation.display);
         m_state->playbackState.playback = mutation.playback;
         result.changes = reduction.changes;
-        mergeChanges(result.changes, transitionChanges);
+        result.changes.merge(transitionChanges);
         if (reduction.providerDemandGeometry) {
             providerDemandGeometry = acceptedGeometry();
         }

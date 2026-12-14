@@ -72,7 +72,7 @@ bool targetSpreadCandidatesComplete(const DisplayState& display, const RequestSt
 void updateTargetSpreadCommitEligibility(DisplayState& display, const RequestState& request)
 {
     const bool complete = targetSpreadCandidatesComplete(display, request);
-    for (auto& role : display.roles) {
+    for (DisplayState::RoleState& role : display.roles) {
         role.pendingRenderPayload.commitPending
             = complete && role.pendingRenderPayload.hasPresentableContent();
     }
@@ -330,16 +330,6 @@ ViewportEngineProviderFrameReadyReduction reduceViewportEngineProviderFrameReady
         access.m_request.reason = projectWaitReason(wait);
         access.m_display.status = retainedDisplayStatus(access.m_display, access.m_request);
         access.m_display.roles[0].pendingRenderPayload.commitPending = true;
-        auto& rolePlayback = access.m_playback.forRole(input.role);
-        if (rolePlayback.phase == ImageViewportPlaybackPhase::Waiting
-            && access.m_request.status == ImageViewportRequestStatus::Ready
-            && !access.m_display.roles[0].pendingRenderPayload.commitPending) {
-            updatePlaybackPhase(access.m_playback, input.role,
-                rolePlayback.stopWhenRequestReady ? ImageViewportPlaybackPhase::Stopped
-                                                  : ImageViewportPlaybackPhase::Playing,
-                result.changes);
-            rolePlayback.stopWhenRequestReady = false;
-        }
     }
 
     updateTargetSpreadCommitEligibility(access.m_display, access.m_request);

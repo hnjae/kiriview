@@ -19,7 +19,7 @@ kiriview::ImageDecodeRequest request(int index)
 
 void compareNoOperation(const kiriview::ImageDecodeJobRuntimePlan& plan)
 {
-    QVERIFY(std::holds_alternative<kiriview::NoImageDecodeJobOperation>(plan.operation));
+    QVERIFY(std::get_if<kiriview::NoImageDecodeJobOperation>(&plan.operation) != nullptr);
     QVERIFY(!plan.hasOperation());
 }
 

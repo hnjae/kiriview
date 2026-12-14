@@ -18,6 +18,10 @@ struct ViewportDisplayLimits
 {
     static constexpr double minimumManualZoomPercent() { return 10.0; }
     static constexpr double manualZoomStepFactor() { return 1.0905077326652577; }
+    // The logical display side never needs to exceed this floor or a fixed multiple of the
+    // viewport side; both bound the size limit in the maximum-manual-zoom derivation.
+    static constexpr double maximumLogicalDisplaySide() { return 65536.0; }
+    static constexpr double manualZoomViewportSideMultiple() { return 8.0; }
     static constexpr double maximumPageGap() { return 8192.0; }
     static constexpr double minimumCheckerboardCellSize() { return 1.0; }
     static constexpr double maximumCheckerboardCellSize() { return 256.0; }

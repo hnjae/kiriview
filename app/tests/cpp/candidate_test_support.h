@@ -8,6 +8,7 @@
 #include "navigation/imagedocumentpagecandidateprovider.h"
 #include "navigation/imagedocumentpagenavigationtypes.h"
 
+#include <QList>
 #include <QObject>
 #include <QString>
 #include <QUrl>
@@ -318,6 +319,14 @@ private:
                 object->deleteLater();
             }
         });
+        for (qsizetype index = m_directoryImageChangeSubscriptions.size() - 1; index >= 0;
+            --index) {
+            const std::shared_ptr<FakeCandidateChangeSubscription>& existing
+                = m_directoryImageChangeSubscriptions.at(index);
+            if (existing == nullptr || existing->canceled) {
+                m_directoryImageChangeSubscriptions.removeAt(index);
+            }
+        }
         m_directoryImageChangeSubscriptions.push_back(std::move(subscription));
         return job;
     }
@@ -329,8 +338,7 @@ private:
     FakeCandidateListing<std::vector<ContainerNavigationCandidate>, KioOperationFailure>
         m_containerCandidates;
     std::map<QString, int> m_openedCollectionCandidateLoadCounts;
-    std::vector<std::shared_ptr<FakeCandidateChangeSubscription>>
-        m_directoryImageChangeSubscriptions;
+    QList<std::shared_ptr<FakeCandidateChangeSubscription>> m_directoryImageChangeSubscriptions;
 };
 }
 

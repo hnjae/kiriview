@@ -58,7 +58,9 @@ QByteArray encodedPngData(const QSize& size)
 
     QByteArray data;
     QBuffer buffer(&data);
-    buffer.open(QIODevice::WriteOnly);
+    if (!buffer.open(QIODevice::WriteOnly)) {
+        qFatal("cannot open in-memory image buffer");
+    }
     QImageWriter writer(&buffer, QByteArrayLiteral("png"));
     if (!writer.write(image)) {
         return {};
@@ -183,6 +185,7 @@ public:
 
     void runWork(std::size_t index)
     {
+        Q_ASSERT(m_schedules.size() > index);
         m_schedules.at(index)->workStarted = true;
         if (m_schedules.at(index)->work) {
             m_schedules.at(index)->work();
@@ -279,18 +282,21 @@ public:
     std::vector<kiriview::ImageDecodeRequest> requests() const
     {
         std::lock_guard lock(m_mutex);
+        Q_ASSERT(m_requests.size() == static_cast<std::size_t>(m_callCount));
         return m_requests;
     }
 
     std::vector<qsizetype> dataSizes() const
     {
         std::lock_guard lock(m_mutex);
+        Q_ASSERT(m_dataSizes.size() == static_cast<std::size_t>(m_callCount));
         return m_dataSizes;
     }
 
     std::vector<qsizetype> workspaceByteCounts() const
     {
         std::lock_guard lock(m_mutex);
+        Q_ASSERT(m_workspaceByteCounts.size() == static_cast<std::size_t>(m_callCount));
         return m_workspaceByteCounts;
     }
 

@@ -27,9 +27,13 @@ bool sameImageDocumentPageCandidates(const std::vector<kiriview::ImageDocumentPa
     return true;
 }
 
-template <typename Item> void pruneInactiveItems(std::vector<Item>* items)
+template <typename Item> void pruneInactiveItems(QList<Item>* items)
 {
-    std::erase_if(*items, [](const Item& item) { return !item.completion.isActive(); });
+    for (qsizetype index = items->size() - 1; index >= 0; --index) {
+        if (!items->at(index).completion.isActive()) {
+            items->removeAt(index);
+        }
+    }
 }
 }
 
@@ -90,10 +94,11 @@ void ImageDocumentPageCandidateStoreEntryState::removePendingLoad(QObject* token
 
 void ImageDocumentPageCandidateStoreEntryState::removeSubscriber(QObject* token)
 {
-    std::erase_if(
-        m_subscribers, [token](const ImageDocumentPageCandidateStoreEntrySubscriber& subscriber) {
-            return subscriber.completion.object() == token;
-        });
+    for (qsizetype index = m_subscribers.size() - 1; index >= 0; --index) {
+        if (m_subscribers.at(index).completion.object() == token) {
+            m_subscribers.removeAt(index);
+        }
+    }
 }
 
 ImageDocumentPageCandidateStoreEntryNotificationPlan
@@ -168,7 +173,7 @@ ImageDocumentPageCandidateStoreEntryState::takePendingLoads()
     return pendingLoads;
 }
 
-std::vector<ImageDocumentPageCandidateStoreEntrySubscriber>
+QList<ImageDocumentPageCandidateStoreEntrySubscriber>
 ImageDocumentPageCandidateStoreEntryState::activeSubscribers()
 {
     pruneInactiveItems(&m_subscribers);

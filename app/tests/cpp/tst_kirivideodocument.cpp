@@ -192,15 +192,15 @@ void TestKiriVideoDocument::mutedPropertyNotifiesAndToggles()
     document.setMuted(true);
     QVERIFY(document.muted());
     QVERIFY(document.playbackControls()->muted());
-    QCOMPARE(projectionSpy.count(), 1);
+    QCOMPARE(projectionSpy.size(), 1);
 
     document.setMuted(true);
-    QCOMPARE(projectionSpy.count(), 1);
+    QCOMPARE(projectionSpy.size(), 1);
 
     document.toggleMuted();
     QVERIFY(!document.muted());
     QVERIFY(!document.playbackControls()->muted());
-    QCOMPARE(projectionSpy.count(), 2);
+    QCOMPARE(projectionSpy.size(), 2);
 }
 
 void TestKiriVideoDocument::sourceUrlAndTitleNotifyOnSetAndClear()
@@ -216,16 +216,16 @@ void TestKiriVideoDocument::sourceUrlAndTitleNotifyOnSetAndClear()
     QCOMPARE(document.sourceUrl(), sourceUrl);
     QCOMPARE(document.windowTitleFileName(), QStringLiteral("clip.mp4"));
     QCOMPARE(document.status(), KiriVideoDocument::Status::Loading);
-    QCOMPARE(sourceUrlSpy.count(), 1);
-    QCOMPARE(titleSpy.count(), 1);
-    QVERIFY(statusSpy.count() >= 1);
+    QCOMPARE(sourceUrlSpy.size(), 1);
+    QCOMPARE(titleSpy.size(), 1);
+    QVERIFY(statusSpy.size() >= 1);
 
     session.setSourceUrl(QUrl());
     QCOMPARE(document.sourceUrl(), QUrl());
     QCOMPARE(document.windowTitleFileName(), QString());
     QCOMPARE(document.status(), KiriVideoDocument::Status::Null);
-    QCOMPARE(sourceUrlSpy.count(), 2);
-    QCOMPARE(titleSpy.count(), 2);
+    QCOMPARE(sourceUrlSpy.size(), 2);
+    QCOMPARE(titleSpy.size(), 2);
 }
 
 void TestKiriVideoDocument::sourceReplacementReentryCoalescesSupersededNotifications()
@@ -282,8 +282,8 @@ void TestKiriVideoDocument::playbackProjectionReentryPreservesDocumentNotificati
     QVERIFY(document.muted());
     QCOMPARE(document.windowTitleFileName(), QStringLiteral("clip.mp4"));
     QCOMPARE(document.status(), KiriVideoDocument::Status::Loading);
-    QCOMPARE(titleSpy.count(), 1);
-    QCOMPARE(statusSpy.count(), 1);
+    QCOMPARE(titleSpy.size(), 1);
+    QCOMPARE(statusSpy.size(), 1);
 }
 
 void TestKiriVideoDocument::playbackProjectionReentryCoalescesSupersededProjection()
@@ -308,7 +308,7 @@ void TestKiriVideoDocument::playbackProjectionReentryCoalescesSupersededProjecti
 
     QVERIFY(reentered);
     QVERIFY(!document.muted());
-    QCOMPARE(projectionSpy.count(), 1);
+    QCOMPARE(projectionSpy.size(), 1);
 }
 
 void TestKiriVideoDocument::sessionSnapshotPublicationCanDestroyDocument()
@@ -335,7 +335,7 @@ void TestKiriVideoDocument::sessionSnapshotPublicationCanDestroyDocument()
 
     QVERIFY(destroyed);
     QVERIFY(documentGuard == nullptr);
-    QCOMPARE(projectionSpy.count(), 0);
+    QCOMPARE(projectionSpy.size(), 0);
 }
 
 void TestKiriVideoDocument::videoOutputCanDetachAndToleratesDestroyedOutput()
@@ -343,7 +343,7 @@ void TestKiriVideoDocument::videoOutputCanDetachAndToleratesDestroyedOutput()
     KiriDocumentSession session;
     KiriVideoDocument& document = *session.videoDocument();
     QSignalSpy videoOutputSpy(&document, &KiriVideoDocument::videoOutputChanged);
-    auto* output = new QObject();
+    auto* output = new QObject(&document);
     QObject surfaceOwner;
     QObject staleSurfaceOwner;
     const QUrl sourceUrl = QUrl::fromLocalFile(QStringLiteral("/tmp/clip.mp4"));
@@ -359,21 +359,21 @@ void TestKiriVideoDocument::videoOutputCanDetachAndToleratesDestroyedOutput()
     QVERIFY(!session.reportVideoOutputSurfaceClaim(staleProjectionClaimToken,
         staleProjectionRevision, &staleSurfaceOwner, output, true, QRectF(), QRectF()));
     QCOMPARE(document.videoOutput(), nullptr);
-    QCOMPARE(videoOutputSpy.count(), 0);
+    QCOMPARE(videoOutputSpy.size(), 0);
     QVERIFY(!session.reportVideoOutputSurfaceClaim(staleProjectionClaimToken,
         session.publicProjectionRevision(), &staleSurfaceOwner, output, true, QRectF(), QRectF()));
     QCOMPARE(document.videoOutput(), nullptr);
-    QCOMPARE(videoOutputSpy.count(), 0);
+    QCOMPARE(videoOutputSpy.size(), 0);
 
     QVERIFY(!session.reportVideoOutputSurfaceClaim(session.nextVideoOutputSurfaceClaimToken(),
         session.publicProjectionRevision(), nullptr, output, true, QRectF(), QRectF()));
     QCOMPARE(document.videoOutput(), nullptr);
-    QCOMPARE(videoOutputSpy.count(), 0);
+    QCOMPARE(videoOutputSpy.size(), 0);
 
     QVERIFY(!session.reportVideoOutputSurfaceClaim(QStringLiteral("not-a-claim-token"),
         session.publicProjectionRevision(), &surfaceOwner, output, true, QRectF(), QRectF()));
     QCOMPARE(document.videoOutput(), nullptr);
-    QCOMPARE(videoOutputSpy.count(), 0);
+    QCOMPARE(videoOutputSpy.size(), 0);
 
     const QString staleSameOwnerDetachToken = session.nextVideoOutputSurfaceClaimToken();
     const QString activeAttachToken = session.nextVideoOutputSurfaceClaimToken();
@@ -382,25 +382,25 @@ void TestKiriVideoDocument::videoOutputCanDetachAndToleratesDestroyedOutput()
     session.reportVideoOutputSurfaceClaim(session.nextVideoOutputSurfaceClaimToken(),
         session.publicProjectionRevision(), &staleSurfaceOwner, nullptr, false, QRectF(), QRectF());
     QCOMPARE(document.videoOutput(), output);
-    QCOMPARE(videoOutputSpy.count(), 1);
+    QCOMPARE(videoOutputSpy.size(), 1);
 
     QVERIFY(!session.reportVideoOutputSurfaceClaim(staleSameOwnerDetachToken,
         session.publicProjectionRevision(), &surfaceOwner, nullptr, false, QRectF(), QRectF()));
     QCOMPARE(document.videoOutput(), output);
-    QCOMPARE(videoOutputSpy.count(), 1);
+    QCOMPARE(videoOutputSpy.size(), 1);
 
     QVERIFY(session.reportVideoOutputSurfaceClaim(session.nextVideoOutputSurfaceClaimToken(),
         session.publicProjectionRevision(), &surfaceOwner, nullptr, false, QRectF(), QRectF()));
     QCOMPARE(document.videoOutput(), nullptr);
-    QCOMPARE(videoOutputSpy.count(), 2);
+    QCOMPARE(videoOutputSpy.size(), 2);
 
-    output = new QObject();
+    output = new QObject(&document);
     QVERIFY(session.reportVideoOutputSurfaceClaim(session.nextVideoOutputSurfaceClaimToken(),
         session.publicProjectionRevision(), &surfaceOwner, output, true, QRectF(), QRectF()));
     QCOMPARE(document.videoOutput(), output);
     delete output;
     QCOMPARE(document.videoOutput(), nullptr);
-    QCOMPARE(videoOutputSpy.count(), 4);
+    QCOMPARE(videoOutputSpy.size(), 4);
 }
 
 void TestKiriVideoDocument::videoOutputSignalObserversSeeCommittedAttachment()
@@ -597,7 +597,7 @@ void TestKiriVideoDocument::sessionDestructionSilentlyDetachesRetainedVideoDocum
     session.reset();
 
     QCOMPARE(retainedDocument->videoOutput(), nullptr);
-    QCOMPARE(videoOutputSpy.count(), 0);
+    QCOMPARE(videoOutputSpy.size(), 0);
 }
 
 void TestKiriVideoDocument::sessionDestructionDuringVideoSignalSilentlySettlesPlaybackProjection()
@@ -636,7 +636,7 @@ void TestKiriVideoDocument::sessionDestructionDuringVideoSignalSilentlySettlesPl
     QVERIFY(retainedDocument->hasAudio());
     QCOMPARE(retainedDocument->videoOutput(), nullptr);
     QVERIFY(retainedDocument->playbackControls()->muted());
-    QCOMPARE(projectionSpy.count(), 0);
+    QCOMPARE(projectionSpy.size(), 0);
 }
 
 QTEST_GUILESS_MAIN(TestKiriVideoDocument)

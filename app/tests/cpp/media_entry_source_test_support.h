@@ -113,7 +113,9 @@ public:
 
         auto device = std::make_unique<QBuffer>();
         device->setData(data->second);
-        device->open(QIODevice::ReadOnly);
+        if (!device->open(QIODevice::ReadOnly)) {
+            qFatal("cannot open fake video buffer");
+        }
         return MediaEntrySourceVideoPlaybackDevice { {}, std::move(device) };
     }
 

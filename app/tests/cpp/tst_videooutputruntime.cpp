@@ -93,7 +93,7 @@ void TestVideoOutputRuntime::outputAttachDetachAndSameOutputAreCanonical()
 void TestVideoOutputRuntime::outputDestructionClearsCanonicalOutputAndBackend()
 {
     RuntimeFixture fixture;
-    auto* output = new QObject();
+    auto* output = new QObject(&fixture.context);
 
     fixture.runtime.setVideoOutputAttachment(output, {}, {});
     delete output;

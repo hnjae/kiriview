@@ -632,7 +632,7 @@ void TestKiriViewApplication::shortcutRevisionTracksShortcutChanges()
     QVERIFY(application.setViewerLocalShortcutsForId(
         KiriViewApplication::ViewRotateClockwiseAction, { shortcut(QStringLiteral("Ctrl+L")) }));
 
-    QTRY_COMPARE(revisionSpy.count(), 1);
+    QTRY_COMPARE(revisionSpy.size(), 1);
     QCOMPARE(application.shortcutRevision(), initialRevision + 1);
     QCOMPARE(application.viewerLocalShortcutsForId(KiriViewApplication::ViewRotateClockwiseAction),
         QList<QKeySequence>({ shortcut(QStringLiteral("Ctrl+L")) }));
@@ -640,7 +640,7 @@ void TestKiriViewApplication::shortcutRevisionTracksShortcutChanges()
     QVERIFY(application.setViewerLocalShortcutsForId(
         KiriViewApplication::ViewRotateClockwiseAction, { shortcut(QStringLiteral("R")) }));
 
-    QTRY_COMPARE(revisionSpy.count(), 2);
+    QTRY_COMPARE(revisionSpy.size(), 2);
     QCOMPARE(application.shortcutRevision(), initialRevision + 2);
     QCOMPARE(rotateAction->shortcuts(), QList<QKeySequence>());
     QCOMPARE(application.viewerLocalShortcutsForId(KiriViewApplication::ViewRotateClockwiseAction),
@@ -831,7 +831,7 @@ void TestKiriViewApplication::shortcutHelpModelResetsWhenConfigurableRowsChange(
     KirigamiActionCollection::setShortcutsConfigurable(rotateAction, false);
     rotateAction->changed();
 
-    QTRY_COMPARE(resetSpy.count(), 1);
+    QTRY_COMPARE(resetSpy.size(), 1);
     QVERIFY(!shortcutHelpIndexForAction(model, QStringLiteral("view_rotate_clockwise")).isValid());
 }
 
@@ -1068,8 +1068,8 @@ void TestKiriViewApplication::configureActionUsesApplicationOwnedEditorBoundary(
     QVERIFY(configureAction != nullptr);
     configureAction->trigger();
 
-    QCOMPARE(applicationEditorSpy.count(), 1);
-    QCOMPARE(inheritedEditorSpy.count(), 0);
+    QCOMPARE(applicationEditorSpy.size(), 1);
+    QCOMPARE(inheritedEditorSpy.size(), 0);
 }
 
 void TestKiriViewApplication::menuPresentationDefaultsToHamburgerMenu()
@@ -1101,7 +1101,7 @@ void TestKiriViewApplication::menuPresentationPersists()
 
         application.setMenuPresentation(KiriViewApplication::MenuBar);
 
-        QCOMPARE(changedSpy.count(), 1);
+        QCOMPARE(changedSpy.size(), 1);
         QCOMPARE(application.menuPresentation(), KiriViewApplication::MenuBar);
         QCOMPARE(KiriViewState::menuPresentation(),
             static_cast<int>(KiriViewState::EnumMenuPresentation::MenuBar));
@@ -1173,7 +1173,15 @@ void TestKiriViewApplication::runtimeCompositionConnectsApplicationSessionShellA
 
     QWindow window;
     kiriview::attachApplicationRuntimeWindow(application, shell, window);
-    application.updateActionUiGateSnapshot(false, false, false, false, false, true, true);
+    application.updateActionUiGateSnapshot(QVariantMap {
+        { "helpDialogOpen", false },
+        { "textInputFocused", false },
+        { "infoPanelVisible", false },
+        { "thumbnailPanelVisible", false },
+        { "fullscreen", false },
+        { "applicationMenuShortcutEnabled", true },
+        { "showMenubarActionEnabled", true },
+    });
     QAction* fullscreenAction
         = application.actionForId(KiriViewApplication::WindowFullscreenAction);
     QVERIFY(fullscreenAction != nullptr);

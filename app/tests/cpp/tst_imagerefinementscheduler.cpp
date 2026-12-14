@@ -8,6 +8,7 @@
 #include <QTest>
 #include <QThread>
 #include <atomic>
+#include <vector>
 
 class TestImageRefinementScheduler : public QObject
 {
@@ -22,6 +23,7 @@ private Q_SLOTS:
     void destroyedReceiverSuppressesDeliveryAndPublishesRetirement();
     void stoppedReceiverThreadSuppressesDeliveryAndPublishesRetirement();
     void decodeDefaultsDoNotReuseTheGeneralWorkerScheduler();
+    void fullQueueRejectsNewestRequest();
 };
 
 void TestImageRefinementScheduler::cancelledRunningWorkRetainsAdmissionUntilPhysicalRetirement()
@@ -304,6 +306,58 @@ void TestImageRefinementScheduler::decodeDefaultsDoNotReuseTheGeneralWorkerSched
     QTRY_VERIFY_WITH_TIMEOUT(finished, 2000);
     QCOMPARE(generalScheduleCount, 0);
     QVERIFY(!task.isActive());
+}
+
+void TestImageRefinementScheduler::fullQueueRejectsNewestRequest()
+{
+    kiriview::ImageWorkerScheduler scheduler = kiriview::defaultImageRefinementScheduler();
+    QObject context;
+    QSemaphore firstStarted;
+    QSemaphore releaseFirst;
+    int queuedWorkCount = 0;
+    int completedCount = 0;
+    int rejectedRetirementCount = 0;
+
+    kiriview::ImageWorkerTask first = scheduler.run(
+        &context,
+        [&]() {
+            firstStarted.release();
+            releaseFirst.acquire();
+            return 1;
+        },
+        [&completedCount](int) { ++completedCount; });
+    QVERIFY(firstStarted.tryAcquire(1, 2000));
+
+    // Mirrors maximumQueuedExecutions in imagerefinementscheduler.cpp.
+    constexpr int refinementQueueCapacity = 16;
+    std::vector<kiriview::ImageWorkerTask> queued;
+    queued.reserve(refinementQueueCapacity);
+    for (int index = 0; index < refinementQueueCapacity; ++index) {
+        queued.push_back(scheduler.run(
+            &context,
+            [&queuedWorkCount]() {
+                ++queuedWorkCount;
+                return 2;
+            },
+            [&completedCount](int) { ++completedCount; }));
+    }
+
+    kiriview::ImageWorkerTask newest = scheduler.run(
+        &context,
+        [&queuedWorkCount]() {
+            ++queuedWorkCount;
+            return 3;
+        },
+        [&completedCount](int) { ++completedCount; });
+    newest.setRetirementCallback([&rejectedRetirementCount]() { ++rejectedRetirementCount; });
+    QCOMPARE(rejectedRetirementCount, 1);
+    QCOMPARE(queuedWorkCount, 0);
+    QCOMPARE(completedCount, 0);
+
+    releaseFirst.release();
+    QTRY_COMPARE_WITH_TIMEOUT(completedCount, refinementQueueCapacity + 1, 5000);
+    QCOMPARE(queuedWorkCount, refinementQueueCapacity);
+    QCOMPARE(rejectedRetirementCount, 1);
 }
 
 QTEST_GUILESS_MAIN(TestImageRefinementScheduler)

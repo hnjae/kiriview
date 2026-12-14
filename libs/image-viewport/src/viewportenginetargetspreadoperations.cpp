@@ -15,19 +15,6 @@ DisplayRequest& requestForRole(RequestState& request, ImageViewportPageRole role
     return request.roles[role == ImageViewportPageRole::Secondary ? 1U : 0U].activeRequest;
 }
 
-void mergeChanges(ViewportChangeSet& target, const ViewportChangeSet& source)
-{
-    target.requestState |= source.requestState;
-    target.displayState |= source.displayState;
-    target.playbackPhase |= source.playbackPhase;
-    target.diagnostics |= source.diagnostics;
-    target.displayRevision |= source.displayRevision;
-    target.requestRevision |= source.requestRevision;
-    target.presentationRevision |= source.presentationRevision;
-    target.targetPresentationRevision |= source.targetPresentationRevision;
-    target.scheduleUpdate |= source.scheduleUpdate;
-}
-
 bool matchesActiveTarget(const ImageViewportInternal::RequestState& request,
     const ImageViewportInternal::DisplayState::RoleState& displayRole, std::size_t index)
 {
@@ -162,7 +149,7 @@ ViewportEngineProviderRoleMaterializationResult materializeViewportEngineProvide
     access.display = std::move(allocationMutation.display);
     effect.closeSession = allocation.closeSession;
     effect.sessionClose = allocation.sessionClose;
-    mergeChanges(result.changes, allocation.changes);
+    result.changes.merge(allocation.changes);
     if (allocation.exhausted) {
         return result;
     }

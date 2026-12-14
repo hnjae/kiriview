@@ -128,6 +128,7 @@ public:
 
     ManualDirectMediaNavigationCandidateSubscription& subscriptionAt(std::size_t index)
     {
+        Q_ASSERT(m_subscriptions.size() > index);
         return *m_subscriptions.at(index);
     }
 

@@ -7,6 +7,7 @@
 
 #include <QtCore/QRegularExpression>
 
+#include <string_view>
 #include <utility>
 
 namespace ImageViewportInternal {
@@ -21,9 +22,8 @@ namespace {
         QString plain;
         plain.reserve(diagnostic.size());
         bool pendingSpace = false;
-        for (QChar character : diagnostic) {
-            const ushort codeUnit = character.unicode();
-            if (character.isSpace() || codeUnit < 0x20 || codeUnit == 0x7f) {
+        for (const char16_t character : std::u16string_view(diagnostic)) {
+            if (QChar::isSpace(character) || character < 0x20 || character == 0x7f) {
                 pendingSpace = true;
                 continue;
             }

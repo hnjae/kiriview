@@ -60,7 +60,11 @@ public:
 
     std::size_t loadCount() const { return m_loads.size(); }
 
-    const QUrl& loadDirectory(std::size_t index) const { return m_loads.at(index).directoryUrl; }
+    const QUrl& loadDirectory(std::size_t index) const
+    {
+        Q_ASSERT(m_loads.size() > index);
+        return m_loads.at(index).directoryUrl;
+    }
 
     std::size_t openedCollectionLoadCount() const { return m_openedCollectionLoads.size(); }
 
@@ -75,6 +79,7 @@ public:
     void finishOpenedCollectionLoad(
         std::size_t index, std::vector<ImageDocumentPageCandidate> candidates)
     {
+        Q_ASSERT(m_openedCollectionLoads.size() > index);
         kiriview::ImageDocumentPageCandidatesCallback callback
             = m_openedCollectionLoads.at(index).callback;
         if (callback) {
@@ -115,8 +120,9 @@ ImageDocumentPageNavigationController::Callbacks controllerCallbacks(
                 if (const auto* openEffect
                     = std::get_if<kiriview::OpenImageDocumentPageUrlEffect>(&effect)) {
                     kiriview::invokeIfSet(openUrl, openEffect->target.url);
-                } else if (std::holds_alternative<
-                               kiriview::ClearCurrentImageDocumentPageNavigationEffect>(effect)) {
+                } else if (std::get_if<kiriview::ClearCurrentImageDocumentPageNavigationEffect>(
+                               &effect)
+                    != nullptr) {
                     kiriview::invokeIfSet(clearCurrentImage);
                 }
             }

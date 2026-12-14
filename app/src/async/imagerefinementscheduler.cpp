@@ -6,6 +6,7 @@
 #include <QMetaObject>
 #include <QThreadPool>
 #include <algorithm>
+#include <cstddef>
 #include <deque>
 #include <memory>
 #include <mutex>
@@ -16,6 +17,10 @@ namespace kiriview {
 namespace {
     class RefinementExecutionQueue;
     class RefinementDeliveryRetirement;
+
+    // A full queue rejects the newest request by retiring its task immediately,
+    // so callers clean up exactly like owner-canceled work.
+    constexpr std::size_t maximumQueuedExecutions = 16;
 
     struct RefinementExecution
     {
@@ -99,10 +104,22 @@ namespace {
             execution->taskCompletion = task.completion();
 
             std::shared_ptr<RefinementExecution> next;
+            bool overCapacity = false;
             {
                 const std::scoped_lock lock(m_mutex);
-                m_queued.push_back(execution);
-                next = takeNextLocked();
+                if (m_queued.size() >= maximumQueuedExecutions) {
+                    overCapacity = true;
+                } else {
+                    m_queued.push_back(execution);
+                    next = takeNextLocked();
+                }
+            }
+            if (overCapacity) {
+                execution->operation = {};
+                execution->completion = {};
+                execution->delivery.reset();
+                execution->taskCompletion.retire();
+                return task;
             }
             start(std::move(next));
             return task;

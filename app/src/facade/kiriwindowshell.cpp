@@ -125,6 +125,7 @@ void KiriWindowShell::attachApplication(QObject* application)
                 submitNotification(kiriview::WindowNotificationScope::UnsupportedAction,
                     i18nc("@info:status", "This action is not available for images"));
             }));
+    Q_ASSERT(m_applicationConnections.size() <= 3);
 }
 
 void KiriWindowShell::attachDocumentSession(QObject* session)
@@ -183,6 +184,7 @@ void KiriWindowShell::attachDocumentSession(QObject* session)
             this, [this](const QString& message) {
                 submitNotification(kiriview::WindowNotificationScope::UnsupportedMedia, message);
             }));
+    Q_ASSERT(m_documentSessionConnections.size() <= 8);
     refreshWindowTitle();
 }
 

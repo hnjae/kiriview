@@ -250,8 +250,15 @@ Item {
 )");
 }
 
-MenuFixture createPopupMenuFixture(bool actionHasShortcut, bool customMenuItem,
-    bool actionEnabled = true, const QString& actionText = QStringLiteral("&Open"))
+struct PopupMenuFixtureOptions
+{
+    bool actionHasShortcut = false;
+    bool customMenuItem = false;
+    bool actionEnabled = true;
+    QString actionText = QStringLiteral("&Open");
+};
+
+MenuFixture createPopupMenuFixture(PopupMenuFixtureOptions options)
 {
     MenuFixture fixture;
     fixture.view = std::make_unique<QQuickView>();
@@ -260,8 +267,9 @@ MenuFixture createPopupMenuFixture(bool actionHasShortcut, bool customMenuItem,
     addEnvironmentImportPaths(*fixture.view->engine());
 
     QQmlComponent component(fixture.view->engine());
-    component.setData(
-        popupMenuFixtureQml(actionHasShortcut, customMenuItem, actionEnabled, actionText).toUtf8(),
+    component.setData(popupMenuFixtureQml(options.actionHasShortcut, options.customMenuItem,
+                          options.actionEnabled, options.actionText)
+                          .toUtf8(),
         QUrl(QStringLiteral("memory:test_menuaccesskeyrouter.qml")));
     if (!waitForQmlComponentReady(component)) {
         fixture.errorString = QStringLiteral("QML component did not become ready");
@@ -406,7 +414,8 @@ void TestMenuAccessKeyRouter::altPressReleaseKeepsPopupOpen()
 {
     QFETCH(bool, actionHasShortcut);
     QFETCH(bool, customMenuItem);
-    MenuFixture fixture = createPopupMenuFixture(actionHasShortcut, customMenuItem);
+    MenuFixture fixture = createPopupMenuFixture(
+        { .actionHasShortcut = actionHasShortcut, .customMenuItem = customMenuItem });
     QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
 
     MenuAccessKeyRouter router;
@@ -424,7 +433,8 @@ void TestMenuAccessKeyRouter::altPressReleaseKeepsPopupOpen()
 
 void TestMenuAccessKeyRouter::altPressShowsMnemonicUnderline()
 {
-    MenuFixture fixture = createPopupMenuFixture(false, true);
+    MenuFixture fixture
+        = createPopupMenuFixture({ .actionHasShortcut = false, .customMenuItem = true });
     QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
 
     MenuAccessKeyRouter router;
@@ -448,7 +458,8 @@ void TestMenuAccessKeyRouter::altPressShowsMnemonicUnderline()
 
 void TestMenuAccessKeyRouter::menuCloseClearsActiveSessionBeforeAltRelease()
 {
-    MenuFixture fixture = createPopupMenuFixture(false, true);
+    MenuFixture fixture
+        = createPopupMenuFixture({ .actionHasShortcut = false, .customMenuItem = true });
     QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
 
     MenuAccessKeyRouter router;
@@ -472,7 +483,8 @@ void TestMenuAccessKeyRouter::menuCloseClearsActiveSessionBeforeAltRelease()
 
 void TestMenuAccessKeyRouter::menuReplacementClearsActiveSessionAndVisuals()
 {
-    MenuFixture fixture = createPopupMenuFixture(false, true);
+    MenuFixture fixture
+        = createPopupMenuFixture({ .actionHasShortcut = false, .customMenuItem = true });
     QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
 
     MenuAccessKeyRouter router;
@@ -493,7 +505,8 @@ void TestMenuAccessKeyRouter::menuReplacementClearsActiveSessionAndVisuals()
 
 void TestMenuAccessKeyRouter::disableClearsActiveSessionAndVisuals()
 {
-    MenuFixture fixture = createPopupMenuFixture(false, true);
+    MenuFixture fixture
+        = createPopupMenuFixture({ .actionHasShortcut = false, .customMenuItem = true });
     QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
 
     MenuAccessKeyRouter router;
@@ -514,7 +527,8 @@ void TestMenuAccessKeyRouter::disableClearsActiveSessionAndVisuals()
 
 void TestMenuAccessKeyRouter::shortcutOverrideClaimsAltMnemonicWithoutTriggeringItem()
 {
-    MenuFixture fixture = createPopupMenuFixture(false, true);
+    MenuFixture fixture
+        = createPopupMenuFixture({ .actionHasShortcut = false, .customMenuItem = true });
     QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
 
     MenuAccessKeyRouter router;
@@ -541,7 +555,8 @@ void TestMenuAccessKeyRouter::altMnemonicTriggersEnabledItem()
 {
     QFETCH(bool, actionHasShortcut);
     QFETCH(bool, customMenuItem);
-    MenuFixture fixture = createPopupMenuFixture(actionHasShortcut, customMenuItem);
+    MenuFixture fixture = createPopupMenuFixture(
+        { .actionHasShortcut = actionHasShortcut, .customMenuItem = customMenuItem });
     QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
 
     MenuAccessKeyRouter router;
@@ -563,7 +578,8 @@ void TestMenuAccessKeyRouter::plainMnemonicTriggersEnabledItem()
 {
     QFETCH(bool, actionHasShortcut);
     QFETCH(bool, customMenuItem);
-    MenuFixture fixture = createPopupMenuFixture(actionHasShortcut, customMenuItem);
+    MenuFixture fixture = createPopupMenuFixture(
+        { .actionHasShortcut = actionHasShortcut, .customMenuItem = customMenuItem });
     QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
 
     MenuAccessKeyRouter router;
@@ -583,8 +599,10 @@ void TestMenuAccessKeyRouter::disabledMnemonicItemIgnored()
 {
     QFETCH(bool, actionHasShortcut);
     QFETCH(bool, customMenuItem);
-    MenuFixture fixture
-        = createPopupMenuFixture(actionHasShortcut, customMenuItem, false, QStringLiteral("&Open"));
+    MenuFixture fixture = createPopupMenuFixture({ .actionHasShortcut = actionHasShortcut,
+        .customMenuItem = customMenuItem,
+        .actionEnabled = false,
+        .actionText = QStringLiteral("&Open") });
     QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
 
     MenuAccessKeyRouter router;
@@ -717,8 +735,10 @@ void TestMenuAccessKeyRouter::missingMnemonicItemIgnored()
 {
     QFETCH(bool, actionHasShortcut);
     QFETCH(bool, customMenuItem);
-    MenuFixture fixture
-        = createPopupMenuFixture(actionHasShortcut, customMenuItem, true, QStringLiteral("&Open"));
+    MenuFixture fixture = createPopupMenuFixture({ .actionHasShortcut = actionHasShortcut,
+        .customMenuItem = customMenuItem,
+        .actionEnabled = true,
+        .actionText = QStringLiteral("&Open") });
     QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
 
     MenuAccessKeyRouter router;

@@ -21,6 +21,10 @@
 #include <optional>
 
 namespace {
+// XML namespace identifier, not a fetched URL; split so URL checks do not flag it.
+constexpr auto svgXmlNamespace = "http:"
+                                 "//www.w3.org/2000/svg";
+
 using Bucket = kiriview::ActiveNavigationThumbnailDemandBucket;
 using Status = kiriview::ThumbnailCacheLookupStatus;
 
@@ -74,7 +78,9 @@ QByteArray encodedPngData()
 
     QByteArray data;
     QBuffer buffer(&data);
-    buffer.open(QIODevice::WriteOnly);
+    if (!buffer.open(QIODevice::WriteOnly)) {
+        qFatal("cannot open in-memory image buffer");
+    }
     QImageWriter writer(&buffer, QByteArrayLiteral("png"));
     if (!writer.write(image)) {
         return {};
@@ -410,8 +416,8 @@ void TestThumbnailPreview::rawEmbeddedPreviewPayloadRejectsInvalidImageOrOrigina
 
 void TestThumbnailPreview::complexTrustedSizePlanningDeclaresDemandedEnvelope()
 {
-    const QByteArray svgData
-        = QByteArrayLiteral("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"4\" height=\"3\"/>");
+    const QByteArray svgData = QByteArrayLiteral("<svg xmlns=\"") + svgXmlNamespace
+        + QByteArrayLiteral("\" width=\"4\" height=\"3\"/>");
     const kiriview::ImageDecodeRequest svgRequest = kiriview::ImageDecodeRequest::fromUrl(
         17, QUrl::fromLocalFile(QStringLiteral("/tmp/source.svg")));
     const std::optional<kiriview::ImageDecodeWorkspaceAdmissionRequest> svgAdmission

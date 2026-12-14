@@ -220,6 +220,10 @@ void ImageViewportProviderFrameAdmissionTest::providerIndexedFramePreservesPalet
     image.setColorTable({ qRgba(255, 0, 0, 128) });
     image.fill(0);
     ImageFrame frame(image);
+    QCOMPARE(frame.hasAlpha(), true);
+    const QImage retained = imageForTest(frame);
+    QCOMPARE(retained.format(), QImage::Format_Indexed8);
+    QCOMPARE(retained.colorTable(), image.colorTable());
     emitProviderFrameReady(session, session->lastFrameToken(), &frame);
     acknowledgePendingRenderCommitForTest(item);
 

@@ -156,7 +156,7 @@ void TestPredecodeScheduleRuntime::manualTimerSchedulerFiresDebouncedPredecode()
     runtime.schedule(scheduleContext(displayedUrl));
 
     QCOMPARE(timerScheduler.timerCount(), std::size_t(2));
-    QCOMPARE(timerScheduler.timerAt(0).intervalMsec(), kiriview::predecodeDebounceMsec());
+    QCOMPARE(timerScheduler.timerAt(0).delayMsec(), kiriview::predecodeDebounceMsec());
     QVERIFY(timerScheduler.timerAt(0).active());
     QCOMPARE(startCount, 0);
 

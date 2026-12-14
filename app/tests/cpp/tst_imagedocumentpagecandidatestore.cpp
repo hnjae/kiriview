@@ -421,7 +421,7 @@ void TestImageDocumentPageCandidateStore::earlierSubscriberCanCancelLaterFailure
         [](std::vector<kiriview::ImageDocumentPageCandidate>) {},
         [&laterSubscriber, &earlierFailureCount](
             const kiriview::ImageDocumentPageCandidateLoadError& error) {
-            QVERIFY(std::holds_alternative<QString>(error));
+            QVERIFY(std::get_if<QString>(&error) != nullptr);
             ++earlierFailureCount;
             laterSubscriber.cancel();
         });

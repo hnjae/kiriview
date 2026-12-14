@@ -77,13 +77,13 @@ void renderFrame(QQuickWindow& window)
 template <typename Predicate> bool driveRenderUntil(QQuickWindow& window, Predicate predicate)
 {
     constexpr int maximumAttempts = 100;
-    constexpr int eventIntervalMilliseconds = 5;
+    constexpr int pollDelayMilliseconds = 5;
     for (int attempt = 0; attempt < maximumAttempts; ++attempt) {
         if (predicate()) {
             return true;
         }
         renderFrame(window);
-        QTest::qWait(eventIntervalMilliseconds);
+        QTest::qWait(pollDelayMilliseconds);
     }
     return predicate();
 }

@@ -212,9 +212,13 @@ StaticImageFirstDisplayDecodeResult QImageReaderDisplaySource::decodeFirstDispla
     }
 
     QString errorString;
-    QImage image = readScaledImage(scaledSize, &errorString);
+    bool resourceExhausted = false;
+    QImage image = readScaledImage(scaledSize, &errorString, &resourceExhausted);
     if (image.isNull()) {
         appendDisplayDecodeFailure(&result.diagnostics, errorString);
+        if (resourceExhausted) {
+            result.failureCause = StaticImageDisplayDecodeFailureCause::ResourceExhausted;
+        }
         result.firstDisplay.status = FirstDisplayImageDecodeStatus::Error;
         return result;
     }

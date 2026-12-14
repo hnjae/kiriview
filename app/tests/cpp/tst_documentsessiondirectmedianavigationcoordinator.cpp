@@ -126,6 +126,7 @@ public:
 
     ManualDirectMediaNavigationCandidateLoad& loadAt(std::size_t index)
     {
+        Q_ASSERT(m_loads.size() > index);
         return *m_loads.at(index);
     }
 
@@ -133,6 +134,7 @@ public:
 
     ManualDirectMediaNavigationCandidateSubscription& subscriptionAt(std::size_t index)
     {
+        Q_ASSERT(m_subscriptions.size() > index);
         return *m_subscriptions.at(index);
     }
 
@@ -345,8 +347,15 @@ void TestDocumentSessionDirectMediaNavigationCoordinator::
     initialMissingCurrentWithoutConfirmedBaselineKeepsMediaOpen()
 {
     CoordinatorFixture fixture;
-    fixture.activeNavigation = kiriview::ActiveNavigationSnapshot { true, false, false, false,
-        false, false, false, 0, 0 };
+    fixture.activeNavigation = kiriview::ActiveNavigationSnapshot { .available = true,
+        .known = false,
+        .editable = false,
+        .canOpenPrevious = false,
+        .canOpenNext = false,
+        .atKnownFirst = false,
+        .atKnownLast = false,
+        .currentNumber = 0,
+        .count = 0 };
     const QUrl previousUrl = localUrl(QStringLiteral("/media/01.png"));
     const QUrl nextUrl = localUrl(QStringLiteral("/media/03.png"));
 

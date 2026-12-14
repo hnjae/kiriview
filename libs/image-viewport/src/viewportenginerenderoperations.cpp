@@ -145,14 +145,18 @@ ViewportEngineRenderCoordinationState::AttemptContext synchronizeViewportEngineR
     std::array<PreparedPayload, 2> payloads;
     ImageViewportRoleSet requiredRoles;
     if (result.pendingTargetCommit) {
-        requiredRoles = ImageViewportRoleSet(true, hasSecondary(access.request()));
+        requiredRoles = ImageViewportRoleSet(ImageViewportRoleFlag::Primary
+            | (hasSecondary(access.request()) ? ImageViewportRoleFlag::Secondary
+                                              : ImageViewportRoleFlag::NoRole));
         payloads[0] = access.display().roles[0].pendingRenderPayload;
         if (requiredRoles.secondary())
             payloads[1] = access.display().roles[1].pendingRenderPayload;
     } else if (access.display().hasReadyDisplay(access.request().roles[0].source.facts.present)) {
         const bool secondaryDisplayed
             = access.display().roles[1].displayedPayload.hasPresentableContent();
-        requiredRoles = ImageViewportRoleSet(true, secondaryDisplayed);
+        requiredRoles = ImageViewportRoleSet(ImageViewportRoleFlag::Primary
+            | (secondaryDisplayed ? ImageViewportRoleFlag::Secondary
+                                  : ImageViewportRoleFlag::NoRole));
         for (std::size_t index = 0; index < payloads.size(); ++index)
             payloads[index] = access.display().roles[index].displayedPayload;
         if (result.pendingPrimaryRefinementCommit)
@@ -160,7 +164,7 @@ ViewportEngineRenderCoordinationState::AttemptContext synchronizeViewportEngineR
         if (result.pendingSecondaryRefinementCommit)
             payloads[1] = access.display().roles[1].pendingRenderPayload;
     }
-    for (auto& payload : payloads)
+    for (PreparedPayload& payload : payloads)
         payload.providerFrameLeaseId = 0;
     TargetSpreadIdentity targetSpread;
     if (requiredRoles.primary()) {
@@ -230,7 +234,7 @@ ViewportEngineRenderCommitReduction reduceViewportEngineRenderCommit(
             shown.displayedPayload = shown.pendingRenderPayload;
             shown.displayedRequest.generation = access.request().sequenceGeneration;
             shown.displayedRequest.request = access.request().roles[index].activeRequest;
-            (void)access.playback().forRole(role).commitPendingAuthoredLoopIteration(
+            access.playback().forRole(role).commitPendingAuthoredLoopIteration(
                 { shown.displayedRequest.generation, shown.displayedRequest.request.identity.id });
         }
     }
@@ -242,7 +246,7 @@ ViewportEngineRenderCommitReduction reduceViewportEngineRenderCommit(
             { ImageViewportPageRole::Primary, ImageViewportPageRole::Secondary }) {
             const auto index = role == ImageViewportPageRole::Secondary ? 1U : 0U;
             const auto& displayed = access.display().roles[index].displayedRequest;
-            (void)access.playback().forRole(role).commitPendingAuthoredLoopIteration(
+            access.playback().forRole(role).commitPendingAuthoredLoopIteration(
                 { displayed.generation, displayed.request.identity.id });
         }
     }

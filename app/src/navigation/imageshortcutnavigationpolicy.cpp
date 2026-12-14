@@ -5,14 +5,13 @@
 
 namespace kiriview {
 ImageShortcutNavigationPolicy::HorizontalArrowAction
-ImageShortcutNavigationPolicy::horizontalArrowAction(
-    bool leftArrow, bool horizontallyPannable, bool rightToLeftReadingActive) const
+ImageShortcutNavigationPolicy::horizontalArrowAction(HorizontalArrowShortcutInput input) const
 {
-    if (horizontallyPannable) {
-        return leftArrow ? HorizontalArrowAction::PanLeft : HorizontalArrowAction::PanRight;
+    if (input.horizontallyPannable) {
+        return input.leftArrow ? HorizontalArrowAction::PanLeft : HorizontalArrowAction::PanRight;
     }
 
-    if (leftArrow == rightToLeftReadingActive) {
+    if (input.leftArrow == input.rightToLeftReadingActive) {
         return HorizontalArrowAction::RequestNextActiveNavigation;
     }
 
@@ -20,10 +19,9 @@ ImageShortcutNavigationPolicy::horizontalArrowAction(
 }
 
 ImageShortcutNavigationPolicy::SinglePageArrowAction
-ImageShortcutNavigationPolicy::singlePageArrowAction(
-    bool leftArrow, bool rightToLeftReadingActive) const
+ImageShortcutNavigationPolicy::singlePageArrowAction(SinglePageArrowShortcutInput input) const
 {
-    if (leftArrow == rightToLeftReadingActive) {
+    if (input.leftArrow == input.rightToLeftReadingActive) {
         return SinglePageArrowAction::OpenNextSinglePage;
     }
 
@@ -31,9 +29,9 @@ ImageShortcutNavigationPolicy::singlePageArrowAction(
 }
 
 ImageShortcutNavigationPolicy::ScanAction ImageShortcutNavigationPolicy::scanForwardAction(
-    bool imagePannable, bool viewportMoved) const
+    ScanForwardShortcutInput input) const
 {
-    if (imagePannable && viewportMoved) {
+    if (input.imagePannable && input.viewportMoved) {
         return ScanAction::NoScanAction;
     }
 
@@ -41,22 +39,21 @@ ImageShortcutNavigationPolicy::ScanAction ImageShortcutNavigationPolicy::scanFor
 }
 
 ImageShortcutNavigationPolicy::ScanAction ImageShortcutNavigationPolicy::scanBackwardAction(
-    bool imagePannable, bool viewportMoved, bool imageDocumentPageNavigationActive,
-    bool atKnownFirstActiveNavigation, bool canOpenPreviousActiveNavigation) const
+    ScanBackwardShortcutInput input) const
 {
-    if (!imagePannable) {
+    if (!input.imagePannable) {
         return ScanAction::RequestPreviousActiveNavigationFromScan;
     }
 
-    if (viewportMoved) {
+    if (input.viewportMoved) {
         return ScanAction::NoScanAction;
     }
 
-    if (imageDocumentPageNavigationActive && atKnownFirstActiveNavigation) {
+    if (input.imageDocumentPageNavigationActive && input.atKnownFirstActiveNavigation) {
         return ScanAction::ShowFirstImageBoundary;
     }
 
-    if (imageDocumentPageNavigationActive && canOpenPreviousActiveNavigation) {
+    if (input.imageDocumentPageNavigationActive && input.canOpenPreviousActiveNavigation) {
         return ScanAction::OpenPreviousPageFromFinalScanStart;
     }
 

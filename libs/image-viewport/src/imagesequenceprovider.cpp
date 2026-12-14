@@ -760,21 +760,24 @@ ImageSequenceProviderEvent ImageSequenceProviderEvent::endOfSequence(
 }
 
 ImageSequenceProviderEvent ImageSequenceProviderEvent::unsupported(
-    ImageSequenceProviderRequestToken token, ImageSequenceProviderUnsupportedCause cause)
+    ImageSequenceProviderRequestToken token, ImageSequenceProviderUnsupportedCause cause,
+    ImageSequenceUntrustedDiagnostic untrustedDiagnostic)
 {
     ImageSequenceProviderEvent event;
     event.m_kind = ImageSequenceProviderEventKind::Unsupported;
     event.m_token = token;
     event.m_unsupportedCause = cause;
+    event.m_untrustedDiagnostic = std::move(untrustedDiagnostic);
     return event;
 }
 
 ImageSequenceProviderEvent ImageSequenceProviderEvent::cancelled(
-    ImageSequenceProviderRequestToken token)
+    ImageSequenceProviderRequestToken token, ImageSequenceUntrustedDiagnostic untrustedDiagnostic)
 {
     ImageSequenceProviderEvent event;
     event.m_kind = ImageSequenceProviderEventKind::Cancelled;
     event.m_token = token;
+    event.m_untrustedDiagnostic = std::move(untrustedDiagnostic);
     return event;
 }
 
@@ -784,6 +787,7 @@ ImageSequenceProviderEvent ImageSequenceProviderEvent::failed(
     ImageSequenceProviderEvent event;
     event.m_kind = ImageSequenceProviderEventKind::Failed;
     event.m_token = token;
+    event.m_untrustedDiagnostic = failure.untrustedDiagnostic();
     event.m_failure = std::move(failure);
     return event;
 }

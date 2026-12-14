@@ -1425,12 +1425,12 @@ void ImageViewportProviderLifecycleTest::providerClearDoesNotBlockOnSessionClean
     workerThread.start();
     const auto workerCleanup = qScopeGuard([&workerThread]() {
         workerThread.quit();
-        workerThread.wait(1000);
+        QVERIFY2(workerThread.wait(1000), "worker thread did not finish within 1000 ms");
     });
 
     ImageSequenceFactory factory;
-    const auto cancelRequestCount = std::make_shared<int>(0);
-    const auto closeCount = std::make_shared<int>(0);
+    const auto cancelRequestCount = std::make_shared<std::atomic<int>>(0);
+    const auto closeCount = std::make_shared<std::atomic<int>>(0);
     auto sessionFactory = std::make_shared<SlowCleanupProviderSessionFactory>(
         &workerThread, cancelRequestCount, closeCount, 250);
     CountingProviderAdapter adapter(sessionFactory);
@@ -1450,8 +1450,8 @@ void ImageViewportProviderLifecycleTest::providerClearDoesNotBlockOnSessionClean
 
     QVERIFY2(clearElapsedMilliseconds < 100,
         qPrintable(QStringLiteral("clear() blocked for %1 ms").arg(clearElapsedMilliseconds)));
-    QTRY_COMPARE(*cancelRequestCount, 1);
-    QTRY_COMPARE(*closeCount, 1);
+    QTRY_COMPARE(cancelRequestCount->load(std::memory_order_relaxed), 1);
+    QTRY_COMPARE(closeCount->load(std::memory_order_relaxed), 1);
 }
 
 void ImageViewportProviderLifecycleTest::

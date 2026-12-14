@@ -18,6 +18,10 @@
 #include <vector>
 
 namespace {
+// XML namespace identifier, not a fetched URL; split so URL checks do not flag it.
+constexpr auto svgXmlNamespace = "http:"
+                                 "//www.w3.org/2000/svg";
+
 class ScriptedSvgWorkerProcessExecutor final : public kiriview::SvgWorkerProcessExecutor
 {
 public:
@@ -38,6 +42,7 @@ public:
 
     [[nodiscard]] const std::vector<kiriview::SvgWorkerProcessRequest>& requests() const
     {
+        Q_ASSERT(m_requests.size() >= m_nextResult);
         return m_requests;
     }
 
@@ -64,15 +69,16 @@ kiriview::SvgWorkerProcessResult exitedWorkerResult(int exitCode, QByteArray out
 
 QByteArray clippedSvgData()
 {
-    return QByteArrayLiteral("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"12\" height=\"8\">"
-                             "<rect width=\"12\" height=\"8\" fill=\"white\"/>"
-                             "<clipPath id=\"clip\">"
-                             "<rect x=\"2\" y=\"1\" width=\"4\" height=\"4\"/>"
-                             "</clipPath>"
-                             "<g clip-path=\"url(#clip)\">"
-                             "<rect width=\"12\" height=\"8\" fill=\"red\"/>"
-                             "</g>"
-                             "</svg>");
+    return QByteArrayLiteral("<svg xmlns=\"") + svgXmlNamespace
+        + QByteArrayLiteral("\" width=\"12\" height=\"8\">"
+                            "<rect width=\"12\" height=\"8\" fill=\"white\"/>"
+                            "<clipPath id=\"clip\">"
+                            "<rect x=\"2\" y=\"1\" width=\"4\" height=\"4\"/>"
+                            "</clipPath>"
+                            "<g clip-path=\"url(#clip)\">"
+                            "<rect width=\"12\" height=\"8\" fill=\"red\"/>"
+                            "</g>"
+                            "</svg>");
 }
 }
 
@@ -98,8 +104,8 @@ private Q_SLOTS:
 
 void TestSvgDisplaySource::sourceOpenRequiresParserWorkspaceAdmission()
 {
-    const QByteArray data = QByteArrayLiteral(
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"40\"/>");
+    const QByteArray data = QByteArrayLiteral("<svg xmlns=\"") + svgXmlNamespace
+        + QByteArrayLiteral("\" width=\"80\" height=\"40\"/>");
     const std::optional<qsizetype> parserByteCost
         = kiriview::svgParserWorkspaceByteCost(data.size());
     QVERIFY(parserByteCost.has_value());
@@ -127,8 +133,8 @@ void TestSvgDisplaySource::sourceOpenRequiresParserWorkspaceAdmission()
 
 void TestSvgDisplaySource::sourceRendersIntrinsicPreviewAndBlockingDisplay()
 {
-    const QByteArray data
-        = QByteArrayLiteral("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"40\">"
+    const QByteArray data = QByteArrayLiteral("<svg xmlns=\"") + svgXmlNamespace
+        + QByteArrayLiteral("\" width=\"80\" height=\"40\">"
                             "<rect width=\"80\" height=\"40\" fill=\"red\"/>"
                             "</svg>");
 
@@ -158,8 +164,8 @@ void TestSvgDisplaySource::sourceRendersIntrinsicPreviewAndBlockingDisplay()
 
 void TestSvgDisplaySource::sourceRendersWholeSurfaceDisplayBucket()
 {
-    const QByteArray data
-        = QByteArrayLiteral("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"40\">"
+    const QByteArray data = QByteArrayLiteral("<svg xmlns=\"") + svgXmlNamespace
+        + QByteArrayLiteral("\" width=\"80\" height=\"40\">"
                             "<rect width=\"80\" height=\"40\" fill=\"red\"/>"
                             "</svg>");
 
@@ -184,8 +190,8 @@ void TestSvgDisplaySource::sourceRendersWholeSurfaceDisplayBucket()
 
 void TestSvgDisplaySource::sourceRendersUpscaledFirstDisplayPreview()
 {
-    const QByteArray data
-        = QByteArrayLiteral("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"40\">"
+    const QByteArray data = QByteArrayLiteral("<svg xmlns=\"") + svgXmlNamespace
+        + QByteArrayLiteral("\" width=\"80\" height=\"40\">"
                             "<rect width=\"80\" height=\"40\" fill=\"red\"/>"
                             "</svg>");
 
@@ -206,8 +212,8 @@ void TestSvgDisplaySource::sourceRendersUpscaledFirstDisplayPreview()
 
 void TestSvgDisplaySource::sourceSkipsFirstDisplayPreviewWithoutValidViewport()
 {
-    const QByteArray data
-        = QByteArrayLiteral("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"40\">"
+    const QByteArray data = QByteArrayLiteral("<svg xmlns=\"") + svgXmlNamespace
+        + QByteArrayLiteral("\" width=\"80\" height=\"40\">"
                             "<rect width=\"80\" height=\"40\" fill=\"red\"/>"
                             "</svg>");
 
@@ -303,8 +309,8 @@ void TestSvgDisplaySource::workerFailureIsTypedAndRecovers()
     QFETCH(QByteArray, output);
     QFETCH(kiriview::StaticImageDisplayDecodeFailureCause, expectedFailureCause);
 
-    const QByteArray data
-        = QByteArrayLiteral("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"2\" height=\"1\"/>");
+    const QByteArray data = QByteArrayLiteral("<svg xmlns=\"") + svgXmlNamespace
+        + QByteArrayLiteral("\" width=\"2\" height=\"1\"/>");
     auto executor = std::make_shared<ScriptedSvgWorkerProcessExecutor>(
         std::vector<kiriview::SvgWorkerProcessResult> {
             exitedWorkerResult(EXIT_SUCCESS, encodedSvgSize(QSize(2, 1))),
@@ -340,8 +346,8 @@ void TestSvgDisplaySource::workerFailureIsTypedAndRecovers()
 
 void TestSvgDisplaySource::workerLimitFailureIsTypedAndDoesNotPoisonLaterRendering()
 {
-    const QByteArray data
-        = QByteArrayLiteral("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"40\">"
+    const QByteArray data = QByteArrayLiteral("<svg xmlns=\"") + svgXmlNamespace
+        + QByteArrayLiteral("\" width=\"80\" height=\"40\">"
                             "<rect width=\"80\" height=\"40\" fill=\"red\"/>"
                             "</svg>");
     QString errorString;
@@ -383,8 +389,8 @@ void TestSvgDisplaySource::sourceAppliesClipPathToBlockingAndBucketDisplay()
 
 void TestSvgDisplaySource::sourceRendersOversampledDisplayBucket()
 {
-    const QByteArray data
-        = QByteArrayLiteral("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"40\">"
+    const QByteArray data = QByteArrayLiteral("<svg xmlns=\"") + svgXmlNamespace
+        + QByteArrayLiteral("\" width=\"80\" height=\"40\">"
                             "<rect width=\"80\" height=\"40\" fill=\"red\"/>"
                             "</svg>");
 

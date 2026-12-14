@@ -81,8 +81,16 @@ public:
     std::size_t containerListCount() const { return m_containerLists.size(); }
     std::size_t imageListCount() const { return m_imageLists.size(); }
 
-    ManualContainerList& containerListAt(std::size_t index) { return *m_containerLists.at(index); }
-    ManualImageList& imageListAt(std::size_t index) { return *m_imageLists.at(index); }
+    ManualContainerList& containerListAt(std::size_t index)
+    {
+        Q_ASSERT(m_containerLists.size() > index);
+        return *m_containerLists.at(index);
+    }
+    ManualImageList& imageListAt(std::size_t index)
+    {
+        Q_ASSERT(m_imageLists.size() > index);
+        return *m_imageLists.at(index);
+    }
 
     void finishContainerListAt(
         std::size_t index, std::vector<ContainerNavigationCandidate> candidates)

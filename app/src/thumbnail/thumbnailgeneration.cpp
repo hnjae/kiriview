@@ -899,6 +899,10 @@ public:
             }
             m_logicalFinished = true;
             m_callback = {};
+            // Per request: at most one identity preparation, source load and
+            // transformation render worker; at most one cache lookup job.
+            Q_ASSERT(m_workers.size() <= 3);
+            Q_ASSERT(m_ioJobs.size() <= 1);
             admission = std::move(m_admission);
             workers = std::move(m_workers);
             ioJobs = std::move(m_ioJobs);

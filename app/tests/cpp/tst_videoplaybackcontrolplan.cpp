@@ -21,7 +21,13 @@ private Q_SLOTS:
 namespace {
 kiriview::VideoPlaybackControlSnapshot playableSnapshot()
 {
-    return { false, true, false, false, true, 5000, 10000 };
+    return { .sourceUrlEmpty = false,
+        .mediaBackendAvailable = true,
+        .playing = false,
+        .mediaEnded = false,
+        .seekable = true,
+        .position = 5000,
+        .duration = 10000 };
 }
 
 template <typename Operation>

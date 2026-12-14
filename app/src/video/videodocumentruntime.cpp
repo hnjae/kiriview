@@ -109,10 +109,10 @@ kiriview::VideoPlaybackStateDelta stateDeltaAfterBackendOperations(
     }
 
     for (const kiriview::VideoPlaybackBackendOperation& operation : plan.backendOperations) {
-        if (std::holds_alternative<kiriview::SetVideoPlaybackPositionOperation>(operation)) {
+        if (std::get_if<kiriview::SetVideoPlaybackPositionOperation>(&operation) != nullptr) {
             delta.position.reset();
         }
-        if (std::holds_alternative<kiriview::StopVideoPlaybackOperation>(operation)) {
+        if (std::get_if<kiriview::StopVideoPlaybackOperation>(&operation) != nullptr) {
             delta.playing.reset();
         }
     }

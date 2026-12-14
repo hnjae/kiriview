@@ -12,6 +12,8 @@
 #include <QtCore/QRectF>
 #include <QtCore/QSizeF>
 
+#include <cmath>
+
 class PresentationGeometry
 {
 public:
@@ -66,3 +68,25 @@ public:
     static bool containsVisibleSpreadPoint(const State& state, double x, double y);
     static CoordinateResult invalidCoordinateResult();
 };
+
+inline int normalizedRotation(int degrees)
+{
+    int normalized = degrees % 360;
+    if (normalized < 0) {
+        normalized += 360;
+    }
+    return normalized;
+}
+
+inline bool isPositiveSize(QSizeF size)
+{
+    return std::isfinite(size.width()) && std::isfinite(size.height()) && size.width() > 0.0
+        && size.height() > 0.0;
+}
+
+inline bool isFiniteRect(const QRectF& rect)
+{
+    return std::isfinite(rect.x()) && std::isfinite(rect.y()) && std::isfinite(rect.width())
+        && std::isfinite(rect.height()) && std::isfinite(rect.right())
+        && std::isfinite(rect.bottom());
+}

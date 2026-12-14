@@ -490,7 +490,7 @@ void TestKiriImageDecoder::realAnimatedFixturesDecodeAsAnimations()
 
     const kiriview::DecodedImage* image = kiriview::decodedImageResultImage(result);
     QVERIFY(image != nullptr);
-    QVERIFY2(!std::holds_alternative<kiriview::StaticDecodedImage>(*image),
+    QVERIFY2(std::get_if<kiriview::StaticDecodedImage>(&*image) == nullptr,
         "Multi-frame fixtures must not decode as static still images");
     QCOMPARE(decodedFrameSize(*image), frameSize);
 }

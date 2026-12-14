@@ -1887,24 +1887,24 @@ void TestMainWindowToolBar::commandFixedShortcutsUseApplicationActions()
 
     QTest::keyClick(fixture.window, Qt::Key_M);
     QCoreApplication::processEvents();
-    QCOMPARE(showMenubarSpy.count(), 0);
+    QCOMPARE(showMenubarSpy.size(), 0);
     QCOMPARE(application->menuPresentation(), KiriViewApplication::HamburgerMenu);
 
     QTest::keyClick(fixture.window, Qt::Key_M, Qt::ControlModifier);
-    QTRY_COMPARE(showMenubarSpy.count(), 1);
+    QTRY_COMPARE(showMenubarSpy.size(), 1);
     QCOMPARE(application->menuPresentation(), KiriViewApplication::MenuBar);
 
     QTest::keyClick(fixture.window, Qt::Key_F10);
     QCoreApplication::processEvents();
-    QCOMPARE(openApplicationMenuSpy.count(), 0);
+    QCOMPARE(openApplicationMenuSpy.size(), 0);
     QVERIFY(!invokeBool(toolbar, "applicationMenuOpen"));
 
     QTest::keyClick(fixture.window, Qt::Key_M, Qt::ControlModifier);
-    QTRY_COMPARE(showMenubarSpy.count(), 2);
+    QTRY_COMPARE(showMenubarSpy.size(), 2);
     QCOMPARE(application->menuPresentation(), KiriViewApplication::HamburgerMenu);
 
     QTest::keyClick(fixture.window, Qt::Key_F10);
-    QTRY_COMPARE(openApplicationMenuSpy.count(), 1);
+    QTRY_COMPARE(openApplicationMenuSpy.size(), 1);
     QTRY_VERIFY(invokeBool(toolbar, "applicationMenuOpen"));
 }
 

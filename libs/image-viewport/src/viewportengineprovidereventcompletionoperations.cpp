@@ -171,6 +171,7 @@ ViewportEngineProviderEndOfSequenceReduction reduceViewportEngineProviderEndOfSe
     out.providerFrameTransport.sessionClose = start.sessionClose;
     out.providerFrameTransport.sendCommand = start.sendCommand;
     out.providerFrameTransport.command = start.command;
+    out.changes.merge(start.changes);
     if (start.accepted) {
         if (authoredFiniteWrap) {
             rolePlayback.deferAuthoredLoopIteration(

@@ -76,7 +76,7 @@ void TestImageOpenSourceLoadWorkflow::equivalentSourceKeysReuseCurrentSourceLoad
         = kiriview::ImageOpenWorkflow::sourceLoadPlan(snapshot, distinctRequest);
 
     QVERIFY(!distinctPlan.empty());
-    QVERIFY(std::holds_alternative<kiriview::CancelOpenOperation>(distinctPlan.front()));
+    QVERIFY(std::get_if<kiriview::CancelOpenOperation>(&distinctPlan.front()) != nullptr);
 }
 
 void TestImageOpenSourceLoadWorkflow::equivalentOpenedCollectionSourceKeysReuseCurrentSourceLoad()

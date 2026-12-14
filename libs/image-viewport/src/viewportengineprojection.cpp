@@ -283,7 +283,9 @@ double projectViewportMaximumManualZoomPercent(const ViewportEngineGeometryInput
     const double fit = (std::min)(viewportWidth / spread.width(), viewportHeight / spread.height())
         * devicePixelRatio * 100.0;
     const double maximumViewportSide = (std::max)(viewportWidth, viewportHeight);
-    const double logicalDisplayLimit = (std::max)(65536.0, 8.0 * maximumViewportSide);
+    const double logicalDisplayLimit
+        = (std::max)(ViewportDisplayLimits::maximumLogicalDisplaySide(),
+            ViewportDisplayLimits::manualZoomViewportSideMultiple() * maximumViewportSide);
     const double sizeLimit = logicalDisplayLimit * devicePixelRatio * 100.0
         / (std::max)(spread.width(), spread.height());
     if (!std::isfinite(fit) || !std::isfinite(logicalDisplayLimit) || !std::isfinite(sizeLimit)) {
@@ -300,8 +302,12 @@ ImageViewportRoleSet projectViewportDisplayedRoleSet(
     if (display.status == ImageViewportDisplayStatus::Empty) {
         return {};
     }
-    return { display.roles[0].displayedPayload.hasPresentableContent(),
-        display.roles[1].displayedPayload.hasPresentableContent() };
+    ImageViewportRoles displayed;
+    displayed.setFlag(
+        ImageViewportRoleFlag::Primary, display.roles[0].displayedPayload.hasPresentableContent());
+    displayed.setFlag(ImageViewportRoleFlag::Secondary,
+        display.roles[1].displayedPayload.hasPresentableContent());
+    return ImageViewportRoleSet(displayed);
 }
 
 ImageViewportStateSnapshot projectViewportStateSnapshot(
@@ -309,7 +315,10 @@ ImageViewportStateSnapshot projectViewportStateSnapshot(
 {
     const bool primaryPresent = access.request().roles[0].source.facts.present;
     const bool secondaryPresent = access.request().roles[1].source.facts.present;
-    const ImageViewportRoleSet acceptedRoles(primaryPresent, secondaryPresent);
+    ImageViewportRoles accepted;
+    accepted.setFlag(ImageViewportRoleFlag::Primary, primaryPresent);
+    accepted.setFlag(ImageViewportRoleFlag::Secondary, secondaryPresent);
+    const ImageViewportRoleSet acceptedRoles(accepted);
     const ImageViewportRoleSet targetRoles = acceptedRoles;
     const quint64 acceptedGenerationValue = access.presentationTarget().generation != 0
         ? access.presentationTarget().generation
@@ -465,8 +474,12 @@ ImageViewportStateSnapshot projectViewportStateSnapshot(
                 present ? access.playback().forRole(role).phase
                         : ImageViewportPlaybackPhase::Stopped,
                 active.target.frame, active.target.position, logicalSize, active.demandRevision),
-            ImageViewportRoleDisplaySnapshot(belongs,
-                displayed && access.display().status == ImageViewportDisplayStatus::Retained,
+            ImageViewportRoleDisplaySnapshot(
+                ImageViewportRoleDisplayOwnership {
+                    .belongsToAcceptedPresentationTarget = belongs,
+                    .retained
+                    = displayed && access.display().status == ImageViewportDisplayStatus::Retained,
+                },
                 displayed ? displayedRequest.request.resolvedFrame.frame : -1,
                 displayed ? displayedRequest.request.resolvedFrame.position : -1,
                 displayed ? displayedSize : QSizeF(), displayed ? payloadRaster : QSizeF(),

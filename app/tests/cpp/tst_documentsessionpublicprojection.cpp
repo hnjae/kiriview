@@ -52,8 +52,14 @@ void TestDocumentSessionPublicProjection::
                 false,
                 false,
                 kiriview::DirectMediaActiveNavigationInput {
-                    kiriview::DirectMediaNavigationBoundaryState { false, true, true, false, 1, 3 },
-                    true,
+                    .boundaryState
+                    = kiriview::DirectMediaNavigationBoundaryState { .canOpenPrevious = false,
+                        .canOpenNext = true,
+                        .atKnownFirst = true,
+                        .atKnownLast = false,
+                        .currentNumber = 1,
+                        .count = 3 },
+                    .known = true,
                 },
                 {},
                 QStringLiteral("01.png"),
@@ -86,8 +92,13 @@ void TestDocumentSessionPublicProjection::archiveImageProjectsPageNavigationAndC
                 true,
                 false,
                 {},
-                kiriview::ImageDocumentPageActiveNavigationSnapshot {
-                    true, true, true, false, false, 2, 5 },
+                kiriview::ImageDocumentPageActiveNavigationSnapshot { .known = true,
+                    .canOpenPrevious = true,
+                    .canOpenNext = true,
+                    .atKnownFirst = false,
+                    .atKnownLast = false,
+                    .currentNumber = 2,
+                    .count = 5 },
                 QStringLiteral("book.cbz"),
                 QSize(640, 480),
                 {},
@@ -216,8 +227,14 @@ void TestDocumentSessionPublicProjection::
                 false,
                 true,
                 kiriview::DirectMediaActiveNavigationInput {
-                    kiriview::DirectMediaNavigationBoundaryState { true, true, false, false, 2, 4 },
-                    true,
+                    .boundaryState
+                    = kiriview::DirectMediaNavigationBoundaryState { .canOpenPrevious = true,
+                        .canOpenNext = true,
+                        .atKnownFirst = false,
+                        .atKnownLast = false,
+                        .currentNumber = 2,
+                        .count = 4 },
+                    .known = true,
                 },
                 {},
                 {},
@@ -424,8 +441,13 @@ void TestDocumentSessionPublicProjection::publicSnapshotProjectsRevisionedMixedM
     input.session.sourceUrl = QUrl::fromLocalFile(QStringLiteral("/media/clip.mp4"));
     input.session.documentKind = kiriview::DocumentSessionKind::Video;
     input.session.directMediaNavigation = kiriview::DirectMediaActiveNavigationInput {
-        kiriview::DirectMediaNavigationBoundaryState { true, false, false, true, 2, 2 },
-        true,
+        .boundaryState = kiriview::DirectMediaNavigationBoundaryState { .canOpenPrevious = true,
+            .canOpenNext = false,
+            .atKnownFirst = false,
+            .atKnownLast = true,
+            .currentNumber = 2,
+            .count = 2 },
+        .known = true,
     };
     input.video.windowTitleFileName = QStringLiteral("clip.mp4");
     input.video.directMediaSize = QSize(1920, 1080);

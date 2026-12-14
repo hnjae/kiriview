@@ -161,6 +161,15 @@ ViewportEngineTransition ViewportEngine::handleProviderHostEvent(
             result.providerTransport, demandEffects[0], ImageViewportPageRole::Primary);
         appendProviderTransport(
             result.providerTransport, demandEffects[1], ImageViewportPageRole::Secondary);
+        result.changes = opened.changes;
+        if (opened.providerFrameTransport.sendCommand || demandEffects[0].sendCommand
+            || demandEffects[1].sendCommand) {
+            result.changes.requestState = true;
+            result.changes.requestRevision = true;
+            result.changes.displayState = true;
+            result.changes.displayRevision = true;
+            result.changes.scheduleUpdate = true;
+        }
         restorePreviousIfTerminal(result);
         return finalizeTransition(std::move(result));
     }

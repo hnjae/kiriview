@@ -12,6 +12,7 @@
 #include <QString>
 #include <QStringList>
 #include <QtGlobal>
+#include <chrono>
 #include <memory>
 
 namespace kiriview {
@@ -32,8 +33,8 @@ struct SvgWorkerProcessRequest
     QString program;
     QStringList arguments;
     QByteArray input;
-    int startTimeoutMilliseconds = 0;
-    int finishTimeoutMilliseconds = 0;
+    std::chrono::milliseconds startTimeout = {};
+    std::chrono::milliseconds finishTimeout = {};
     qsizetype addressSpaceByteLimit = 0;
 };
 

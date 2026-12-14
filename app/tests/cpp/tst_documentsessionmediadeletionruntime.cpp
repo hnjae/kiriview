@@ -83,6 +83,7 @@ public:
 
     ManualDirectMediaNavigationCandidateLoad& loadAt(std::size_t index)
     {
+        Q_ASSERT(m_loads.size() > index);
         return *m_loads.at(index);
     }
 

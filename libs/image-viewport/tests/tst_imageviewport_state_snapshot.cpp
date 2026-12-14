@@ -82,15 +82,15 @@ void ImageViewportStateSnapshotTest::defaultSnapshotValuesAndCopySemantics()
     QCOMPARE(snapshot.request().status(), ImageViewportRequestStatus::NoRequest);
     QCOMPARE(snapshot.request().reason(), ImageViewportRequestReason::NoRequest);
     QVERIFY(!snapshot.request().acceptedPresentationTargetGeneration().isValid());
-    QCOMPARE(snapshot.request().acceptedRoleSet(), ImageViewportRoleSet(false, false));
+    QCOMPARE(snapshot.request().acceptedRoleSet(), ImageViewportRoleSet());
     QCOMPARE(snapshot.primary().request().playbackPhase(), ImageViewportPlaybackPhase::Stopped);
     QCOMPARE(snapshot.secondary().request().playbackPhase(), ImageViewportPlaybackPhase::Stopped);
 
     QCOMPARE(snapshot.display().status(), ImageViewportDisplayStatus::Empty);
     QCOMPARE(snapshot.display().phase(), ImageViewportDisplayPhase::NoPresentation);
     QVERIFY(!snapshot.display().displayedPresentationTargetGeneration().isValid());
-    QCOMPARE(snapshot.display().displayedRoleSet(), ImageViewportRoleSet(false, false));
-    QCOMPARE(snapshot.display().targetRoleSet(), ImageViewportRoleSet(false, false));
+    QCOMPARE(snapshot.display().displayedRoleSet(), ImageViewportRoleSet());
+    QCOMPARE(snapshot.display().targetRoleSet(), ImageViewportRoleSet());
     QCOMPARE(snapshot.display().belongsToAcceptedPresentationTarget(), false);
     QCOMPARE(snapshot.display().retained(), false);
     QVERIFY(!snapshot.display().displayedPresentationRevision().isValid());
@@ -156,17 +156,19 @@ void ImageViewportStateSnapshotTest::readyStillSnapshotMatchesFlatProperties()
                  .outcome(),
         ImageViewportCommandOutcome::Accepted);
     acknowledgePendingRenderCommitForTest(item);
-    QVERIFY(stateSpy.count() >= 1);
+    QVERIFY(!stateSpy.isEmpty());
 
     const ImageViewportStateSnapshot snapshot = item.state();
     QCOMPARE(snapshot.request().status(), ImageViewportRequestStatus::Ready);
     QCOMPARE(snapshot.request().reason(), ImageViewportRequestReason::Ready);
-    QCOMPARE(snapshot.request().acceptedRoleSet(), ImageViewportRoleSet(true, false));
+    QCOMPARE(
+        snapshot.request().acceptedRoleSet(), ImageViewportRoleSet(ImageViewportRoleFlag::Primary));
     QVERIFY(snapshot.request().acceptedPresentationTargetGeneration().isValid());
 
     QCOMPARE(snapshot.display().status(), ImageViewportDisplayStatus::Ready);
     QCOMPARE(snapshot.display().phase(), ImageViewportDisplayPhase::CommittedActive);
-    QCOMPARE(snapshot.display().displayedRoleSet(), ImageViewportRoleSet(true, false));
+    QCOMPARE(snapshot.display().displayedRoleSet(),
+        ImageViewportRoleSet(ImageViewportRoleFlag::Primary));
     QCOMPARE(snapshot.display().belongsToAcceptedPresentationTarget(), true);
     QCOMPARE(snapshot.display().retained(), false);
     QVERIFY(snapshot.display().displayedPresentationRevision().isValid());
@@ -225,16 +227,7 @@ void ImageViewportStateSnapshotTest::loadingReplacementRetainsPreviousDisplaySep
     std::unique_ptr<ImageSequenceFactoryResult> readyResult(factory.fromFrame(&frame));
     QVERIFY(readyResult->sequence());
 
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory);
-    std::unique_ptr<ImageSequenceFactoryResult> loadingResult(factory.fromProvider(&adapter));
-    QVERIFY(loadingResult->sequence());
+    CountingProviderSequenceFixture fixture;
 
     ImageViewport item;
     item.setSize(QSizeF(100.0, 100.0));
@@ -244,18 +237,19 @@ void ImageViewportStateSnapshotTest::loadingReplacementRetainsPreviousDisplaySep
     const ImageViewportStateSnapshot readySnapshot = item.state();
     QCOMPARE(readySnapshot.display().status(), ImageViewportDisplayStatus::Ready);
 
-    QCOMPARE(item.setPresentationTarget(ImageViewportPresentationTarget(loadingResult->sequence()),
+    QCOMPARE(item.setPresentationTarget(ImageViewportPresentationTarget(fixture.result->sequence()),
                      PresentationTargetTransitionPolicy {})
                  .outcome(),
         ImageViewportCommandOutcome::Accepted);
 
     const ImageViewportStateSnapshot snapshot = item.state();
-    QCOMPARE(*sessionCount, 1);
-    QCOMPARE(*metadataRequestCount, 1);
-    QCOMPARE(*frameRequestCount, 0);
+    QCOMPARE(*fixture.sessionCount, 1);
+    QCOMPARE(*fixture.metadataRequestCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 0);
     QCOMPARE(snapshot.request().status(), ImageViewportRequestStatus::Loading);
     QCOMPARE(snapshot.request().reason(), ImageViewportRequestReason::ProviderWaiting);
-    QCOMPARE(snapshot.request().acceptedRoleSet(), ImageViewportRoleSet(true, false));
+    QCOMPARE(
+        snapshot.request().acceptedRoleSet(), ImageViewportRoleSet(ImageViewportRoleFlag::Primary));
     QVERIFY(snapshot.request().acceptedPresentationTargetGeneration().isValid());
     QVERIFY(snapshot.request().acceptedPresentationTargetGeneration()
         != readySnapshot.request().acceptedPresentationTargetGeneration());
@@ -267,11 +261,12 @@ void ImageViewportStateSnapshotTest::loadingReplacementRetainsPreviousDisplaySep
     QVERIFY(snapshot.display().targetPresentationRevision().isValid());
     QVERIFY(snapshot.display().displayedPresentationRevision()
         != snapshot.display().targetPresentationRevision());
-    QCOMPARE(snapshot.display().displayedRoleSet(), ImageViewportRoleSet(true, false));
+    QCOMPARE(snapshot.display().displayedRoleSet(),
+        ImageViewportRoleSet(ImageViewportRoleFlag::Primary));
     QVERIFY(snapshot.display().displayedPresentationTargetGeneration().isValid());
     QVERIFY(snapshot.display().displayedPresentationTargetGeneration()
         != snapshot.request().acceptedPresentationTargetGeneration());
-    QCOMPARE(snapshot.primary().sequence(), loadingResult->sequence());
+    QCOMPARE(snapshot.primary().sequence(), fixture.result->sequence());
     QCOMPARE(snapshot.primary().request().frame(), -1);
     QCOMPARE(snapshot.primary().metadata().available(), false);
     QCOMPARE(snapshot.primary().display().retained(), true);
@@ -387,36 +382,29 @@ void ImageViewportStateSnapshotTest::
         ImageViewportCommandOutcome::Accepted);
     QCOMPARE(spreadItem.state().request().status(), ImageViewportRequestStatus::Unsupported);
     QCOMPARE(spreadItem.state().request().reason(), ImageViewportRequestReason::PayloadRejection);
-    QCOMPARE(spreadItem.state().request().acceptedRoleSet(), ImageViewportRoleSet(true, true));
+    QCOMPARE(spreadItem.state().request().acceptedRoleSet(),
+        ImageViewportRoleSet(ImageViewportRoleFlag::Primary | ImageViewportRoleFlag::Secondary));
     QCOMPARE(spreadItem.state().display().status(), ImageViewportDisplayStatus::Empty);
-    QCOMPARE(spreadItem.state().display().displayedRoleSet(), ImageViewportRoleSet(false, false));
+    QCOMPARE(spreadItem.state().display().displayedRoleSet(), ImageViewportRoleSet());
 
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory);
-    std::unique_ptr<ImageSequenceFactoryResult> providerResult(factory.fromProvider(&adapter));
-    QVERIFY(providerResult->sequence());
+    CountingProviderSequenceFixture fixture;
     ImageViewport mixedSpreadItem;
     mixedSpreadItem.setSize(QSizeF(100.0, 100.0));
     QCOMPARE(mixedSpreadItem.setPresentation(requireExact).outcome(),
         ImageViewportCommandOutcome::Accepted);
     QCOMPARE(mixedSpreadItem
                  .setPresentationTarget(ImageViewportPresentationTarget(
-                                            result->sequence(), providerResult->sequence()),
+                                            result->sequence(), fixture.result->sequence()),
                      PresentationTargetTransitionPolicy {})
                  .outcome(),
         ImageViewportCommandOutcome::Accepted);
     QCOMPARE(mixedSpreadItem.state().request().status(), ImageViewportRequestStatus::Unsupported);
     QCOMPARE(
         mixedSpreadItem.state().request().reason(), ImageViewportRequestReason::PayloadRejection);
-    QCOMPARE(mixedSpreadItem.state().request().acceptedRoleSet(), ImageViewportRoleSet(true, true));
-    QCOMPARE(*sessionCount, 1);
-    QCOMPARE(*metadataRequestCount, 1);
+    QCOMPARE(mixedSpreadItem.state().request().acceptedRoleSet(),
+        ImageViewportRoleSet(ImageViewportRoleFlag::Primary | ImageViewportRoleFlag::Secondary));
+    QCOMPARE(*fixture.sessionCount, 1);
+    QCOMPARE(*fixture.metadataRequestCount, 1);
 
     ImageViewport committedItem;
     committedItem.setSize(QSizeF(100.0, 100.0));
@@ -449,16 +437,7 @@ void ImageViewportStateSnapshotTest::mixedBuiltInUnsupportedProviderMalformedMet
     std::unique_ptr<ImageSequenceFactoryResult> builtInResult(factory.fromFrame(&frame));
     QVERIFY(builtInResult->sequence());
 
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory);
-    std::unique_ptr<ImageSequenceFactoryResult> providerResult(factory.fromProvider(&adapter));
-    QVERIFY(providerResult->sequence());
+    CountingProviderSequenceFixture fixture;
 
     ImageViewport item;
     item.setSize(QSizeF(100.0, 100.0));
@@ -466,30 +445,33 @@ void ImageViewportStateSnapshotTest::mixedBuiltInUnsupportedProviderMalformedMet
     requireExact.setExactnessPreference(ImageViewportExactnessPreference::RequireExact);
     QCOMPARE(item.setPresentation(requireExact).outcome(), ImageViewportCommandOutcome::Accepted);
     QCOMPARE(item.setPresentationTarget(ImageViewportPresentationTarget(
-                                            builtInResult->sequence(), providerResult->sequence()),
+                                            builtInResult->sequence(), fixture.result->sequence()),
                      PresentationTargetTransitionPolicy {})
                  .outcome(),
         ImageViewportCommandOutcome::Accepted);
 
     QCOMPARE(item.state().request().status(), ImageViewportRequestStatus::Unsupported);
     QCOMPARE(item.state().request().reason(), ImageViewportRequestReason::PayloadRejection);
-    QCOMPARE(item.state().request().acceptedRoleSet(), ImageViewportRoleSet(true, true));
+    QCOMPARE(item.state().request().acceptedRoleSet(),
+        ImageViewportRoleSet(ImageViewportRoleFlag::Primary | ImageViewportRoleFlag::Secondary));
     QCOMPARE(item.state().display().status(), ImageViewportDisplayStatus::Empty);
-    QCOMPARE(item.state().display().displayedRoleSet(), ImageViewportRoleSet(false, false));
-    QCOMPARE(*sessionCount, 1);
-    QCOMPARE(*metadataRequestCount, 1);
-    QVERIFY(sessionFactory->lastSession());
+    QCOMPARE(item.state().display().displayedRoleSet(), ImageViewportRoleSet());
+    QCOMPARE(*fixture.sessionCount, 1);
+    QCOMPARE(*fixture.metadataRequestCount, 1);
+    QVERIFY(fixture.sessionFactory->lastSession());
     const QString unsupportedDiagnostic = item.state().diagnostics().errorString();
 
-    emitProviderMetadataReady(sessionFactory->lastSession(),
-        sessionFactory->lastSession()->lastMetadataToken(), ImageSequenceProviderMetadata {});
+    emitProviderMetadataReady(fixture.sessionFactory->lastSession(),
+        fixture.sessionFactory->lastSession()->lastMetadataToken(),
+        ImageSequenceProviderMetadata {});
     drainQueuedProviderResults();
 
     QCOMPARE(item.state().request().status(), ImageViewportRequestStatus::Error);
     QCOMPARE(item.state().request().reason(), ImageViewportRequestReason::PayloadRejection);
-    QCOMPARE(item.state().request().acceptedRoleSet(), ImageViewportRoleSet(true, true));
+    QCOMPARE(item.state().request().acceptedRoleSet(),
+        ImageViewportRoleSet(ImageViewportRoleFlag::Primary | ImageViewportRoleFlag::Secondary));
     QCOMPARE(item.state().display().status(), ImageViewportDisplayStatus::Empty);
-    QCOMPARE(item.state().display().displayedRoleSet(), ImageViewportRoleSet(false, false));
+    QCOMPARE(item.state().display().displayedRoleSet(), ImageViewportRoleSet());
     QVERIFY(!item.state().diagnostics().errorString().isEmpty());
     QVERIFY(item.state().diagnostics().errorString() != unsupportedDiagnostic);
 }
@@ -497,29 +479,21 @@ void ImageViewportStateSnapshotTest::mixedBuiltInUnsupportedProviderMalformedMet
 void ImageViewportStateSnapshotTest::terminalProviderFailureProjectsDiagnostics()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory);
-    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
-    QVERIFY(result->sequence());
+    CountingProviderSequenceFixture fixture;
 
     const auto releaseCount = std::make_shared<int>(0);
     {
         ImageViewport item;
         QSignalSpy stateSpy(&item, &ImageViewport::stateChanged);
-        item.setPresentationTarget(ImageViewportPresentationTarget(result->sequence()),
+        item.setPresentationTarget(ImageViewportPresentationTarget(fixture.result->sequence()),
             PresentationTargetTransitionPolicy {});
-        QVERIFY(sessionFactory->lastSession());
+        QVERIFY(fixture.sessionFactory->lastSession());
         auto handle = std::make_unique<ImageSequenceProviderFailureHandle>(
             [releaseCount]() { ++*releaseCount; });
         const ImageSequenceProviderFailureReference reference = handle->reference();
-        const auto outcome = sessionFactory->lastSession()->submitEvent(
-            ImageSequenceProviderEvent::failed(sessionFactory->lastSession()->lastMetadataToken(),
+        const auto outcome
+            = fixture.sessionFactory->lastSession()->submitEvent(ImageSequenceProviderEvent::failed(
+                fixture.sessionFactory->lastSession()->lastMetadataToken(),
                 ImageSequenceProviderFailure(
                     ImageSequenceProviderFailureCause::SourceAccess, handle.get())));
         QCOMPARE(outcome, ImageSequenceProviderEventSubmissionOutcome::Accepted);
@@ -545,7 +519,7 @@ void ImageViewportStateSnapshotTest::terminalProviderFailureProjectsDiagnostics(
         QCOMPARE(*releaseCount, 0);
         QVERIFY(snapshot.revisions().request().isValid());
         QVERIFY(snapshot.revisions().snapshot().isValid());
-        QVERIFY(stateSpy.count() >= 2);
+        QVERIFY(stateSpy.size() >= 2);
     }
     QCOMPARE(*releaseCount, 1);
 }
@@ -608,7 +582,7 @@ void ImageViewportStateSnapshotTest::presentationOnlyChangesUpdateSnapshot()
         item.setPresentation(smoothingCommand).outcome(), ImageViewportCommandOutcome::Accepted);
     const ImageViewportStateSnapshot after = item.state();
 
-    QCOMPARE(stateSpy.count(), 1);
+    QCOMPARE(stateSpy.size(), 1);
     QCOMPARE(after.request(), before.request());
     QCOMPARE(after.display().status(), before.display().status());
     QCOMPARE(after.presentation().smoothing(), !before.presentation().smoothing());
@@ -618,7 +592,7 @@ void ImageViewportStateSnapshotTest::presentationOnlyChangesUpdateSnapshot()
     smoothingCommand.setSmoothing(after.presentation().smoothing());
     QCOMPARE(
         item.setPresentation(smoothingCommand).outcome(), ImageViewportCommandOutcome::Accepted);
-    QCOMPARE(stateSpy.count(), 1);
+    QCOMPARE(stateSpy.size(), 1);
 }
 
 void ImageViewportStateSnapshotTest::presentationCommandUpdatesSnapshotGeometry()

@@ -178,8 +178,9 @@ void PredecodeScheduleRuntime::cancelBackgroundRuntime()
 
 qint64 PredecodeScheduleRuntime::currentMonotonicMsec() const
 {
-    return m_timerScheduler.currentMonotonicTime ? m_timerScheduler.currentMonotonicTime().count()
-                                                 : 0;
+    return m_timerScheduler.currentMonotonicTime
+        ? m_timerScheduler.currentMonotonicTime() / TimerDuration(1)
+        : 0;
 }
 
 void PredecodeScheduleRuntime::supersede()

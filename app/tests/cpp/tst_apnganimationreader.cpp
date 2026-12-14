@@ -136,7 +136,9 @@ QByteArray encodeRgbaPng(quint32 width, quint32 height, const QByteArray& pixels
 
     QByteArray png;
     QBuffer buffer(&png);
-    buffer.open(QIODevice::WriteOnly);
+    if (!buffer.open(QIODevice::WriteOnly)) {
+        qFatal("cannot open in-memory image buffer");
+    }
     if (!image.save(&buffer, "PNG")) {
         return {};
     }

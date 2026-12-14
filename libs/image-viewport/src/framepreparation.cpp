@@ -196,15 +196,9 @@ FramePreparation::ProviderMetadataAdmissionResult FramePreparation::admitProvide
 {
     using Cause = ProviderMetadataAdmissionResult::Cause;
 
-    if (!metadata.isSpecified() || (!metadata.isStill() && !metadata.isTimedFrameList())
-        || (metadata.hasAuthoredAnimationFacts() && !metadata.authoredAnimationFacts().isValid())) {
-        return providerMetadataRejection(
-            Cause::InvalidMetadata, QStringLiteral("provider metadata is invalid"));
-    }
-    if (metadata.isStill()
-        && (metadata.frameSeekSupport() != ImageViewportCapabilitySupport::True
-            || metadata.timedPlaybackSupport() == ImageViewportCapabilitySupport::True
-            || metadata.positionSeekSupport() == ImageViewportCapabilitySupport::True)) {
+    if (!metadata.hasCompleteModel()
+        || (metadata.hasAuthoredAnimationFacts() && !metadata.authoredAnimationFacts().isValid())
+        || (metadata.isStill() && !metadata.isValid())) {
         return providerMetadataRejection(
             Cause::InvalidMetadata, QStringLiteral("provider metadata is invalid"));
     }

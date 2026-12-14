@@ -4,6 +4,7 @@
 #include "applicationshortcutruntime.h"
 
 #include "imageactionavailabilitypolicy.h"
+#include "keybindingcount.h"
 #include "shortcuthelpmodel.h"
 
 #include <KConfigGroup>
@@ -21,6 +22,7 @@
 
 namespace {
 using ActionId = kiriview::ApplicationActions::ActionId;
+using kiriview::ApplicationActions::keyBindingCount;
 constexpr const char* viewerLocalShortcutsGroup = "ViewerLocalShortcuts";
 
 kiriview::ApplicationActions::ShortcutHelpCategory shortcutHelpCategory(ActionId actionId)
@@ -76,7 +78,7 @@ std::optional<QList<QKeySequence>> validatedShortcutsFromPortableTexts(const QSt
         if (shortcut.isEmpty() || shortcut.toString(QKeySequence::PortableText).isEmpty()) {
             return std::nullopt;
         }
-        for (int index = 0; index < shortcut.count(); ++index) {
+        for (int index = 0; index < keyBindingCount(shortcut); ++index) {
             if (shortcut[static_cast<uint>(index)].key() == Qt::Key_unknown) {
                 return std::nullopt;
             }
@@ -439,6 +441,10 @@ bool ApplicationShortcutRuntime::handleShortcutEvent(const QKeySequence& shortcu
 
     const bool focusApplicable
         = m_shortcutWindow == nullptr || QGuiApplication::focusWindow() == m_shortcutWindow;
+
+    if (!focusApplicable) {
+        return false;
+    }
 
     if (handleFixedShortcutEvent(shortcut)) {
         return true;

@@ -57,12 +57,7 @@ public:
         QObject::connect(player_.get(), &QMediaPlayer::hasVideoChanged, player_.get(),
             [this]() { publishMediaFacts(); });
         QObject::connect(player_.get(), &QMediaPlayer::positionChanged, player_.get(),
-            [this](qint64 positionMsec) {
-                publishMetadata();
-                if (callbacks_.positionChanged) {
-                    callbacks_.positionChanged(positionMsec);
-                }
-            });
+            [this]() { publishMetadata(); });
         QObject::connect(player_.get(), &QMediaPlayer::errorOccurred, player_.get(),
             [this](QMediaPlayer::Error error, const QString& diagnostic) {
                 if (error == QMediaPlayer::NoError) {
@@ -99,13 +94,7 @@ public:
         sink_->setVideoFrame({});
     }
 
-    void setPosition(qint64 positionMsec) override
-    {
-        player_->setPosition(positionMsec);
-        if (player_->position() == positionMsec && callbacks_.positionChanged) {
-            callbacks_.positionChanged(positionMsec);
-        }
-    }
+    void setPosition(qint64 positionMsec) override { player_->setPosition(positionMsec); }
 
 private:
     void publishMediaFacts()

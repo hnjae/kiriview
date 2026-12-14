@@ -51,7 +51,7 @@ void TestImageRemovalFallback::emptyLocationHasNoRemovalPlanTarget()
 
     QVERIFY(!plan.hasTarget());
     QVERIFY(plan.targetUrl.isEmpty());
-    QVERIFY(std::holds_alternative<kiriview::NoImageRemovalFallback>(plan.fallbackPlan));
+    QVERIFY(std::get_if<kiriview::NoImageRemovalFallback>(&plan.fallbackPlan) != nullptr);
 }
 
 void TestImageRemovalFallback::regularImagePlanTargetsDisplayedUrl()
@@ -159,7 +159,7 @@ void TestImageRemovalFallback::generalArchivePageHasNoFallbackPlan()
     const kiriview::ImageRemovalPlan plan = kiriview::imageRemovalPlanForDisplayedLocation(
         kiriview::DisplayedImageLocation::fromOpenedCollectionScope(pageUrl, *archiveCollection));
 
-    QVERIFY(std::holds_alternative<kiriview::NoImageRemovalFallback>(plan.fallbackPlan));
+    QVERIFY(std::get_if<kiriview::NoImageRemovalFallback>(&plan.fallbackPlan) != nullptr);
 }
 
 void TestImageRemovalFallback::directoryCollectionPageHasNoFallbackPlan()
@@ -172,7 +172,7 @@ void TestImageRemovalFallback::directoryCollectionPageHasNoFallbackPlan()
     const kiriview::ImageRemovalPlan plan = kiriview::imageRemovalPlanForDisplayedLocation(
         kiriview::DisplayedImageLocation::fromOpenedCollectionScope(pageUrl, directoryCollection));
 
-    QVERIFY(std::holds_alternative<kiriview::NoImageRemovalFallback>(plan.fallbackPlan));
+    QVERIFY(std::get_if<kiriview::NoImageRemovalFallback>(&plan.fallbackPlan) != nullptr);
 }
 
 void TestImageRemovalFallback::imageFallbackPrefersNextImage()

@@ -29,21 +29,35 @@ void TestImageShortcutNavigationPolicy::horizontalArrowsPanBeforeNavigating()
 {
     Policy policy;
 
-    QCOMPARE(policy.horizontalArrowAction(true, true, false), HorizontalAction::PanLeft);
-    QCOMPARE(policy.horizontalArrowAction(false, true, true), HorizontalAction::PanRight);
+    QCOMPARE(
+        policy.horizontalArrowAction(
+            { .leftArrow = true, .horizontallyPannable = true, .rightToLeftReadingActive = false }),
+        HorizontalAction::PanLeft);
+    QCOMPARE(
+        policy.horizontalArrowAction(
+            { .leftArrow = false, .horizontallyPannable = true, .rightToLeftReadingActive = true }),
+        HorizontalAction::PanRight);
 }
 
 void TestImageShortcutNavigationPolicy::horizontalNavigationFollowsReadingDirection()
 {
     Policy policy;
 
-    QCOMPARE(policy.horizontalArrowAction(true, false, false),
+    QCOMPARE(policy.horizontalArrowAction({ .leftArrow = true,
+                 .horizontallyPannable = false,
+                 .rightToLeftReadingActive = false }),
         HorizontalAction::RequestPreviousActiveNavigation);
-    QCOMPARE(policy.horizontalArrowAction(false, false, false),
+    QCOMPARE(policy.horizontalArrowAction({ .leftArrow = false,
+                 .horizontallyPannable = false,
+                 .rightToLeftReadingActive = false }),
         HorizontalAction::RequestNextActiveNavigation);
-    QCOMPARE(policy.horizontalArrowAction(true, false, true),
+    QCOMPARE(
+        policy.horizontalArrowAction(
+            { .leftArrow = true, .horizontallyPannable = false, .rightToLeftReadingActive = true }),
         HorizontalAction::RequestNextActiveNavigation);
-    QCOMPARE(policy.horizontalArrowAction(false, false, true),
+    QCOMPARE(policy.horizontalArrowAction({ .leftArrow = false,
+                 .horizontallyPannable = false,
+                 .rightToLeftReadingActive = true }),
         HorizontalAction::RequestPreviousActiveNavigation);
 }
 
@@ -51,35 +65,62 @@ void TestImageShortcutNavigationPolicy::singlePageArrowsFollowReadingDirection()
 {
     Policy policy;
 
-    QCOMPARE(policy.singlePageArrowAction(true, false), SinglePageAction::OpenPreviousSinglePage);
-    QCOMPARE(policy.singlePageArrowAction(false, false), SinglePageAction::OpenNextSinglePage);
-    QCOMPARE(policy.singlePageArrowAction(true, true), SinglePageAction::OpenNextSinglePage);
-    QCOMPARE(policy.singlePageArrowAction(false, true), SinglePageAction::OpenPreviousSinglePage);
+    QCOMPARE(policy.singlePageArrowAction({ .leftArrow = true, .rightToLeftReadingActive = false }),
+        SinglePageAction::OpenPreviousSinglePage);
+    QCOMPARE(
+        policy.singlePageArrowAction({ .leftArrow = false, .rightToLeftReadingActive = false }),
+        SinglePageAction::OpenNextSinglePage);
+    QCOMPARE(policy.singlePageArrowAction({ .leftArrow = true, .rightToLeftReadingActive = true }),
+        SinglePageAction::OpenNextSinglePage);
+    QCOMPARE(policy.singlePageArrowAction({ .leftArrow = false, .rightToLeftReadingActive = true }),
+        SinglePageAction::OpenPreviousSinglePage);
 }
 
 void TestImageShortcutNavigationPolicy::scanForwardFallsThroughToNextImageOnlyAtViewportEnd()
 {
     Policy policy;
 
-    QCOMPARE(
-        policy.scanForwardAction(false, false), ScanAction::RequestNextActiveNavigationFromScan);
-    QCOMPARE(policy.scanForwardAction(true, true), ScanAction::NoScanAction);
-    QCOMPARE(
-        policy.scanForwardAction(true, false), ScanAction::RequestNextActiveNavigationFromScan);
+    QCOMPARE(policy.scanForwardAction({ .imagePannable = false, .viewportMoved = false }),
+        ScanAction::RequestNextActiveNavigationFromScan);
+    QCOMPARE(policy.scanForwardAction({ .imagePannable = true, .viewportMoved = true }),
+        ScanAction::NoScanAction);
+    QCOMPARE(policy.scanForwardAction({ .imagePannable = true, .viewportMoved = false }),
+        ScanAction::RequestNextActiveNavigationFromScan);
 }
 
 void TestImageShortcutNavigationPolicy::scanBackwardSelectsBoundaryPageOrPreviousImage()
 {
     Policy policy;
 
-    QCOMPARE(policy.scanBackwardAction(false, false, false, false, true),
+    QCOMPARE(policy.scanBackwardAction({ .imagePannable = false,
+                 .viewportMoved = false,
+                 .imageDocumentPageNavigationActive = false,
+                 .atKnownFirstActiveNavigation = false,
+                 .canOpenPreviousActiveNavigation = true }),
         ScanAction::RequestPreviousActiveNavigationFromScan);
-    QCOMPARE(policy.scanBackwardAction(true, true, true, false, true), ScanAction::NoScanAction);
-    QCOMPARE(policy.scanBackwardAction(true, false, true, true, false),
+    QCOMPARE(policy.scanBackwardAction({ .imagePannable = true,
+                 .viewportMoved = true,
+                 .imageDocumentPageNavigationActive = true,
+                 .atKnownFirstActiveNavigation = false,
+                 .canOpenPreviousActiveNavigation = true }),
+        ScanAction::NoScanAction);
+    QCOMPARE(policy.scanBackwardAction({ .imagePannable = true,
+                 .viewportMoved = false,
+                 .imageDocumentPageNavigationActive = true,
+                 .atKnownFirstActiveNavigation = true,
+                 .canOpenPreviousActiveNavigation = false }),
         ScanAction::ShowFirstImageBoundary);
-    QCOMPARE(policy.scanBackwardAction(true, false, true, false, true),
+    QCOMPARE(policy.scanBackwardAction({ .imagePannable = true,
+                 .viewportMoved = false,
+                 .imageDocumentPageNavigationActive = true,
+                 .atKnownFirstActiveNavigation = false,
+                 .canOpenPreviousActiveNavigation = true }),
         ScanAction::OpenPreviousPageFromFinalScanStart);
-    QCOMPARE(policy.scanBackwardAction(true, false, false, false, true),
+    QCOMPARE(policy.scanBackwardAction({ .imagePannable = true,
+                 .viewportMoved = false,
+                 .imageDocumentPageNavigationActive = false,
+                 .atKnownFirstActiveNavigation = false,
+                 .canOpenPreviousActiveNavigation = true }),
         ScanAction::RequestPreviousActiveNavigationFromScan);
 }
 

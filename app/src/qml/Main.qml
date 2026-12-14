@@ -82,7 +82,15 @@ StatefulApp.StatefulWindow {
     }
 
     function publishActionUiState() {
-        kiriApplication.updateActionUiGateSnapshot(root.helpDialogOpen, root.toolbarTextInputFocused(), mediaWorkspaceHost.infoPanelVisible, mediaWorkspaceHost.thumbnailPanelVisible, root.fullscreen, root.applicationMenuShortcutEnabled, !root.helpDialogOpen);
+        kiriApplication.updateActionUiGateSnapshot({
+            helpDialogOpen: root.helpDialogOpen,
+            textInputFocused: root.toolbarTextInputFocused(),
+            infoPanelVisible: mediaWorkspaceHost.infoPanelVisible,
+            thumbnailPanelVisible: mediaWorkspaceHost.thumbnailPanelVisible,
+            fullscreen: root.fullscreen,
+            applicationMenuShortcutEnabled: root.applicationMenuShortcutEnabled,
+            showMenubarActionEnabled: !root.helpDialogOpen
+        });
     }
 
     minimumWidth: Kirigami.Units.gridUnit * 14

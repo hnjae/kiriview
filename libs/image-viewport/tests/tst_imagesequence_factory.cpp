@@ -1097,7 +1097,7 @@ void ImageSequenceFactoryTest::imageFrameFormatIdentifierLimitCountsScalarsBefor
 
     TimedImageFrameList list;
     QVERIFY(!list.appendFrame(&rejectedFrame, 100));
-    QCOMPARE(list.count(), 0);
+    QCOMPARE(list.size(), 0);
 }
 
 void ImageSequenceFactoryTest::imageFrameOrientationPoliciesNormalizePayload()
@@ -1166,7 +1166,7 @@ void ImageSequenceFactoryTest::imageFrameOrientationPoliciesNormalizePayload()
     TimedImageFrameList list;
     QVERIFY(list.appendFrame(&rotatedFrame, 100));
     QVERIFY(list.appendFrame(&matchingFrame, 250));
-    QCOMPARE(list.count(), 2);
+    QCOMPARE(list.size(), 2);
 
     ImageFrame mismatchedFrame(image);
     QVERIFY(!list.appendFrame(&mismatchedFrame, 100));
@@ -1351,7 +1351,7 @@ void ImageSequenceFactoryTest::commandsWithoutRequestAreIgnoredDiagnostics()
     QVERIFY(revisionTokenProperty(item, "displayRevision").isValid());
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "NoRequest"));
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Empty"));
-    QCOMPARE(stateSpy.count(), 0);
+    QCOMPARE(stateSpy.size(), 0);
 }
 
 QTEST_MAIN(ImageSequenceFactoryTest)

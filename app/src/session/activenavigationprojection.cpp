@@ -71,7 +71,7 @@ ActiveNavigationDispatchOperation numberedOperation(
 
 ActiveNavigationDispatchPlan dispatch(ActiveNavigationDispatchOperation operation)
 {
-    if (std::holds_alternative<std::monostate>(operation)) {
+    if (std::get_if<std::monostate>(&operation) != nullptr) {
         return {};
     }
     return { operation, ActiveNavigationDispatchOutcome::Dispatch };
@@ -82,7 +82,7 @@ namespace kiriview {
 bool ActiveNavigationDispatchPlan::shouldDispatch() const
 {
     return outcome == ActiveNavigationDispatchOutcome::Dispatch
-        && !std::holds_alternative<std::monostate>(operation);
+        && std::get_if<std::monostate>(&operation) == nullptr;
 }
 
 ActiveNavigationSnapshot projectActiveNavigation(ActiveNavigationSourceKind sourceKind,

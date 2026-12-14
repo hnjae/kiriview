@@ -14,22 +14,6 @@
 
 namespace {
 
-void mergeChanges(ImageViewportInternal::ViewportChangeSet& target,
-    const ImageViewportInternal::ViewportChangeSet& source)
-{
-    target.requestState |= source.requestState;
-    target.displayState |= source.displayState;
-    target.playbackPhase |= source.playbackPhase;
-    target.diagnostics |= source.diagnostics;
-    target.displayRevision |= source.displayRevision;
-    target.requestRevision |= source.requestRevision;
-    target.commandRevision |= source.commandRevision;
-    target.presentationRevision |= source.presentationRevision;
-    target.targetPresentationRevision |= source.targetPresentationRevision;
-    target.adoptTargetPresentationRevision |= source.adoptTargetPresentationRevision;
-    target.scheduleUpdate |= source.scheduleUpdate;
-}
-
 const ImageViewportInternal::RequestState::RoleState& requestRole(
     const ImageViewportInternal::RequestState& request, ImageViewportPageRole role)
 {
@@ -110,7 +94,7 @@ ViewportEngineCommandTransition ViewportEngine::applyPlaybackCommand(
                 || hasProviderEffects(reduction.providerFrameTransport)
             ? accepted()
             : acceptedPreservingCommandDiagnostics();
-        mergeChanges(transition.changes, reduction.changes);
+        transition.changes.merge(reduction.changes);
         appendEffects(reduction.providerFrameTransport);
         transition.playbackSchedules = currentPlaybackSchedules();
         return finalizeCommandTransition(command, std::move(transition));
@@ -133,7 +117,7 @@ ViewportEngineCommandTransition ViewportEngine::applyPlaybackCommand(
             ? rejected(reduction.outcome, reduction.reason)
             : changed ? accepted()
                       : acceptedPreservingCommandDiagnostics();
-        mergeChanges(transition.changes, reduction.changes);
+        transition.changes.merge(reduction.changes);
         appendEffects(reduction.providerFrameTransport);
         transition.playbackSchedules = reduction.outcome == ImageViewportCommandOutcome::Accepted
             ? currentPlaybackSchedules()
@@ -157,7 +141,7 @@ ViewportEngineCommandTransition ViewportEngine::applyPlaybackCommand(
         ? rejected(reduction.outcome, reduction.reason)
         : changed ? accepted()
                   : acceptedPreservingCommandDiagnostics();
-    mergeChanges(transition.changes, reduction.changes);
+    transition.changes.merge(reduction.changes);
     appendEffects(reduction.providerFrameTransport);
     transition.playbackSchedules = reduction.outcome == ImageViewportCommandOutcome::Accepted
         ? currentPlaybackSchedules()

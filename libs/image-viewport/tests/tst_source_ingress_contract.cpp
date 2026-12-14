@@ -79,7 +79,8 @@ public:
             ImageSequenceProviderThreadingContract::AffinityBound, []() {
                 return ImageSequenceProviderSessionFactoryResult::failed(
                     ImageSequenceProviderFailure(
-                        ImageSequenceProviderFailureCause::ProviderInternal));
+                        ImageSequenceProviderFailureCause::ProviderInternal, nullptr,
+                        ImageSequenceUntrustedDiagnostic(QStringLiteral("redacted open failure"))));
             });
     }
 };
@@ -157,10 +158,6 @@ void SourceIngressContractTest::frameOwnsReusablePayloadFacts()
     std::unique_ptr<ImageSequenceFactoryResult> rasterResult(factory.fromFrame(&rasterFrame));
     QCOMPARE(rasterResult->reason(), ImageSequenceFactoryReason::LimitExceeded);
 
-    ImageSequenceProviderFrameEnvelope envelope;
-    envelope.setFrame(0);
-    envelope.setFrameStartPosition(-1);
-    envelope.setFrameDuration(-1);
     QVERIFY(
         ImageSequenceProviderFrameEnvelope::staticMetaObject.indexOfProperty("sourceLogicalSize")
         < 0);
@@ -295,6 +292,8 @@ void SourceIngressContractTest::providerSessionCannotBelongToTwoLiveGenerations(
 
     QCOMPARE(second.state().request().status(), ImageViewportRequestStatus::Error);
     QCOMPARE(second.state().request().reason(), ImageViewportRequestReason::ProviderFailure);
+    QCOMPARE(first.state().request().status(), ImageViewportRequestStatus::Loading);
+    QCOMPARE(first.state().request().reason(), ImageViewportRequestReason::ProviderWaiting);
 }
 
 void SourceIngressContractTest::providerSessionFactoryFailureIsGenerationScoped()

@@ -36,7 +36,6 @@ private Q_SLOTS:
     void mediaStatusesAreProjected();
     void errorSignalsAreProjected_data();
     void errorSignalsAreProjected();
-    void positionSignalsAreProjected();
     void metadataImagesAreProjected();
     void framesAndTeardownUseQtResources();
     void deadlineUsesMonotonicExpiryAndCanBeStopped();
@@ -113,24 +112,6 @@ void QtMultimediaThumbnailBackendTest::errorSignalsAreProjected()
     observedError.reset();
     Q_EMIT playerProbe->errorOccurred(QMediaPlayer::NoError, QStringLiteral("ignored"));
     QVERIFY(!observedError.has_value());
-}
-
-void QtMultimediaThumbnailBackendTest::positionSignalsAreProjected()
-{
-    auto player = std::make_unique<QMediaPlayer>();
-    auto sink = std::make_unique<QVideoSink>();
-    auto* playerProbe = player.get();
-    auto backend = kiriview::detail::createQtVideoThumbnailBackend(
-        QtVideoThumbnailBackendResources { std::move(player), std::move(sink) });
-
-    std::optional<qint64> observedPosition = std::nullopt;
-    backend->setCallbacks({
-        .positionChanged = [&](qint64 positionMsec) { observedPosition = positionMsec; },
-    });
-
-    Q_EMIT playerProbe->positionChanged(3210);
-
-    QCOMPARE(observedPosition, 3210);
 }
 
 void QtMultimediaThumbnailBackendTest::metadataImagesAreProjected()
@@ -211,8 +192,7 @@ void QtMultimediaThumbnailBackendTest::deadlineUsesMonotonicExpiryAndCanBeStoppe
     elapsed.start();
     deadline->start(20ms, [&expiryCount]() { ++expiryCount; });
     QTRY_COMPARE_WITH_TIMEOUT(expiryCount, 1, 1000);
-    QVERIFY(elapsed.nsecsElapsed()
-        >= std::chrono::duration_cast<std::chrono::nanoseconds>(20ms).count());
+    QVERIFY(std::chrono::nanoseconds(elapsed.nsecsElapsed()) >= 20ms);
 
     deadline->start(0ms, [&expiryCount]() { ++expiryCount; });
     deadline->stop();

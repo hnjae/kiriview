@@ -3,8 +3,6 @@
 
 #include "imageviewport_provider_test_support.h"
 
-#include <QtCore/QElapsedTimer>
-
 class ImageViewportRenderCommitTest : public QObject
 {
     Q_OBJECT
@@ -75,7 +73,7 @@ void ImageViewportRenderCommitTest::renderingQualityFallbackOwnsWarningAndDispla
     const ImageViewportRevisionToken displayBefore = viewportDisplayRevision(item);
     const ImageViewportRevisionToken snapshotBefore = item.state().revisions().snapshot();
 
-    reportRenderQualityFallbackForTest(item, attempt, true, false);
+    reportRenderQualityFallbackForTest(item, attempt, { .smoothingUnavailable = true });
     QVERIFY(!viewportWarningString(item).isEmpty());
     QCOMPARE(viewportRequestRevision(item), requestBefore);
     QVERIFY(viewportDisplayRevision(item) != displayBefore);
@@ -85,19 +83,20 @@ void ImageViewportRenderCommitTest::renderingQualityFallbackOwnsWarningAndDispla
     const QString activeWarning = viewportWarningString(item);
     const ImageViewportRevisionToken activeDisplayRevision = viewportDisplayRevision(item);
     const ImageViewportRevisionToken activeSnapshotRevision = item.state().revisions().snapshot();
-    reportRenderQualityFallbackForTest(item, currentRenderAttemptForTest(item) - 1, false, false);
+    reportRenderQualityFallbackForTest(item, currentRenderAttemptForTest(item) - 1, {});
     QCOMPARE(viewportWarningString(item), activeWarning);
     QCOMPARE(viewportDisplayRevision(item), activeDisplayRevision);
     QCOMPARE(item.state().revisions().snapshot(), activeSnapshotRevision);
 
-    reportRenderQualityFallbackForTest(item, currentRenderAttemptForTest(item), false, false);
+    reportRenderQualityFallbackForTest(item, currentRenderAttemptForTest(item), {});
     QVERIFY(viewportWarningString(item).isEmpty());
     QCOMPARE(viewportRequestRevision(item), requestBefore);
     QVERIFY(viewportDisplayRevision(item) != activeDisplayRevision);
     QVERIFY(item.state().revisions().snapshot() != activeSnapshotRevision);
     QCOMPARE(requestStatus(item), ImageViewportRequestStatus::Ready);
 
-    reportRenderQualityFallbackForTest(item, currentRenderAttemptForTest(item), true, true);
+    reportRenderQualityFallbackForTest(item, currentRenderAttemptForTest(item),
+        { .smoothingUnavailable = true, .mipmapUnavailable = true });
     QVERIFY(!viewportWarningString(item).isEmpty());
     item.clear();
     QVERIFY(viewportWarningString(item).isEmpty());
@@ -123,7 +122,8 @@ void ImageViewportRenderCommitTest::renderingQualityFallbackFollowsRequestedPref
     QCOMPARE(item.setPresentation(enableMipmap).outcome(), ImageViewportCommandOutcome::Accepted);
     const ImageViewportRevisionToken requestRevision = viewportRequestRevision(item);
 
-    reportRenderQualityFallbackForTest(item, currentRenderAttemptForTest(item), true, true);
+    reportRenderQualityFallbackForTest(item, currentRenderAttemptForTest(item),
+        { .smoothingUnavailable = true, .mipmapUnavailable = true });
     QVERIFY(!viewportWarningString(item).isEmpty());
     QCOMPARE(viewportRequestRevision(item), requestRevision);
 
@@ -139,7 +139,8 @@ void ImageViewportRenderCommitTest::renderingQualityFallbackFollowsRequestedPref
     QVERIFY(viewportWarningString(item).isEmpty());
     QCOMPARE(viewportRequestRevision(item), requestRevision);
 
-    reportRenderQualityFallbackForTest(item, currentRenderAttemptForTest(item), true, true);
+    reportRenderQualityFallbackForTest(item, currentRenderAttemptForTest(item),
+        { .smoothingUnavailable = true, .mipmapUnavailable = true });
     QVERIFY(viewportWarningString(item).isEmpty());
 
     ImageViewportPresentationCommand reenablePreferences;
@@ -149,7 +150,8 @@ void ImageViewportRenderCommitTest::renderingQualityFallbackFollowsRequestedPref
         item.setPresentation(reenablePreferences).outcome(), ImageViewportCommandOutcome::Accepted);
     QVERIFY(viewportWarningString(item).isEmpty());
 
-    reportRenderQualityFallbackForTest(item, currentRenderAttemptForTest(item), true, true);
+    reportRenderQualityFallbackForTest(item, currentRenderAttemptForTest(item),
+        { .smoothingUnavailable = true, .mipmapUnavailable = true });
     QVERIFY(!viewportWarningString(item).isEmpty());
     QCOMPARE(viewportRequestRevision(item), requestRevision);
 }
@@ -175,7 +177,8 @@ void ImageViewportRenderCommitTest::
     item.setPresentationTarget(
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     acknowledgePendingPrimaryRenderCommitForTest(item);
-    reportRenderQualityFallbackForTest(item, currentRenderAttemptForTest(item), true, false);
+    reportRenderQualityFallbackForTest(
+        item, currentRenderAttemptForTest(item), { .smoothingUnavailable = true });
     QVERIFY(!viewportWarningString(item).isEmpty());
 
     QCOMPARE(item.seek(ImageViewportPageRole::Primary, 1).outcome(),
@@ -220,7 +223,8 @@ void ImageViewportRenderCommitTest::replacedGenerationCannotRestoreRenderingQual
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const quint64 replacedGeneration = pendingRenderGenerationForTest(item);
     acknowledgePendingPrimaryRenderCommitForTest(item);
-    reportRenderQualityFallbackForTest(item, currentRenderAttemptForTest(item), true, false);
+    reportRenderQualityFallbackForTest(
+        item, currentRenderAttemptForTest(item), { .smoothingUnavailable = true });
     QVERIFY(!viewportWarningString(item).isEmpty());
 
     QCOMPARE(item.setPresentationTarget(ImageViewportPresentationTarget(replacement->sequence()),
@@ -230,7 +234,8 @@ void ImageViewportRenderCommitTest::replacedGenerationCannotRestoreRenderingQual
     QCOMPARE(item.state().display().status(), ImageViewportDisplayStatus::Retained);
     QVERIFY(viewportWarningString(item).isEmpty());
 
-    reportRenderQualityFallbackForTest(item, currentRenderAttemptForTest(item), true, false);
+    reportRenderQualityFallbackForTest(
+        item, currentRenderAttemptForTest(item), { .smoothingUnavailable = true });
     QVERIFY(viewportWarningString(item).isEmpty());
 
     const auto observations = internalObservationsForTest(item);
@@ -509,7 +514,8 @@ void ImageViewportRenderCommitTest::mixedSpreadSeekReusesUnchangedProviderRole()
 
     acknowledgePendingRenderCommitForTest(item);
     QCOMPARE(requestStatus(item), ImageViewportRequestStatus::Ready);
-    QCOMPARE(item.state().display().displayedRoleSet(), ImageViewportRoleSet(true, true));
+    QCOMPARE(item.state().display().displayedRoleSet(),
+        ImageViewportRoleSet(ImageViewportRoleFlag::Primary | ImageViewportRoleFlag::Secondary));
     QCOMPARE(*frameRequestCount, 1);
 
     QCOMPARE(item.seek(ImageViewportPageRole::Primary, 1).outcome(),
@@ -524,7 +530,8 @@ void ImageViewportRenderCommitTest::mixedSpreadSeekReusesUnchangedProviderRole()
     QCOMPARE(requestStatus(item), ImageViewportRequestStatus::Ready);
     QCOMPARE(primaryDisplayedFrame(item), 1);
     QCOMPARE(secondaryDisplayedFrame(item), 0);
-    QCOMPARE(item.state().display().displayedRoleSet(), ImageViewportRoleSet(true, true));
+    QCOMPARE(item.state().display().displayedRoleSet(),
+        ImageViewportRoleSet(ImageViewportRoleFlag::Primary | ImageViewportRoleFlag::Secondary));
 }
 
 void ImageViewportRenderCommitTest::staleBuiltInRenderAcknowledgementIsIgnored()

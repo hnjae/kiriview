@@ -274,7 +274,15 @@ Item {
     }
 
     function publishActionUiState() {
-        application.updateActionUiGateSnapshot(helpDialogOpen, toolbarTextInputFocused, false, false, false, true, true);
+        application.updateActionUiGateSnapshot({
+            helpDialogOpen: helpDialogOpen,
+            textInputFocused: toolbarTextInputFocused,
+            infoPanelVisible: false,
+            thumbnailPanelVisible: false,
+            fullscreen: false,
+            applicationMenuShortcutEnabled: true,
+            showMenubarActionEnabled: true
+        });
     }
 
     function refreshDerivedDocumentState() {
@@ -682,17 +690,17 @@ void TestImageShortcuts::configuredActionShortcutsTriggerActions()
     QSignalSpy triggeredSpy(rotateAction, &QAction::triggered);
 
     pressKey(fixture.view.get(), Qt::Key_R, Qt::ControlModifier);
-    QCOMPARE(triggeredSpy.count(), 0);
+    QCOMPARE(triggeredSpy.size(), 0);
 
     pressKey(fixture.view.get(), Qt::Key_R);
-    QTRY_COMPARE(triggeredSpy.count(), 1);
+    QTRY_COMPARE(triggeredSpy.size(), 1);
 
     fixture.root->setProperty("toolbarTextInputFocused", true);
     pressKey(fixture.view.get(), Qt::Key_R);
-    QCOMPARE(triggeredSpy.count(), 1);
+    QCOMPARE(triggeredSpy.size(), 1);
 
     pressKey(fixture.view.get(), Qt::Key_R, Qt::ControlModifier);
-    QCOMPARE(triggeredSpy.count(), 1);
+    QCOMPARE(triggeredSpy.size(), 1);
 }
 
 void TestImageShortcuts::rotationShortcutsAccumulateAndWrap()
@@ -830,7 +838,7 @@ void TestImageShortcuts::invalidPersistedViewerShortcutDoesNotDispatch()
     QSignalSpy triggeredSpy(rotateAction, &QAction::triggered);
 
     pressKey(fixture.view.get(), Qt::Key_R);
-    QCOMPARE(triggeredSpy.count(), 0);
+    QCOMPARE(triggeredSpy.size(), 0);
     QCOMPARE(fixture.application->viewerLocalShortcutsForId(
                  KiriViewApplication::ViewRotateClockwiseAction),
         QList<QKeySequence>());
@@ -847,23 +855,23 @@ void TestImageShortcuts::quitViewerLocalShortcutTriggersQuitAction()
     QSignalSpy triggeredSpy(quitAction, &QAction::triggered);
 
     pressKey(fixture.view.get(), Qt::Key_Q);
-    QTRY_COMPARE(triggeredSpy.count(), 1);
+    QTRY_COMPARE(triggeredSpy.size(), 1);
 
     fixture.root->setProperty("toolbarTextInputFocused", true);
     pressKey(fixture.view.get(), Qt::Key_Q);
-    QCOMPARE(triggeredSpy.count(), 1);
+    QCOMPARE(triggeredSpy.size(), 1);
 
     QVERIFY(fixture.application->setViewerLocalShortcutsForId(KiriViewApplication::FileQuitAction,
         { QKeySequence::fromString(QStringLiteral("Alt+Q"), QKeySequence::PortableText) }));
     pressKey(fixture.view.get(), Qt::Key_Q, Qt::AltModifier);
-    QTRY_COMPARE(triggeredSpy.count(), 2);
+    QTRY_COMPARE(triggeredSpy.size(), 2);
 
     pressKey(fixture.view.get(), Qt::Key_Q, Qt::ControlModifier);
-    QTRY_COMPARE(triggeredSpy.count(), 3);
+    QTRY_COMPARE(triggeredSpy.size(), 3);
 
     fixture.root->setProperty("helpDialogOpen", true);
     pressKey(fixture.view.get(), Qt::Key_Q, Qt::AltModifier);
-    QCOMPARE(triggeredSpy.count(), 3);
+    QCOMPARE(triggeredSpy.size(), 3);
 }
 
 void TestImageShortcuts::windowCommandShortcutsWorkWithoutQmlShortcutInstallers()
@@ -882,21 +890,21 @@ void TestImageShortcuts::windowCommandShortcutsWorkWithoutQmlShortcutInstallers(
     QSignalSpy showMenubarSpy(showMenubarAction, &QAction::triggered);
 
     pressKey(fixture.view.get(), Qt::Key_R, Qt::ControlModifier);
-    QCOMPARE(rotateSpy.count(), 0);
+    QCOMPARE(rotateSpy.size(), 0);
 
     pressKey(fixture.view.get(), Qt::Key_R);
-    QTRY_COMPARE(rotateSpy.count(), 1);
+    QTRY_COMPARE(rotateSpy.size(), 1);
 
     fixture.root->setProperty("toolbarTextInputFocused", true);
     pressKey(fixture.view.get(), Qt::Key_R);
-    QCOMPARE(rotateSpy.count(), 1);
+    QCOMPARE(rotateSpy.size(), 1);
 
     fixture.root->setProperty("toolbarTextInputFocused", false);
     pressKey(fixture.view.get(), Qt::Key_F10);
     QTRY_COMPARE(fixture.root->property("openApplicationMenuCount").toInt(), 1);
 
     pressKey(fixture.view.get(), Qt::Key_M, Qt::ControlModifier);
-    QTRY_COMPARE(showMenubarSpy.count(), 1);
+    QTRY_COMPARE(showMenubarSpy.size(), 1);
 }
 
 void TestImageShortcuts::videoViewerLocalShortcutTriggersFullscreenAction()
@@ -913,7 +921,7 @@ void TestImageShortcuts::videoViewerLocalShortcutTriggersFullscreenAction()
 
     pressKey(fixture.view.get(), Qt::Key_F);
 
-    QTRY_COMPARE(triggeredSpy.count(), 1);
+    QTRY_COMPARE(triggeredSpy.size(), 1);
     QCOMPARE(fixture.root->property("unsupportedVideoActionCount").toInt(), 0);
 }
 
@@ -931,7 +939,7 @@ void TestImageShortcuts::videoPlaybackShortcutTriggersPlaybackAction()
 
     pressKey(fixture.view.get(), Qt::Key_P);
 
-    QTRY_COMPARE(triggeredSpy.count(), 1);
+    QTRY_COMPARE(triggeredSpy.size(), 1);
     QCOMPARE(fixture.root->property("unsupportedImageActionCount").toInt(), 0);
     QCOMPARE(fixture.root->property("unsupportedVideoActionCount").toInt(), 0);
 }
@@ -951,7 +959,7 @@ void TestImageShortcuts::videoPlaybackShortcutShowsImageUnsupportedToastForReady
 
     QTRY_COMPARE(fixture.root->property("unsupportedImageActionCount").toInt(), 1);
     QCOMPARE(fixture.root->property("unsupportedVideoActionCount").toInt(), 0);
-    QCOMPARE(triggeredSpy.count(), 0);
+    QCOMPARE(triggeredSpy.size(), 0);
 
     fixture.root->setProperty("toolbarTextInputFocused", true);
     pressKey(fixture.view.get(), Qt::Key_P);
@@ -999,39 +1007,39 @@ void TestImageShortcuts::videoImageOnlyShortcutsShowUnsupportedToast()
 
     pressKey(fixture.view.get(), Qt::Key_R, Qt::ControlModifier);
     QCOMPARE(fixture.root->property("unsupportedVideoActionCount").toInt(), 0);
-    QCOMPARE(rotateSpy.count(), 0);
+    QCOMPARE(rotateSpy.size(), 0);
 
     pressKey(fixture.view.get(), Qt::Key_R);
     QTRY_COMPARE(fixture.root->property("unsupportedVideoActionCount").toInt(), 1);
-    QCOMPARE(rotateSpy.count(), 0);
+    QCOMPARE(rotateSpy.size(), 0);
 
     pressKey(fixture.view.get(), Qt::Key_Equal);
     QTRY_COMPARE(fixture.root->property("unsupportedVideoActionCount").toInt(), 2);
-    QCOMPARE(zoomInSpy.count(), 0);
+    QCOMPARE(zoomInSpy.size(), 0);
 
     pressKey(fixture.view.get(), Qt::Key_QuoteLeft);
     QTRY_COMPARE(fixture.root->property("unsupportedVideoActionCount").toInt(), 3);
-    QCOMPARE(zoom50Spy.count(), 0);
+    QCOMPARE(zoom50Spy.size(), 0);
 
     pressKey(fixture.view.get(), Qt::Key_1);
     QTRY_COMPARE(fixture.root->property("unsupportedVideoActionCount").toInt(), 4);
-    QCOMPARE(zoom100Spy.count(), 0);
+    QCOMPARE(zoom100Spy.size(), 0);
 
     pressKey(fixture.view.get(), Qt::Key_2);
     QTRY_COMPARE(fixture.root->property("unsupportedVideoActionCount").toInt(), 5);
-    QCOMPARE(zoom200Spy.count(), 0);
+    QCOMPARE(zoom200Spy.size(), 0);
 
     pressKey(fixture.view.get(), Qt::Key_8);
     QTRY_COMPARE(fixture.root->property("unsupportedVideoActionCount").toInt(), 6);
-    QCOMPARE(fitHeightSpy.count(), 0);
+    QCOMPARE(fitHeightSpy.size(), 0);
 
     pressKey(fixture.view.get(), Qt::Key_9);
     QTRY_COMPARE(fixture.root->property("unsupportedVideoActionCount").toInt(), 7);
-    QCOMPARE(fitWidthSpy.count(), 0);
+    QCOMPARE(fitWidthSpy.size(), 0);
 
     pressKey(fixture.view.get(), Qt::Key_0);
     QTRY_COMPARE(fixture.root->property("unsupportedVideoActionCount").toInt(), 8);
-    QCOMPARE(fitWindowSpy.count(), 0);
+    QCOMPARE(fitWindowSpy.size(), 0);
 }
 
 void TestImageShortcuts::videoModeIgnoresReportedImagePannabilityForPanShortcuts()

@@ -49,6 +49,21 @@ private:
     bool m_released = false;
 };
 
+class ImageSequenceUntrustedDiagnostic
+{
+public:
+    ImageSequenceUntrustedDiagnostic() = default;
+    explicit ImageSequenceUntrustedDiagnostic(QString text)
+        : m_text(std::move(text))
+    {
+    }
+
+    [[nodiscard]] const QString& text() const { return m_text; }
+
+private:
+    QString m_text;
+};
+
 class ImageSequenceProviderFailure
 {
     Q_GADGET
@@ -61,9 +76,11 @@ class ImageSequenceProviderFailure
 public:
     ImageSequenceProviderFailure() = default;
     explicit ImageSequenceProviderFailure(ImageSequenceProviderFailureCause cause,
-        ImageSequenceProviderFailureHandle* applicationFailureHandle = nullptr)
+        ImageSequenceProviderFailureHandle* applicationFailureHandle = nullptr,
+        ImageSequenceUntrustedDiagnostic untrustedDiagnostic = {})
         : m_cause(cause)
         , m_applicationFailureHandle(applicationFailureHandle)
+        , m_untrustedDiagnostic(std::move(untrustedDiagnostic))
     {
     }
 
@@ -73,10 +90,15 @@ public:
     {
         return m_applicationFailureHandle;
     }
+    [[nodiscard]] const ImageSequenceUntrustedDiagnostic& untrustedDiagnostic() const
+    {
+        return m_untrustedDiagnostic;
+    }
 
 private:
     ImageSequenceProviderFailureCause m_cause = ImageSequenceProviderFailureCause::Unavailable;
     QPointer<ImageSequenceProviderFailureHandle> m_applicationFailureHandle;
+    ImageSequenceUntrustedDiagnostic m_untrustedDiagnostic;
 };
 
 enum class ImageSequenceProviderThreadingContract {
@@ -552,9 +574,11 @@ public:
     static ImageSequenceProviderEvent progress( // clazy:exclude=qproperty-type-mismatch
         ImageSequenceProviderRequestToken token, double progress);
     static ImageSequenceProviderEvent endOfSequence(ImageSequenceProviderRequestToken token);
-    static ImageSequenceProviderEvent unsupported(
-        ImageSequenceProviderRequestToken token, ImageSequenceProviderUnsupportedCause cause);
-    static ImageSequenceProviderEvent cancelled(ImageSequenceProviderRequestToken token);
+    static ImageSequenceProviderEvent unsupported(ImageSequenceProviderRequestToken token,
+        ImageSequenceProviderUnsupportedCause cause,
+        ImageSequenceUntrustedDiagnostic untrustedDiagnostic = {});
+    static ImageSequenceProviderEvent cancelled(ImageSequenceProviderRequestToken token,
+        ImageSequenceUntrustedDiagnostic untrustedDiagnostic = {});
     static ImageSequenceProviderEvent failed(
         ImageSequenceProviderRequestToken token, ImageSequenceProviderFailure failure);
 
@@ -573,6 +597,10 @@ public:
         return m_unsupportedCause;
     }
     [[nodiscard]] ImageSequenceProviderFailure failure() const { return m_failure; }
+    [[nodiscard]] const ImageSequenceUntrustedDiagnostic& untrustedDiagnostic() const
+    {
+        return m_untrustedDiagnostic;
+    }
 
 private:
     ImageSequenceProviderEventKind m_kind = ImageSequenceProviderEventKind::Failed;
@@ -584,6 +612,7 @@ private:
     ImageSequenceProviderUnsupportedCause m_unsupportedCause
         = ImageSequenceProviderUnsupportedCause::PayloadRejection;
     ImageSequenceProviderFailure m_failure;
+    ImageSequenceUntrustedDiagnostic m_untrustedDiagnostic;
 };
 
 class ImageSequenceProviderDescriptor

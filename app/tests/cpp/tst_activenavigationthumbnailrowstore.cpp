@@ -95,6 +95,8 @@ void TestActiveNavigationThumbnailRowStore::
     QCOMPARE(store.navigationGeneration(), quint64(2));
     QCOMPARE(currentKey.sourceFreshness, quint64(12));
     QVERIFY(staleKey != currentKey);
+    QCOMPARE(modelData(*store.model(), 0, QByteArrayLiteral("navigationGeneration")).toULongLong(),
+        store.navigationGeneration());
     QCOMPARE(images->size(), qsizetype(0));
     QVERIFY(!store.installReadyImage(
         staleKey, image(Qt::blue), kiriview::ThumbnailImageRetentionPriority::Visible, false));

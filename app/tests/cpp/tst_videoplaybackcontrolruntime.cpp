@@ -283,7 +283,7 @@ void TestVideoPlaybackControlRuntime::autoHideUsesInjectedTimerEvents()
     QVERIFY(runtime.projection().autoHideEligible);
     QVERIFY(runtime.projection().shown);
     QCOMPARE(timers.timerCount(), std::size_t(1));
-    QCOMPARE(timers.timerAt(0).intervalMsec(), 1500);
+    QCOMPARE(timers.timerAt(0).delayMsec(), 1500);
     QVERIFY(timers.timerAt(0).active());
 
     timers.timerAt(0).fire();
