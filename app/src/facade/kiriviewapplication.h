@@ -16,6 +16,7 @@
 #include <QString>
 #include <QStringList>
 #include <QVariantList>
+#include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 #include <memory>
 
@@ -187,9 +188,7 @@ public:
     Q_INVOKABLE [[nodiscard]] QVariantList navigationApplicationMenuActionIds() const;
     void setDocumentSession(QObject* session);
     void setWindowShell(QObject* shell);
-    Q_INVOKABLE void updateActionUiGateSnapshot(bool helpDialogOpen, bool textInputFocused,
-        bool infoPanelVisible, bool thumbnailPanelVisible, bool fullscreen,
-        bool applicationMenuShortcutEnabled, bool showMenubarActionEnabled);
+    Q_INVOKABLE void updateActionUiGateSnapshot(const QVariantMap& gates);
     void setShortcutHost(QObject* host);
 
 Q_SIGNALS:

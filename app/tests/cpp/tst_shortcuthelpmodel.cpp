@@ -88,7 +88,7 @@ void TestShortcutHelpModel::changedRowDataUpdatesOnlyMatchingRow()
     rows[1].shortcutKeyTexts = QStringList({ QStringLiteral("Alt+R") });
     model.handleRowsChanged();
 
-    QCOMPARE(dataChangedSpy.count(), 1);
+    QCOMPARE(dataChangedSpy.size(), 1);
     const QModelIndex changedIndex = dataChangedSpy.at(0).at(0).toModelIndex();
     QCOMPARE(changedIndex.row(), 1);
     QCOMPARE(model.data(model.index(1, 0), shortcutTextRole).toString(), QStringLiteral("Alt+R"));
@@ -105,7 +105,7 @@ void TestShortcutHelpModel::changedRowIdentityResetsModel()
     rows.clear();
     model.handleRowsChanged();
 
-    QCOMPARE(resetSpy.count(), 1);
+    QCOMPARE(resetSpy.size(), 1);
     QCOMPARE(model.rowCount(), 0);
 }
 

@@ -226,6 +226,8 @@ Actions::NavigationPresentationSlot projectedNavigationPresentationSlot(
 
     return {};
 }
+
+bool gateValue(const QVariantMap& gates, const QString& key) { return gates.value(key).toBool(); }
 }
 
 KiriViewApplication::KiriViewApplication(QObject* parent)
@@ -511,18 +513,17 @@ void KiriViewApplication::setWindowShell(QObject* shell)
     m_windowShell = qobject_cast<KiriWindowShell*>(shell);
 }
 
-void KiriViewApplication::updateActionUiGateSnapshot(bool helpDialogOpen, bool textInputFocused,
-    bool infoPanelVisible, bool thumbnailPanelVisible, bool fullscreen,
-    bool applicationMenuShortcutEnabled, bool showMenubarActionEnabled)
+void KiriViewApplication::updateActionUiGateSnapshot(const QVariantMap& gates)
 {
     m_actionSourceAttachment->setUiGateSnapshot(Actions::ApplicationActionUiGateSnapshot {
-        helpDialogOpen,
-        textInputFocused,
-        infoPanelVisible,
-        thumbnailPanelVisible,
-        fullscreen,
-        applicationMenuShortcutEnabled,
-        showMenubarActionEnabled,
+        .helpDialogOpen = gateValue(gates, QStringLiteral("helpDialogOpen")),
+        .textInputFocused = gateValue(gates, QStringLiteral("textInputFocused")),
+        .infoPanelVisible = gateValue(gates, QStringLiteral("infoPanelVisible")),
+        .thumbnailPanelVisible = gateValue(gates, QStringLiteral("thumbnailPanelVisible")),
+        .fullscreen = gateValue(gates, QStringLiteral("fullscreen")),
+        .applicationMenuShortcutEnabled
+        = gateValue(gates, QStringLiteral("applicationMenuShortcutEnabled")),
+        .showMenubarActionEnabled = gateValue(gates, QStringLiteral("showMenubarActionEnabled")),
     });
 }
 

@@ -156,9 +156,10 @@ ActiveNavigationThumbnailRowCommit ActiveNavigationThumbnailRowStore::commitRows
     m_residencyLosses.clear();
     releaseAllImages();
     m_navigationGeneration = plan.m_navigationGeneration;
+    const auto generation = m_navigationGeneration;
     m_rowIndexBySourceKey.clear();
     qCDebug(kiriviewThumbnailLog) << "Reset active navigation thumbnail rows generation"
-                                  << m_navigationGeneration << "rowCount" << plan.m_rows.size();
+                                  << generation << "rowCount" << plan.m_rows.size();
     m_rows.clear();
     m_rows.reserve(plan.m_rows.size());
     for (std::size_t row = 0; row < plan.m_rows.size(); ++row) {

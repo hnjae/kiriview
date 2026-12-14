@@ -69,7 +69,6 @@ struct VideoThumbnailBackendFrame
 struct VideoThumbnailBackendCallbacks
 {
     std::function<void(VideoThumbnailBackendMediaFacts)> mediaFactsChanged;
-    std::function<void(qint64)> positionChanged;
     std::function<void(VideoThumbnailBackendFrame)> frameAvailable;
     std::function<void(VideoThumbnailEmbeddedImages)> metadataAvailable;
     std::function<void(VideoThumbnailBackendError, QString)> errorOccurred;

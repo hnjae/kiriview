@@ -66,7 +66,11 @@ public:
 
     std::size_t imageLoadCount() const { return m_imageLoads.size(); }
 
-    ManualImageDocumentPageCandidateLoad& backImageLoad() { return *m_imageLoads.back(); }
+    ManualImageDocumentPageCandidateLoad& backImageLoad()
+    {
+        Q_ASSERT(m_imageLoads.size() > 0);
+        return *m_imageLoads.back();
+    }
 
     void deliverBackImageDocumentPageCandidatesIgnoringCancellation(
         std::vector<kiriview::ImageDocumentPageCandidate> candidates)

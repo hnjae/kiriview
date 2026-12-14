@@ -524,4 +524,93 @@ void verifyRevisionChanged(
     QVERIFY(currentToken != previousToken);
 }
 
+struct QualityToggles
+{
+    bool smoothing = false;
+    bool mipmap = false;
+};
+
+struct MirrorToggles
+{
+    bool horizontally = false;
+    bool vertically = false;
+};
+
+ImageViewportCommandOutcome setPanDelta(ImageViewport& item, QPointF delta)
+{
+    ImageViewportPresentationCommand command;
+    command.setPanDelta(delta);
+    return item.setPresentation(command).outcome();
+}
+
+ImageViewportCommandOutcome setSpreadDirectionCommand(
+    ImageViewport& item, ImageViewportSpreadDirection direction)
+{
+    ImageViewportPresentationCommand command;
+    command.setSpreadDirection(direction);
+    return item.setPresentation(command).outcome();
+}
+
+ImageViewportCommandOutcome setPageGapCommand(ImageViewport& item, double gap)
+{
+    ImageViewportPresentationCommand command;
+    command.setPageGap(gap);
+    return item.setPresentation(command).outcome();
+}
+
+ImageViewportCommandOutcome setFitModeCommand(ImageViewport& item, ImageViewportFitMode mode)
+{
+    ImageViewportPresentationCommand command;
+    command.setFitMode(mode);
+    return item.setPresentation(command).outcome();
+}
+
+ImageViewportCommandOutcome setPreferredManualZoomPercentCommand(
+    ImageViewport& item, double percent)
+{
+    ImageViewportPresentationCommand command;
+    command.setPreferredManualZoomPercent(percent);
+    return item.setPresentation(command).outcome();
+}
+
+ImageViewportCommandOutcome activateManualZoomPercentCommand(ImageViewport& item, double percent)
+{
+    ImageViewportPresentationCommand command;
+    command.setFitMode(ImageViewportFitMode::Manual);
+    command.setPreferredManualZoomPercent(percent);
+    return item.setPresentation(command).outcome();
+}
+
+ImageViewportCommandOutcome setQualityTogglesCommand(ImageViewport& item, QualityToggles toggles)
+{
+    ImageViewportPresentationCommand command;
+    command.setSmoothing(toggles.smoothing);
+    command.setMipmap(toggles.mipmap);
+    return item.setPresentation(command).outcome();
+}
+
+ImageViewportCommandOutcome setMirrorCommand(ImageViewport& item, MirrorToggles toggles)
+{
+    ImageViewportPresentationCommand command;
+    command.setMirrorHorizontally(toggles.horizontally);
+    command.setMirrorVertically(toggles.vertically);
+    return item.setPresentation(command).outcome();
+}
+
+ImageViewportCommandOutcome setBackgroundCommand(
+    ImageViewport& item, ImageViewportBackgroundMode mode, QColor color)
+{
+    ImageViewportPresentationCommand command;
+    command.setBackgroundMode(mode);
+    command.setBackgroundColor(color);
+    return item.setPresentation(command).outcome();
+}
+
+ImageViewportCommandOutcome setLoopingCommand(ImageViewport& item, bool looping)
+{
+    ImageViewportPresentationCommand command;
+    command.setLooping(looping);
+    return item.setPresentation(command).outcome();
+}
+
 }

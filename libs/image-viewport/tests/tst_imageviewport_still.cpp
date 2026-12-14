@@ -38,67 +38,10 @@ private Q_SLOTS:
     void replacementRetainsPreviousDisplayWhileWaitingForGeometry();
 };
 
-static ImageViewportCommandOutcome setPanDelta(ImageViewport& item, QPointF delta)
-{
-    ImageViewportPresentationCommand command;
-    command.setPanDelta(delta);
-    return item.setPresentation(command).outcome();
-}
-
-static ImageViewportCommandOutcome setFitModeCommand(ImageViewport& item, ImageViewportFitMode mode)
-{
-    ImageViewportPresentationCommand command;
-    command.setFitMode(mode);
-    return item.setPresentation(command).outcome();
-}
-
-static ImageViewportCommandOutcome setPreferredManualZoomPercentCommand(
-    ImageViewport& item, double percent)
-{
-    ImageViewportPresentationCommand command;
-    command.setFitMode(ImageViewportFitMode::Manual);
-    command.setPreferredManualZoomPercent(percent);
-    return item.setPresentation(command).outcome();
-}
-
-static ImageViewportCommandOutcome setQualityTogglesCommand(
-    ImageViewport& item, bool smoothing, bool mipmap)
-{
-    ImageViewportPresentationCommand command;
-    command.setSmoothing(smoothing);
-    command.setMipmap(mipmap);
-    return item.setPresentation(command).outcome();
-}
-
-static ImageViewportCommandOutcome setMirrorCommand(
-    ImageViewport& item, bool mirrorHorizontally, bool mirrorVertically)
-{
-    ImageViewportPresentationCommand command;
-    command.setMirrorHorizontally(mirrorHorizontally);
-    command.setMirrorVertically(mirrorVertically);
-    return item.setPresentation(command).outcome();
-}
-
 static ImageViewportCommandOutcome setRotationCommand(ImageViewport& item, int degrees)
 {
     ImageViewportPresentationCommand command;
     command.setRotationDegrees(degrees);
-    return item.setPresentation(command).outcome();
-}
-
-static ImageViewportCommandOutcome setBackgroundCommand(
-    ImageViewport& item, ImageViewportBackgroundMode mode, QColor color)
-{
-    ImageViewportPresentationCommand command;
-    command.setBackgroundMode(mode);
-    command.setBackgroundColor(color);
-    return item.setPresentation(command).outcome();
-}
-
-static ImageViewportCommandOutcome setLoopingCommand(ImageViewport& item, bool looping)
-{
-    ImageViewportPresentationCommand command;
-    command.setLooping(looping);
     return item.setPresentation(command).outcome();
 }
 
@@ -131,7 +74,7 @@ void ImageViewportStillTest::resetViewWithoutRequestClearsTransformAndCommandDia
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "NoRequest"));
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Empty"));
     QCOMPARE(playbackPhaseValue(item), enumValue(metaObject, "PlaybackPhase", "Stopped"));
-    QCOMPARE(stateSpy.count(), 1);
+    QCOMPARE(stateSpy.size(), 1);
 }
 
 void ImageViewportStillTest::resetViewWithoutTransformChangePreservesCommandDiagnostic()
@@ -160,7 +103,7 @@ void ImageViewportStillTest::resetViewWithoutTransformChangePreservesCommandDiag
     QVERIFY(revisionTokenProperty(item, "displayRevision").isValid());
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "NoRequest"));
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Empty"));
-    QCOMPARE(stateSpy.count(), 0);
+    QCOMPARE(stateSpy.size(), 0);
 }
 
 void ImageViewportStillTest::resetViewResetsTransformsAndPreservesNonTransformPresentationState()
@@ -179,14 +122,15 @@ void ImageViewportStillTest::resetViewResetsTransformsAndPreservesNonTransformPr
     acknowledgePendingRenderCommitForTest(item);
     const QMetaObject* metaObject = item.metaObject();
 
-    QCOMPARE(setQualityTogglesCommand(item, false, true), ImageViewportCommandOutcome::Accepted);
+    QCOMPARE(setQualityTogglesCommand(item, QualityToggles { .smoothing = false, .mipmap = true }),
+        ImageViewportCommandOutcome::Accepted);
     QCOMPARE(setRotationCommand(item, 90), ImageViewportCommandOutcome::Accepted);
-    QCOMPARE(setMirrorCommand(item, true, true), ImageViewportCommandOutcome::Accepted);
+    QCOMPARE(setMirrorCommand(item, MirrorToggles { .horizontally = true, .vertically = true }),
+        ImageViewportCommandOutcome::Accepted);
     QCOMPARE(setBackgroundCommand(
                  item, ImageViewportBackgroundMode::SolidColor, QColor(20, 40, 60, 255)),
         ImageViewportCommandOutcome::Accepted);
-    QCOMPARE(
-        setPreferredManualZoomPercentCommand(item, 250.0), ImageViewportCommandOutcome::Accepted);
+    QCOMPARE(activateManualZoomPercentCommand(item, 250.0), ImageViewportCommandOutcome::Accepted);
     QCOMPARE(setLoopingCommand(item, true), ImageViewportCommandOutcome::Accepted);
     const ImageViewportRevisionToken requestRevision
         = revisionTokenProperty(item, "requestRevision");
@@ -266,7 +210,7 @@ void ImageViewportStillTest::stillImageSequenceAssignmentPublishesReadyState()
     QVERIFY(changedWidth != 100.0);
     item.setSize(QSizeF(changedWidth, 100.0));
     verifyRevisionChanged(item, "displayRevision", readyDisplayRevision);
-    QCOMPARE(stateSpy.count(), 1);
+    QCOMPARE(stateSpy.size(), 1);
     item.setSize(QSizeF(100.0, 100.0));
 
     const ImageViewportCoordinateResult centerImage = mapItemToPrimaryPage(item, 50.0, 50.0);
@@ -376,7 +320,7 @@ void ImageViewportStillTest::nullSequenceAssignmentClearsCommandDiagnostic()
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Empty"));
     QCOMPARE(commandReasonValue(item), enumValue(metaObject, "CommandReason", "NoCommand"));
     verifyRevisionChanged(item, "commandRevision", commandRevision);
-    QCOMPARE(stateSpy.count(), 1);
+    QCOMPARE(stateSpy.size(), 1);
 }
 
 void ImageViewportStillTest::clearActiveRequestClearsCommandDiagnostic()
@@ -409,7 +353,7 @@ void ImageViewportStillTest::clearActiveRequestClearsCommandDiagnostic()
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Empty"));
     QCOMPARE(commandReasonValue(item), enumValue(metaObject, "CommandReason", "NoCommand"));
     verifyRevisionChanged(item, "commandRevision", commandRevision);
-    QCOMPARE(stateSpy.count(), 1);
+    QCOMPARE(stateSpy.size(), 1);
 }
 
 void ImageViewportStillTest::clearPreservesPresentationState()
@@ -427,13 +371,14 @@ void ImageViewportStillTest::clearPreservesPresentationState()
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QCOMPARE(setQualityTogglesCommand(item, false, true), ImageViewportCommandOutcome::Accepted);
-    QCOMPARE(setMirrorCommand(item, true, true), ImageViewportCommandOutcome::Accepted);
+    QCOMPARE(setQualityTogglesCommand(item, QualityToggles { .smoothing = false, .mipmap = true }),
+        ImageViewportCommandOutcome::Accepted);
+    QCOMPARE(setMirrorCommand(item, MirrorToggles { .horizontally = true, .vertically = true }),
+        ImageViewportCommandOutcome::Accepted);
     QCOMPARE(setBackgroundCommand(
                  item, ImageViewportBackgroundMode::SolidColor, QColor(20, 40, 60, 255)),
         ImageViewportCommandOutcome::Accepted);
-    QCOMPARE(
-        setPreferredManualZoomPercentCommand(item, 250.0), ImageViewportCommandOutcome::Accepted);
+    QCOMPARE(activateManualZoomPercentCommand(item, 250.0), ImageViewportCommandOutcome::Accepted);
     QCOMPARE(setLoopingCommand(item, true), ImageViewportCommandOutcome::Accepted);
 
     QCOMPARE(item.clear().outcome(), ImageViewportCommandOutcome::Accepted);
@@ -568,13 +513,14 @@ void ImageViewportStillTest::stillImageReplacementPreservesPresentationState()
     acknowledgePendingRenderCommitForTest(item);
     const QMetaObject* metaObject = item.metaObject();
 
-    QCOMPARE(setQualityTogglesCommand(item, false, true), ImageViewportCommandOutcome::Accepted);
-    QCOMPARE(setMirrorCommand(item, true, true), ImageViewportCommandOutcome::Accepted);
+    QCOMPARE(setQualityTogglesCommand(item, QualityToggles { .smoothing = false, .mipmap = true }),
+        ImageViewportCommandOutcome::Accepted);
+    QCOMPARE(setMirrorCommand(item, MirrorToggles { .horizontally = true, .vertically = true }),
+        ImageViewportCommandOutcome::Accepted);
     QCOMPARE(setBackgroundCommand(
                  item, ImageViewportBackgroundMode::Checkerboard, QColor(20, 40, 60, 255)),
         ImageViewportCommandOutcome::Accepted);
-    QCOMPARE(
-        setPreferredManualZoomPercentCommand(item, 150.0), ImageViewportCommandOutcome::Accepted);
+    QCOMPARE(activateManualZoomPercentCommand(item, 150.0), ImageViewportCommandOutcome::Accepted);
     QCOMPARE(setLoopingCommand(item, true), ImageViewportCommandOutcome::Accepted);
 
     item.setPresentationTarget(ImageViewportPresentationTarget(replacementResult->sequence()),
@@ -678,8 +624,7 @@ void ImageViewportStillTest::stillImageCommandsPreserveOrReplaceDocumentedState(
         commandReasonValue(item), enumValue(metaObject, "CommandReason", "UnsupportedRequest"));
     QVERIFY(revisionTokenProperty(item, "commandRevision").isValid());
 
-    QCOMPARE(
-        setPreferredManualZoomPercentCommand(item, 200.0), ImageViewportCommandOutcome::Accepted);
+    QCOMPARE(activateManualZoomPercentCommand(item, 200.0), ImageViewportCommandOutcome::Accepted);
     QCOMPARE(setPanDelta(item, QPointF(4.0, 0.0)), ImageViewportCommandOutcome::Accepted);
     QCOMPARE(item.resetView().outcome(), ImageViewportCommandOutcome::Accepted);
     QCOMPARE(item.state().presentation().fitMode(), ImageViewportFitMode::Contain);
@@ -814,7 +759,8 @@ void ImageViewportStillTest::stillImageMirroredCoverUsesMirroredVisibleImageRect
     QCOMPARE(setFitModeCommand(item, ImageViewportFitMode::FitHeight),
         ImageViewportCommandOutcome::Accepted);
     QCOMPARE(setPanDelta(item, QPointF(-50.0, 0.0)), ImageViewportCommandOutcome::Accepted);
-    QCOMPARE(setMirrorCommand(item, true, false), ImageViewportCommandOutcome::Accepted);
+    QCOMPARE(setMirrorCommand(item, MirrorToggles { .horizontally = true }),
+        ImageViewportCommandOutcome::Accepted);
 
     QCOMPARE(contentRect(item), QRectF(-100.0, 0.0, 200.0, 100.0));
     QCOMPARE(visibleImageRect(item), QRectF(0.0, 0.0, 8.0, 8.0));
@@ -1016,7 +962,7 @@ void ImageViewportStillTest::replacementRetainsPreviousDisplayWhileWaitingForGeo
     QCOMPARE(contentRect(item), QRectF());
     QCOMPARE(mapItemToPrimaryPage(item, 1.0, 1.0).isValid(), false);
     verifyRevisionChanged(item, "displayRevision", readyDisplayRevision);
-    QCOMPARE(stateSpy.count(), 1);
+    QCOMPARE(stateSpy.size(), 1);
 
     const ImageViewportRevisionToken retainedRequestRevision
         = revisionTokenProperty(item, "requestRevision");

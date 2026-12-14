@@ -42,18 +42,27 @@ const Operation* dispatchOperation(const kiriview::ActiveNavigationDispatchPlan&
     return std::get_if<Operation>(&plan.operation);
 }
 
+struct ImageDocumentPageNavigationValues
+{
+    bool canOpenPrevious = false;
+    bool canOpenNext = false;
+    bool atKnownFirst = false;
+    bool atKnownLast = false;
+    int currentNumber = 0;
+    int count = 0;
+};
+
 kiriview::ImageDocumentPageActiveNavigationSnapshot imageDocumentActiveNavigationSnapshot(
-    bool canOpenPrevious, bool canOpenNext, bool atKnownFirst, bool atKnownLast, int currentNumber,
-    int count)
+    ImageDocumentPageNavigationValues values)
 {
     return kiriview::ImageDocumentPageActiveNavigationSnapshot {
-        true,
-        canOpenPrevious,
-        canOpenNext,
-        atKnownFirst,
-        atKnownLast,
-        currentNumber,
-        count,
+        .known = true,
+        .canOpenPrevious = values.canOpenPrevious,
+        .canOpenNext = values.canOpenNext,
+        .atKnownFirst = values.atKnownFirst,
+        .atKnownLast = values.atKnownLast,
+        .currentNumber = values.currentNumber,
+        .count = values.count,
     };
 }
 }
@@ -90,13 +99,24 @@ void TestActiveNavigationProjection::unavailableSourceProjectsUnavailable()
 
 void TestActiveNavigationProjection::inactiveSourceIgnoresStaleNavigationInputs()
 {
-    const kiriview::ActiveNavigationSnapshot snapshot
-        = kiriview::projectActiveNavigation(kiriview::ActiveNavigationSourceKind::None,
-            kiriview::DirectMediaActiveNavigationInput {
-                kiriview::DirectMediaNavigationBoundaryState { true, true, false, false, 2, 4 },
-                true,
-            },
-            imageDocumentActiveNavigationSnapshot(true, true, false, false, 3, 5), false);
+    const kiriview::ActiveNavigationSnapshot snapshot = kiriview::projectActiveNavigation(
+        kiriview::ActiveNavigationSourceKind::None,
+        kiriview::DirectMediaActiveNavigationInput {
+            .boundaryState = kiriview::DirectMediaNavigationBoundaryState { .canOpenPrevious = true,
+                .canOpenNext = true,
+                .atKnownFirst = false,
+                .atKnownLast = false,
+                .currentNumber = 2,
+                .count = 4 },
+            .known = true,
+        },
+        imageDocumentActiveNavigationSnapshot({ .canOpenPrevious = true,
+            .canOpenNext = true,
+            .atKnownFirst = false,
+            .atKnownLast = false,
+            .currentNumber = 3,
+            .count = 5 }),
+        false);
 
     compareUnavailable(snapshot);
 }
@@ -115,7 +135,13 @@ void TestActiveNavigationProjection::
     const kiriview::ActiveNavigationSnapshot snapshot = kiriview::projectActiveNavigation(
         kiriview::ActiveNavigationSourceKind::OrdinaryDirectMedia,
         kiriview::DirectMediaActiveNavigationInput {
-            kiriview::DirectMediaNavigationBoundaryState { true, true, false, false, 2, 4 }, true },
+            .boundaryState = kiriview::DirectMediaNavigationBoundaryState { .canOpenPrevious = true,
+                .canOpenNext = true,
+                .atKnownFirst = false,
+                .atKnownLast = false,
+                .currentNumber = 2,
+                .count = 4 },
+            .known = true },
         {}, false);
 
     QVERIFY(snapshot.available);
@@ -134,14 +160,26 @@ void TestActiveNavigationProjection::invalidMediaNumbersNormalizeToUnknown()
     const kiriview::ActiveNavigationSnapshot zeroCurrent = kiriview::projectActiveNavigation(
         kiriview::ActiveNavigationSourceKind::OrdinaryDirectMedia,
         kiriview::DirectMediaActiveNavigationInput {
-            kiriview::DirectMediaNavigationBoundaryState { true, true, false, false, 0, 4 }, true },
+            .boundaryState = kiriview::DirectMediaNavigationBoundaryState { .canOpenPrevious = true,
+                .canOpenNext = true,
+                .atKnownFirst = false,
+                .atKnownLast = false,
+                .currentNumber = 0,
+                .count = 4 },
+            .known = true },
         {}, false);
     compareUnknown(zeroCurrent);
 
     const kiriview::ActiveNavigationSnapshot outOfRange = kiriview::projectActiveNavigation(
         kiriview::ActiveNavigationSourceKind::OrdinaryDirectMedia,
         kiriview::DirectMediaActiveNavigationInput {
-            kiriview::DirectMediaNavigationBoundaryState { true, false, false, true, 5, 4 }, true },
+            .boundaryState = kiriview::DirectMediaNavigationBoundaryState { .canOpenPrevious = true,
+                .canOpenNext = false,
+                .atKnownFirst = false,
+                .atKnownLast = true,
+                .currentNumber = 5,
+                .count = 4 },
+            .known = true },
         {}, false);
     compareUnknown(outOfRange);
 }
@@ -150,7 +188,13 @@ void TestActiveNavigationProjection::validImageDocumentSnapshotProjectsSpreadAwa
 {
     const kiriview::ActiveNavigationSnapshot firstSpread = kiriview::projectActiveNavigation(
         kiriview::ActiveNavigationSourceKind::ImageDocumentPages, {},
-        imageDocumentActiveNavigationSnapshot(false, true, true, false, 1, 5), false);
+        imageDocumentActiveNavigationSnapshot({ .canOpenPrevious = false,
+            .canOpenNext = true,
+            .atKnownFirst = true,
+            .atKnownLast = false,
+            .currentNumber = 1,
+            .count = 5 }),
+        false);
     QVERIFY(firstSpread.available);
     QVERIFY(firstSpread.known);
     QVERIFY(firstSpread.editable);
@@ -163,7 +207,13 @@ void TestActiveNavigationProjection::validImageDocumentSnapshotProjectsSpreadAwa
 
     const kiriview::ActiveNavigationSnapshot lastSpread = kiriview::projectActiveNavigation(
         kiriview::ActiveNavigationSourceKind::ImageDocumentPages, {},
-        imageDocumentActiveNavigationSnapshot(true, false, false, true, 4, 5), false);
+        imageDocumentActiveNavigationSnapshot({ .canOpenPrevious = true,
+            .canOpenNext = false,
+            .atKnownFirst = false,
+            .atKnownLast = true,
+            .currentNumber = 4,
+            .count = 5 }),
+        false);
     QVERIFY(lastSpread.canOpenPrevious);
     QVERIFY(!lastSpread.canOpenNext);
     QVERIFY(!lastSpread.atKnownFirst);
@@ -201,12 +251,24 @@ void TestActiveNavigationProjection::invalidImagePageValuesNormalizeToUnknown()
 {
     const kiriview::ActiveNavigationSnapshot zeroCurrent = kiriview::projectActiveNavigation(
         kiriview::ActiveNavigationSourceKind::ImageDocumentPages, {},
-        imageDocumentActiveNavigationSnapshot(false, true, true, false, 0, 5), false);
+        imageDocumentActiveNavigationSnapshot({ .canOpenPrevious = false,
+            .canOpenNext = true,
+            .atKnownFirst = true,
+            .atKnownLast = false,
+            .currentNumber = 0,
+            .count = 5 }),
+        false);
     compareUnknown(zeroCurrent);
 
     const kiriview::ActiveNavigationSnapshot outOfRange = kiriview::projectActiveNavigation(
         kiriview::ActiveNavigationSourceKind::ImageDocumentPages, {},
-        imageDocumentActiveNavigationSnapshot(true, false, false, true, 6, 5), false);
+        imageDocumentActiveNavigationSnapshot({ .canOpenPrevious = true,
+            .canOpenNext = false,
+            .atKnownFirst = false,
+            .atKnownLast = true,
+            .currentNumber = 6,
+            .count = 5 }),
+        false);
     compareUnknown(outOfRange);
 }
 
@@ -215,7 +277,13 @@ void TestActiveNavigationProjection::deletionMaskingDisablesDispatchButKeepsKnow
     const kiriview::ActiveNavigationSnapshot snapshot = kiriview::projectActiveNavigation(
         kiriview::ActiveNavigationSourceKind::OrdinaryDirectMedia,
         kiriview::DirectMediaActiveNavigationInput {
-            kiriview::DirectMediaNavigationBoundaryState { true, true, false, false, 2, 4 }, true },
+            .boundaryState = kiriview::DirectMediaNavigationBoundaryState { .canOpenPrevious = true,
+                .canOpenNext = true,
+                .atKnownFirst = false,
+                .atKnownLast = false,
+                .currentNumber = 2,
+                .count = 4 },
+            .known = true },
         {}, true);
 
     QVERIFY(snapshot.available);
@@ -247,7 +315,13 @@ void TestActiveNavigationProjection::directMediaDispatchPlanFollowsProjectedBoun
     const kiriview::ActiveNavigationSnapshot snapshot = kiriview::projectActiveNavigation(
         kiriview::ActiveNavigationSourceKind::OrdinaryDirectMedia,
         kiriview::DirectMediaActiveNavigationInput {
-            kiriview::DirectMediaNavigationBoundaryState { true, true, false, false, 2, 4 }, true },
+            .boundaryState = kiriview::DirectMediaNavigationBoundaryState { .canOpenPrevious = true,
+                .canOpenNext = true,
+                .atKnownFirst = false,
+                .atKnownLast = false,
+                .currentNumber = 2,
+                .count = 4 },
+            .known = true },
         {}, false);
 
     const kiriview::ActiveNavigationDispatchPlan previous = kiriview::activeNavigationDispatchPlan(
@@ -277,8 +351,14 @@ void TestActiveNavigationProjection::directMediaDispatchPlanFollowsProjectedBoun
 
     const kiriview::ActiveNavigationSnapshot firstSnapshot = kiriview::projectActiveNavigation(
         kiriview::ActiveNavigationSourceKind::OrdinaryDirectMedia,
-        kiriview::DirectMediaActiveNavigationInput {
-            kiriview::DirectMediaNavigationBoundaryState { false, true, true, false, 1, 4 }, true },
+        kiriview::DirectMediaActiveNavigationInput { .boundaryState
+            = kiriview::DirectMediaNavigationBoundaryState { .canOpenPrevious = false,
+                .canOpenNext = true,
+                .atKnownFirst = true,
+                .atKnownLast = false,
+                .currentNumber = 1,
+                .count = 4 },
+            .known = true },
         {}, false);
     QVERIFY(!kiriview::activeNavigationDispatchPlan(
         kiriview::ActiveNavigationSourceKind::OrdinaryDirectMedia, firstSnapshot,
@@ -290,7 +370,13 @@ void TestActiveNavigationProjection::imageDocumentDispatchPlanUsesNumberedPageTa
 {
     const kiriview::ActiveNavigationSnapshot snapshot = kiriview::projectActiveNavigation(
         kiriview::ActiveNavigationSourceKind::ImageDocumentPages, {},
-        imageDocumentActiveNavigationSnapshot(true, true, false, false, 2, 5), false);
+        imageDocumentActiveNavigationSnapshot({ .canOpenPrevious = true,
+            .canOpenNext = true,
+            .atKnownFirst = false,
+            .atKnownLast = false,
+            .currentNumber = 2,
+            .count = 5 }),
+        false);
 
     const kiriview::ActiveNavigationDispatchPlan first = kiriview::activeNavigationDispatchPlan(
         kiriview::ActiveNavigationSourceKind::ImageDocumentPages, snapshot,
@@ -328,7 +414,13 @@ void TestActiveNavigationProjection::numberedDispatchPlanClampsToKnownRange()
     const kiriview::ActiveNavigationSnapshot directMedia = kiriview::projectActiveNavigation(
         kiriview::ActiveNavigationSourceKind::OrdinaryDirectMedia,
         kiriview::DirectMediaActiveNavigationInput {
-            kiriview::DirectMediaNavigationBoundaryState { true, true, false, false, 2, 4 }, true },
+            .boundaryState = kiriview::DirectMediaNavigationBoundaryState { .canOpenPrevious = true,
+                .canOpenNext = true,
+                .atKnownFirst = false,
+                .atKnownLast = false,
+                .currentNumber = 2,
+                .count = 4 },
+            .known = true },
         {}, false);
 
     const kiriview::ActiveNavigationDispatchPlan directMediaBelowRange
@@ -344,7 +436,13 @@ void TestActiveNavigationProjection::numberedDispatchPlanClampsToKnownRange()
 
     const kiriview::ActiveNavigationSnapshot imageDocument = kiriview::projectActiveNavigation(
         kiriview::ActiveNavigationSourceKind::ImageDocumentPages, {},
-        imageDocumentActiveNavigationSnapshot(true, true, false, false, 2, 5), false);
+        imageDocumentActiveNavigationSnapshot({ .canOpenPrevious = true,
+            .canOpenNext = true,
+            .atKnownFirst = false,
+            .atKnownLast = false,
+            .currentNumber = 2,
+            .count = 5 }),
+        false);
 
     const kiriview::ActiveNavigationDispatchPlan imageDocumentAboveRange
         = kiriview::activeNavigationDispatchPlan(
@@ -362,7 +460,13 @@ void TestActiveNavigationProjection::previousNextDispatchPlanReportsEditableBoun
 {
     const kiriview::ActiveNavigationSnapshot firstSnapshot = kiriview::projectActiveNavigation(
         kiriview::ActiveNavigationSourceKind::ImageDocumentPages, {},
-        imageDocumentActiveNavigationSnapshot(false, true, true, false, 1, 3), false);
+        imageDocumentActiveNavigationSnapshot({ .canOpenPrevious = false,
+            .canOpenNext = true,
+            .atKnownFirst = true,
+            .atKnownLast = false,
+            .currentNumber = 1,
+            .count = 3 }),
+        false);
     const kiriview::ActiveNavigationDispatchPlan previous = kiriview::activeNavigationDispatchPlan(
         kiriview::ActiveNavigationSourceKind::ImageDocumentPages, firstSnapshot,
         kiriview::previousActiveNavigationDispatchRequest());
@@ -371,7 +475,13 @@ void TestActiveNavigationProjection::previousNextDispatchPlanReportsEditableBoun
 
     const kiriview::ActiveNavigationSnapshot lastSnapshot = kiriview::projectActiveNavigation(
         kiriview::ActiveNavigationSourceKind::ImageDocumentPages, {},
-        imageDocumentActiveNavigationSnapshot(true, false, false, true, 3, 3), false);
+        imageDocumentActiveNavigationSnapshot({ .canOpenPrevious = true,
+            .canOpenNext = false,
+            .atKnownFirst = false,
+            .atKnownLast = true,
+            .currentNumber = 3,
+            .count = 3 }),
+        false);
     const kiriview::ActiveNavigationDispatchPlan next = kiriview::activeNavigationDispatchPlan(
         kiriview::ActiveNavigationSourceKind::ImageDocumentPages, lastSnapshot,
         kiriview::nextActiveNavigationDispatchRequest());
@@ -391,7 +501,13 @@ void TestActiveNavigationProjection::dispatchPlanRejectsUnknownMaskedAndUnavaila
     const kiriview::ActiveNavigationSnapshot masked = kiriview::projectActiveNavigation(
         kiriview::ActiveNavigationSourceKind::OrdinaryDirectMedia,
         kiriview::DirectMediaActiveNavigationInput {
-            kiriview::DirectMediaNavigationBoundaryState { true, true, false, false, 2, 4 }, true },
+            .boundaryState = kiriview::DirectMediaNavigationBoundaryState { .canOpenPrevious = true,
+                .canOpenNext = true,
+                .atKnownFirst = false,
+                .atKnownLast = false,
+                .currentNumber = 2,
+                .count = 4 },
+            .known = true },
         {}, true);
     QVERIFY(!kiriview::activeNavigationDispatchPlan(
         kiriview::ActiveNavigationSourceKind::OrdinaryDirectMedia, masked,

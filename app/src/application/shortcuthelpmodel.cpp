@@ -60,7 +60,7 @@ QVariant ShortcutHelpModel::data(const QModelIndex& index, int role) const
 
 QHash<int, QByteArray> ShortcutHelpModel::roleNames() const
 {
-    return {
+    static const QHash<int, QByteArray> roles {
         { ActionIdRole, QByteArrayLiteral("actionId") },
         { ActionNameRole, QByteArrayLiteral("actionName") },
         { ActionTextRole, QByteArrayLiteral("actionText") },
@@ -74,6 +74,7 @@ QHash<int, QByteArray> ShortcutHelpModel::roleNames() const
         { ActivationScopeRole, QByteArrayLiteral("activationScope") },
         { PortableShortcutTextsRole, QByteArrayLiteral("portableShortcutTexts") },
     };
+    return roles;
 }
 
 void ShortcutHelpModel::handleRowsChanged()

@@ -137,7 +137,7 @@ private:
     quint64 m_sourceRevision = 0;
     quint64 m_nextProjectionRevision = 1;
     qint64 m_scrubPositionMsec = 0;
-    int m_timerIntervalMsec = 0;
+    TimerDuration m_timerInterval = {};
     bool m_environmentKnown = false;
     bool m_interactionActive = false;
     bool m_explicitlyRevealed = true;

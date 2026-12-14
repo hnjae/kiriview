@@ -113,7 +113,7 @@ void TestApplicationMenuPresentationRuntime::setMenuPresentationPersistsAndSigna
 
     runtime.setMenuPresentation(MenuPresentation::MenuBar);
 
-    QCOMPARE(changedSpy.count(), 1);
+    QCOMPARE(changedSpy.size(), 1);
     QCOMPARE(runtime.menuPresentation(), MenuPresentation::MenuBar);
     QCOMPARE(KiriViewState::menuPresentation(),
         static_cast<int>(KiriViewState::EnumMenuPresentation::MenuBar));
@@ -121,7 +121,7 @@ void TestApplicationMenuPresentationRuntime::setMenuPresentationPersistsAndSigna
         QStringLiteral("MenuBar"));
 
     runtime.setMenuPresentation(MenuPresentation::MenuBar);
-    QCOMPARE(changedSpy.count(), 1);
+    QCOMPARE(changedSpy.size(), 1);
 }
 
 void TestApplicationMenuPresentationRuntime::syncFromSettingsUpdatesRuntimeStateAndAction()
@@ -137,12 +137,12 @@ void TestApplicationMenuPresentationRuntime::syncFromSettingsUpdatesRuntimeState
     KiriViewState::setMenuPresentation(KiriViewState::EnumMenuPresentation::MenuBar);
     runtime.syncFromSettings();
 
-    QCOMPARE(changedSpy.count(), 1);
+    QCOMPARE(changedSpy.size(), 1);
     QCOMPARE(runtime.menuPresentation(), MenuPresentation::MenuBar);
     QVERIFY(action.isChecked());
 
     runtime.syncFromSettings();
-    QCOMPARE(changedSpy.count(), 1);
+    QCOMPARE(changedSpy.size(), 1);
     QVERIFY(action.isChecked());
 }
 

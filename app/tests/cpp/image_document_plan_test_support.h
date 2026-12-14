@@ -29,7 +29,7 @@ bool hasOperationTypes(
     }
 
     std::size_t index = 0;
-    return (... && std::holds_alternative<Operations>(plan.at(index++)));
+    return (... && (std::get_if<Operations>(&plan.at(index++)) != nullptr));
 }
 
 template <typename Operation>

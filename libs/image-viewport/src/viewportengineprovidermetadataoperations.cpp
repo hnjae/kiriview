@@ -71,31 +71,13 @@ bool unknownMetadataInitialRequest(const DisplayRequest& request)
 void updatePlaybackPhase(
     PlaybackState& playback, ImageViewportPlaybackPhase phase, ViewportChangeSet& changes)
 {
-    for (auto& rolePlayback : playback.roles) {
+    for (RolePlaybackState& rolePlayback : playback.roles) {
         if (rolePlayback.phase == phase) {
             continue;
         }
         rolePlayback.phase = phase;
         changes.playbackPhase = true;
     }
-}
-
-void mergeChanges(ViewportChangeSet& target, const ViewportChangeSet& source)
-{
-    target.requestState = target.requestState || source.requestState;
-    target.displayState = target.displayState || source.displayState;
-    target.geometryState = target.geometryState || source.geometryState;
-    target.playbackPhase = target.playbackPhase || source.playbackPhase;
-    target.diagnostics = target.diagnostics || source.diagnostics;
-    target.displayRevision = target.displayRevision || source.displayRevision;
-    target.requestRevision = target.requestRevision || source.requestRevision;
-    target.commandRevision = target.commandRevision || source.commandRevision;
-    target.presentationRevision = target.presentationRevision || source.presentationRevision;
-    target.targetPresentationRevision
-        = target.targetPresentationRevision || source.targetPresentationRevision;
-    target.adoptTargetPresentationRevision
-        = target.adoptTargetPresentationRevision || source.adoptTargetPresentationRevision;
-    target.scheduleUpdate = target.scheduleUpdate || source.scheduleUpdate;
 }
 }
 
@@ -449,10 +431,9 @@ ViewportEngineProviderMetadataReadyReduction reduceViewportEngineProviderMetadat
         result.changes.scheduleUpdate = true;
     }
     if (!terminalContinuation) {
-        mergeChanges(result.changes,
-            resolveViewportEnginePendingPresentationTargetTransition(acceptedGeometry,
-                access.m_presentationTarget, access.m_presentation,
-                access.m_display.hasReadyDisplay(access.m_request.roles[0].source.facts.present)));
+        result.changes.merge(resolveViewportEnginePendingPresentationTargetTransition(
+            acceptedGeometry, access.m_presentationTarget, access.m_presentation,
+            access.m_display.hasReadyDisplay(access.m_request.roles[0].source.facts.present)));
     }
     result.changes.requestState = true;
     result.changes.requestRevision = true;
@@ -469,6 +450,7 @@ ViewportEngineProviderMetadataReadyReduction reduceViewportEngineProviderMetadat
     result.providerFrameTransport.sessionClose = start.sessionClose;
     result.providerFrameTransport.sendCommand = start.sendCommand;
     result.providerFrameTransport.command = start.command;
+    result.changes.merge(start.changes);
     if (!start.accepted) {
         result.changes.diagnostics = true;
         return result;

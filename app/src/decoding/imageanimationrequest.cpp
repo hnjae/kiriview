@@ -44,7 +44,7 @@ void swap(ImageAnimationPlaybackRequest& left, ImageAnimationPlaybackRequest& ri
 
 bool ImageAnimationPlaybackRequest::isValid() const
 {
-    return !std::holds_alternative<std::monostate>(payload);
+    return std::get_if<std::monostate>(&payload) == nullptr;
 }
 
 ImageAnimationPlaybackRequest readerAnimationPlaybackRequest(QByteArray data, QByteArray format,

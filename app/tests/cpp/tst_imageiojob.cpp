@@ -83,7 +83,8 @@ void TestImageIoJob::completionClaimAndRunCompletesJobOnce()
 
 void TestImageIoJob::completionClaimAndDeleteCompletesJobOnce()
 {
-    auto* object = new QObject();
+    auto owner = std::make_unique<QObject>();
+    auto* object = new QObject(owner.get());
     int finishCount = 0;
     int cancelCount = 0;
     kiriview::ImageIoJob job(object, [&cancelCount](QObject*) { ++cancelCount; });

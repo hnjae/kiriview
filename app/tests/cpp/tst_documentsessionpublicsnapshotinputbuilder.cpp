@@ -30,8 +30,13 @@ void TestDocumentSessionPublicSnapshotInputBuilder::buildsInputFromCommittedSess
     builderInput.session.activeNavigationRevealDirection
         = kiriview::ActiveNavigationRevealDirection::Next;
     builderInput.session.directMediaNavigation = kiriview::DirectMediaActiveNavigationInput {
-        kiriview::DirectMediaNavigationBoundaryState { true, false, false, true, 2, 2 },
-        true,
+        .boundaryState = kiriview::DirectMediaNavigationBoundaryState { .canOpenPrevious = true,
+            .canOpenNext = false,
+            .atKnownFirst = false,
+            .atKnownLast = true,
+            .currentNumber = 2,
+            .count = 2 },
+        .known = true,
     };
     builderInput.image.sourceUrl = QUrl::fromLocalFile(QStringLiteral("/media/01.png"));
     builderInput.image.displayedUrl = QUrl::fromLocalFile(QStringLiteral("/media/01.png"));

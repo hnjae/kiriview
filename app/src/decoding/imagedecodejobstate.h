@@ -51,7 +51,7 @@ struct ImageDecodeJobRuntimePlan
 
     [[nodiscard]] bool hasOperation() const
     {
-        return !std::holds_alternative<NoImageDecodeJobOperation>(operation);
+        return std::get_if<NoImageDecodeJobOperation>(&operation) == nullptr;
     }
 };
 

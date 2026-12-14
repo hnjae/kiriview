@@ -611,7 +611,8 @@ kiriview::DecodedImageResult decodeHeifRouterImageData(
     if (!result.has_value()) {
         return failedReadImageDataResult();
     }
-    return std::move(*result);
+    auto out = std::move(*result);
+    return out;
 }
 
 kiriview::DecodedImageResult decodeRawRouterImageData(const kiriview::ImageDecodeRouterInput& input)
@@ -1593,7 +1594,8 @@ namespace {
                     ImageDecodeWorkspaceLease producerLease) mutable -> PreparedImageDecodeResult {
                 DecodedImageResult result = [&]() -> DecodedImageResult {
                     try {
-                        return std::move(*opened).decode(request, std::move(producerLease));
+                        auto out = std::move(*opened).decode(request, std::move(producerLease));
+                        return out;
                     } catch (const std::bad_alloc&) {
                         return failedDecodedImageResult(preparedHardLimitFailure(
                             route.handlerKind, DecodedImageFailureOperation::DecodeRawImage));

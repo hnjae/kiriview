@@ -10,6 +10,7 @@
 #include "imagedocumentpagecandidateloaderror.h"
 #include "imagedocumentpagenavigationtypes.h"
 
+#include <QList>
 #include <QPointer>
 #include <QString>
 #include <vector>
@@ -35,8 +36,8 @@ struct ImageDocumentPageCandidateStoreEntryNotificationPlan
 {
     std::vector<ImageDocumentPageCandidateStoreEntryPendingLoad> completedLoads;
     std::vector<ImageDocumentPageCandidateStoreEntryPendingLoad> failedLoads;
-    std::vector<ImageDocumentPageCandidateStoreEntrySubscriber> changedSubscribers;
-    std::vector<ImageDocumentPageCandidateStoreEntrySubscriber> failedSubscribers;
+    QList<ImageDocumentPageCandidateStoreEntrySubscriber> changedSubscribers;
+    QList<ImageDocumentPageCandidateStoreEntrySubscriber> failedSubscribers;
     std::vector<ImageDocumentPageCandidate> candidates;
     ImageDocumentPageCandidateLoadError error = QString();
 };
@@ -69,11 +70,11 @@ public:
 private:
     bool replaceCandidates(std::vector<ImageDocumentPageCandidate> candidates);
     std::vector<ImageDocumentPageCandidateStoreEntryPendingLoad> takePendingLoads();
-    std::vector<ImageDocumentPageCandidateStoreEntrySubscriber> activeSubscribers();
+    QList<ImageDocumentPageCandidateStoreEntrySubscriber> activeSubscribers();
 
     std::vector<ImageDocumentPageCandidate> m_candidates;
     std::vector<ImageDocumentPageCandidateStoreEntryPendingLoad> m_pendingLoads;
-    std::vector<ImageDocumentPageCandidateStoreEntrySubscriber> m_subscribers;
+    QList<ImageDocumentPageCandidateStoreEntrySubscriber> m_subscribers;
     bool m_listed = false;
     bool m_failed = false;
     ImageDocumentPageCandidateLoadError m_error = QString();

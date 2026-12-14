@@ -44,8 +44,9 @@ QString renderKioOperationFailure(const kiriview::KioOperationFailure& failure)
 
 bool hasOnlySafeAscii(const QString& value)
 {
-    for (const QChar character : value) {
-        if (character.unicode() < 0x20 || character.unicode() > 0x7e) {
+    for (qsizetype index = 0; index < value.size(); ++index) {
+        const char16_t character = value.at(index).unicode();
+        if (character < 0x20 || character > 0x7e) {
             return false;
         }
     }

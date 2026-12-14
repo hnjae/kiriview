@@ -184,11 +184,27 @@ Item {
     }
 
     function publishActionUiState() {
-        application.updateActionUiGateSnapshot(false, false, false, false, false, true, true);
+        application.updateActionUiGateSnapshot({
+            helpDialogOpen: false,
+            textInputFocused: false,
+            infoPanelVisible: false,
+            thumbnailPanelVisible: false,
+            fullscreen: false,
+            applicationMenuShortcutEnabled: true,
+            showMenubarActionEnabled: true
+        });
     }
 
     function publishShortcutHelpOpenActionUiState() {
-        application.updateActionUiGateSnapshot(true, false, false, false, false, true, true);
+        application.updateActionUiGateSnapshot({
+            helpDialogOpen: true,
+            textInputFocused: false,
+            infoPanelVisible: false,
+            thumbnailPanelVisible: false,
+            fullscreen: false,
+            applicationMenuShortcutEnabled: true,
+            showMenubarActionEnabled: true
+        });
     }
 
     Component.onCompleted: {

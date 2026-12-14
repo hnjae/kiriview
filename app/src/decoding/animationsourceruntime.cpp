@@ -187,7 +187,8 @@ AnimationSourceFrameResult AnimationSourceRuntime::decodeFrame(
             std::move(read.frame.image),
         });
     }
-    return std::move(*decodedFrame);
+    auto out = std::move(*decodedFrame);
+    return out;
 }
 
 AnimationSourceFramePreparationResult AnimationSourceRuntime::prepareFrameOnSourceOwner(
@@ -334,6 +335,7 @@ void AnimationSourceRuntime::runSourceOwner()
         }
         std::visit([](auto& sourceTask) { sourceTask(); }, task);
     }
+    m_sourceTasks.clear();
     m_source.reset();
     m_sourceFrame = 0;
 }

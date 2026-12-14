@@ -131,7 +131,7 @@ class TimedImageFrameList : public QObject
 {
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(int count READ count NOTIFY countChanged)
+    Q_PROPERTY(int count READ size NOTIFY countChanged)
     Q_PROPERTY(QList<TimedImageFrame> frames READ frames NOTIFY countChanged)
     Q_PROPERTY(bool autoplay READ autoplay WRITE setAutoplay NOTIFY animationFactsChanged)
     Q_PROPERTY(
@@ -142,7 +142,7 @@ class TimedImageFrameList : public QObject
 public:
     explicit TimedImageFrameList(QObject* parent = nullptr);
 
-    [[nodiscard]] int count() const;
+    [[nodiscard]] int size() const;
     [[nodiscard]] QList<TimedImageFrame> frames() const;
     [[nodiscard]] QString errorString() const;
     [[nodiscard]] bool autoplay() const;
@@ -172,6 +172,7 @@ private:
     QVector<int> m_frameDurations;
     QList<TimedImageFrame> m_frames;
     qint64 m_retainedPayloadBytes = 0;
+    int m_totalDuration = 0;
     ImageSequenceAuthoredAnimationFacts m_authoredAnimationFacts;
     QString m_errorString;
 

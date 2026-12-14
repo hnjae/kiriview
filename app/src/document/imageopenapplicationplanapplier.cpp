@@ -241,7 +241,8 @@ ImageOpenApplicationResult tryApplyImageOpenApplicationPlan(
     }
 
     ImageOpenStateDeltaApplier(state).apply(plan.stateDelta);
-    return std::move(plan.runtimePlan);
+    auto out = std::move(plan.runtimePlan);
+    return out;
 }
 
 ImageDocumentRuntimePlan applyImageOpenApplicationPlan(
@@ -251,6 +252,7 @@ ImageDocumentRuntimePlan applyImageOpenApplicationPlan(
     if (!result.has_value()) {
         qFatal("Image-open application plan violates final state invariants");
     }
-    return std::move(result).value();
+    auto out = std::move(result).value();
+    return out;
 }
 }

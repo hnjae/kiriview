@@ -273,54 +273,10 @@ ImageSequenceFactoryResult* ImageSequenceFactory::fromProvider(
             factsAdmission.diagnostic);
     }
 
-    const bool hasKnownMetadata = knownMetadata.hasCompleteModel();
-    ImageSequenceProviderKnownFacts effectiveKnownFacts = knownFacts;
-    if (hasKnownMetadata) {
-        if (providerFactsContradictMetadata(knownFacts, knownMetadata)) {
-            return rejected(ImageSequenceFactoryReason::InvalidProviderDescriptor,
-                QStringLiteral("provider construction facts contradict known metadata"));
-        }
-        effectiveKnownFacts = knownMetadata.isStill()
-            ? ImageSequenceProviderKnownFacts::still(knownMetadata.sourceLogicalSize())
-            : ImageSequenceProviderKnownFacts::timedFrameList(
-                  knownMetadata.sourceLogicalSize(), knownMetadata.frameDurations());
-    }
-    if (hasKnownMetadata
-        && (providerCapabilityContradictsMetadata(timedPlaybackCapability,
-                knownMetadata.timedPlaybackSupport() == ImageViewportCapabilitySupport::True)
-            || providerCapabilityContradictsMetadata(frameSeekCapability,
-                knownMetadata.frameSeekSupport() == ImageViewportCapabilitySupport::True)
-            || providerCapabilityContradictsMetadata(positionSeekCapability,
-                knownMetadata.positionSeekSupport() == ImageViewportCapabilitySupport::True))) {
-        return rejected(ImageSequenceFactoryReason::InvalidProviderDescriptor,
-            QStringLiteral("provider metadata contradicts declared capabilities"));
-    }
-    const ImageSequenceProviderCapabilitySupport effectiveTimedPlaybackCapability = hasKnownMetadata
-        ? (knownMetadata.timedPlaybackSupport() == ImageViewportCapabilitySupport::True
-                  ? ImageSequenceProviderCapabilitySupport::KnownTrue
-                  : ImageSequenceProviderCapabilitySupport::KnownFalse)
-        : timedPlaybackCapability;
-    const ImageSequenceProviderCapabilitySupport effectiveFrameSeekCapability = hasKnownMetadata
-        ? (knownMetadata.frameSeekSupport() == ImageViewportCapabilitySupport::True
-                  ? ImageSequenceProviderCapabilitySupport::KnownTrue
-                  : ImageSequenceProviderCapabilitySupport::KnownFalse)
-        : frameSeekCapability;
-    const ImageSequenceProviderCapabilitySupport effectivePositionSeekCapability = hasKnownMetadata
-        ? (knownMetadata.positionSeekSupport() == ImageViewportCapabilitySupport::True
-                  ? ImageSequenceProviderCapabilitySupport::KnownTrue
-                  : ImageSequenceProviderCapabilitySupport::KnownFalse)
-        : positionSeekCapability;
-    if (providerFactsContradictCapabilities(effectiveKnownFacts, effectiveTimedPlaybackCapability,
-            effectiveFrameSeekCapability, effectivePositionSeekCapability)) {
-        return rejected(ImageSequenceFactoryReason::InvalidProviderDescriptor,
-            QStringLiteral("provider construction facts contradict declared capabilities"));
-    }
-
     std::shared_ptr<ImageSequence> sequence = ImageSequencePrivateAccess::createProvider(
         std::make_shared<ImageSequenceProviderSessionFactory>(std::move(sessionFactory)),
-        effectiveKnownFacts, effectiveTimedPlaybackCapability, effectiveFrameSeekCapability,
-        effectivePositionSeekCapability, authoredAnimationFacts,
-        knownMetadata.hasAuthoredAnimationFacts(), threadingContract);
+        knownFacts, timedPlaybackCapability, frameSeekCapability, positionSeekCapability,
+        authoredAnimationFacts, knownMetadata.hasAuthoredAnimationFacts(), threadingContract);
     return new ImageSequenceFactoryResult(std::move(sequence), ImageSequenceFactoryOutcome::Created,
         ImageSequenceFactoryReason::NoError);
 }

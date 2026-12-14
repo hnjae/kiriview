@@ -126,8 +126,11 @@ auto startVideoThumbnailExtraction(QObject* receiver, VideoThumbnailExtractionRe
 {
     Q_ASSERT(receiver != nullptr);
     Q_ASSERT(completion);
-    Q_ASSERT(QThread::currentThread() == receiver->thread());
-    Q_ASSERT(receiver->thread()->eventDispatcher() != nullptr);
+    [[maybe_unused]] auto* const currentThread = QThread::currentThread();
+    auto* const receiverThread = receiver->thread();
+    [[maybe_unused]] auto* const eventDispatcher = receiverThread->eventDispatcher();
+    Q_ASSERT(currentThread == receiverThread);
+    Q_ASSERT(eventDispatcher != nullptr);
 
     detail::VideoThumbnailRuntimeDependencies dependencies;
     if (dependencyOverride != nullptr) {

@@ -55,15 +55,6 @@ private Q_SLOTS:
     void timedFrameListStopAfterPauseWhileRenderWaitingRestoresPreviousDisplay();
 };
 
-static ImageViewportCommandOutcome setBackgroundCommand(
-    ImageViewport& item, ImageViewportBackgroundMode mode, QColor color)
-{
-    ImageViewportPresentationCommand command;
-    command.setBackgroundMode(mode);
-    command.setBackgroundColor(color);
-    return item.setPresentation(command).outcome();
-}
-
 void ImageViewportTimedTest::stillImageFactoryRejectsInvalidPayloadByteSize()
 {
     ImageSequenceFactory factory;
@@ -100,26 +91,26 @@ void ImageViewportTimedTest::timedFrameListBuilderValidatesEntries()
     QVERIFY(metaObject->indexOfMethod("appendFrame(ImageFrame*,int)") >= 0);
     QVERIFY(metaObject->indexOfMethod("clear()") >= 0);
 
-    QCOMPARE(list.count(), 0);
+    QCOMPARE(list.size(), 0);
     QCOMPARE(list.appendFrame(nullptr, 100), false);
-    QCOMPARE(list.count(), 0);
+    QCOMPARE(list.size(), 0);
     QVERIFY(list.errorString().contains(QStringLiteral("ImageFrame")));
 
     QCOMPARE(list.appendFrame(&frame, 0), false);
-    QCOMPARE(list.count(), 0);
+    QCOMPARE(list.size(), 0);
     QVERIFY(list.errorString().contains(QStringLiteral("duration")));
 
     QCOMPARE(list.appendFrame(&frame, -1), false);
-    QCOMPARE(list.count(), 0);
+    QCOMPARE(list.size(), 0);
     QVERIFY(list.errorString().contains(QStringLiteral("duration")));
 
     QCOMPARE(list.appendFrame(&frame, 100), true);
     QCOMPARE(list.appendFrame(&differentSizeFrame, 100), false);
-    QCOMPARE(list.count(), 1);
+    QCOMPARE(list.size(), 1);
     QVERIFY(list.errorString().contains(QStringLiteral("logical size")));
 
     list.clear();
-    QCOMPARE(list.count(), 0);
+    QCOMPARE(list.size(), 0);
     QCOMPARE(list.errorString(), QString());
 }
 
@@ -133,7 +124,7 @@ void ImageViewportTimedTest::timedFrameListRejectsPublishedDurationLimits()
     QCOMPARE(frameDurationList.appendFrame(
                  &frame, ImageSequenceLimits::maximumFrameDurationMilliseconds() + 1),
         false);
-    QCOMPARE(frameDurationList.count(), 0);
+    QCOMPARE(frameDurationList.size(), 0);
     QVERIFY(frameDurationList.errorString().contains(
         QStringLiteral("maximumFrameDurationMilliseconds")));
 
@@ -142,7 +133,7 @@ void ImageViewportTimedTest::timedFrameListRejectsPublishedDurationLimits()
                  &frame, ImageSequenceLimits::maximumTotalDurationMilliseconds()),
         true);
     QCOMPARE(totalDurationList.appendFrame(&frame, 1), false);
-    QCOMPARE(totalDurationList.count(), 1);
+    QCOMPARE(totalDurationList.size(), 1);
     QVERIFY(totalDurationList.errorString().contains(
         QStringLiteral("maximumTotalDurationMilliseconds")));
 }
@@ -158,9 +149,9 @@ void ImageViewportTimedTest::timedFrameListRejectsPublishedFrameCountLimit()
         QCOMPARE(list.appendFrame(&frame, 1), true);
     }
 
-    QCOMPARE(list.count(), ImageSequenceLimits::maximumFrameCount());
+    QCOMPARE(list.size(), ImageSequenceLimits::maximumFrameCount());
     QCOMPARE(list.appendFrame(&frame, 1), false);
-    QCOMPARE(list.count(), ImageSequenceLimits::maximumFrameCount());
+    QCOMPARE(list.size(), ImageSequenceLimits::maximumFrameCount());
     QVERIFY(list.errorString().contains(QStringLiteral("maximumFrameCount")));
 }
 
@@ -183,7 +174,7 @@ void ImageViewportTimedTest::timedFrameListEnforcesAggregatePayloadBudget()
     TimedImageFrameList list;
     QCOMPARE(list.appendFrame(exactBoundaryFirstFrame.get(), 100), true);
     QCOMPARE(list.appendFrame(minimumFrame.get(), 100), true);
-    QCOMPARE(list.count(), 2);
+    QCOMPARE(list.size(), 2);
     QCOMPARE(list.errorString(), QString());
 
     ImageSequenceFactory factory;
@@ -196,16 +187,16 @@ void ImageViewportTimedTest::timedFrameListEnforcesAggregatePayloadBudget()
     QCOMPARE(list.appendFrame(overBoundaryFirstFrame.get(), 100), true);
     QSignalSpy countSpy(&list, &TimedImageFrameList::countChanged);
     QCOMPARE(list.appendFrame(minimumFrame.get(), 100), false);
-    QCOMPARE(list.count(), 1);
-    QCOMPARE(countSpy.count(), 0);
+    QCOMPARE(list.size(), 1);
+    QCOMPARE(countSpy.size(), 0);
     QVERIFY(!list.errorString().isEmpty());
 
     list.clear();
-    QCOMPARE(list.count(), 0);
+    QCOMPARE(list.size(), 0);
     QCOMPARE(list.errorString(), QString());
     QCOMPARE(list.appendFrame(exactBoundaryFirstFrame.get(), 100), true);
     QCOMPARE(list.appendFrame(minimumFrame.get(), 100), true);
-    QCOMPARE(list.count(), 2);
+    QCOMPARE(list.size(), 2);
 
     TimedImageFrameList qImageConvenienceList;
     const std::unique_ptr<ImageFrame> nearlyFullFrame = makeImageFrameWithPayloadByteSizeForTest(
@@ -213,7 +204,7 @@ void ImageViewportTimedTest::timedFrameListEnforcesAggregatePayloadBudget()
     QCOMPARE(qImageConvenienceList.appendFrame(nearlyFullFrame.get(), 100), true);
     ImageViewportInternal::ImageFramePrivateAccess::resetPayloadCopyAttemptCountForTest();
     QCOMPARE(qImageConvenienceList.appendFrame(image, 100), false);
-    QCOMPARE(qImageConvenienceList.count(), 1);
+    QCOMPARE(qImageConvenienceList.size(), 1);
     QCOMPARE(ImageViewportInternal::ImageFramePrivateAccess::payloadCopyAttemptCountForTest(), 0);
 }
 
@@ -222,7 +213,7 @@ void ImageViewportTimedTest::timedFrameListClearDiagnosticOnlyPreservesCountNoti
     TimedImageFrameList list;
 
     QVERIFY(!list.appendFrame(nullptr, 100));
-    QCOMPARE(list.count(), 0);
+    QCOMPARE(list.size(), 0);
     QVERIFY(!list.errorString().isEmpty());
 
     QSignalSpy countSpy(&list, &TimedImageFrameList::countChanged);
@@ -230,10 +221,10 @@ void ImageViewportTimedTest::timedFrameListClearDiagnosticOnlyPreservesCountNoti
 
     list.clear();
 
-    QCOMPARE(list.count(), 0);
+    QCOMPARE(list.size(), 0);
     QCOMPARE(list.errorString(), QString());
-    QCOMPARE(countSpy.count(), 0);
-    QCOMPARE(diagnosticsSpy.count(), 1);
+    QCOMPARE(countSpy.size(), 0);
+    QCOMPARE(diagnosticsSpy.size(), 1);
 }
 
 void ImageViewportTimedTest::timedFrameListAssignmentPublishesInitialTimedState()
@@ -1473,7 +1464,7 @@ void ImageViewportTimedTest::timedFrameListSameTargetRefinementPreservesSchedule
                      ImageViewportPresentationTarget(refinement->sequence()), refinementPolicy)
                  .outcome(),
         ImageViewportCommandOutcome::Accepted);
-    QCOMPARE(stateSpy.count(), 1);
+    QCOMPARE(stateSpy.size(), 1);
     QCOMPARE(primaryRequestedFrame(item), 0);
     acknowledgePendingRenderCommitForTest(item);
 

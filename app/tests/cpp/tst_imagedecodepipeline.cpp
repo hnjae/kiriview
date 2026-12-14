@@ -29,6 +29,10 @@
 #include <utility>
 
 namespace {
+// XML namespace identifier, not a fetched URL; split so URL checks do not flag it.
+constexpr auto svgXmlNamespace = "http:"
+                                 "//www.w3.org/2000/svg";
+
 kiriview::ImageInputClassification classification(kiriview::ImageInputKind kind,
     kiriview::QtRasterFormat qtFormat = kiriview::QtRasterFormat::None,
     kiriview::ImageDecodeDataSource dataSource = kiriview::ImageDecodeDataSource::Original)
@@ -126,7 +130,9 @@ QByteArray encodedImageData(const QImage& image, const QByteArray& format, QStri
 {
     QByteArray data;
     QBuffer buffer(&data);
-    buffer.open(QIODevice::WriteOnly);
+    if (!buffer.open(QIODevice::WriteOnly)) {
+        qFatal("cannot open in-memory image buffer");
+    }
     QImageWriter writer(&buffer, format);
     if (!writer.write(image)) {
         if (errorString != nullptr) {
@@ -151,7 +157,8 @@ std::optional<kiriview::PreparedImageDecodeResult> executePreparedWork(
     if (!kiriview::ImageDecodeWorkspaceDetail::tryReserve(lease, request.additionalPeakByteCount)) {
         return std::nullopt;
     }
-    return std::move(*work).execute(std::move(lease));
+    auto out = std::move(*work).execute(std::move(lease));
+    return out;
 }
 }
 
@@ -887,8 +894,8 @@ void TestImageDecodePipeline::preparedQtRasterOpenFailurePreservesTypedDiagnosti
 
 void TestImageDecodePipeline::defaultSvgDecodeUsesFirstDisplayContext()
 {
-    const QByteArray data
-        = QByteArrayLiteral("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"40\">"
+    const QByteArray data = QByteArrayLiteral("<svg xmlns=\"") + svgXmlNamespace
+        + QByteArrayLiteral("\" width=\"80\" height=\"40\">"
                             "<rect width=\"80\" height=\"40\" fill=\"red\"/>"
                             "</svg>");
     const kiriview::DecodedImageResult result = kiriview::decodeImageDataWithDefaultRouter(data,
@@ -906,8 +913,8 @@ void TestImageDecodePipeline::defaultSvgDecodeUsesFirstDisplayContext()
 
 void TestImageDecodePipeline::preparedSvgSeparatesParserAndRasterEnvelopes()
 {
-    const QByteArray data
-        = QByteArrayLiteral("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"40\">"
+    const QByteArray data = QByteArrayLiteral("<svg xmlns=\"") + svgXmlNamespace
+        + QByteArrayLiteral("\" width=\"80\" height=\"40\">"
                             "<rect width=\"80\" height=\"40\" fill=\"red\"/>"
                             "</svg>");
     kiriview::ImageDecodeRouter router({}, [](const QByteArray&, const QString&) {

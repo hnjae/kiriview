@@ -18,7 +18,6 @@ using detail::VideoThumbnailBackendCallbacks;
 using detail::VideoThumbnailBackendError;
 using detail::VideoThumbnailBackendFrame;
 using detail::VideoThumbnailBackendMediaFacts;
-using detail::VideoThumbnailBackendMediaStatus;
 using detail::VideoThumbnailEmbeddedImages;
 
 struct BackendProbe;
@@ -55,7 +54,6 @@ struct BackendProbe
     int destructions = 0;
     int setSourceCalls = 0;
     int stopCalls = 0;
-    QUrl sourceUrl;
     FakeVideoThumbnailBackend* instance = nullptr;
     bool emitErrorFromStop = false;
 };
@@ -78,11 +76,7 @@ inline void FakeVideoThumbnailBackend::setCallbacks(VideoThumbnailBackendCallbac
     callbacks_ = std::move(callbacks);
 }
 
-inline void FakeVideoThumbnailBackend::setSource(const QUrl& sourceUrl)
-{
-    ++probe_->setSourceCalls;
-    probe_->sourceUrl = sourceUrl;
-}
+inline void FakeVideoThumbnailBackend::setSource(const QUrl&) { ++probe_->setSourceCalls; }
 
 inline void FakeVideoThumbnailBackend::play() { }
 
@@ -110,8 +104,7 @@ inline void FakeVideoThumbnailBackend::emitMediaFacts(VideoThumbnailBackendMedia
 inline void FakeVideoThumbnailBackend::emitFrame(QImage image)
 {
     const QSize pixelSize = image.size();
-    emitFrame(VideoThumbnailBackendFrame(
-        pixelSize, [image = std::move(image)]() mutable { return std::move(image); }));
+    emitFrame(VideoThumbnailBackendFrame(pixelSize, [image = std::move(image)] { return image; }));
 }
 
 inline void FakeVideoThumbnailBackend::emitFrame(VideoThumbnailBackendFrame frame)

@@ -48,7 +48,7 @@ namespace Detail {
             : m_callback(std::move(callback))
         {
             m_timer.setSingleShot(true);
-            m_timer.setInterval(qtInterval(interval));
+            m_timer.setInterval(msecForQTimer(interval));
 
             QObject* context = owner == nullptr ? &m_timer : owner;
             QObject::connect(&m_timer, &QTimer::timeout, context, [this]() {
@@ -58,14 +58,15 @@ namespace Detail {
             });
         }
 
-        void start(TimerDuration interval) override { m_timer.start(qtInterval(interval)); }
+        void start(TimerDuration interval) override { m_timer.start(msecForQTimer(interval)); }
         void stop() override { m_timer.stop(); }
 
     private:
-        static int qtInterval(TimerDuration interval)
+        static int msecForQTimer(TimerDuration interval)
         {
-            return static_cast<int>(std::clamp<TimerDuration::rep>(
-                interval.count(), 0, (std::numeric_limits<int>::max)()));
+            return static_cast<int>(std::clamp(interval, TimerDuration(0),
+                                        TimerDuration((std::numeric_limits<int>::max)()))
+                / TimerDuration(1));
         }
 
         QTimer m_timer;

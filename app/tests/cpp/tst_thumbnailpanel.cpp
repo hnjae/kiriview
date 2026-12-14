@@ -58,6 +58,20 @@ public:
         return m_thumbnailDemandReports;
     }
 
+    [[nodiscard]] bool hasThumbnailDemandReport(
+        std::size_t fromIndex, quint64 navigationGeneration, bool requireDemands) const
+    {
+        Q_ASSERT(m_thumbnailDemandReports.size() >= fromIndex);
+        for (std::size_t index = fromIndex; index < m_thumbnailDemandReports.size(); ++index) {
+            const ThumbnailDemandReport& report = m_thumbnailDemandReports.at(index);
+            if (report.navigationGeneration == navigationGeneration
+                && (report.demandCount > 0) == requireDemands) {
+                return true;
+            }
+        }
+        return false;
+    }
+
 private:
     std::vector<ThumbnailDemandReport> m_thumbnailDemandReports;
 };
@@ -358,20 +372,6 @@ int roleForName(const QAbstractItemModel& model, const QByteArray& name)
 {
     return model.roleNames().key(name, -1);
 }
-
-bool hasThumbnailDemandReport(const RecordingKiriDocumentSession& documentSession,
-    std::size_t firstReport, quint64 navigationGeneration, bool requireDemands)
-{
-    const auto& reports = documentSession.thumbnailDemandReports();
-    for (std::size_t index = firstReport; index < reports.size(); ++index) {
-        const ThumbnailDemandReport& report = reports.at(index);
-        if (report.navigationGeneration == navigationGeneration
-            && (report.demandCount > 0) == requireDemands) {
-            return true;
-        }
-    }
-    return false;
-}
 }
 
 void TestThumbnailPanel::initTestCase()
@@ -446,15 +446,15 @@ void TestThumbnailPanel::hidingWithdrawsAndReopeningReplacesThumbnailDemandWindo
 
     fixture.thumbnailPanel->setVisible(false);
 
-    QTRY_VERIFY(hasThumbnailDemandReport(
-        *fixture.recordingDocumentSession, firstHideReport, navigationGeneration, false));
+    QTRY_VERIFY(fixture.recordingDocumentSession->hasThumbnailDemandReport(
+        firstHideReport, navigationGeneration, false));
     const std::size_t firstReopenReport
         = fixture.recordingDocumentSession->thumbnailDemandReports().size();
 
     fixture.thumbnailPanel->setVisible(true);
 
-    QTRY_VERIFY(hasThumbnailDemandReport(
-        *fixture.recordingDocumentSession, firstReopenReport, navigationGeneration, true));
+    QTRY_VERIFY(fixture.recordingDocumentSession->hasThumbnailDemandReport(
+        firstReopenReport, navigationGeneration, true));
 }
 
 void TestThumbnailPanel::visibleMainNavigationKeepsScrollPosition()

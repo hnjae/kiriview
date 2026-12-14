@@ -93,7 +93,7 @@ public:
     {
     }
 
-    int intervalMsec() const { return static_cast<int>(m_interval.count()); }
+    int delayMsec() const { return static_cast<int>(m_interval / TimerDuration(1)); }
     bool active() const { return m_active; }
 
     void start(TimerDuration interval) override
@@ -137,7 +137,11 @@ public:
 
     void advanceTo(qint64 monotonicMsec) { m_currentMsec = monotonicMsec; }
     std::size_t timerCount() const { return m_timers.size(); }
-    ManualRuntimeTimer& timerAt(std::size_t index) { return *m_timers.at(index); }
+    ManualRuntimeTimer& timerAt(std::size_t index)
+    {
+        Q_ASSERT(m_timers.size() > index);
+        return *m_timers.at(index);
+    }
 
 private:
     qint64 m_currentMsec = 0;
@@ -178,6 +182,7 @@ public:
     std::size_t scheduleCount() const { return m_schedules.size(); }
     bool isActive(std::size_t index) const
     {
+        Q_ASSERT(m_schedules.size() > index);
         return m_schedules.at(index)->taskCompletion.isActive();
     }
 
@@ -256,7 +261,11 @@ public:
 
     bool empty() const { return m_loads.empty(); }
 
-    ManualImageDataLoad& frontLoad() { return *m_loads.front(); }
+    ManualImageDataLoad& frontLoad()
+    {
+        Q_ASSERT(m_loads.size() > 0);
+        return *m_loads.front();
+    }
 
     const ManualImageDataLoad& frontLoad() const { return *m_loads.front(); }
 
@@ -470,7 +479,11 @@ public:
 
     const ManualFileDeletionOperation& backOperation() const { return *m_operations.back(); }
 
-    ManualFileDeletionOperation& operationAt(std::size_t index) { return *m_operations.at(index); }
+    ManualFileDeletionOperation& operationAt(std::size_t index)
+    {
+        Q_ASSERT(m_operations.size() > index);
+        return *m_operations.at(index);
+    }
 
     const ManualFileDeletionOperation& operationAt(std::size_t index) const
     {

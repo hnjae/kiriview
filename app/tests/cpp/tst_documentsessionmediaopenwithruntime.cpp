@@ -97,7 +97,11 @@ public:
 
     std::size_t operationCount() const { return m_operations.size(); }
 
-    ManualMediaOpenWithOperation& operationAt(std::size_t index) { return *m_operations.at(index); }
+    ManualMediaOpenWithOperation& operationAt(std::size_t index)
+    {
+        Q_ASSERT(m_operations.size() > index);
+        return *m_operations.at(index);
+    }
 
     void setCancelHookAt(std::size_t index, std::function<void()> cancelHook)
     {

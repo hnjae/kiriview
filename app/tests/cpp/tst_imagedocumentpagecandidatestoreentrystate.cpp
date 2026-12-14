@@ -130,7 +130,7 @@ void TestImageDocumentPageCandidateStoreEntryState::freshnessOnlyUpdateNotifiesS
     const kiriview::ImageDocumentPageCandidateStoreEntryNotificationPlan plan = state.updateListing(
         { candidate(QStringLiteral("/images/01.png"), QStringLiteral("01.png"), 2) });
 
-    QCOMPARE(plan.changedSubscribers.size(), std::size_t(1));
+    QCOMPARE(plan.changedSubscribers.size(), qsizetype(1));
     QCOMPARE(plan.candidates.front().sourceFreshness, quint64(2));
     subscriber.cancel();
 }
@@ -162,7 +162,7 @@ void TestImageDocumentPageCandidateStoreEntryState::
     QVERIFY(!state.failed());
     QCOMPARE(plan.completedLoads.size(), std::size_t(1));
     QCOMPARE(plan.failedLoads.size(), std::size_t(0));
-    QCOMPARE(plan.changedSubscribers.size(), std::size_t(0));
+    QCOMPARE(plan.changedSubscribers.size(), qsizetype(0));
     QCOMPARE(plan.candidates.size(), std::size_t(2));
     QVERIFY(job.isActive());
     deliverCandidatePlan(plan);
@@ -224,15 +224,15 @@ void TestImageDocumentPageCandidateStoreEntryState::subscribersOnlyReceivePlansA
 
     kiriview::ImageDocumentPageCandidateStoreEntryNotificationPlan plan
         = state.completeListing(candidates({ QStringLiteral("01.png") }));
-    QCOMPARE(plan.changedSubscribers.size(), std::size_t(0));
+    QCOMPARE(plan.changedSubscribers.size(), qsizetype(0));
     QCOMPARE(changeCount, 0);
 
     plan = state.updateListing(candidates({ QStringLiteral("01.png") }));
-    QCOMPARE(plan.changedSubscribers.size(), std::size_t(0));
+    QCOMPARE(plan.changedSubscribers.size(), qsizetype(0));
     QCOMPARE(changeCount, 0);
 
     plan = state.updateListing(candidates({ QStringLiteral("01.png"), QStringLiteral("02.png") }));
-    QCOMPARE(plan.changedSubscribers.size(), std::size_t(1));
+    QCOMPARE(plan.changedSubscribers.size(), qsizetype(1));
     QCOMPARE(plan.candidates.size(), std::size_t(2));
     deliverCandidatePlan(plan);
     QCOMPARE(changeCount, 1);
@@ -241,7 +241,7 @@ void TestImageDocumentPageCandidateStoreEntryState::subscribersOnlyReceivePlansA
     job.cancel();
     plan = state.updateListing(candidates(
         { QStringLiteral("01.png"), QStringLiteral("02.png"), QStringLiteral("03.png") }));
-    QCOMPARE(plan.changedSubscribers.size(), std::size_t(0));
+    QCOMPARE(plan.changedSubscribers.size(), qsizetype(0));
     QCOMPARE(cancelCount, 1);
     QCOMPARE(changeCount, 1);
 }
@@ -289,7 +289,7 @@ void TestImageDocumentPageCandidateStoreEntryState::
     QCOMPARE(stateFailure->rawErrorCode, expected.rawErrorCode);
     QVERIFY(stateFailure->canceled);
     QCOMPARE(plan.failedLoads.size(), std::size_t(1));
-    QCOMPARE(plan.failedSubscribers.size(), std::size_t(1));
+    QCOMPARE(plan.failedSubscribers.size(), qsizetype(1));
     const auto* planFailure = std::get_if<kiriview::KioOperationFailure>(&plan.error);
     QVERIFY(planFailure != nullptr);
     QCOMPARE(planFailure->diagnosticDetail, expected.diagnosticDetail);
@@ -350,7 +350,7 @@ void TestImageDocumentPageCandidateStoreEntryState::
 
     QVERIFY(state.listed());
     QVERIFY(!state.failed());
-    QCOMPARE(recovery.changedSubscribers.size(), std::size_t(1));
+    QCOMPARE(recovery.changedSubscribers.size(), qsizetype(1));
     QCOMPARE(recovery.candidates.size(), std::size_t(1));
     subscriber.cancel();
 }

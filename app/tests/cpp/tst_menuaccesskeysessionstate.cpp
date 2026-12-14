@@ -26,14 +26,20 @@ private Q_SLOTS:
 };
 
 namespace {
+struct PlanExpectations
+{
+    bool consumeEvent = false;
+    bool triggerMnemonic = false;
+    bool accessKeySessionActive = false;
+};
+
 void comparePlan(const kiriview::MenuAccessKeySessionPlan& plan,
-    kiriview::MenuAccessKeyVisualEffect visualEffect, bool consumeEvent, bool triggerMnemonic,
-    bool accessKeySessionActive)
+    kiriview::MenuAccessKeyVisualEffect visualEffect, PlanExpectations expectations)
 {
     QVERIFY(plan.visualEffect == visualEffect);
-    QCOMPARE(plan.consumeEvent, consumeEvent);
-    QCOMPARE(plan.triggerMnemonic, triggerMnemonic);
-    QCOMPARE(plan.accessKeySessionActive, accessKeySessionActive);
+    QCOMPARE(plan.consumeEvent, expectations.consumeEvent);
+    QCOMPARE(plan.triggerMnemonic, expectations.triggerMnemonic);
+    QCOMPARE(plan.accessKeySessionActive, expectations.accessKeySessionActive);
 }
 }
 
@@ -42,7 +48,8 @@ void TestMenuAccessKeySessionState::beginSessionEventActivatesAccessKeyVisuals()
     kiriview::MenuAccessKeySessionState state;
 
     comparePlan(state.handleSessionEvent(kiriview::MenuAccessKeySessionEvent::Begin),
-        kiriview::MenuAccessKeyVisualEffect::Activate, false, false, true);
+        kiriview::MenuAccessKeyVisualEffect::Activate,
+        { .consumeEvent = false, .triggerMnemonic = false, .accessKeySessionActive = true });
     QVERIFY(state.isActive());
 }
 
@@ -52,7 +59,8 @@ void TestMenuAccessKeySessionState::activeAltReleaseEventClearsAndConsumes()
     state.handleSessionEvent(kiriview::MenuAccessKeySessionEvent::Begin);
 
     comparePlan(state.handleSessionEvent(kiriview::MenuAccessKeySessionEvent::ReleaseAltKey),
-        kiriview::MenuAccessKeyVisualEffect::Clear, true, false, false);
+        kiriview::MenuAccessKeyVisualEffect::Clear,
+        { .consumeEvent = true, .triggerMnemonic = false, .accessKeySessionActive = false });
     QVERIFY(!state.isActive());
 }
 
@@ -61,7 +69,8 @@ void TestMenuAccessKeySessionState::inactiveAltReleaseEventOnlyClearsVisuals()
     kiriview::MenuAccessKeySessionState state;
 
     comparePlan(state.handleSessionEvent(kiriview::MenuAccessKeySessionEvent::ReleaseAltKey),
-        kiriview::MenuAccessKeyVisualEffect::Clear, false, false, false);
+        kiriview::MenuAccessKeyVisualEffect::Clear,
+        { .consumeEvent = false, .triggerMnemonic = false, .accessKeySessionActive = false });
     QVERIFY(!state.isActive());
 }
 
@@ -71,7 +80,8 @@ void TestMenuAccessKeySessionState::unavailableMenuEventClearsVisualsAndResetsSe
     state.handleSessionEvent(kiriview::MenuAccessKeySessionEvent::Begin);
 
     comparePlan(state.handleSessionEvent(kiriview::MenuAccessKeySessionEvent::MenuUnavailable),
-        kiriview::MenuAccessKeyVisualEffect::Clear, false, false, false);
+        kiriview::MenuAccessKeyVisualEffect::Clear,
+        { .consumeEvent = false, .triggerMnemonic = false, .accessKeySessionActive = false });
     QVERIFY(!state.isActive());
 }
 
@@ -81,7 +91,8 @@ void TestMenuAccessKeySessionState::clearSessionEventClearsVisualsWithoutConsumi
     state.handleSessionEvent(kiriview::MenuAccessKeySessionEvent::Begin);
 
     comparePlan(state.handleSessionEvent(kiriview::MenuAccessKeySessionEvent::Clear),
-        kiriview::MenuAccessKeyVisualEffect::Clear, false, false, false);
+        kiriview::MenuAccessKeyVisualEffect::Clear,
+        { .consumeEvent = false, .triggerMnemonic = false, .accessKeySessionActive = false });
     QVERIFY(!state.isActive());
 }
 
@@ -90,7 +101,8 @@ void TestMenuAccessKeySessionState::clearSessionEventIsIdempotent()
     kiriview::MenuAccessKeySessionState state;
 
     comparePlan(state.handleSessionEvent(kiriview::MenuAccessKeySessionEvent::Clear),
-        kiriview::MenuAccessKeyVisualEffect::Clear, false, false, false);
+        kiriview::MenuAccessKeyVisualEffect::Clear,
+        { .consumeEvent = false, .triggerMnemonic = false, .accessKeySessionActive = false });
     QVERIFY(!state.isActive());
 }
 
@@ -102,7 +114,8 @@ void TestMenuAccessKeySessionState::clearSessionEventResetsPlainMnemonicSessionS
 
     comparePlan(state.routeOpenMenuKey(kiriview::MenuAccessKeyInputKind::Mnemonic,
                     kiriview::MenuAccessKeyRoutingPhase::KeyPress),
-        kiriview::MenuAccessKeyVisualEffect::None, false, true, false);
+        kiriview::MenuAccessKeyVisualEffect::None,
+        { .consumeEvent = false, .triggerMnemonic = true, .accessKeySessionActive = false });
 }
 
 void TestMenuAccessKeySessionState::altKeyRouteActivatesVisualsConsumesAndStartsSession()
@@ -111,7 +124,8 @@ void TestMenuAccessKeySessionState::altKeyRouteActivatesVisualsConsumesAndStarts
 
     comparePlan(state.routeOpenMenuKey(kiriview::MenuAccessKeyInputKind::AltKey,
                     kiriview::MenuAccessKeyRoutingPhase::KeyPress),
-        kiriview::MenuAccessKeyVisualEffect::Activate, true, false, true);
+        kiriview::MenuAccessKeyVisualEffect::Activate,
+        { .consumeEvent = true, .triggerMnemonic = false, .accessKeySessionActive = true });
     QVERIFY(state.isActive());
 }
 
@@ -121,7 +135,8 @@ void TestMenuAccessKeySessionState::altMnemonicRouteActivatesVisualsAndTriggersF
 
     comparePlan(state.routeOpenMenuKey(kiriview::MenuAccessKeyInputKind::AltMnemonic,
                     kiriview::MenuAccessKeyRoutingPhase::KeyPress),
-        kiriview::MenuAccessKeyVisualEffect::Activate, false, true, true);
+        kiriview::MenuAccessKeyVisualEffect::Activate,
+        { .consumeEvent = false, .triggerMnemonic = true, .accessKeySessionActive = true });
     QVERIFY(state.isActive());
 }
 
@@ -131,7 +146,8 @@ void TestMenuAccessKeySessionState::shortcutOverrideClaimsAltMnemonicWithoutTrig
 
     comparePlan(state.routeOpenMenuKey(kiriview::MenuAccessKeyInputKind::AltMnemonic,
                     kiriview::MenuAccessKeyRoutingPhase::ShortcutOverride),
-        kiriview::MenuAccessKeyVisualEffect::Activate, true, false, true);
+        kiriview::MenuAccessKeyVisualEffect::Activate,
+        { .consumeEvent = true, .triggerMnemonic = false, .accessKeySessionActive = true });
     QVERIFY(state.isActive());
 }
 
@@ -141,10 +157,12 @@ void TestMenuAccessKeySessionState::shortcutOverrideIgnoresPlainMnemonicsAndOthe
 
     comparePlan(state.routeOpenMenuKey(kiriview::MenuAccessKeyInputKind::Mnemonic,
                     kiriview::MenuAccessKeyRoutingPhase::ShortcutOverride),
-        kiriview::MenuAccessKeyVisualEffect::None, false, false, false);
+        kiriview::MenuAccessKeyVisualEffect::None,
+        { .consumeEvent = false, .triggerMnemonic = false, .accessKeySessionActive = false });
     comparePlan(state.routeOpenMenuKey(kiriview::MenuAccessKeyInputKind::Other,
                     kiriview::MenuAccessKeyRoutingPhase::ShortcutOverride),
-        kiriview::MenuAccessKeyVisualEffect::None, false, false, false);
+        kiriview::MenuAccessKeyVisualEffect::None,
+        { .consumeEvent = false, .triggerMnemonic = false, .accessKeySessionActive = false });
     QVERIFY(!state.isActive());
 }
 
@@ -154,12 +172,14 @@ void TestMenuAccessKeySessionState::plainMnemonicRouteUsesCurrentSessionState()
 
     comparePlan(state.routeOpenMenuKey(kiriview::MenuAccessKeyInputKind::Mnemonic,
                     kiriview::MenuAccessKeyRoutingPhase::KeyPress),
-        kiriview::MenuAccessKeyVisualEffect::None, false, true, false);
+        kiriview::MenuAccessKeyVisualEffect::None,
+        { .consumeEvent = false, .triggerMnemonic = true, .accessKeySessionActive = false });
 
     state.handleSessionEvent(kiriview::MenuAccessKeySessionEvent::Begin);
     comparePlan(state.routeOpenMenuKey(kiriview::MenuAccessKeyInputKind::Mnemonic,
                     kiriview::MenuAccessKeyRoutingPhase::KeyPress),
-        kiriview::MenuAccessKeyVisualEffect::None, false, true, true);
+        kiriview::MenuAccessKeyVisualEffect::None,
+        { .consumeEvent = false, .triggerMnemonic = true, .accessKeySessionActive = true });
 }
 
 QTEST_GUILESS_MAIN(TestMenuAccessKeySessionState)

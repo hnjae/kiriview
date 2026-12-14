@@ -40,30 +40,38 @@ bool fileNameHasExtension(const QString& name, const QStringList& extensions)
 namespace kiriview::SupportedMediaFormats {
 QStringList imageExtensions()
 {
-    QStringList extensions { QStringLiteral("png"), QStringLiteral("jpeg"), QStringLiteral("jpg"),
-        QStringLiteral("jp2"), QStringLiteral("jxl"), QStringLiteral("gif"), QStringLiteral("webp"),
-        QStringLiteral("avif"), QStringLiteral("avifs"), QStringLiteral("avci"),
-        QStringLiteral("heic"), QStringLiteral("heif"), QStringLiteral("hif"),
-        QStringLiteral("heics"), QStringLiteral("heifs"), QStringLiteral("hej2"),
-        QStringLiteral("bmp"), QStringLiteral("tif"), QStringLiteral("tiff"),
-        QStringLiteral("svg") };
-    extensions.append(rawImageExtensions());
-    extensions.sort();
-    extensions.removeDuplicates();
+    static const QStringList extensions = [] {
+        QStringList list { QStringLiteral("png"), QStringLiteral("jpeg"), QStringLiteral("jpg"),
+            QStringLiteral("jp2"), QStringLiteral("jxl"), QStringLiteral("gif"),
+            QStringLiteral("webp"), QStringLiteral("avif"), QStringLiteral("avifs"),
+            QStringLiteral("avci"), QStringLiteral("heic"), QStringLiteral("heif"),
+            QStringLiteral("hif"), QStringLiteral("heics"), QStringLiteral("heifs"),
+            QStringLiteral("hej2"), QStringLiteral("bmp"), QStringLiteral("tif"),
+            QStringLiteral("tiff"), QStringLiteral("svg") };
+        list.append(rawImageExtensions());
+        list.sort();
+        list.removeDuplicates();
+        return list;
+    }();
     return extensions;
 }
 
 QStringList directVideoExtensions()
 {
-    return { QStringLiteral("m4v"), QStringLiteral("mov"), QStringLiteral("mp4") };
+    static const QStringList extensions { QStringLiteral("m4v"), QStringLiteral("mov"),
+        QStringLiteral("mp4") };
+    return extensions;
 }
 
 QStringList ordinaryMediaExtensions()
 {
-    QStringList extensions = imageExtensions();
-    extensions.append(directVideoExtensions());
-    extensions.sort();
-    extensions.removeDuplicates();
+    static const QStringList extensions = [] {
+        QStringList list = imageExtensions();
+        list.append(directVideoExtensions());
+        list.sort();
+        list.removeDuplicates();
+        return list;
+    }();
     return extensions;
 }
 

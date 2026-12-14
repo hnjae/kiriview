@@ -23,7 +23,7 @@ kiriview::ImageDocumentSelectedTarget directTarget(
 template <typename Operation> bool hasOperation(const kiriview::ImageDocumentRuntimePlan& plan)
 {
     for (const kiriview::ImageDocumentRuntimeOperation& operation : plan) {
-        if (std::holds_alternative<Operation>(operation)) {
+        if (std::get_if<Operation>(&operation) != nullptr) {
             return true;
         }
     }

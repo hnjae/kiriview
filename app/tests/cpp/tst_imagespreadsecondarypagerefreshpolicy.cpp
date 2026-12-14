@@ -20,36 +20,61 @@ void TestImageSpreadSecondaryPageRefreshPolicy::secondaryPageRefreshPlanSelectsP
 
     const kiriview::ImageSpreadSecondaryPageRefreshPlan coverPlan
         = kiriview::imageSpreadSecondaryPageRefreshPlan(
-            kiriview::ImageSpreadSecondaryPageRefreshState {
-                true, 1, 4, false, true, false, false });
+            kiriview::ImageSpreadSecondaryPageRefreshState { .twoPageModeActive = true,
+                .currentPageNumber = 1,
+                .pageCount = 4,
+                .primaryPageIsWide = false,
+                .nextPageAvailable = true,
+                .nextPageIsWide = false,
+                .currentSecondaryMatchesNext = false });
     QCOMPARE(coverPlan.decision, ImageSpreadSecondaryPageDecision::PrimaryOnly);
     QCOMPARE(coverPlan.targetPageNumber, 0);
 
     const kiriview::ImageSpreadSecondaryPageRefreshPlan widePrimaryPlan
         = kiriview::imageSpreadSecondaryPageRefreshPlan(
-            kiriview::ImageSpreadSecondaryPageRefreshState {
-                true, 2, 4, true, true, false, false });
+            kiriview::ImageSpreadSecondaryPageRefreshState { .twoPageModeActive = true,
+                .currentPageNumber = 2,
+                .pageCount = 4,
+                .primaryPageIsWide = true,
+                .nextPageAvailable = true,
+                .nextPageIsWide = false,
+                .currentSecondaryMatchesNext = false });
     QCOMPARE(widePrimaryPlan.decision, ImageSpreadSecondaryPageDecision::PrimaryOnly);
     QCOMPARE(widePrimaryPlan.targetPageNumber, 0);
 
     const kiriview::ImageSpreadSecondaryPageRefreshPlan wideNextPlan
         = kiriview::imageSpreadSecondaryPageRefreshPlan(
-            kiriview::ImageSpreadSecondaryPageRefreshState {
-                true, 2, 4, false, true, true, false });
+            kiriview::ImageSpreadSecondaryPageRefreshState { .twoPageModeActive = true,
+                .currentPageNumber = 2,
+                .pageCount = 4,
+                .primaryPageIsWide = false,
+                .nextPageAvailable = true,
+                .nextPageIsWide = true,
+                .currentSecondaryMatchesNext = false });
     QCOMPARE(wideNextPlan.decision, ImageSpreadSecondaryPageDecision::PrimaryOnly);
     QCOMPARE(wideNextPlan.targetPageNumber, 0);
 
     const kiriview::ImageSpreadSecondaryPageRefreshPlan keepPlan
         = kiriview::imageSpreadSecondaryPageRefreshPlan(
-            kiriview::ImageSpreadSecondaryPageRefreshState {
-                true, 2, 4, false, true, false, true });
+            kiriview::ImageSpreadSecondaryPageRefreshState { .twoPageModeActive = true,
+                .currentPageNumber = 2,
+                .pageCount = 4,
+                .primaryPageIsWide = false,
+                .nextPageAvailable = true,
+                .nextPageIsWide = false,
+                .currentSecondaryMatchesNext = true });
     QCOMPARE(keepPlan.decision, ImageSpreadSecondaryPageDecision::KeepCurrentSecondary);
     QCOMPARE(keepPlan.targetPageNumber, 3);
 
     const kiriview::ImageSpreadSecondaryPageRefreshPlan loadPlan
         = kiriview::imageSpreadSecondaryPageRefreshPlan(
-            kiriview::ImageSpreadSecondaryPageRefreshState {
-                true, 2, 4, false, true, false, false });
+            kiriview::ImageSpreadSecondaryPageRefreshState { .twoPageModeActive = true,
+                .currentPageNumber = 2,
+                .pageCount = 4,
+                .primaryPageIsWide = false,
+                .nextPageAvailable = true,
+                .nextPageIsWide = false,
+                .currentSecondaryMatchesNext = false });
     QCOMPARE(loadPlan.decision, ImageSpreadSecondaryPageDecision::LoadNext);
     QCOMPARE(loadPlan.targetPageNumber, 3);
 }

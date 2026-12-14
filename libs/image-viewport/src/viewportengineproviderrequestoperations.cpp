@@ -72,6 +72,7 @@ ViewportProviderFrameRequestStartResult startFrameRequest(RequestContext context
     const auto allocation = allocate(role);
     result.closeSession = allocation.closeSession;
     result.sessionClose = allocation.sessionClose;
+    result.changes = allocation.changes;
     if (!allocation.token.isValid()) {
         return result;
     }
@@ -117,6 +118,7 @@ ViewportProviderFrameRequestStartResult startRefinementRequest(RequestContext co
     const auto allocation = allocate(role);
     result.closeSession = allocation.closeSession;
     result.sessionClose = allocation.sessionClose;
+    result.changes = allocation.changes;
     if (!allocation.token.isValid())
         return result;
     result.accepted = true;
@@ -192,6 +194,7 @@ ViewportProviderSessionOpenResult reduceViewportEngineProviderSessionOpened(
     provider.session.sessionOpened = true;
     if (!provider.facts.metadataReady) {
         const auto allocation = access.allocate(input.role);
+        result.changes = allocation.changes;
         result.providerMetadataTransport.closeSession = allocation.closeSession;
         result.providerMetadataTransport.sessionClose = allocation.sessionClose;
         result.providerMetadataTransport.sendCommand
@@ -222,6 +225,7 @@ ViewportProviderSessionOpenResult reduceViewportEngineProviderSessionOpened(
         [&access](ImageViewportPageRole role, const ViewportEngineGeometryInput& geometry) {
             return access.demand(role, geometry);
         });
+    result.changes = start.changes;
     result.providerFrameTransport.closeSession = start.closeSession;
     result.providerFrameTransport.sessionClose = start.sessionClose;
     result.providerFrameTransport.sendCommand = start.sendCommand;
@@ -264,6 +268,7 @@ ViewportProviderFrameQueueFlushResult reduceViewportEngineProviderQueueFlush(
     result.providerFrameTransport.sessionClose = start.sessionClose;
     result.providerFrameTransport.sendCommand = start.sendCommand;
     result.providerFrameTransport.command = start.command;
+    result.changes.merge(start.changes);
     result.changes.requestState = true;
     result.changes.requestRevision = true;
     result.changes.diagnostics = access.m_request.status == ImageViewportRequestStatus::Error

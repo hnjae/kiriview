@@ -1220,7 +1220,15 @@ Item {
     }
 
     function publishActionUiState() {
-        application.updateActionUiGateSnapshot(false, false, false, false, false, true, true);
+        application.updateActionUiGateSnapshot({
+            helpDialogOpen: false,
+            textInputFocused: false,
+            infoPanelVisible: false,
+            thumbnailPanelVisible: false,
+            fullscreen: false,
+            applicationMenuShortcutEnabled: true,
+            showMenubarActionEnabled: true
+        });
     }
 
     Component.onCompleted: {
@@ -1648,9 +1656,12 @@ void TestToolBarApplicationMenu::replacementFallbackRetainsNonInteractiveToolbar
     QTRY_VERIFY(zoomTextInput->property("text").toString() != QStringLiteral("    -"));
     const QString readyZoomText = zoomTextInput->property("text").toString();
 
-    const QVariantList enabledPresentation { true, true, true, true };
-    const QVariantList enabledInteraction { true, true, true, true };
-    const QVariantList disabledInteraction { false, false, false, false };
+    const QVariantList enabledPresentation { QVariant(true), QVariant(true), QVariant(true),
+        QVariant(true) };
+    const QVariantList enabledInteraction { QVariant(true), QVariant(true), QVariant(true),
+        QVariant(true) };
+    const QVariantList disabledInteraction { QVariant(false), QVariant(false), QVariant(false),
+        QVariant(false) };
     const QVariantList checkedReadingControls { true, true };
     const QVariantList uncheckedReadingControls { false, false };
     bool invoked = false;
@@ -2032,7 +2043,7 @@ void TestToolBarApplicationMenu::playableOpenedCollectionVideoKeepsProjectedColl
     QVERIFY(invoked);
     QCOMPARE(
         invokeVariant(fixture.root, "toolbarControlInteractionEnabledStates", &invoked).toList(),
-        QVariantList({ true, true, false, false }));
+        QVariantList({ QVariant(true), QVariant(true), QVariant(false), QVariant(false) }));
     QVERIFY(invoked);
 
     QQuickItem* rightToLeftButton
@@ -2127,11 +2138,11 @@ void TestToolBarApplicationMenu::
         QVariantList({ true, true }));
     QVERIFY(invoked);
     QCOMPARE(invokeVariant(fixture.root, "toolbarControlEnabledStates", &invoked).toList(),
-        QVariantList({ true, true, false, false }));
+        QVariantList({ QVariant(true), QVariant(true), QVariant(false), QVariant(false) }));
     QVERIFY(invoked);
     QCOMPARE(
         invokeVariant(fixture.root, "toolbarControlInteractionEnabledStates", &invoked).toList(),
-        QVariantList({ true, true, false, false }));
+        QVariantList({ QVariant(true), QVariant(true), QVariant(false), QVariant(false) }));
     QVERIFY(invoked);
 
     const QVariantMap expectedZoomPresentation {

@@ -327,7 +327,8 @@ public:
             m_lastReadResourceLimitExceeded = attempt.resourceLimitExceeded;
             close();
         }
-        return std::move(attempt.result);
+        auto out = std::move(attempt.result);
+        return out;
     }
 
     [[nodiscard]] bool hasMoreFrames() const

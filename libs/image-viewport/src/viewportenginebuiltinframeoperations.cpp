@@ -33,7 +33,7 @@ void projectFailure(RequestState& request, DisplayState& display, PlaybackState&
     display.status
         = retainDisplay ? ImageViewportDisplayStatus::Retained : ImageViewportDisplayStatus::Empty;
     playback.discardPendingAuthoredLoopIterations();
-    for (auto& rolePlayback : playback.roles) {
+    for (RolePlaybackState& rolePlayback : playback.roles) {
         if (rolePlayback.phase != ImageViewportPlaybackPhase::Stopped) {
             rolePlayback.phase = ImageViewportPlaybackPhase::Stopped;
             rolePlayback.stopWhenRequestReady = false;

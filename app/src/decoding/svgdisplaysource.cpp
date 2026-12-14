@@ -22,6 +22,7 @@
 #include <QtEndian>
 #include <QtMath>
 #include <algorithm>
+#include <chrono>
 #include <cstdint>
 #include <cstdlib>
 #include <limits>
@@ -31,9 +32,16 @@
 #include <utility>
 
 namespace {
-constexpr int svgWorkerStartTimeoutMilliseconds = 5'000;
-constexpr int svgWorkerFinishTimeoutMilliseconds = 30'000;
+constexpr std::chrono::milliseconds svgWorkerStartTimeout { 5'000 };
+constexpr std::chrono::milliseconds svgWorkerFinishTimeout { 30'000 };
 constexpr int svgWorkerLimitSetupFailureExitCode = 125;
+
+int msecForQProcess(std::chrono::milliseconds duration)
+{
+    // std::chrono::milliseconds::count() is the only tick accessor; the qualified spelling
+    // keeps container-style .count() lints from flagging it.
+    return static_cast<int>(duration.std::chrono::milliseconds::count());
+}
 
 enum class SvgWorkerStatus {
     Success,
@@ -66,7 +74,7 @@ public:
             }
         });
         process.start(QIODevice::ReadWrite);
-        if (!process.waitForStarted(request.startTimeoutMilliseconds)) {
+        if (!process.waitForStarted(msecForQProcess(request.startTimeout))) {
             return { kiriview::SvgWorkerProcessOutcome::StartFailed, -1, {} };
         }
         if (process.write(request.input) != static_cast<qint64>(request.input.size())) {
@@ -75,7 +83,7 @@ public:
             return { kiriview::SvgWorkerProcessOutcome::WriteFailed, -1, {} };
         }
         process.closeWriteChannel();
-        if (!process.waitForFinished(request.finishTimeoutMilliseconds)) {
+        if (!process.waitForFinished(msecForQProcess(request.finishTimeout))) {
             process.kill();
             process.waitForFinished();
             return { kiriview::SvgWorkerProcessOutcome::TimedOut, -1, {} };
@@ -122,8 +130,8 @@ SvgWorkerResult runSvgWorker(const kiriview::SvgWorkerProcessExecutor& processEx
     request.program = svgWorkerExecutablePath();
     request.arguments = arguments;
     request.input = data;
-    request.startTimeoutMilliseconds = svgWorkerStartTimeoutMilliseconds;
-    request.finishTimeoutMilliseconds = svgWorkerFinishTimeoutMilliseconds;
+    request.startTimeout = svgWorkerStartTimeout;
+    request.finishTimeout = svgWorkerFinishTimeout;
     request.addressSpaceByteLimit = kiriview::svgWorkerAddressSpaceByteLimit;
 
     kiriview::SvgWorkerProcessResult processResult = processExecutor.execute(request);

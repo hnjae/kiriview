@@ -69,8 +69,9 @@ kiriview::ImageDocumentPageNavigationService::Callbacks navigationCallbacks(
                 if (const auto* openEffect
                     = std::get_if<kiriview::OpenImageDocumentPageUrlEffect>(&effect)) {
                     kiriview::invokeIfSet(openUrl, openEffect->target.url);
-                } else if (std::holds_alternative<
-                               kiriview::ClearCurrentImageDocumentPageNavigationEffect>(effect)) {
+                } else if (std::get_if<kiriview::ClearCurrentImageDocumentPageNavigationEffect>(
+                               &effect)
+                    != nullptr) {
                     kiriview::invokeIfSet(clearCurrentImage);
                 }
             }
@@ -119,7 +120,11 @@ public:
 
     std::size_t loadCount() const { return m_loads.size(); }
 
-    ManualImageDocumentPageCandidateList& backLoad() { return *m_loads.back(); }
+    ManualImageDocumentPageCandidateList& backLoad()
+    {
+        Q_ASSERT(m_loads.size() > 0);
+        return *m_loads.back();
+    }
 
     void finishBackLoad(std::vector<ImageDocumentPageCandidate> candidates)
     {

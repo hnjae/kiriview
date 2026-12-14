@@ -96,9 +96,10 @@ public:
         };
     }
 
-    [[nodiscard]] std::size_t count() const { return m_listings.size(); }
+    [[nodiscard]] std::size_t size() const { return m_listings.size(); }
     [[nodiscard]] bool active(std::size_t index) const
     {
+        Q_ASSERT(m_listings.size() > index);
         return m_listings.at(index).completion.isActive();
     }
 
@@ -169,7 +170,7 @@ void TestImageDocumentPageCandidateWatchProvider::
     QTRY_VERIFY_WITH_TIMEOUT(failure.has_value(), 10'000);
     QCOMPARE(initialSnapshotCount, 0);
     QVERIFY(watch.isActive());
-    QVERIFY(std::holds_alternative<kiriview::KioOperationFailure>(*failure));
+    QVERIFY(std::get_if<kiriview::KioOperationFailure>(&*failure) != nullptr);
     QCOMPARE(std::get<kiriview::KioOperationFailure>(*failure).cause,
         kiriview::KioOperationFailureCause::ResourceLimitExceeded);
 
@@ -243,16 +244,16 @@ void TestImageDocumentPageCandidateWatchProvider::
 
     QCOMPARE(timers.timerCount(), std::size_t(1));
     QVERIFY(timers.timerAt(0).active());
-    QCOMPARE(listings.count(), std::size_t(0));
+    QCOMPARE(listings.size(), std::size_t(0));
 
     timers.timerAt(0).fire();
-    QCOMPARE(listings.count(), std::size_t(1));
+    QCOMPARE(listings.size(), std::size_t(1));
     QVERIFY(listings.active(0));
 
     changes.notify();
     changes.notify();
     changes.notify();
-    QCOMPARE(listings.count(), std::size_t(1));
+    QCOMPARE(listings.size(), std::size_t(1));
     QVERIFY(!timers.timerAt(0).active());
 
     listings.complete(0, { imageItem(watchedDirectory, QStringLiteral("01.png")) });
@@ -261,13 +262,13 @@ void TestImageDocumentPageCandidateWatchProvider::
     QVERIFY(timers.timerAt(0).active());
 
     timers.timerAt(0).fire();
-    QCOMPARE(listings.count(), std::size_t(2));
+    QCOMPARE(listings.size(), std::size_t(2));
     listings.complete(1, { imageItem(watchedDirectory, QStringLiteral("02.png")) });
 
     QCOMPARE(initialSnapshotCount, 1);
     QCOMPARE(changedSnapshotCount, 1);
     QVERIFY(!timers.timerAt(0).active());
-    QCOMPARE(listings.count(), std::size_t(2));
+    QCOMPARE(listings.size(), std::size_t(2));
     QVERIFY(watch.isActive());
 }
 
@@ -294,7 +295,7 @@ void TestImageDocumentPageCandidateWatchProvider::cancellationRevokesScheduledAn
         [&failureCount](kiriview::ImageDocumentPageCandidateLoadError) { ++failureCount; });
 
     timers.timerAt(0).fire();
-    QCOMPARE(listings.count(), std::size_t(1));
+    QCOMPARE(listings.size(), std::size_t(1));
     changes.notify();
     watch.cancel();
 
@@ -311,7 +312,7 @@ void TestImageDocumentPageCandidateWatchProvider::cancellationRevokesScheduledAn
 
     QCOMPARE(snapshotCount, 0);
     QCOMPARE(failureCount, 0);
-    QCOMPARE(listings.count(), std::size_t(1));
+    QCOMPARE(listings.size(), std::size_t(1));
 }
 
 void TestImageDocumentPageCandidateWatchProvider::initialCallbackCanCancelLocalWatchReentrantly()

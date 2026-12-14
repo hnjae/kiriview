@@ -3,6 +3,7 @@
 
 #include "imageviewportsequenceprovider.h"
 
+#include <QList>
 #include <QPointer>
 #include <QThread>
 #include <algorithm>
@@ -10,7 +11,6 @@
 #include <optional>
 #include <ranges>
 #include <utility>
-#include <vector>
 
 namespace {
 bool containsToken(const QVector<ImageSequenceProviderRequestToken>& tokens,
@@ -336,8 +336,6 @@ public:
         , m_locationIdentity(
               initialResource == nullptr ? QString {} : initialResource->locationIdentity())
         , m_projectionResource(initialResource)
-        , m_projectionFailureRegistry(
-              initialResource == nullptr ? nullptr : initialResource->failureRegistry())
         , m_initialResource(std::move(initialResource))
         , m_resourceFactory(std::move(resourceFactory))
     {
@@ -394,9 +392,20 @@ public:
         ImageSequenceProviderFailureReference reference)
     {
         const auto result = invokeOnAffinity<std::optional<ImageLoadFailure>>([this, reference]() {
-            return m_projectionFailureRegistry == nullptr
-                ? std::optional<ImageLoadFailure> {}
-                : m_projectionFailureRegistry->resolve(reference);
+            // A failure reference is issued by the registry of the resource that
+            // raised it, so every registry the adapter ever handed out is a
+            // valid lookup target; references are globally unique.
+            for (const IssuedResource& issued : std::as_const(m_issuedResources)) {
+                if (issued.failureRegistry == nullptr) {
+                    continue;
+                }
+                const std::optional<ImageLoadFailure> failure
+                    = issued.failureRegistry->resolve(reference);
+                if (failure.has_value()) {
+                    return failure;
+                }
+            }
+            return std::optional<ImageLoadFailure> {};
         });
         return result.value_or(std::optional<ImageLoadFailure> {});
     }
@@ -406,6 +415,7 @@ private:
     {
         std::weak_ptr<ImageViewportProviderResource> resource;
         std::weak_ptr<ImageViewportProviderSource> source;
+        std::shared_ptr<ImageViewportFailureRegistry> failureRegistry;
     };
 
     template <typename Result, typename Function>
@@ -453,26 +463,28 @@ private:
                 ImageSequenceProviderFailure(ImageSequenceProviderFailureCause::ProviderInternal));
         }
 
-        m_issuedResources.push_back({ resource, source });
+        m_issuedResources.push_back({ resource, source, resource->failureRegistry() });
         return ImageSequenceProviderSessionFactoryResult::created(
             new ImageViewportProviderSession(std::move(resource)));
     }
 
     void pruneResources()
     {
-        std::erase_if(m_issuedResources, [](const IssuedResource& issued) {
-            return issued.resource.expired() && issued.source.expired();
-        });
+        for (qsizetype index = m_issuedResources.size() - 1; index >= 0; --index) {
+            const IssuedResource& issued = m_issuedResources.at(index);
+            if (issued.resource.expired() && issued.source.expired()) {
+                m_issuedResources.removeAt(index);
+            }
+        }
     }
 
     ImageSequenceProviderMetadata m_constructionMetadata;
     quint64 m_sourceGeneration = 0;
     QString m_locationIdentity;
     std::weak_ptr<ImageViewportProviderResource> m_projectionResource;
-    std::shared_ptr<ImageViewportFailureRegistry> m_projectionFailureRegistry;
     std::shared_ptr<ImageViewportProviderResource> m_initialResource;
     ImageViewportProviderResourceFactory m_resourceFactory;
-    std::vector<IssuedResource> m_issuedResources;
+    QList<IssuedResource> m_issuedResources;
 };
 
 namespace {

@@ -44,10 +44,11 @@ QVariant KiriMediaInformationRowModel::data(const QModelIndex& index, int role) 
 
 QHash<int, QByteArray> KiriMediaInformationRowModel::roleNames() const
 {
-    return {
+    static const QHash<int, QByteArray> roles {
         { LabelRole, QByteArrayLiteral("label") },
         { ValueRole, QByteArrayLiteral("value") },
     };
+    return roles;
 }
 
 void KiriMediaInformationRowModel::setRows(std::vector<Row> rows)

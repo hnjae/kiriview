@@ -51,6 +51,22 @@ struct ViewportChangeSet
     quint64 commandRevisionValue = 0;
     bool scheduleUpdate = false;
     RenderFailureDiagnostic renderFailureDiagnostic;
+
+    void merge(const ViewportChangeSet& source)
+    {
+        requestState |= source.requestState;
+        displayState |= source.displayState;
+        geometryState |= source.geometryState;
+        playbackPhase |= source.playbackPhase;
+        diagnostics |= source.diagnostics;
+        displayRevision |= source.displayRevision;
+        requestRevision |= source.requestRevision;
+        commandRevision |= source.commandRevision;
+        presentationRevision |= source.presentationRevision;
+        targetPresentationRevision |= source.targetPresentationRevision;
+        adoptTargetPresentationRevision |= source.adoptTargetPresentationRevision;
+        scheduleUpdate |= source.scheduleUpdate;
+    }
 };
 
 enum class ProviderTransportOperation {
@@ -396,7 +412,6 @@ struct DisplayState
         DisplayRequestSnapshot snapshot = roles[0].displayedRequest;
         snapshot.generation = sequenceGeneration;
         snapshot.request.target = activeRequest.target;
-        snapshot.request.target.frame = activeRequest.target.frame;
         snapshot.request.target.position = displayedPosition;
         snapshot.request.resolvedFrame = activeRequest.resolvedFrame;
         snapshot.request.resolvedFrame.position = displayedPosition;
@@ -425,7 +440,7 @@ struct DisplayState
 
     void discardRetainedDisplay()
     {
-        for (auto& role : roles) {
+        for (RoleState& role : roles) {
             role.displayedRequest = {};
             role.displayedPayload = {};
         }
@@ -523,7 +538,7 @@ struct RolePlaybackState
         }
     }
 
-    [[nodiscard]] bool commitPendingAuthoredLoopIteration(TargetSpreadIdentity identity)
+    bool commitPendingAuthoredLoopIteration(TargetSpreadIdentity identity)
     {
         if (!pendingAuthoredLoopIteration.isValid()
             || pendingAuthoredLoopIteration.generation != identity.generation
@@ -584,14 +599,14 @@ struct PlaybackState
 
     void discardPendingAuthoredLoopIterations()
     {
-        for (auto& role : roles) {
+        for (RolePlaybackState& role : roles) {
             role.discardPendingAuthoredLoopIteration();
         }
     }
 
     void resetRequestIdentity()
     {
-        for (auto& role : roles) {
+        for (RolePlaybackState& role : roles) {
             role.resetRequestIdentity();
         }
     }
@@ -800,7 +815,7 @@ struct ProviderRequestLedger
 
     ProviderRequestRecord* find(ImageSequenceProviderRequestToken token)
     {
-        for (auto& record : active) {
+        for (ProviderRequestRecord& record : active) {
             if (token.isValid() && record.token == token) {
                 return &record;
             }
@@ -892,7 +907,7 @@ struct ProviderRequestLedger
         }
         const bool sameDemandRevision = previous.demandRevision.isValid()
             && current.demandRevision == previous.demandRevision;
-        for (auto& record : active) {
+        for (ProviderRequestRecord& record : active) {
             const bool carriedFrameWork = record.isFrameWork()
                 && (record.ownership == ProviderRequestOwnership::DisplayRequest
                     || record.ownership == ProviderRequestOwnership::Refinement);

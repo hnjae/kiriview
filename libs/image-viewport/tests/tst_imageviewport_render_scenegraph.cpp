@@ -6,7 +6,6 @@
 #include "renderadapter_p.h"
 #include "renderadapter_scenegraph_p.h"
 
-#include <QtCore/QElapsedTimer>
 #include <QtGui/QMatrix4x4>
 #include <QtQuick/QSGSimpleTextureNode>
 
@@ -83,7 +82,7 @@ RenderAdapter::Input renderAdapterInputForPayload(
 {
     RenderAdapter::Input input;
     input.itemSize = QSizeF(10.0, 10.0);
-    input.requiredRoleSet = ImageViewportRoleSet(true, false);
+    input.requiredRoleSet = ImageViewportRoleSet(ImageViewportRoleFlag::Primary);
     input.imageLayers.append({ ImageViewportPageRole::Primary, payload,
         QRectF(0.0, 0.0, 10.0, 10.0), QRectF(0.0, 0.0, 2.0, 2.0) });
     return input;
@@ -103,52 +102,11 @@ QSGImageNode* imageNodeInSubtree(QSGNode* node)
     return nullptr;
 }
 
-ImageViewportCommandOutcome setPageGapCommand(ImageViewport& item, double gap)
-{
-    ImageViewportPresentationCommand command;
-    command.setPageGap(gap);
-    return item.setPresentation(command).outcome();
-}
-
-ImageViewportCommandOutcome setFitModeCommand(ImageViewport& item, ImageViewportFitMode mode)
-{
-    ImageViewportPresentationCommand command;
-    command.setFitMode(mode);
-    return item.setPresentation(command).outcome();
-}
-
-ImageViewportCommandOutcome setQualityTogglesCommand(
-    ImageViewport& item, bool smoothing, bool mipmap)
-{
-    ImageViewportPresentationCommand command;
-    command.setSmoothing(smoothing);
-    command.setMipmap(mipmap);
-    return item.setPresentation(command).outcome();
-}
-
-ImageViewportCommandOutcome setMirrorCommand(
-    ImageViewport& item, bool mirrorHorizontally, bool mirrorVertically)
-{
-    ImageViewportPresentationCommand command;
-    command.setMirrorHorizontally(mirrorHorizontally);
-    command.setMirrorVertically(mirrorVertically);
-    return item.setPresentation(command).outcome();
-}
-
 ImageViewportCommandOutcome setBackgroundModeCommand(
     ImageViewport& item, ImageViewportBackgroundMode mode)
 {
     ImageViewportPresentationCommand command;
     command.setBackgroundMode(mode);
-    return item.setPresentation(command).outcome();
-}
-
-ImageViewportCommandOutcome setBackgroundCommand(
-    ImageViewport& item, ImageViewportBackgroundMode mode, QColor color)
-{
-    ImageViewportPresentationCommand command;
-    command.setBackgroundMode(mode);
-    command.setBackgroundColor(color);
     return item.setPresentation(command).outcome();
 }
 
@@ -189,11 +147,17 @@ struct TextureLifetimeObservation
 class ObservedTexture final : public QSGTexture
 {
 public:
-    ObservedTexture(QSize size, bool alpha, bool mipmaps,
-        std::shared_ptr<TextureLifetimeObservation> observation)
+    struct Features
+    {
+        bool alpha = false;
+        bool mipmaps = false;
+    };
+
+    ObservedTexture(
+        QSize size, Features features, std::shared_ptr<TextureLifetimeObservation> observation)
         : m_size(size)
-        , m_alpha(alpha)
-        , m_mipmaps(mipmaps)
+        , m_alpha(features.alpha)
+        , m_mipmaps(features.mipmaps)
         , m_observation(std::move(observation))
     {
         m_comparisonKey = ++m_observation->created;
@@ -241,8 +205,10 @@ public:
         if (m_successfulRequestsBeforeFailure > 0) {
             --m_successfulRequestsBeforeFailure;
         }
-        return new ObservedTexture(image.size(), image.hasAlphaChannel(),
-            options.testFlag(QQuickWindow::TextureHasMipmaps), m_observation);
+        return new ObservedTexture(image.size(),
+            ObservedTexture::Features { .alpha = image.hasAlphaChannel(),
+                .mipmaps = options.testFlag(QQuickWindow::TextureHasMipmaps) },
+            m_observation);
     }
 
     QSGImageNode* createImageNode(QQuickWindow* window) const override
@@ -289,28 +255,19 @@ void ImageViewportRenderSceneGraphTest::solidBackgroundCreatesPaintNode()
 void ImageViewportRenderSceneGraphTest::backgroundOnlyPaintDoesNotAdvanceProviderRequest()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory);
-    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
-    QVERIFY(result->sequence());
+    CountingProviderSequenceFixture fixture;
 
     PaintProbeViewport item;
     item.setSize(QSizeF(24.0, 12.0));
     QCOMPARE(setBackgroundCommand(
                  item, ImageViewportBackgroundMode::SolidColor, QColor(20, 40, 60, 255)),
         ImageViewportCommandOutcome::Accepted);
-    item.setPresentationTarget(
-        ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
+    item.setPresentationTarget(ImageViewportPresentationTarget(fixture.result->sequence()),
+        PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QCOMPARE(*metadataRequestCount, 1);
-    QCOMPARE(*frameRequestCount, 0);
+    QCOMPARE(*fixture.metadataRequestCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 0);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Empty"));
@@ -324,7 +281,7 @@ void ImageViewportRenderSceneGraphTest::backgroundOnlyPaintDoesNotAdvanceProvide
     QVERIFY(background);
     QCOMPARE(background->rect(), QRectF(0.0, 0.0, 24.0, 12.0));
     QCOMPARE(background->color(), QColor(20, 40, 60, 255));
-    QCOMPARE(*frameRequestCount, 0);
+    QCOMPARE(*fixture.frameRequestCount, 0);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Empty"));
@@ -465,23 +422,14 @@ void ImageViewportRenderSceneGraphTest::
     QCOMPARE(readyRoot->childCount(), 2);
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Ready"));
 
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory);
-    std::unique_ptr<ImageSequenceFactoryResult> loadingResult(factory.fromProvider(&adapter));
-    QVERIFY(loadingResult->sequence());
+    CountingProviderSequenceFixture fixture;
 
-    QCOMPARE(item.setPresentationTarget(ImageViewportPresentationTarget(loadingResult->sequence()),
+    QCOMPARE(item.setPresentationTarget(ImageViewportPresentationTarget(fixture.result->sequence()),
                      PresentationTargetTransitionPolicy {})
                  .outcome(),
         ImageViewportCommandOutcome::Accepted);
 
-    QCOMPARE(*metadataRequestCount, 1);
+    QCOMPARE(*fixture.metadataRequestCount, 1);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Retained"));
@@ -516,16 +464,7 @@ void ImageViewportRenderSceneGraphTest::secondaryProviderFrameCompletesSpreadTex
     std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
     QVERIFY(primaryResult->sequence());
 
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory);
-    std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(factory.fromProvider(&adapter));
-    QVERIFY(secondaryResult->sequence());
+    CountingProviderSequenceFixture fixture;
 
     QQuickWindow window;
     window.resize(88, 44);
@@ -533,35 +472,35 @@ void ImageViewportRenderSceneGraphTest::secondaryProviderFrameCompletesSpreadTex
     item.setParentItem(window.contentItem());
     item.setSize(QSizeF(88.0, 44.0));
     QCOMPARE(item.setPresentationTarget(ImageViewportPresentationTarget(
-                                            primaryResult->sequence(), secondaryResult->sequence()),
+                                            primaryResult->sequence(), fixture.result->sequence()),
                      PresentationTargetTransitionPolicy {})
                  .outcome(),
         ImageViewportCommandOutcome::Accepted);
     QCOMPARE(setPageGapCommand(item, 4.0), ImageViewportCommandOutcome::Accepted);
     const QMetaObject* metaObject = item.metaObject();
 
-    QCOMPARE(*sessionCount, 1);
-    QCOMPARE(*metadataRequestCount, 1);
-    QCOMPARE(*frameRequestCount, 0);
+    QCOMPARE(*fixture.sessionCount, 1);
+    QCOMPARE(*fixture.metadataRequestCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 0);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
 
-    QVERIFY(sessionFactory->lastSession());
-    emitProviderMetadataReady(sessionFactory->lastSession(),
-        sessionFactory->lastSession()->lastMetadataToken(),
+    QVERIFY(fixture.sessionFactory->lastSession());
+    emitProviderMetadataReady(fixture.sessionFactory->lastSession(),
+        fixture.sessionFactory->lastSession()->lastMetadataToken(),
         ImageSequenceProviderMetadata::still(QSizeF(30.0, 20.0)));
     drainQueuedProviderResults();
 
-    QCOMPARE(*frameRequestCount, 1);
-    QCOMPARE(*lastRequestedFrame, 0);
+    QCOMPARE(*fixture.frameRequestCount, 1);
+    QCOMPARE(*fixture.lastRequestedFrame, 0);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
 
     QImage secondaryImage(30, 20, QImage::Format_ARGB32_Premultiplied);
     secondaryImage.fill(QColor(0, 255, 0, 255));
     ImageFrame secondaryFrame(secondaryImage);
-    emitProviderFrameReady(sessionFactory->lastSession(),
-        sessionFactory->lastSession()->lastFrameToken(), &secondaryFrame);
+    emitProviderFrameReady(fixture.sessionFactory->lastSession(),
+        fixture.sessionFactory->lastSession()->lastFrameToken(), &secondaryFrame);
     drainQueuedProviderResults();
 
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
@@ -585,28 +524,14 @@ void ImageViewportRenderSceneGraphTest::secondaryProviderFrameCompletesSpreadTex
 void ImageViewportRenderSceneGraphTest::primaryAndSecondaryProviderFramesCommitOneSpread()
 {
     ImageSequenceFactory factory;
-    const auto primarySessionCount = std::make_shared<int>(0);
-    const auto primaryMetadataRequestCount = std::make_shared<int>(0);
-    const auto primaryFrameRequestCount = std::make_shared<int>(0);
-    const auto primaryLastRequestedFrame = std::make_shared<int>(-1);
-    const auto primaryCloseCount = std::make_shared<int>(0);
-    auto primarySessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        primarySessionCount, primaryMetadataRequestCount, primaryFrameRequestCount,
-        primaryLastRequestedFrame, primaryCloseCount);
-    CountingProviderAdapter primaryAdapter(primarySessionFactory);
+    CountingProviderFixture primaryFixture;
+    CountingProviderAdapter primaryAdapter(primaryFixture.sessionFactory);
     std::unique_ptr<ImageSequenceFactoryResult> primaryResult(
         factory.fromProvider(&primaryAdapter));
     QVERIFY(primaryResult->sequence());
 
-    const auto secondarySessionCount = std::make_shared<int>(0);
-    const auto secondaryMetadataRequestCount = std::make_shared<int>(0);
-    const auto secondaryFrameRequestCount = std::make_shared<int>(0);
-    const auto secondaryLastRequestedFrame = std::make_shared<int>(-1);
-    const auto secondaryCloseCount = std::make_shared<int>(0);
-    auto secondarySessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        secondarySessionCount, secondaryMetadataRequestCount, secondaryFrameRequestCount,
-        secondaryLastRequestedFrame, secondaryCloseCount);
-    CountingProviderAdapter secondaryAdapter(secondarySessionFactory);
+    CountingProviderFixture secondaryFixture;
+    CountingProviderAdapter secondaryAdapter(secondaryFixture.sessionFactory);
     std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(
         factory.fromProvider(&secondaryAdapter));
     QVERIFY(secondaryResult->sequence());
@@ -624,34 +549,34 @@ void ImageViewportRenderSceneGraphTest::primaryAndSecondaryProviderFramesCommitO
     QCOMPARE(setPageGapCommand(item, 4.0), ImageViewportCommandOutcome::Accepted);
     const QMetaObject* metaObject = item.metaObject();
 
-    QCOMPARE(*primarySessionCount, 1);
-    QCOMPARE(*secondarySessionCount, 1);
-    QCOMPARE(*primaryMetadataRequestCount, 1);
-    QCOMPARE(*secondaryMetadataRequestCount, 1);
+    QCOMPARE(*primaryFixture.sessionCount, 1);
+    QCOMPARE(*secondaryFixture.sessionCount, 1);
+    QCOMPARE(*primaryFixture.metadataRequestCount, 1);
+    QCOMPARE(*secondaryFixture.metadataRequestCount, 1);
 
-    emitProviderMetadataReady(primarySessionFactory->lastSession(),
-        primarySessionFactory->lastSession()->lastMetadataToken(),
+    emitProviderMetadataReady(primaryFixture.sessionFactory->lastSession(),
+        primaryFixture.sessionFactory->lastSession()->lastMetadataToken(),
         ImageSequenceProviderMetadata::still(QSizeF(10.0, 20.0)));
     drainQueuedProviderResults();
 
-    QCOMPARE(*primaryFrameRequestCount, 0);
-    QCOMPARE(*secondaryFrameRequestCount, 0);
+    QCOMPARE(*primaryFixture.frameRequestCount, 0);
+    QCOMPARE(*secondaryFixture.frameRequestCount, 0);
 
-    emitProviderMetadataReady(secondarySessionFactory->lastSession(),
-        secondarySessionFactory->lastSession()->lastMetadataToken(),
+    emitProviderMetadataReady(secondaryFixture.sessionFactory->lastSession(),
+        secondaryFixture.sessionFactory->lastSession()->lastMetadataToken(),
         ImageSequenceProviderMetadata::still(QSizeF(30.0, 20.0)));
     drainQueuedProviderResults();
 
-    QCOMPARE(*primaryFrameRequestCount, 1);
-    QCOMPARE(*primaryLastRequestedFrame, 0);
-    QCOMPARE(*secondaryFrameRequestCount, 1);
-    QCOMPARE(*secondaryLastRequestedFrame, 0);
+    QCOMPARE(*primaryFixture.frameRequestCount, 1);
+    QCOMPARE(*primaryFixture.lastRequestedFrame, 0);
+    QCOMPARE(*secondaryFixture.frameRequestCount, 1);
+    QCOMPARE(*secondaryFixture.lastRequestedFrame, 0);
 
     QImage primaryImage(10, 20, QImage::Format_ARGB32_Premultiplied);
     primaryImage.fill(QColor(255, 0, 0, 255));
     ImageFrame primaryFrame(primaryImage);
-    emitProviderFrameReady(primarySessionFactory->lastSession(),
-        primarySessionFactory->lastSession()->lastFrameToken(), &primaryFrame);
+    emitProviderFrameReady(primaryFixture.sessionFactory->lastSession(),
+        primaryFixture.sessionFactory->lastSession()->lastFrameToken(), &primaryFrame);
     drainQueuedProviderResults();
 
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
@@ -665,8 +590,8 @@ void ImageViewportRenderSceneGraphTest::primaryAndSecondaryProviderFramesCommitO
     QImage secondaryImage(30, 20, QImage::Format_ARGB32_Premultiplied);
     secondaryImage.fill(QColor(0, 255, 0, 255));
     ImageFrame secondaryFrame(secondaryImage);
-    emitProviderFrameReady(secondarySessionFactory->lastSession(),
-        secondarySessionFactory->lastSession()->lastFrameToken(), &secondaryFrame);
+    emitProviderFrameReady(secondaryFixture.sessionFactory->lastSession(),
+        secondaryFixture.sessionFactory->lastSession()->lastFrameToken(), &secondaryFrame);
     drainQueuedProviderResults();
 
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
@@ -821,8 +746,10 @@ void ImageViewportRenderSceneGraphTest::qualityAndMirroringConfigureTextureNode(
     PaintProbeViewport item;
     item.setParentItem(window.contentItem());
     item.setSize(QSizeF(40.0, 20.0));
-    QCOMPARE(setQualityTogglesCommand(item, false, true), ImageViewportCommandOutcome::Accepted);
-    QCOMPARE(setMirrorCommand(item, true, true), ImageViewportCommandOutcome::Accepted);
+    QCOMPARE(setQualityTogglesCommand(item, QualityToggles { .smoothing = false, .mipmap = true }),
+        ImageViewportCommandOutcome::Accepted);
+    QCOMPARE(setMirrorCommand(item, MirrorToggles { .horizontally = true, .vertically = true }),
+        ImageViewportCommandOutcome::Accepted);
     item.setPresentationTarget(
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
 
@@ -877,8 +804,9 @@ void ImageViewportRenderSceneGraphTest::rotatedImageTextureNodeUsesTransform()
     PaintProbeViewport item;
     item.setParentItem(window.contentItem());
     item.setSize(QSizeF(100.0, 100.0));
-    QCOMPARE(setMirrorCommand(item, mirrorHorizontally, mirrorVertically),
-        ImageViewportCommandOutcome::Accepted);
+    const MirrorToggles mirror { .horizontally = mirrorHorizontally,
+        .vertically = mirrorVertically };
+    QCOMPARE(setMirrorCommand(item, mirror), ImageViewportCommandOutcome::Accepted);
     item.setPresentationTarget(
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     ImageViewportPresentationCommand rotationCommand;
@@ -998,7 +926,7 @@ void ImageViewportRenderSceneGraphTest::renderAdapterReportsInvalidRolePayloadFa
     QQuickWindow window;
     RenderAdapter::Input input;
     input.itemSize = QSizeF(10.0, 10.0);
-    input.requiredRoleSet = ImageViewportRoleSet(true, false);
+    input.requiredRoleSet = ImageViewportRoleSet(ImageViewportRoleFlag::Primary);
     input.imageLayers.append({ ImageViewportPageRole::Primary, renderAdapterPayload({}),
         QRectF(0.0, 0.0, 10.0, 10.0), QRectF(0.0, 0.0, 2.0, 2.0) });
 
@@ -1179,7 +1107,8 @@ void ImageViewportRenderSceneGraphTest::replacementFailurePreservesOldPayloadRes
     RenderAdapter::Input input
         = renderAdapterInputForPayload(renderAdapterPayload(std::move(primaryImage)));
     input.itemSize = QSizeF(20.0, 10.0);
-    input.requiredRoleSet = ImageViewportRoleSet(true, true);
+    input.requiredRoleSet
+        = ImageViewportRoleSet(ImageViewportRoleFlag::Primary | ImageViewportRoleFlag::Secondary);
     QImage secondaryImage(8, 4, QImage::Format_ARGB32_Premultiplied);
     secondaryImage.fill(Qt::green);
     ImageViewportInternal::PreparedPayload secondaryPayload
@@ -1360,11 +1289,22 @@ void ImageViewportRenderSceneGraphTest::renderPlanBuildsRoleLayerMappingWithoutS
 
     RenderAdapter::Input input;
     input.itemSize = QSizeF(30.0, 20.0);
-    input.requiredRoleSet = ImageViewportRoleSet(true, true);
-    input.imageLayers.append({ ImageViewportPageRole::Primary, primaryPayload,
-        QRectF(0.0, 0.0, 10.0, 20.0), QRectF(0.0, 0.0, 2.0, 2.0), 0, false, true });
-    input.imageLayers.append({ ImageViewportPageRole::Secondary, secondaryPayload,
-        QRectF(10.0, 0.0, 10.0, 20.0), QRectF(0.5, 0.0, 1.5, 2.0), 90, true, false });
+    input.requiredRoleSet
+        = ImageViewportRoleSet(ImageViewportRoleFlag::Primary | ImageViewportRoleFlag::Secondary);
+    input.imageLayers.append({ .role = ImageViewportPageRole::Primary,
+        .preparedPayload = primaryPayload,
+        .targetRect = QRectF(0.0, 0.0, 10.0, 20.0),
+        .sourceRect = QRectF(0.0, 0.0, 2.0, 2.0),
+        .rotationDegrees = 0,
+        .mirrorHorizontally = false,
+        .mirrorVertically = true });
+    input.imageLayers.append({ .role = ImageViewportPageRole::Secondary,
+        .preparedPayload = secondaryPayload,
+        .targetRect = QRectF(10.0, 0.0, 10.0, 20.0),
+        .sourceRect = QRectF(0.5, 0.0, 1.5, 2.0),
+        .rotationDegrees = 90,
+        .mirrorHorizontally = true,
+        .mirrorVertically = false });
 
     RenderAdapter adapter;
     const RenderAdapter::RenderPlan plan = adapter.createPlan(input);
@@ -1465,7 +1405,7 @@ void ImageViewportRenderSceneGraphTest::
 
     RenderAdapter::Input input;
     input.itemSize = QSizeF(100.0, 100.0);
-    input.requiredRoleSet = ImageViewportRoleSet(true, false);
+    input.requiredRoleSet = ImageViewportRoleSet(ImageViewportRoleFlag::Primary);
     input.imageLayers.append({ ImageViewportPageRole::Primary, payload,
         QRectF(0.0, 0.0, 100.0, 100.0), QRectF(4.0, 2.0, 8.0, 4.0) });
 
@@ -1482,7 +1422,8 @@ void ImageViewportRenderSceneGraphTest::renderPlanReportsPreMaterializationFailu
 
     RenderAdapter::Input invalidPayload;
     invalidPayload.itemSize = QSizeF(10.0, 10.0);
-    invalidPayload.requiredRoleSet = ImageViewportRoleSet(true, true);
+    invalidPayload.requiredRoleSet
+        = ImageViewportRoleSet(ImageViewportRoleFlag::Primary | ImageViewportRoleFlag::Secondary);
     invalidPayload.imageLayers.append({ ImageViewportPageRole::Secondary, renderAdapterPayload({}),
         QRectF(0.0, 0.0, 10.0, 10.0), QRectF(0.0, 0.0, 2.0, 2.0) });
     const RenderAdapter::RenderPlan invalidPayloadPlan = adapter.createPlan(invalidPayload);
@@ -1523,36 +1464,27 @@ void ImageViewportRenderSceneGraphTest::coverImageTextureNodeUsesVisibleSourceRe
 void ImageViewportRenderSceneGraphTest::providerStillFrameCreatesTexturePaintNode()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory);
-    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
-    QVERIFY(result->sequence());
+    CountingProviderSequenceFixture fixture;
 
     QQuickWindow window;
     window.resize(40, 20);
     PaintProbeViewport item;
     item.setParentItem(window.contentItem());
     item.setSize(QSizeF(40.0, 20.0));
-    item.setPresentationTarget(
-        ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
+    item.setPresentationTarget(ImageViewportPresentationTarget(fixture.result->sequence()),
+        PresentationTargetTransitionPolicy {});
 
-    QVERIFY(sessionFactory->lastSession());
-    emitProviderMetadataReady(sessionFactory->lastSession(),
-        sessionFactory->lastSession()->lastMetadataToken(),
+    QVERIFY(fixture.sessionFactory->lastSession());
+    emitProviderMetadataReady(fixture.sessionFactory->lastSession(),
+        fixture.sessionFactory->lastSession()->lastMetadataToken(),
         ImageSequenceProviderMetadata::still(QSizeF(4.0, 2.0)));
     drainQueuedProviderResults();
 
     QImage image(4, 2, QImage::Format_ARGB32_Premultiplied);
     image.fill(QColor(255, 0, 0, 255));
     ImageFrame frame(image);
-    emitProviderFrameReady(
-        sessionFactory->lastSession(), sessionFactory->lastSession()->lastFrameToken(), &frame);
+    emitProviderFrameReady(fixture.sessionFactory->lastSession(),
+        fixture.sessionFactory->lastSession()->lastFrameToken(), &frame);
     drainQueuedProviderResults();
 
     std::unique_ptr<QSGNode> root(item.takePaintNode());
@@ -1568,37 +1500,28 @@ void ImageViewportRenderSceneGraphTest::
     providerStillFrameWaitingForGeometryCreatesTexturePaintNode()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory);
-    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
-    QVERIFY(result->sequence());
+    CountingProviderSequenceFixture fixture;
 
     QQuickWindow window;
     window.resize(40, 20);
     PaintProbeViewport item;
     item.setParentItem(window.contentItem());
     item.setSize(QSizeF(0.0, 20.0));
-    item.setPresentationTarget(
-        ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
+    item.setPresentationTarget(ImageViewportPresentationTarget(fixture.result->sequence()),
+        PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QVERIFY(sessionFactory->lastSession());
-    emitProviderMetadataReady(sessionFactory->lastSession(),
-        sessionFactory->lastSession()->lastMetadataToken(),
+    QVERIFY(fixture.sessionFactory->lastSession());
+    emitProviderMetadataReady(fixture.sessionFactory->lastSession(),
+        fixture.sessionFactory->lastSession()->lastMetadataToken(),
         ImageSequenceProviderMetadata::still(QSizeF(4.0, 2.0)));
     drainQueuedProviderResults();
 
     QImage image(4, 2, QImage::Format_ARGB32_Premultiplied);
     image.fill(QColor(255, 0, 0, 255));
     ImageFrame frame(image);
-    emitProviderFrameReady(
-        sessionFactory->lastSession(), sessionFactory->lastSession()->lastFrameToken(), &frame);
+    emitProviderFrameReady(fixture.sessionFactory->lastSession(),
+        fixture.sessionFactory->lastSession()->lastFrameToken(), &frame);
     drainQueuedProviderResults();
 
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
@@ -1632,36 +1555,27 @@ void ImageViewportRenderSceneGraphTest::
 void ImageViewportRenderSceneGraphTest::providerRetainedFrameWaitingForGeometryIgnoresEmptyPaint()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory);
-    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
-    QVERIFY(result->sequence());
+    CountingProviderSequenceFixture fixture;
 
     QQuickWindow window;
     window.resize(40, 20);
     PaintProbeViewport item;
     item.setParentItem(window.contentItem());
     item.setSize(QSizeF(40.0, 20.0));
-    item.setPresentationTarget(
-        ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
+    item.setPresentationTarget(ImageViewportPresentationTarget(fixture.result->sequence()),
+        PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QVERIFY(sessionFactory->lastSession());
-    emitProviderMetadataReady(sessionFactory->lastSession(),
-        sessionFactory->lastSession()->lastMetadataToken(),
+    QVERIFY(fixture.sessionFactory->lastSession());
+    emitProviderMetadataReady(fixture.sessionFactory->lastSession(),
+        fixture.sessionFactory->lastSession()->lastMetadataToken(),
         ImageSequenceProviderMetadata::timedFrameList(QSizeF(4.0, 2.0), { 100, 250 }));
     drainQueuedProviderResults();
 
     QImage firstImage(4, 2, QImage::Format_ARGB32_Premultiplied);
     firstImage.fill(QColor(255, 0, 0, 255));
     ImageFrame firstFrame(firstImage);
-    emitTimedProviderFrameReady(sessionFactory->lastSession(), &firstFrame, 0, 0);
+    emitTimedProviderFrameReady(fixture.sessionFactory->lastSession(), &firstFrame, 0, 0);
 
     QVERIFY(commitPaintNode(item));
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Ready"));
@@ -1671,12 +1585,12 @@ void ImageViewportRenderSceneGraphTest::providerRetainedFrameWaitingForGeometryI
     item.setSize(QSizeF(0.0, 20.0));
     QCOMPARE(item.seek(ImageViewportPageRole::Primary, 1).outcome(),
         ImageViewportCommandOutcome::Accepted);
-    QCOMPARE(*lastRequestedFrame, 1);
+    QCOMPARE(*fixture.lastRequestedFrame, 1);
 
     QImage secondImage(4, 2, QImage::Format_ARGB32_Premultiplied);
     secondImage.fill(QColor(0, 255, 0, 255));
     ImageFrame secondFrame(secondImage);
-    emitTimedProviderFrameReady(sessionFactory->lastSession(), &secondFrame, 1, 100);
+    emitTimedProviderFrameReady(fixture.sessionFactory->lastSession(), &secondFrame, 1, 100);
 
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "RenderWaiting"));

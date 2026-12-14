@@ -90,7 +90,7 @@ void VideoPlaybackControlRuntime::acceptEnvironment(VideoPlaybackControlEnvironm
     if (previousDelay != m_environment.autoHideDelayMsec) {
         stopAutoHideTimer();
         m_autoHideTimer.reset();
-        m_timerIntervalMsec = 0;
+        m_timerInterval = {};
     }
     publishProjection();
     if (lifetime.expired()) {
@@ -415,18 +415,19 @@ void VideoPlaybackControlRuntime::stopAutoHideTimer()
 
 void VideoPlaybackControlRuntime::ensureAutoHideTimer()
 {
-    if (m_autoHideTimer != nullptr && m_timerIntervalMsec == m_environment.autoHideDelayMsec) {
+    if (m_autoHideTimer != nullptr
+        && m_timerInterval == TimerDuration(m_environment.autoHideDelayMsec)) {
         return;
     }
     stopAutoHideTimer();
-    m_timerIntervalMsec = m_environment.autoHideDelayMsec;
+    m_timerInterval = TimerDuration(m_environment.autoHideDelayMsec);
     const std::weak_ptr<void> lifetime = m_callbackLifetime;
-    std::unique_ptr<RuntimeTimerHandle> timer = m_timerScheduler.singleShotTimer(
-        m_owner, TimerDuration(m_timerIntervalMsec), [this, lifetime]() {
-            if (!lifetime.expired()) {
-                handleAutoHideTimer();
-            }
-        });
+    std::unique_ptr<RuntimeTimerHandle> timer
+        = m_timerScheduler.singleShotTimer(m_owner, m_timerInterval, [this, lifetime]() {
+              if (!lifetime.expired()) {
+                  handleAutoHideTimer();
+              }
+          });
     if (lifetime.expired()) {
         return;
     }

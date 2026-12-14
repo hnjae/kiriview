@@ -254,7 +254,9 @@ ViewportEnginePresentationTargetState targetState(
     }
     s.presentationTarget = t;
     s.generation = g;
-    s.acceptedRoleSet = ImageViewportRoleSet(true, t.secondary() != nullptr);
+    s.acceptedRoleSet = ImageViewportRoleSet(ImageViewportRoleFlag::Primary
+        | (t.secondary() != nullptr ? ImageViewportRoleFlag::Secondary
+                                    : ImageViewportRoleFlag::NoRole));
     s.targetRoleSet = s.acceptedRoleSet;
     s.primaryRoleGeneration = g;
     s.secondaryRoleGeneration = t.secondary() ? g : 0;
@@ -289,7 +291,10 @@ bool validateViewportEnginePresentationTargetAssignment(
     }
     if (!presentationPreservingRefinementPolicy(input.transitionPolicy)
         || currentTarget.presentationTarget.isClear()
-        || currentTarget.acceptedRoleSet != ImageViewportRoleSet(true, incomingSecondary)) {
+        || currentTarget.acceptedRoleSet
+            != ImageViewportRoleSet(ImageViewportRoleFlag::Primary
+                | (incomingSecondary ? ImageViewportRoleFlag::Secondary
+                                     : ImageViewportRoleFlag::NoRole))) {
         return false;
     }
     for (std::size_t index = 0; index < (incomingSecondary ? 2U : 1U); ++index) {
@@ -391,7 +396,7 @@ reduceViewportEnginePresentationTargetAssignment(ViewportEnginePresentationTarge
     const bool oldWarning = a.m_mutation.display.hasActiveRenderQualityFallback(
         a.m_mutation.request.sequenceGeneration, a.m_mutation.presentation);
     if (pinPrevious) {
-        for (auto& role : a.m_mutation.roles) {
+        for (ViewportEngineRoleState& role : a.m_mutation.roles) {
             role.provider.session.sessionActive = false;
             role.provider.session.sessionOpened = false;
             role.provider.requests.resetSession();
@@ -424,14 +429,14 @@ reduceViewportEnginePresentationTargetAssignment(ViewportEnginePresentationTarge
     a.m_mutation.display.renderQualityFallback.clear();
     if (refinement) {
         a.m_mutation.playback = previousPlayback;
-        for (auto& rolePlayback : a.m_mutation.playback.roles) {
+        for (RolePlaybackState& rolePlayback : a.m_mutation.playback.roles) {
             if (rolePlayback.phase == ImageViewportPlaybackPhase::Playing) {
                 rolePlayback.phase = ImageViewportPlaybackPhase::Waiting;
             }
             rolePlayback.providerStartPending = false;
         }
     } else {
-        for (auto& rolePlayback : a.m_mutation.playback.roles) {
+        for (RolePlaybackState& rolePlayback : a.m_mutation.playback.roles) {
             rolePlayback.phase = ImageViewportPlaybackPhase::Stopped;
             rolePlayback.stopWhenRequestReady = false;
             rolePlayback.providerStartPending = false;
@@ -452,7 +457,7 @@ reduceViewportEnginePresentationTargetAssignment(ViewportEnginePresentationTarge
     applyConstructionMetadata(a.m_mutation.roles[0].provider, a.m_mutation.request.roles[0].source);
     applyConstructionMetadata(a.m_mutation.roles[1].provider, a.m_mutation.request.roles[1].source);
     if (out.clear) {
-        for (auto& rolePlayback : a.m_mutation.playback.roles) {
+        for (RolePlaybackState& rolePlayback : a.m_mutation.playback.roles) {
             rolePlayback.authoredAutoplayArbitration = AuthoredAutoplayArbitrationState::Resolved;
         }
         a.m_mutation.display.clearDisplayedDisplay();
@@ -529,7 +534,7 @@ reduceViewportEnginePresentationTargetAssignment(ViewportEnginePresentationTarge
                 a.m_mutation.request.sequenceGeneration,
                 a.m_mutation.request.roles[0].activeRequest.identity.id,
             };
-            for (auto& rolePlayback : a.m_mutation.playback.roles) {
+            for (RolePlaybackState& rolePlayback : a.m_mutation.playback.roles) {
                 rolePlayback.rebindPendingAuthoredLoopIteration(transferredIdentity);
             }
         }

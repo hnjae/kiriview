@@ -19,7 +19,9 @@ QByteArray encodedImageData(const QImage& image, const QByteArray& format, QStri
 {
     QByteArray data;
     QBuffer buffer(&data);
-    buffer.open(QIODevice::WriteOnly);
+    if (!buffer.open(QIODevice::WriteOnly)) {
+        qFatal("cannot open in-memory image buffer");
+    }
     QImageWriter writer(&buffer, format);
     if (!writer.write(image)) {
         if (errorString != nullptr) {

@@ -57,7 +57,6 @@ private Q_SLOTS:
     void secondaryProviderDeclaredCapabilityContradictionRejectsMetadata();
     void secondaryProviderMetadataDoesNotReviveStaleInitialTarget();
     void providerCompleteDurationFactsSelectInitialFrameWithoutMetadata();
-    void providerCompleteKnownFactsSelectInitialFrameRequest();
     void providerMetadataLoadingPauseStopPreserveInitialRequest();
     void providerDeclaredCapabilityProjectsBeforeMetadata();
     void providerDeclaredTrueCapabilityProjectsBeforeMetadata();
@@ -88,15 +87,9 @@ private Q_SLOTS:
 void ImageViewportProviderMetadataTest::providerPartialMetadataProjectsExplicitAvailability()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(
-        sessionFactory, ImageSequenceProviderMetadata::withSourceLogicalSize(QSizeF(16.0, 8.0)));
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory,
+        ImageSequenceProviderMetadata::withSourceLogicalSize(QSizeF(16.0, 8.0)));
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
@@ -119,15 +112,9 @@ void ImageViewportProviderMetadataTest::providerPartialMetadataProjectsExplicitA
 void ImageViewportProviderMetadataTest::providerRuntimeAuthoredFactsRespectConstructionFacts()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(
-        sessionFactory, ImageSequenceProviderMetadata::withSourceLogicalSize(QSizeF(16.0, 8.0)));
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory,
+        ImageSequenceProviderMetadata::withSourceLogicalSize(QSizeF(16.0, 8.0)));
     adapter.setAuthoredAnimationFacts(ImageSequenceAuthoredAnimationFacts::finiteLoop(3));
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
@@ -138,18 +125,18 @@ void ImageViewportProviderMetadataTest::providerRuntimeAuthoredFactsRespectConst
                      PresentationTargetTransitionPolicy {})
                  .outcome(),
         ImageViewportCommandOutcome::Accepted);
-    QVERIFY(sessionFactory->lastSession());
+    QVERIFY(fixture.sessionFactory->lastSession());
 
     ImageSequenceProviderMetadata runtime
         = ImageSequenceProviderMetadata::timedFrameList(QSizeF(16.0, 8.0), { 100, 250 });
     runtime.setAuthoredAnimationFacts(ImageSequenceAuthoredAnimationFacts::infiniteLoop());
-    emitProviderMetadataReady(
-        sessionFactory->lastSession(), sessionFactory->lastSession()->lastMetadataToken(), runtime);
+    emitProviderMetadataReady(fixture.sessionFactory->lastSession(),
+        fixture.sessionFactory->lastSession()->lastMetadataToken(), runtime);
 
     QCOMPARE(item.state().request().status(), ImageViewportRequestStatus::Error);
     QCOMPARE(item.state().request().reason(), ImageViewportRequestReason::PayloadRejection);
     QVERIFY(!item.state().diagnostics().errorString().isEmpty());
-    QCOMPARE(*frameRequestCount, 0);
+    QCOMPARE(*fixture.frameRequestCount, 0);
 }
 
 void ImageViewportProviderMetadataTest::sameTargetRefinementComparesAuthoredFactAvailability()
@@ -286,15 +273,9 @@ void ImageViewportProviderMetadataTest::roleScopedMetadataProjectionUsesOnePath(
     }
 
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter providerAdapter(
-        sessionFactory, knownFacts, timedPlaybackSupport, frameSeekSupport, positionSeekSupport);
+    CountingProviderFixture fixture;
+    CountingProviderAdapter providerAdapter(fixture.sessionFactory, knownFacts,
+        timedPlaybackSupport, frameSeekSupport, positionSeekSupport);
     std::unique_ptr<ImageSequenceFactoryResult> providerResult(
         factory.fromProvider(&providerAdapter));
     QVERIFY(providerResult->sequence());
@@ -314,22 +295,25 @@ void ImageViewportProviderMetadataTest::roleScopedMetadataProjectionUsesOnePath(
                 .outcome(),
             ImageViewportCommandOutcome::Accepted);
     } else {
-        item.setPresentationTarget(ImageViewportPresentationTarget(providerResult->sequence()),
-            PresentationTargetTransitionPolicy {});
+        QCOMPARE(
+            item.setPresentationTarget(ImageViewportPresentationTarget(providerResult->sequence()),
+                    PresentationTargetTransitionPolicy {})
+                .outcome(),
+            ImageViewportCommandOutcome::Accepted);
     }
 
     switch (static_cast<MetadataProjectionScenario>(scenario)) {
     case RuntimeStillMetadata:
-        QVERIFY(sessionFactory->lastSession());
-        emitProviderMetadataReady(sessionFactory->lastSession(),
-            sessionFactory->lastSession()->lastMetadataToken(),
+        QVERIFY(fixture.sessionFactory->lastSession());
+        emitProviderMetadataReady(fixture.sessionFactory->lastSession(),
+            fixture.sessionFactory->lastSession()->lastMetadataToken(),
             ImageSequenceProviderMetadata::still(QSizeF(16.0, 8.0)));
         drainQueuedProviderResults();
         break;
     case RuntimeTimedMetadata:
-        QVERIFY(sessionFactory->lastSession());
-        emitProviderMetadataReady(sessionFactory->lastSession(),
-            sessionFactory->lastSession()->lastMetadataToken(),
+        QVERIFY(fixture.sessionFactory->lastSession());
+        emitProviderMetadataReady(fixture.sessionFactory->lastSession(),
+            fixture.sessionFactory->lastSession()->lastMetadataToken(),
             ImageSequenceProviderMetadata::timedFrameList(QSizeF(16.0, 8.0), { 100, 250 }));
         drainQueuedProviderResults();
         break;
@@ -377,32 +361,26 @@ void ImageViewportProviderMetadataTest::roleScopedMetadataProjectionUsesOnePath(
 void ImageViewportProviderMetadataTest::providerConstructionMetadataSelectsInitialFrameRequest()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory,
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory,
         ImageSequenceProviderMetadata::timedFrameList(QSizeF(16.0, 8.0), { 100, 250 }),
         ImageViewportCapabilitySupport::True, ImageViewportCapabilitySupport::True,
         ImageViewportCapabilitySupport::True);
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
-    QCOMPARE(*sessionCount, 0);
-    QCOMPARE(*metadataRequestCount, 0);
-    QCOMPARE(*frameRequestCount, 0);
+    QCOMPARE(*fixture.sessionCount, 0);
+    QCOMPARE(*fixture.metadataRequestCount, 0);
+    QCOMPARE(*fixture.frameRequestCount, 0);
 
     ImageViewport item;
     item.setPresentationTarget(
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QCOMPARE(*sessionCount, 1);
-    QCOMPARE(*metadataRequestCount, 0);
-    QCOMPARE(*frameRequestCount, 1);
-    QCOMPARE(*lastRequestedFrame, 0);
+    QCOMPARE(*fixture.sessionCount, 1);
+    QCOMPARE(*fixture.metadataRequestCount, 0);
+    QCOMPARE(*fixture.frameRequestCount, 1);
+    QCOMPARE(*fixture.lastRequestedFrame, 0);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Empty"));
@@ -423,14 +401,8 @@ void ImageViewportProviderMetadataTest::
     providerFixedDurationConstructionMetadataSelectsInitialFrameRequest()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory,
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory,
         ImageSequenceProviderMetadata::fixedDurationFrames(QSizeF(16.0, 8.0), 3, 100),
         ImageViewportCapabilitySupport::True, ImageViewportCapabilitySupport::True,
         ImageViewportCapabilitySupport::True);
@@ -442,10 +414,10 @@ void ImageViewportProviderMetadataTest::
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QCOMPARE(*sessionCount, 1);
-    QCOMPARE(*metadataRequestCount, 0);
-    QCOMPARE(*frameRequestCount, 1);
-    QCOMPARE(*lastRequestedFrame, 0);
+    QCOMPARE(*fixture.sessionCount, 1);
+    QCOMPARE(*fixture.metadataRequestCount, 0);
+    QCOMPARE(*fixture.frameRequestCount, 1);
+    QCOMPARE(*fixture.lastRequestedFrame, 0);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Empty"));
@@ -466,14 +438,8 @@ void ImageViewportProviderMetadataTest::
     providerKnownConstructionMetadataSelectsInitialFrameWithoutDeclaredCapabilities()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory,
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory,
         ImageSequenceProviderMetadata::timedFrameList(QSizeF(16.0, 8.0), { 100, 250 }));
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
@@ -483,10 +449,10 @@ void ImageViewportProviderMetadataTest::
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QCOMPARE(*sessionCount, 1);
-    QCOMPARE(*metadataRequestCount, 0);
-    QCOMPARE(*frameRequestCount, 1);
-    QCOMPARE(*lastRequestedFrame, 0);
+    QCOMPARE(*fixture.sessionCount, 1);
+    QCOMPARE(*fixture.metadataRequestCount, 0);
+    QCOMPARE(*fixture.frameRequestCount, 1);
+    QCOMPARE(*fixture.lastRequestedFrame, 0);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Empty"));
@@ -507,14 +473,8 @@ void ImageViewportProviderMetadataTest::
     providerKnownConstructionMetadataBindsAcceptedSeekImmediately()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory,
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory,
         ImageSequenceProviderMetadata::timedFrameList(QSizeF(16.0, 8.0), { 100, 250 }));
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
@@ -529,16 +489,16 @@ void ImageViewportProviderMetadataTest::
     QCOMPARE(item.seek(ImageViewportPageRole::Primary, 1).outcome(),
         ImageViewportCommandOutcome::Accepted);
 
-    QCOMPARE(*metadataRequestCount, 0);
-    QCOMPARE(*frameRequestCount, 1);
-    QCOMPARE(*closeCount, 0);
+    QCOMPARE(*fixture.metadataRequestCount, 0);
+    QCOMPARE(*fixture.frameRequestCount, 1);
+    QCOMPARE(*fixture.closeCount, 0);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "RequestQueued"));
     QCOMPARE(primaryRequestedFrame(item), 1);
     QCOMPARE(primaryRequestedPosition(item), 100);
     drainQueuedProviderResults();
-    QCOMPARE(*frameRequestCount, 2);
-    QCOMPARE(*lastRequestedFrame, 1);
+    QCOMPARE(*fixture.frameRequestCount, 2);
+    QCOMPARE(*fixture.lastRequestedFrame, 1);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
     QCOMPARE(primaryFrameCount(item), 2);
@@ -551,15 +511,9 @@ void ImageViewportProviderMetadataTest::
 void ImageViewportProviderMetadataTest::providerKnownStillConstructionMetadataConstrainsCommands()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
+    CountingProviderFixture fixture;
     CountingProviderAdapter adapter(
-        sessionFactory, ImageSequenceProviderMetadata::still(QSizeF(16.0, 8.0)));
+        fixture.sessionFactory, ImageSequenceProviderMetadata::still(QSizeF(16.0, 8.0)));
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
@@ -570,10 +524,10 @@ void ImageViewportProviderMetadataTest::providerKnownStillConstructionMetadataCo
     const ImageViewportRevisionToken requestRevision
         = revisionTokenProperty(item, "requestRevision");
 
-    QCOMPARE(*sessionCount, 1);
-    QCOMPARE(*metadataRequestCount, 0);
-    QCOMPARE(*frameRequestCount, 1);
-    QCOMPARE(*lastRequestedFrame, 0);
+    QCOMPARE(*fixture.sessionCount, 1);
+    QCOMPARE(*fixture.metadataRequestCount, 0);
+    QCOMPARE(*fixture.frameRequestCount, 1);
+    QCOMPARE(*fixture.lastRequestedFrame, 0);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Empty"));
@@ -598,7 +552,7 @@ void ImageViewportProviderMetadataTest::providerKnownStillConstructionMetadataCo
     QCOMPARE(primaryRequestedFrame(item), 0);
     QCOMPARE(primaryRequestedPosition(item), -1);
     QCOMPARE(revisionTokenProperty(item, "requestRevision"), requestRevision);
-    QCOMPARE(*frameRequestCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 1);
 
     QCOMPARE(item.seek(ImageViewportPageRole::Primary, 1).outcome(),
         ImageViewportCommandOutcome::Invalid);
@@ -607,21 +561,15 @@ void ImageViewportProviderMetadataTest::providerKnownStillConstructionMetadataCo
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
     QCOMPARE(primaryRequestedFrame(item), 0);
     QCOMPARE(revisionTokenProperty(item, "requestRevision"), requestRevision);
-    QCOMPARE(*frameRequestCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 1);
 }
 
 void ImageViewportProviderMetadataTest::
     providerKnownConstructionMetadataRejectsSeeksPastKnownBounds()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory,
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory,
         ImageSequenceProviderMetadata::timedFrameList(QSizeF(16.0, 8.0), { 100, 250 }));
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
@@ -644,7 +592,7 @@ void ImageViewportProviderMetadataTest::
     QCOMPARE(primaryRequestedFrame(item), 0);
     QCOMPARE(primaryRequestedPosition(item), 0);
     QCOMPARE(revisionTokenProperty(item, "requestRevision"), requestRevision);
-    QCOMPARE(*frameRequestCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 1);
 
     QCOMPARE(item.seekToPosition(ImageViewportPageRole::Primary, 351).outcome(),
         ImageViewportCommandOutcome::Invalid);
@@ -654,24 +602,18 @@ void ImageViewportProviderMetadataTest::
     QCOMPARE(primaryRequestedFrame(item), 0);
     QCOMPARE(primaryRequestedPosition(item), 0);
     QCOMPARE(revisionTokenProperty(item, "requestRevision"), requestRevision);
-    QCOMPARE(*sessionCount, 1);
-    QCOMPARE(*metadataRequestCount, 0);
-    QCOMPARE(*frameRequestCount, 1);
-    QCOMPARE(*closeCount, 0);
+    QCOMPARE(*fixture.sessionCount, 1);
+    QCOMPARE(*fixture.metadataRequestCount, 0);
+    QCOMPARE(*fixture.frameRequestCount, 1);
+    QCOMPARE(*fixture.closeCount, 0);
 }
 
 void ImageViewportProviderMetadataTest::providerLogicalSizeFactsWaitForRuntimeMetadata()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(
-        sessionFactory, ImageSequenceProviderMetadata::withSourceLogicalSize(QSizeF(16.0, 8.0)));
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory,
+        ImageSequenceProviderMetadata::withSourceLogicalSize(QSizeF(16.0, 8.0)));
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
@@ -680,9 +622,9 @@ void ImageViewportProviderMetadataTest::providerLogicalSizeFactsWaitForRuntimeMe
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QCOMPARE(*sessionCount, 1);
-    QCOMPARE(*metadataRequestCount, 1);
-    QCOMPARE(*frameRequestCount, 0);
+    QCOMPARE(*fixture.sessionCount, 1);
+    QCOMPARE(*fixture.metadataRequestCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 0);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
     QCOMPARE(primaryRequestedFrame(item), -1);
@@ -690,14 +632,14 @@ void ImageViewportProviderMetadataTest::providerLogicalSizeFactsWaitForRuntimeMe
     QCOMPARE(primaryFrameCount(item), -1);
     QCOMPARE(primaryTotalDuration(item), -1);
 
-    QVERIFY(sessionFactory->lastSession());
-    emitProviderMetadataReady(sessionFactory->lastSession(),
-        sessionFactory->lastSession()->lastMetadataToken(),
+    QVERIFY(fixture.sessionFactory->lastSession());
+    emitProviderMetadataReady(fixture.sessionFactory->lastSession(),
+        fixture.sessionFactory->lastSession()->lastMetadataToken(),
         ImageSequenceProviderMetadata::still(QSizeF(16.0, 8.0)));
     drainQueuedProviderResults();
 
-    QCOMPARE(*frameRequestCount, 1);
-    QCOMPARE(*lastRequestedFrame, 0);
+    QCOMPARE(*fixture.frameRequestCount, 1);
+    QCOMPARE(*fixture.lastRequestedFrame, 0);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
     QCOMPARE(primaryRequestedFrame(item), 0);
@@ -709,14 +651,8 @@ void ImageViewportProviderMetadataTest::providerLogicalSizeFactsWaitForRuntimeMe
 void ImageViewportProviderMetadataTest::providerTimedFrameCountFactsProjectFrameBoundsOnly()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory,
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory,
         ImageSequenceProviderMetadata::timedFrameCount(QSizeF(16.0, 8.0), 3),
         ImageViewportCapabilitySupport::Unavailable, ImageViewportCapabilitySupport::True,
         ImageViewportCapabilitySupport::Unavailable);
@@ -727,8 +663,8 @@ void ImageViewportProviderMetadataTest::providerTimedFrameCountFactsProjectFrame
     item.setPresentationTarget(
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
 
-    QCOMPARE(*metadataRequestCount, 1);
-    QCOMPARE(*frameRequestCount, 0);
+    QCOMPARE(*fixture.metadataRequestCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 0);
     QCOMPARE(primaryRequestedFrame(item), -1);
     QCOMPARE(primaryFrameCount(item), 3);
     QCOMPARE(primaryTotalDuration(item), -1);
@@ -743,15 +679,9 @@ void ImageViewportProviderMetadataTest::providerTimedFrameCountFactsProjectFrame
 void ImageViewportProviderMetadataTest::providerRuntimeMetadataContradictsKnownLogicalSizeFacts()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(
-        sessionFactory, ImageSequenceProviderMetadata::withSourceLogicalSize(QSizeF(16.0, 8.0)));
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory,
+        ImageSequenceProviderMetadata::withSourceLogicalSize(QSizeF(16.0, 8.0)));
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
@@ -760,14 +690,14 @@ void ImageViewportProviderMetadataTest::providerRuntimeMetadataContradictsKnownL
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QVERIFY(sessionFactory->lastSession());
-    emitProviderMetadataReady(sessionFactory->lastSession(),
-        sessionFactory->lastSession()->lastMetadataToken(),
+    QVERIFY(fixture.sessionFactory->lastSession());
+    emitProviderMetadataReady(fixture.sessionFactory->lastSession(),
+        fixture.sessionFactory->lastSession()->lastMetadataToken(),
         ImageSequenceProviderMetadata::still(QSizeF(8.0, 16.0)));
     drainQueuedProviderResults();
 
-    QCOMPARE(*frameRequestCount, 0);
-    QCOMPARE(*closeCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 0);
+    QCOMPARE(*fixture.closeCount, 1);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Error"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "PayloadRejection"));
     QVERIFY(viewportErrorString(item).contains(QStringLiteral("construction-time")));
@@ -776,15 +706,9 @@ void ImageViewportProviderMetadataTest::providerRuntimeMetadataContradictsKnownL
 void ImageViewportProviderMetadataTest::providerRuntimeMetadataContradictsKnownFrameCountFacts()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(
-        sessionFactory, ImageSequenceProviderMetadata::timedFrameCount(QSizeF(16.0, 8.0), 2));
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory,
+        ImageSequenceProviderMetadata::timedFrameCount(QSizeF(16.0, 8.0), 2));
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
@@ -793,14 +717,14 @@ void ImageViewportProviderMetadataTest::providerRuntimeMetadataContradictsKnownF
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QVERIFY(sessionFactory->lastSession());
-    emitProviderMetadataReady(sessionFactory->lastSession(),
-        sessionFactory->lastSession()->lastMetadataToken(),
+    QVERIFY(fixture.sessionFactory->lastSession());
+    emitProviderMetadataReady(fixture.sessionFactory->lastSession(),
+        fixture.sessionFactory->lastSession()->lastMetadataToken(),
         ImageSequenceProviderMetadata::timedFrameList(QSizeF(16.0, 8.0), { 100, 250, 300 }));
     drainQueuedProviderResults();
 
-    QCOMPARE(*frameRequestCount, 0);
-    QCOMPARE(*closeCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 0);
+    QCOMPARE(*fixture.closeCount, 1);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Error"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "PayloadRejection"));
     QVERIFY(viewportErrorString(item).contains(QStringLiteral("construction-time")));
@@ -816,15 +740,8 @@ void ImageViewportProviderMetadataTest::
     std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
     QVERIFY(primaryResult->sequence());
 
-    const auto secondarySessionCount = std::make_shared<int>(0);
-    const auto secondaryMetadataRequestCount = std::make_shared<int>(0);
-    const auto secondaryFrameRequestCount = std::make_shared<int>(0);
-    const auto secondaryLastRequestedFrame = std::make_shared<int>(-1);
-    const auto secondaryCloseCount = std::make_shared<int>(0);
-    auto secondarySessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        secondarySessionCount, secondaryMetadataRequestCount, secondaryFrameRequestCount,
-        secondaryLastRequestedFrame, secondaryCloseCount);
-    CountingProviderAdapter secondaryAdapter(secondarySessionFactory,
+    CountingProviderFixture secondaryFixture;
+    CountingProviderAdapter secondaryAdapter(secondaryFixture.sessionFactory,
         ImageSequenceProviderMetadata::withSourceLogicalSize(QSizeF(16.0, 8.0)));
     std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(
         factory.fromProvider(&secondaryAdapter));
@@ -838,14 +755,14 @@ void ImageViewportProviderMetadataTest::
         ImageViewportCommandOutcome::Accepted);
     const QMetaObject* metaObject = item.metaObject();
 
-    QVERIFY(secondarySessionFactory->lastSession());
-    emitProviderMetadataReady(secondarySessionFactory->lastSession(),
-        secondarySessionFactory->lastSession()->lastMetadataToken(),
+    QVERIFY(secondaryFixture.sessionFactory->lastSession());
+    emitProviderMetadataReady(secondaryFixture.sessionFactory->lastSession(),
+        secondaryFixture.sessionFactory->lastSession()->lastMetadataToken(),
         ImageSequenceProviderMetadata::still(QSizeF(8.0, 16.0)));
     drainQueuedProviderResults();
 
-    QCOMPARE(*secondaryFrameRequestCount, 0);
-    QCOMPARE(*secondaryCloseCount, 1);
+    QCOMPARE(*secondaryFixture.frameRequestCount, 0);
+    QCOMPARE(*secondaryFixture.closeCount, 1);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Error"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "PayloadRejection"));
     QCOMPARE(secondaryFrameCount(item), -1);
@@ -862,15 +779,8 @@ void ImageViewportProviderMetadataTest::
     std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
     QVERIFY(primaryResult->sequence());
 
-    const auto secondarySessionCount = std::make_shared<int>(0);
-    const auto secondaryMetadataRequestCount = std::make_shared<int>(0);
-    const auto secondaryFrameRequestCount = std::make_shared<int>(0);
-    const auto secondaryLastRequestedFrame = std::make_shared<int>(-1);
-    const auto secondaryCloseCount = std::make_shared<int>(0);
-    auto secondarySessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        secondarySessionCount, secondaryMetadataRequestCount, secondaryFrameRequestCount,
-        secondaryLastRequestedFrame, secondaryCloseCount);
-    CountingProviderAdapter secondaryAdapter(secondarySessionFactory,
+    CountingProviderFixture secondaryFixture;
+    CountingProviderAdapter secondaryAdapter(secondaryFixture.sessionFactory,
         ImageSequenceProviderMetadata(), ImageViewportCapabilitySupport::Unavailable,
         ImageViewportCapabilitySupport::False, ImageViewportCapabilitySupport::Unavailable);
     std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(
@@ -885,14 +795,14 @@ void ImageViewportProviderMetadataTest::
         ImageViewportCommandOutcome::Accepted);
     const QMetaObject* metaObject = item.metaObject();
 
-    QVERIFY(secondarySessionFactory->lastSession());
-    emitProviderMetadataReady(secondarySessionFactory->lastSession(),
-        secondarySessionFactory->lastSession()->lastMetadataToken(),
+    QVERIFY(secondaryFixture.sessionFactory->lastSession());
+    emitProviderMetadataReady(secondaryFixture.sessionFactory->lastSession(),
+        secondaryFixture.sessionFactory->lastSession()->lastMetadataToken(),
         ImageSequenceProviderMetadata::still(QSizeF(16.0, 8.0)));
     drainQueuedProviderResults();
 
-    QCOMPARE(*secondaryFrameRequestCount, 0);
-    QCOMPARE(*secondaryCloseCount, 1);
+    QCOMPARE(*secondaryFixture.frameRequestCount, 0);
+    QCOMPARE(*secondaryFixture.closeCount, 1);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Error"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "PayloadRejection"));
     QCOMPARE(secondaryFrameCount(item), -1);
@@ -908,15 +818,8 @@ void ImageViewportProviderMetadataTest::secondaryProviderMetadataDoesNotReviveSt
     std::unique_ptr<ImageSequenceFactoryResult> primaryResult(factory.fromFrame(&primaryFrame));
     QVERIFY(primaryResult->sequence());
 
-    const auto secondarySessionCount = std::make_shared<int>(0);
-    const auto secondaryMetadataRequestCount = std::make_shared<int>(0);
-    const auto secondaryFrameRequestCount = std::make_shared<int>(0);
-    const auto secondaryLastRequestedFrame = std::make_shared<int>(-1);
-    const auto secondaryCloseCount = std::make_shared<int>(0);
-    auto secondarySessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        secondarySessionCount, secondaryMetadataRequestCount, secondaryFrameRequestCount,
-        secondaryLastRequestedFrame, secondaryCloseCount);
-    CountingProviderAdapter secondaryAdapter(secondarySessionFactory);
+    CountingProviderFixture secondaryFixture;
+    CountingProviderAdapter secondaryAdapter(secondaryFixture.sessionFactory);
     std::unique_ptr<ImageSequenceFactoryResult> secondaryResult(
         factory.fromProvider(&secondaryAdapter));
     QVERIFY(secondaryResult->sequence());
@@ -927,8 +830,8 @@ void ImageViewportProviderMetadataTest::secondaryProviderMetadataDoesNotReviveSt
                      PresentationTargetTransitionPolicy {})
                  .outcome(),
         ImageViewportCommandOutcome::Accepted);
-    QCOMPARE(*secondaryMetadataRequestCount, 1);
-    QCOMPARE(*secondaryFrameRequestCount, 0);
+    QCOMPARE(*secondaryFixture.metadataRequestCount, 1);
+    QCOMPARE(*secondaryFixture.frameRequestCount, 0);
     QCOMPARE(secondaryRequestedFrame(item), -1);
 
     QCOMPARE(item.seek(ImageViewportPageRole::Primary, 0).outcome(),
@@ -936,14 +839,14 @@ void ImageViewportProviderMetadataTest::secondaryProviderMetadataDoesNotReviveSt
     QCOMPARE(primaryRequestedFrame(item), 0);
     QCOMPARE(secondaryRequestedFrame(item), -1);
 
-    QVERIFY(secondarySessionFactory->lastSession());
-    emitProviderMetadataReady(secondarySessionFactory->lastSession(),
-        secondarySessionFactory->lastSession()->lastMetadataToken(),
+    QVERIFY(secondaryFixture.sessionFactory->lastSession());
+    emitProviderMetadataReady(secondaryFixture.sessionFactory->lastSession(),
+        secondaryFixture.sessionFactory->lastSession()->lastMetadataToken(),
         ImageSequenceProviderMetadata::still(QSizeF(16.0, 8.0)));
     drainQueuedProviderResults();
 
-    QCOMPARE(*secondaryFrameRequestCount, 0);
-    QCOMPARE(*secondaryCloseCount, 0);
+    QCOMPARE(*secondaryFixture.frameRequestCount, 0);
+    QCOMPARE(*secondaryFixture.closeCount, 0);
     QCOMPARE(secondaryFrameCount(item), 1);
     QCOMPARE(secondaryRequestedFrame(item), -1);
     QCOMPARE(secondaryRequestedPosition(item), -1);
@@ -954,14 +857,8 @@ void ImageViewportProviderMetadataTest::
     providerCompleteDurationFactsSelectInitialFrameWithoutMetadata()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory,
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory,
         ImageSequenceProviderMetadata::fixedDurationFrames(QSizeF(16.0, 8.0), 2, 100));
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
@@ -971,11 +868,11 @@ void ImageViewportProviderMetadataTest::
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QCOMPARE(*sessionCount, 1);
-    QCOMPARE(*metadataRequestCount, 0);
-    QCOMPARE(*frameRequestCount, 1);
-    QCOMPARE(*lastRequestedFrame, 0);
-    QCOMPARE(*closeCount, 0);
+    QCOMPARE(*fixture.sessionCount, 1);
+    QCOMPARE(*fixture.metadataRequestCount, 0);
+    QCOMPARE(*fixture.frameRequestCount, 1);
+    QCOMPARE(*fixture.lastRequestedFrame, 0);
+    QCOMPARE(*fixture.closeCount, 0);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
     QCOMPARE(primaryRequestedFrame(item), 0);
@@ -984,53 +881,18 @@ void ImageViewportProviderMetadataTest::
     QCOMPARE(primaryTotalDuration(item), 200);
 }
 
-void ImageViewportProviderMetadataTest::providerCompleteKnownFactsSelectInitialFrameRequest()
-{
-    ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory,
-        ImageSequenceProviderMetadata::timedFrameList(QSizeF(16.0, 8.0), { 100, 250 }));
-    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
-    QVERIFY(result->sequence());
-
-    ImageViewport item;
-    item.setPresentationTarget(
-        ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
-    const QMetaObject* metaObject = item.metaObject();
-
-    QCOMPARE(*sessionCount, 1);
-    QCOMPARE(*metadataRequestCount, 0);
-    QCOMPARE(*frameRequestCount, 1);
-    QCOMPARE(*lastRequestedFrame, 0);
-    QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
-    QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
-    QCOMPARE(primaryRequestedFrame(item), 0);
-    QCOMPARE(primaryRequestedPosition(item), 0);
-    QCOMPARE(primaryFrameCount(item), 2);
-    QCOMPARE(primaryTotalDuration(item), 350);
-}
-
 void ImageViewportProviderMetadataTest::providerMetadataLoadingPauseStopPreserveInitialRequest()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
+    CountingProviderFixture fixture;
     const auto playbackRequestCount = std::make_shared<int>(0);
     const auto lastPlaybackFrame = std::make_shared<int>(-1);
     const auto lastPlaybackPosition = std::make_shared<int>(-1);
     const auto cancelRequestCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(sessionCount,
-        metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount,
-        playbackRequestCount, lastPlaybackFrame, lastPlaybackPosition, cancelRequestCount);
+    auto sessionFactory = fixture.sessionFactoryWith({ .playbackRequestCount = playbackRequestCount,
+        .lastPlaybackFrame = lastPlaybackFrame,
+        .lastPlaybackPosition = lastPlaybackPosition,
+        .cancelRequestCount = cancelRequestCount });
     CountingProviderAdapter adapter(sessionFactory);
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
@@ -1040,11 +902,11 @@ void ImageViewportProviderMetadataTest::providerMetadataLoadingPauseStopPreserve
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QCOMPARE(*sessionCount, 1);
-    QCOMPARE(*metadataRequestCount, 1);
-    QCOMPARE(*frameRequestCount, 0);
-    QCOMPARE(*lastRequestedFrame, -1);
-    QCOMPARE(*closeCount, 0);
+    QCOMPARE(*fixture.sessionCount, 1);
+    QCOMPARE(*fixture.metadataRequestCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 0);
+    QCOMPARE(*fixture.lastRequestedFrame, -1);
+    QCOMPARE(*fixture.closeCount, 0);
     QCOMPARE(*playbackRequestCount, 0);
     QCOMPARE(*lastPlaybackFrame, -1);
     QCOMPARE(*lastPlaybackPosition, -1);
@@ -1067,10 +929,10 @@ void ImageViewportProviderMetadataTest::providerMetadataLoadingPauseStopPreserve
     QCOMPARE(
         item.stop(ImageViewportPageRole::Primary).outcome(), ImageViewportCommandOutcome::Accepted);
 
-    QCOMPARE(*metadataRequestCount, 1);
-    QCOMPARE(*frameRequestCount, 0);
-    QCOMPARE(*lastRequestedFrame, -1);
-    QCOMPARE(*closeCount, 0);
+    QCOMPARE(*fixture.metadataRequestCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 0);
+    QCOMPARE(*fixture.lastRequestedFrame, -1);
+    QCOMPARE(*fixture.closeCount, 0);
     QCOMPARE(*playbackRequestCount, 0);
     QCOMPARE(*lastPlaybackFrame, -1);
     QCOMPARE(*lastPlaybackPosition, -1);
@@ -1090,15 +952,9 @@ void ImageViewportProviderMetadataTest::providerMetadataLoadingPauseStopPreserve
 void ImageViewportProviderMetadataTest::providerDeclaredCapabilityProjectsBeforeMetadata()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(
-        sessionFactory, ImageSequenceProviderMetadata(), ImageViewportCapabilitySupport::False);
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory, ImageSequenceProviderMetadata(),
+        ImageViewportCapabilitySupport::False);
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
@@ -1107,8 +963,8 @@ void ImageViewportProviderMetadataTest::providerDeclaredCapabilityProjectsBefore
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QCOMPARE(*metadataRequestCount, 1);
-    QCOMPARE(*frameRequestCount, 0);
+    QCOMPARE(*fixture.metadataRequestCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 0);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
     QCOMPARE(primaryRequestedFrame(item), -1);
@@ -1122,14 +978,8 @@ void ImageViewportProviderMetadataTest::providerDeclaredCapabilityProjectsBefore
 void ImageViewportProviderMetadataTest::providerDeclaredTrueCapabilityProjectsBeforeMetadata()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory, ImageSequenceProviderMetadata(),
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory, ImageSequenceProviderMetadata(),
         ImageViewportCapabilitySupport::True, ImageViewportCapabilitySupport::True,
         ImageViewportCapabilitySupport::True);
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
@@ -1140,8 +990,8 @@ void ImageViewportProviderMetadataTest::providerDeclaredTrueCapabilityProjectsBe
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QCOMPARE(*metadataRequestCount, 1);
-    QCOMPARE(*frameRequestCount, 0);
+    QCOMPARE(*fixture.metadataRequestCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 0);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
     QCOMPARE(primaryRequestedFrame(item), -1);
@@ -1155,14 +1005,8 @@ void ImageViewportProviderMetadataTest::providerDeclaredTrueCapabilityProjectsBe
 void ImageViewportProviderMetadataTest::providerKnownCapabilityProjectsBeforeMetadata()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory, ImageSequenceProviderMetadata(),
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory, ImageSequenceProviderMetadata(),
         ImageViewportCapabilitySupport::True, ImageViewportCapabilitySupport::False,
         ImageViewportCapabilitySupport::True);
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
@@ -1173,8 +1017,8 @@ void ImageViewportProviderMetadataTest::providerKnownCapabilityProjectsBeforeMet
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QCOMPARE(*metadataRequestCount, 1);
-    QCOMPARE(*frameRequestCount, 0);
+    QCOMPARE(*fixture.metadataRequestCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 0);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
     QCOMPARE(primaryTimedPlaybackSupport(item), ImageViewportCapabilitySupport::True);
@@ -1238,14 +1082,8 @@ void ImageViewportProviderMetadataTest::providerDeclaredCapabilityContradictionR
 void ImageViewportProviderMetadataTest::providerRuntimeStillMetadataWithoutFrameSeekIsRejected()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory);
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory);
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
@@ -1253,16 +1091,16 @@ void ImageViewportProviderMetadataTest::providerRuntimeStillMetadataWithoutFrame
     item.setPresentationTarget(
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
 
-    QVERIFY(sessionFactory->lastSession());
+    QVERIFY(fixture.sessionFactory->lastSession());
     ImageSequenceProviderMetadata metadata
         = ImageSequenceProviderMetadata::still(QSizeF(16.0, 8.0));
     metadata.setFrameSeekSupport(ImageViewportCapabilitySupport::False);
-    emitProviderMetadataReady(sessionFactory->lastSession(),
-        sessionFactory->lastSession()->lastMetadataToken(), metadata);
+    emitProviderMetadataReady(fixture.sessionFactory->lastSession(),
+        fixture.sessionFactory->lastSession()->lastMetadataToken(), metadata);
     drainQueuedProviderResults();
 
-    QCOMPARE(*frameRequestCount, 0);
-    QCOMPARE(*closeCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 0);
+    QCOMPARE(*fixture.closeCount, 1);
     QCOMPARE(item.state().primary().metadata().available(), false);
     QCOMPARE(item.state().request().status(), ImageViewportRequestStatus::Error);
     QCOMPARE(item.state().request().reason(), ImageViewportRequestReason::PayloadRejection);
@@ -1271,14 +1109,8 @@ void ImageViewportProviderMetadataTest::providerRuntimeStillMetadataWithoutFrame
 void ImageViewportProviderMetadataTest::providerDeclaredTrueCapabilityContradictionRejectsMetadata()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory, ImageSequenceProviderMetadata(),
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory, ImageSequenceProviderMetadata(),
         ImageViewportCapabilitySupport::True, ImageViewportCapabilitySupport::Unavailable,
         ImageViewportCapabilitySupport::True);
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
@@ -1289,14 +1121,14 @@ void ImageViewportProviderMetadataTest::providerDeclaredTrueCapabilityContradict
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QVERIFY(sessionFactory->lastSession());
-    emitProviderMetadataReady(sessionFactory->lastSession(),
-        sessionFactory->lastSession()->lastMetadataToken(),
+    QVERIFY(fixture.sessionFactory->lastSession());
+    emitProviderMetadataReady(fixture.sessionFactory->lastSession(),
+        fixture.sessionFactory->lastSession()->lastMetadataToken(),
         ImageSequenceProviderMetadata::still(QSizeF(16.0, 8.0)));
     drainQueuedProviderResults();
 
-    QCOMPARE(*frameRequestCount, 0);
-    QCOMPARE(*closeCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 0);
+    QCOMPARE(*fixture.closeCount, 1);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Error"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "PayloadRejection"));
     QVERIFY(viewportErrorString(item).contains(QStringLiteral("provider metadata")));
@@ -1307,22 +1139,19 @@ void ImageViewportProviderMetadataTest::providerDeclaredTrueCapabilityContradict
 void ImageViewportProviderMetadataTest::providerRuntimeMetadataCapabilitiesOverrideTimingInference()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
+    CountingProviderFixture fixture;
     const auto playbackRequestCount = std::make_shared<int>(0);
     const auto lastPlaybackFrame = std::make_shared<int>(-1);
     const auto lastPlaybackPosition = std::make_shared<int>(-1);
     const auto positionRequestCount = std::make_shared<int>(0);
     const auto lastPositionFrame = std::make_shared<int>(-1);
     const auto lastRequestedPosition = std::make_shared<int>(-1);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(sessionCount,
-        metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount,
-        playbackRequestCount, lastPlaybackFrame, lastPlaybackPosition, std::shared_ptr<int>(),
-        std::shared_ptr<ImageSequenceProviderRequestToken>(), positionRequestCount,
-        lastPositionFrame, lastRequestedPosition);
+    auto sessionFactory = fixture.sessionFactoryWith({ .playbackRequestCount = playbackRequestCount,
+        .lastPlaybackFrame = lastPlaybackFrame,
+        .lastPlaybackPosition = lastPlaybackPosition,
+        .positionRequestCount = positionRequestCount,
+        .lastPositionFrame = lastPositionFrame,
+        .lastRequestedPosition = lastRequestedPosition });
     CountingProviderAdapter adapter(sessionFactory);
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
@@ -1340,8 +1169,8 @@ void ImageViewportProviderMetadataTest::providerRuntimeMetadataCapabilitiesOverr
         sessionFactory->lastSession()->lastMetadataToken(), metadata);
     drainQueuedProviderResults();
 
-    QCOMPARE(*frameRequestCount, 1);
-    QCOMPARE(*lastRequestedFrame, 0);
+    QCOMPARE(*fixture.frameRequestCount, 1);
+    QCOMPARE(*fixture.lastRequestedFrame, 0);
     QCOMPARE(primaryTimedPlaybackSupport(item), ImageViewportCapabilitySupport::False);
     QCOMPARE(primaryFrameSeekSupport(item), ImageViewportCapabilitySupport::True);
     QCOMPARE(primaryPositionSeekSupport(item), ImageViewportCapabilitySupport::False);
@@ -1363,22 +1192,16 @@ void ImageViewportProviderMetadataTest::providerRuntimeMetadataCapabilitiesOverr
     QCOMPARE(commandReasonValue(item), enumValue(metaObject, "CommandReason", "NoCommand"));
     QCOMPARE(primaryRequestedFrame(item), 1);
     QCOMPARE(primaryRequestedPosition(item), 100);
-    QCOMPARE(*frameRequestCount, 1);
-    QCOMPARE(*lastRequestedFrame, 0);
+    QCOMPARE(*fixture.frameRequestCount, 1);
+    QCOMPARE(*fixture.lastRequestedFrame, 0);
 }
 
 void ImageViewportProviderMetadataTest::providerDeclaredNoPlaybackRejectsPlayBeforeMetadata()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(
-        sessionFactory, ImageSequenceProviderMetadata(), ImageViewportCapabilitySupport::False);
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory, ImageSequenceProviderMetadata(),
+        ImageViewportCapabilitySupport::False);
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
@@ -1397,22 +1220,16 @@ void ImageViewportProviderMetadataTest::providerDeclaredNoPlaybackRejectsPlayBef
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
     QCOMPARE(primaryRequestedFrame(item), -1);
     QCOMPARE(primaryTimedPlaybackSupport(item), ImageViewportCapabilitySupport::False);
-    QCOMPARE(*metadataRequestCount, 1);
-    QCOMPARE(*frameRequestCount, 0);
+    QCOMPARE(*fixture.metadataRequestCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 0);
 }
 
 void ImageViewportProviderMetadataTest::providerKnownNoPlaybackRejectsPlayBeforeMetadata()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
+    CountingProviderFixture fixture;
     CountingProviderAdapter adapter(
-        sessionFactory, ImageSequenceProviderMetadata(), ImageViewportCapabilitySupport::False);
+        fixture.sessionFactory, ImageSequenceProviderMetadata::still(QSizeF(16.0, 8.0)));
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
@@ -1429,23 +1246,17 @@ void ImageViewportProviderMetadataTest::providerKnownNoPlaybackRejectsPlayBefore
     QCOMPARE(playbackPhaseValue(item), enumValue(metaObject, "PlaybackPhase", "Stopped"));
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
-    QCOMPARE(primaryRequestedFrame(item), -1);
+    QCOMPARE(primaryRequestedFrame(item), 0);
     QCOMPARE(primaryTimedPlaybackSupport(item), ImageViewportCapabilitySupport::False);
-    QCOMPARE(*metadataRequestCount, 1);
-    QCOMPARE(*frameRequestCount, 0);
+    QCOMPARE(*fixture.metadataRequestCount, 0);
+    QCOMPARE(*fixture.frameRequestCount, 1);
 }
 
 void ImageViewportProviderMetadataTest::providerDeclaredNoFrameSeekRejectsSeekBeforeMetadata()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory, ImageSequenceProviderMetadata(),
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory, ImageSequenceProviderMetadata(),
         ImageViewportCapabilitySupport::Unavailable, ImageViewportCapabilitySupport::False);
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
@@ -1464,22 +1275,16 @@ void ImageViewportProviderMetadataTest::providerDeclaredNoFrameSeekRejectsSeekBe
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
     QCOMPARE(primaryRequestedFrame(item), -1);
     QCOMPARE(primaryFrameSeekSupport(item), ImageViewportCapabilitySupport::False);
-    QCOMPARE(*metadataRequestCount, 1);
-    QCOMPARE(*frameRequestCount, 0);
+    QCOMPARE(*fixture.metadataRequestCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 0);
 }
 
 void ImageViewportProviderMetadataTest::
     providerDeclaredNoPositionSeekRejectsPositionSeekBeforeMetadata()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory, ImageSequenceProviderMetadata(),
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory, ImageSequenceProviderMetadata(),
         ImageViewportCapabilitySupport::Unavailable, ImageViewportCapabilitySupport::Unavailable,
         ImageViewportCapabilitySupport::False);
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
@@ -1499,21 +1304,15 @@ void ImageViewportProviderMetadataTest::
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
     QCOMPARE(primaryRequestedPosition(item), -1);
     QCOMPARE(primaryPositionSeekSupport(item), ImageViewportCapabilitySupport::False);
-    QCOMPARE(*metadataRequestCount, 1);
-    QCOMPARE(*frameRequestCount, 0);
+    QCOMPARE(*fixture.metadataRequestCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 0);
 }
 
 void ImageViewportProviderMetadataTest::providerMetadataRejectsNonFiniteLogicalSize()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory);
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory);
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
@@ -1522,14 +1321,14 @@ void ImageViewportProviderMetadataTest::providerMetadataRejectsNonFiniteLogicalS
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QVERIFY(sessionFactory->lastSession());
-    emitProviderMetadataReady(sessionFactory->lastSession(),
-        sessionFactory->lastSession()->lastMetadataToken(),
+    QVERIFY(fixture.sessionFactory->lastSession());
+    emitProviderMetadataReady(fixture.sessionFactory->lastSession(),
+        fixture.sessionFactory->lastSession()->lastMetadataToken(),
         ImageSequenceProviderMetadata::still(QSizeF(std::numeric_limits<double>::infinity(), 8.0)));
     drainQueuedProviderResults();
 
-    QCOMPARE(*frameRequestCount, 0);
-    QCOMPARE(*closeCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 0);
+    QCOMPARE(*fixture.closeCount, 1);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Error"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "PayloadRejection"));
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Empty"));
@@ -1541,14 +1340,8 @@ void ImageViewportProviderMetadataTest::providerMetadataRejectsNonFiniteLogicalS
 void ImageViewportProviderMetadataTest::providerMetadataRejectsHugeFiniteLogicalSize()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory);
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory);
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
@@ -1557,14 +1350,14 @@ void ImageViewportProviderMetadataTest::providerMetadataRejectsHugeFiniteLogical
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QVERIFY(sessionFactory->lastSession());
-    emitProviderMetadataReady(sessionFactory->lastSession(),
-        sessionFactory->lastSession()->lastMetadataToken(),
+    QVERIFY(fixture.sessionFactory->lastSession());
+    emitProviderMetadataReady(fixture.sessionFactory->lastSession(),
+        fixture.sessionFactory->lastSession()->lastMetadataToken(),
         ImageSequenceProviderMetadata::still(QSizeF(1.0e20, 8.0)));
     drainQueuedProviderResults();
 
-    QCOMPARE(*frameRequestCount, 0);
-    QCOMPARE(*closeCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 0);
+    QCOMPARE(*fixture.closeCount, 1);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Error"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "PayloadRejection"));
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Empty"));
@@ -1577,14 +1370,8 @@ void ImageViewportProviderMetadataTest::
     providerMetadataRejectsOversizedOfferAndAcceptsSameTokenCorrection()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory);
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory);
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
@@ -1595,7 +1382,7 @@ void ImageViewportProviderMetadataTest::
     const QMetaObject* metaObject = item.metaObject();
 
     QVector<int> durations(ImageSequenceLimits::maximumFrameCount() + 1, 1);
-    CountingProviderSession* session = sessionFactory->lastSession();
+    CountingProviderSession* session = fixture.sessionFactory->lastSession();
     QVERIFY(session);
     const auto metadataToken = session->lastMetadataToken();
     const auto oversizedMetadata
@@ -1604,8 +1391,8 @@ void ImageViewportProviderMetadataTest::
                  ImageSequenceProviderEvent::metadataReady(metadataToken, oversizedMetadata)),
         ImageSequenceProviderEventSubmissionOutcome::Rejected);
 
-    QCOMPARE(*frameRequestCount, 0);
-    QCOMPARE(*closeCount, 0);
+    QCOMPARE(*fixture.frameRequestCount, 0);
+    QCOMPARE(*fixture.closeCount, 0);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Empty"));
@@ -1618,9 +1405,9 @@ void ImageViewportProviderMetadataTest::
                  ImageSequenceProviderEvent::metadataReady(metadataToken, correctedMetadata)),
         ImageSequenceProviderEventSubmissionOutcome::Accepted);
 
-    QCOMPARE(*frameRequestCount, 1);
-    QCOMPARE(*lastRequestedFrame, 0);
-    QCOMPARE(*closeCount, 0);
+    QCOMPARE(*fixture.frameRequestCount, 1);
+    QCOMPARE(*fixture.lastRequestedFrame, 0);
+    QCOMPARE(*fixture.closeCount, 0);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Empty"));
@@ -1678,14 +1465,8 @@ void ImageViewportProviderMetadataTest::providerMetadataRejectsPublishedDuration
 void ImageViewportProviderMetadataTest::providerStillMetadataSelectsInitialFrameRequest()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory);
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory);
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
@@ -1694,8 +1475,8 @@ void ImageViewportProviderMetadataTest::providerStillMetadataSelectsInitialFrame
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QVERIFY(sessionFactory->lastSession());
-    QCOMPARE(*frameRequestCount, 0);
+    QVERIFY(fixture.sessionFactory->lastSession());
+    QCOMPARE(*fixture.frameRequestCount, 0);
     const ImageViewportRevisionToken metadataWaitingRequestRevision
         = revisionTokenProperty(item, "requestRevision");
     const ImageViewportRevisionToken metadataWaitingDisplayRevision
@@ -1708,12 +1489,12 @@ void ImageViewportProviderMetadataTest::providerStillMetadataSelectsInitialFrame
 
     const ImageSequenceProviderMetadata metadata
         = ImageSequenceProviderMetadata::still(QSizeF(16.0, 8.0));
-    emitProviderMetadataReady(sessionFactory->lastSession(),
-        sessionFactory->lastSession()->lastMetadataToken(), metadata);
+    emitProviderMetadataReady(fixture.sessionFactory->lastSession(),
+        fixture.sessionFactory->lastSession()->lastMetadataToken(), metadata);
     drainQueuedProviderResults();
 
-    QCOMPARE(*frameRequestCount, 1);
-    QCOMPARE(*lastRequestedFrame, 0);
+    QCOMPARE(*fixture.frameRequestCount, 1);
+    QCOMPARE(*fixture.lastRequestedFrame, 0);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Empty"));
@@ -1735,20 +1516,14 @@ void ImageViewportProviderMetadataTest::providerStillMetadataSelectsInitialFrame
     QVERIFY(item.state().display().targetPresentationRevision()
         != unresolvedTargetPresentationRevision);
     QVERIFY(!item.state().display().displayedPresentationRevision().isValid());
-    QCOMPARE(stateSpy.count(), 1);
+    QCOMPARE(stateSpy.size(), 1);
 }
 
 void ImageViewportProviderMetadataTest::providerTimedMetadataSelectsInitialFrameRequest()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory);
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory);
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
@@ -1757,19 +1532,19 @@ void ImageViewportProviderMetadataTest::providerTimedMetadataSelectsInitialFrame
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QVERIFY(sessionFactory->lastSession());
+    QVERIFY(fixture.sessionFactory->lastSession());
     const ImageViewportRevisionToken metadataWaitingRequestRevision
         = revisionTokenProperty(item, "requestRevision");
     QSignalSpy stateSpy(&item, &ImageViewport::stateChanged);
 
     const ImageSequenceProviderMetadata metadata
         = ImageSequenceProviderMetadata::timedFrameList(QSizeF(16.0, 8.0), { 100, 250 });
-    emitProviderMetadataReady(sessionFactory->lastSession(),
-        sessionFactory->lastSession()->lastMetadataToken(), metadata);
+    emitProviderMetadataReady(fixture.sessionFactory->lastSession(),
+        fixture.sessionFactory->lastSession()->lastMetadataToken(), metadata);
     drainQueuedProviderResults();
 
-    QCOMPARE(*frameRequestCount, 1);
-    QCOMPARE(*lastRequestedFrame, 0);
+    QCOMPARE(*fixture.frameRequestCount, 1);
+    QCOMPARE(*fixture.lastRequestedFrame, 0);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Empty"));
@@ -1786,20 +1561,14 @@ void ImageViewportProviderMetadataTest::providerTimedMetadataSelectsInitialFrame
     QCOMPARE(primaryFrameSeekSupport(item), ImageViewportCapabilitySupport::True);
     QCOMPARE(primaryPositionSeekSupport(item), ImageViewportCapabilitySupport::True);
     verifyRevisionChanged(item, "requestRevision", metadataWaitingRequestRevision);
-    QCOMPARE(stateSpy.count(), 1);
+    QCOMPARE(stateSpy.size(), 1);
 }
 
 void ImageViewportProviderMetadataTest::providerFixedDurationMetadataSelectsInitialFrameRequest()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory);
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory);
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
@@ -1808,14 +1577,14 @@ void ImageViewportProviderMetadataTest::providerFixedDurationMetadataSelectsInit
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QVERIFY(sessionFactory->lastSession());
-    emitProviderMetadataReady(sessionFactory->lastSession(),
-        sessionFactory->lastSession()->lastMetadataToken(),
+    QVERIFY(fixture.sessionFactory->lastSession());
+    emitProviderMetadataReady(fixture.sessionFactory->lastSession(),
+        fixture.sessionFactory->lastSession()->lastMetadataToken(),
         ImageSequenceProviderMetadata::fixedDurationFrames(QSizeF(16.0, 8.0), 3, 100));
     drainQueuedProviderResults();
 
-    QCOMPARE(*frameRequestCount, 1);
-    QCOMPARE(*lastRequestedFrame, 0);
+    QCOMPARE(*fixture.frameRequestCount, 1);
+    QCOMPARE(*fixture.lastRequestedFrame, 0);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
     QCOMPARE(primaryRequestedFrame(item), 0);
@@ -1828,11 +1597,11 @@ void ImageViewportProviderMetadataTest::providerFixedDurationMetadataSelectsInit
 
     QCOMPARE(item.seekToPosition(ImageViewportPageRole::Primary, 250).outcome(),
         ImageViewportCommandOutcome::Accepted);
-    QCOMPARE(*frameRequestCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 1);
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "RequestQueued"));
     drainQueuedProviderResults();
-    QCOMPARE(*frameRequestCount, 2);
-    QCOMPARE(*lastRequestedFrame, 2);
+    QCOMPARE(*fixture.frameRequestCount, 2);
+    QCOMPARE(*fixture.lastRequestedFrame, 2);
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
     QCOMPARE(primaryRequestedFrame(item), 2);
     QCOMPARE(primaryRequestedPosition(item), 250);
@@ -1841,14 +1610,8 @@ void ImageViewportProviderMetadataTest::providerFixedDurationMetadataSelectsInit
 void ImageViewportProviderMetadataTest::providerProgressResultsAreAdvisory()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory);
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory);
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
@@ -1857,18 +1620,18 @@ void ImageViewportProviderMetadataTest::providerProgressResultsAreAdvisory()
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QVERIFY(sessionFactory->lastSession());
+    QVERIFY(fixture.sessionFactory->lastSession());
     const ImageSequenceProviderRequestToken metadataToken
-        = sessionFactory->lastSession()->lastMetadataToken();
+        = fixture.sessionFactory->lastSession()->lastMetadataToken();
     const ImageViewportRevisionToken requestRevision
         = revisionTokenProperty(item, "requestRevision");
     QSignalSpy stateSpy(&item, &ImageViewport::stateChanged);
 
     for (int index = 0; index < 1024; ++index) {
-        emitProviderProgress(sessionFactory->lastSession(), metadataToken, 0.5);
+        emitProviderProgress(fixture.sessionFactory->lastSession(), metadataToken, 0.5);
     }
     drainQueuedProviderResults();
-    emitProviderWaiting(sessionFactory->lastSession(), metadataToken);
+    emitProviderWaiting(fixture.sessionFactory->lastSession(), metadataToken);
     drainQueuedProviderResults();
 
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
@@ -1876,36 +1639,30 @@ void ImageViewportProviderMetadataTest::providerProgressResultsAreAdvisory()
     QCOMPARE(revisionTokenProperty(item, "requestRevision"), requestRevision);
     QCOMPARE(viewportErrorString(item), QString());
     QCOMPARE(viewportWarningString(item), QString());
-    QCOMPARE(*frameRequestCount, 0);
-    QCOMPARE(stateSpy.count(), 0);
+    QCOMPARE(*fixture.frameRequestCount, 0);
+    QCOMPARE(stateSpy.size(), 0);
 
-    emitProviderMetadataReady(sessionFactory->lastSession(), metadataToken,
+    emitProviderMetadataReady(fixture.sessionFactory->lastSession(), metadataToken,
         ImageSequenceProviderMetadata::timedFrameList(QSizeF(16.0, 8.0), { 100, 250 }));
     drainQueuedProviderResults();
 
-    QCOMPARE(*frameRequestCount, 1);
-    QCOMPARE(stateSpy.count(), 1);
+    QCOMPARE(*fixture.frameRequestCount, 1);
+    QCOMPARE(stateSpy.size(), 1);
 
-    emitProviderProgress(sessionFactory->lastSession(), metadataToken, 1.0);
+    emitProviderProgress(fixture.sessionFactory->lastSession(), metadataToken, 1.0);
     drainQueuedProviderResults();
 
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
-    QCOMPARE(*frameRequestCount, 1);
-    QCOMPARE(stateSpy.count(), 1);
+    QCOMPARE(*fixture.frameRequestCount, 1);
+    QCOMPARE(stateSpy.size(), 1);
 }
 
 void ImageViewportProviderMetadataTest::providerInvalidProgressResultsAreIgnored()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory);
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory);
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
@@ -1914,19 +1671,19 @@ void ImageViewportProviderMetadataTest::providerInvalidProgressResultsAreIgnored
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QVERIFY(sessionFactory->lastSession());
+    QVERIFY(fixture.sessionFactory->lastSession());
     const ImageSequenceProviderRequestToken metadataToken
-        = sessionFactory->lastSession()->lastMetadataToken();
+        = fixture.sessionFactory->lastSession()->lastMetadataToken();
     const ImageViewportRevisionToken requestRevision
         = revisionTokenProperty(item, "requestRevision");
     QSignalSpy stateSpy(&item, &ImageViewport::stateChanged);
 
-    emitProviderProgress(sessionFactory->lastSession(), metadataToken, -0.1);
+    emitProviderProgress(fixture.sessionFactory->lastSession(), metadataToken, -0.1);
     drainQueuedProviderResults();
-    emitProviderProgress(sessionFactory->lastSession(), metadataToken, 1.1);
+    emitProviderProgress(fixture.sessionFactory->lastSession(), metadataToken, 1.1);
     drainQueuedProviderResults();
-    emitProviderProgress(
-        sessionFactory->lastSession(), metadataToken, std::numeric_limits<double>::quiet_NaN());
+    emitProviderProgress(fixture.sessionFactory->lastSession(), metadataToken,
+        std::numeric_limits<double>::quiet_NaN());
     drainQueuedProviderResults();
 
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
@@ -1934,29 +1691,23 @@ void ImageViewportProviderMetadataTest::providerInvalidProgressResultsAreIgnored
     QCOMPARE(revisionTokenProperty(item, "requestRevision"), requestRevision);
     QCOMPARE(viewportErrorString(item), QString());
     QCOMPARE(viewportWarningString(item), QString());
-    QCOMPARE(*metadataRequestCount, 1);
-    QCOMPARE(*frameRequestCount, 0);
-    QCOMPARE(stateSpy.count(), 0);
+    QCOMPARE(*fixture.metadataRequestCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 0);
+    QCOMPARE(stateSpy.size(), 0);
 
-    emitProviderMetadataReady(sessionFactory->lastSession(), metadataToken,
+    emitProviderMetadataReady(fixture.sessionFactory->lastSession(), metadataToken,
         ImageSequenceProviderMetadata::still(QSizeF(16.0, 8.0)));
     drainQueuedProviderResults();
 
-    QCOMPARE(*frameRequestCount, 1);
-    QCOMPARE(*closeCount, 0);
+    QCOMPARE(*fixture.frameRequestCount, 1);
+    QCOMPARE(*fixture.closeCount, 0);
 }
 
 void ImageViewportProviderMetadataTest::providerTerminalResultDominatesProgress()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory);
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory);
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
@@ -1965,19 +1716,19 @@ void ImageViewportProviderMetadataTest::providerTerminalResultDominatesProgress(
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QVERIFY(sessionFactory->lastSession());
+    QVERIFY(fixture.sessionFactory->lastSession());
     const ImageSequenceProviderRequestToken metadataToken
-        = sessionFactory->lastSession()->lastMetadataToken();
+        = fixture.sessionFactory->lastSession()->lastMetadataToken();
     for (int index = 0; index < 1024; ++index) {
-        emitProviderProgress(sessionFactory->lastSession(), metadataToken, 0.5);
+        emitProviderProgress(fixture.sessionFactory->lastSession(), metadataToken, 0.5);
     }
     drainQueuedProviderResults();
 
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
-    QCOMPARE(*closeCount, 0);
+    QCOMPARE(*fixture.closeCount, 0);
 
-    emitProviderFailed(sessionFactory->lastSession(), metadataToken,
+    emitProviderFailed(fixture.sessionFactory->lastSession(), metadataToken,
         QStringLiteral("metadata failed after progress"));
     drainQueuedProviderResults();
 
@@ -1985,22 +1736,16 @@ void ImageViewportProviderMetadataTest::providerTerminalResultDominatesProgress(
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderFailure"));
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Empty"));
     QCOMPARE(primaryRequestedFrame(item), -1);
-    QCOMPARE(*frameRequestCount, 0);
-    QCOMPARE(*closeCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 0);
+    QCOMPARE(*fixture.closeCount, 1);
     verifyUntrustedProviderDiagnostic(item, QStringLiteral("metadata failed after progress"));
 }
 
 void ImageViewportProviderMetadataTest::providerFrameReadyDominatesLateProgress()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory);
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory);
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
@@ -2010,34 +1755,34 @@ void ImageViewportProviderMetadataTest::providerFrameReadyDominatesLateProgress(
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QVERIFY(sessionFactory->lastSession());
-    emitProviderMetadataReady(sessionFactory->lastSession(),
-        sessionFactory->lastSession()->lastMetadataToken(),
+    QVERIFY(fixture.sessionFactory->lastSession());
+    emitProviderMetadataReady(fixture.sessionFactory->lastSession(),
+        fixture.sessionFactory->lastSession()->lastMetadataToken(),
         ImageSequenceProviderMetadata::still(QSizeF(16.0, 8.0)));
     drainQueuedProviderResults();
-    QCOMPARE(*frameRequestCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 1);
 
     const ImageSequenceProviderRequestToken frameToken
-        = sessionFactory->lastSession()->lastFrameToken();
+        = fixture.sessionFactory->lastSession()->lastFrameToken();
     QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     ImageFrame frame(image);
-    emitProviderFrameReady(sessionFactory->lastSession(), frameToken, &frame);
+    emitProviderFrameReady(fixture.sessionFactory->lastSession(), frameToken, &frame);
     drainQueuedProviderResults();
 
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "RenderWaiting"));
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Empty"));
     QCOMPARE(primaryRequestedFrame(item), 0);
-    QCOMPARE(*closeCount, 0);
+    QCOMPARE(*fixture.closeCount, 0);
     QVERIFY(hasPendingRenderCommitForTest(item));
 
     const ImageViewportRevisionToken renderWaitingRequestRevision
         = revisionTokenProperty(item, "requestRevision");
 
-    emitProviderProgress(sessionFactory->lastSession(), frameToken, 0.75);
+    emitProviderProgress(fixture.sessionFactory->lastSession(), frameToken, 0.75);
     drainQueuedProviderResults();
-    emitProviderWaiting(sessionFactory->lastSession(), frameToken);
+    emitProviderWaiting(fixture.sessionFactory->lastSession(), frameToken);
     drainQueuedProviderResults();
 
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
@@ -2052,14 +1797,8 @@ void ImageViewportProviderMetadataTest::
     providerPositiveResizeWhileMetadataWaitingKeepsProviderWaiting()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory);
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory);
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
@@ -2074,8 +1813,8 @@ void ImageViewportProviderMetadataTest::
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Empty"));
     QCOMPARE(primaryRequestedFrame(item), -1);
     QCOMPARE(primaryDisplayedFrame(item), -1);
-    QCOMPARE(*metadataRequestCount, 1);
-    QCOMPARE(*frameRequestCount, 0);
+    QCOMPARE(*fixture.metadataRequestCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 0);
     const ImageViewportRevisionToken metadataWaitingRequestRevision
         = revisionTokenProperty(item, "requestRevision");
 
@@ -2087,22 +1826,16 @@ void ImageViewportProviderMetadataTest::
     QCOMPARE(primaryRequestedFrame(item), -1);
     QCOMPARE(primaryDisplayedFrame(item), -1);
     QCOMPARE(displayedImageSize(item), QSizeF(0.0, 0.0));
-    QCOMPARE(*metadataRequestCount, 1);
-    QCOMPARE(*frameRequestCount, 0);
+    QCOMPARE(*fixture.metadataRequestCount, 1);
+    QCOMPARE(*fixture.frameRequestCount, 0);
     QCOMPARE(revisionTokenProperty(item, "requestRevision"), metadataWaitingRequestRevision);
 }
 
 void ImageViewportProviderMetadataTest::providerMetadataReadySealsMetadataToken()
 {
     ImageSequenceFactory factory;
-    const auto sessionCount = std::make_shared<int>(0);
-    const auto metadataRequestCount = std::make_shared<int>(0);
-    const auto frameRequestCount = std::make_shared<int>(0);
-    const auto lastRequestedFrame = std::make_shared<int>(-1);
-    const auto closeCount = std::make_shared<int>(0);
-    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
-        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-    CountingProviderAdapter adapter(sessionFactory);
+    CountingProviderFixture fixture;
+    CountingProviderAdapter adapter(fixture.sessionFactory);
     std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
     QVERIFY(result->sequence());
 
@@ -2111,20 +1844,20 @@ void ImageViewportProviderMetadataTest::providerMetadataReadySealsMetadataToken(
         ImageViewportPresentationTarget(result->sequence()), PresentationTargetTransitionPolicy {});
     const QMetaObject* metaObject = item.metaObject();
 
-    QVERIFY(sessionFactory->lastSession());
+    QVERIFY(fixture.sessionFactory->lastSession());
     const ImageSequenceProviderRequestToken metadataToken
-        = sessionFactory->lastSession()->lastMetadataToken();
-    emitProviderMetadataReady(sessionFactory->lastSession(), metadataToken,
+        = fixture.sessionFactory->lastSession()->lastMetadataToken();
+    emitProviderMetadataReady(fixture.sessionFactory->lastSession(), metadataToken,
         ImageSequenceProviderMetadata::timedFrameList(QSizeF(16.0, 8.0), { 100, 250 }));
     drainQueuedProviderResults();
 
-    QCOMPARE(*frameRequestCount, 1);
-    emitProviderFailed(
-        sessionFactory->lastSession(), metadataToken, QStringLiteral("late metadata failure"));
+    QCOMPARE(*fixture.frameRequestCount, 1);
+    emitProviderFailed(fixture.sessionFactory->lastSession(), metadataToken,
+        QStringLiteral("late metadata failure"));
     drainQueuedProviderResults();
 
-    QCOMPARE(*closeCount, 0);
-    QCOMPARE(*frameRequestCount, 1);
+    QCOMPARE(*fixture.closeCount, 0);
+    QCOMPARE(*fixture.frameRequestCount, 1);
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Loading"));
     QCOMPARE(requestReasonValue(item), enumValue(metaObject, "RequestReason", "ProviderWaiting"));
     QCOMPARE(viewportErrorString(item), QString());

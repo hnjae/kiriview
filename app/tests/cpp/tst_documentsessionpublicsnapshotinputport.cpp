@@ -29,7 +29,13 @@ void TestDocumentSessionPublicSnapshotInputPort::assignsRevisionsWhileBuildingFr
     state.setActiveNavigationRevealIntent(kiriview::ActiveNavigationRevealIntent::LoadOrOpen);
     state.setActiveNavigationRevealDirection(kiriview::ActiveNavigationRevealDirection::Next);
     state.setDirectMediaNavigation(
-        kiriview::DirectMediaNavigationBoundaryState { true, false, false, true, 2, 4 }, true, {});
+        kiriview::DirectMediaNavigationBoundaryState { .canOpenPrevious = true,
+            .canOpenNext = false,
+            .atKnownFirst = false,
+            .atKnownLast = true,
+            .currentNumber = 2,
+            .count = 4 },
+        true, {});
     const QUrl pendingUrl = QUrl::fromLocalFile(QStringLiteral("/media/02.png"));
     state.requestDirectImageCursor({ pendingUrl, {}, pendingUrl });
 

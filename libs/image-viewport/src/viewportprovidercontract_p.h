@@ -55,6 +55,7 @@ struct ViewportProviderFrameRequestStartResult
     ViewportProviderSessionClose sessionClose;
     bool sendCommand = false;
     ViewportProviderFrameCommand command;
+    ImageViewportInternal::ViewportChangeSet changes;
 };
 
 struct ViewportProviderFrameTransportEffect
@@ -123,6 +124,7 @@ struct ViewportProviderSchedulerFailureResult
 
 struct ViewportProviderSessionOpenResult
 {
+    ImageViewportInternal::ViewportChangeSet changes;
     ViewportProviderMetadataTransportEffect providerMetadataTransport;
     ViewportProviderFrameTransportEffect providerFrameTransport;
 };

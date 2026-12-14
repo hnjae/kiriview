@@ -525,6 +525,7 @@ DecodedImageResult decodeRawImageData(const QByteArray& data, const ImageDecodeR
     if (!ImageDecodeWorkspaceDetail::tryReserve(producerLease, additionalPeakByteCount)) {
         return failedDecodedImageResult(rawWorkspaceFailure());
     }
-    return std::move(**opened).decode(request, std::move(producerLease));
+    auto out = std::move(**opened).decode(request, std::move(producerLease));
+    return out;
 }
 }

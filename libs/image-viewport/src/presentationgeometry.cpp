@@ -11,20 +11,7 @@ namespace {
 
 constexpr double contentBoundsTolerance = 0.001;
 
-bool isPositiveSize(QSizeF size)
-{
-    return std::isfinite(size.width()) && std::isfinite(size.height()) && size.width() > 0.0
-        && size.height() > 0.0;
-}
-
 bool isFinitePoint(QPointF point) { return std::isfinite(point.x()) && std::isfinite(point.y()); }
-
-bool isFiniteRect(const QRectF& rect)
-{
-    return std::isfinite(rect.x()) && std::isfinite(rect.y()) && std::isfinite(rect.width())
-        && std::isfinite(rect.height()) && std::isfinite(rect.left()) && std::isfinite(rect.right())
-        && std::isfinite(rect.top()) && std::isfinite(rect.bottom());
-}
 
 bool isPositiveRect(const QRectF& rect)
 {
@@ -54,15 +41,6 @@ CoordinateResult coordinateResult(QPointF point)
 {
     return isFinitePoint(point) ? CoordinateResult(true, point.x(), point.y())
                                 : CoordinateResult {};
-}
-
-int normalizedRotation(int degrees)
-{
-    int normalized = degrees % 360;
-    if (normalized < 0) {
-        normalized += 360;
-    }
-    return normalized;
 }
 
 QSizeF rotatedSize(QSizeF size, int rotationDegrees)

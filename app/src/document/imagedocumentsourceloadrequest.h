@@ -107,7 +107,7 @@ public:
     }
     [[nodiscard]] bool sameScopePageNavigation() const
     {
-        return std::holds_alternative<SameScopePageTarget>(m_assignment);
+        return std::get_if<SameScopePageTarget>(&m_assignment) != nullptr;
     }
     [[nodiscard]] bool isEmpty() const { return sourceUrl().isEmpty(); }
 

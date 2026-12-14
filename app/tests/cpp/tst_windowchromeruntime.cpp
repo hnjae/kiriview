@@ -17,6 +17,7 @@ class TestWindowChromeRuntime : public QObject
 
 private Q_SLOTS:
     void fullscreenRestoresPriorVisibility();
+    void minimizedFullscreenRoundTripKeepsPreFullscreenRestoreTarget();
     void pointerAndToolbarLifecycleUsesAcceptedFacts();
     void explicitRevealRestoresHiddenFullscreenToolbar();
     void supersededTimeoutsCannotMutateCurrentState();
@@ -67,10 +68,11 @@ public:
         };
     }
 
-    std::size_t count() const { return m_timers.size(); }
+    std::size_t size() const { return m_timers.size(); }
 
     void fireEvenIfStopped(std::size_t index)
     {
+        Q_ASSERT(m_timers.size() > index);
         const auto state = m_timers.at(index);
         state->active = false;
         state->callback();
@@ -124,6 +126,22 @@ void TestWindowChromeRuntime::fullscreenRestoresPriorVisibility()
     }
 }
 
+void TestWindowChromeRuntime::minimizedFullscreenRoundTripKeepsPreFullscreenRestoreTarget()
+{
+    ChromeFixture fixture;
+    fixture.runtime.observeVisibility(kiriview::WindowVisibility::Windowed);
+    fixture.runtime.observeVisibility(kiriview::WindowVisibility::Fullscreen);
+    QVERIFY(fixture.runtime.snapshot().fullscreen);
+
+    fixture.runtime.observeVisibility(kiriview::WindowVisibility::Minimized);
+    QVERIFY(!fixture.runtime.snapshot().fullscreen);
+    fixture.runtime.observeVisibility(kiriview::WindowVisibility::Fullscreen);
+    QVERIFY(fixture.runtime.snapshot().fullscreen);
+
+    fixture.runtime.requestToggleFullscreen();
+    QCOMPARE(fixture.appliedVisibilities.back(), kiriview::WindowVisibility::Windowed);
+}
+
 void TestWindowChromeRuntime::pointerAndToolbarLifecycleUsesAcceptedFacts()
 {
     ChromeFixture fixture;
@@ -140,7 +158,7 @@ void TestWindowChromeRuntime::pointerAndToolbarLifecycleUsesAcceptedFacts()
     QVERIFY(fixture.runtime.snapshot().toolbarRevealed);
     fixture.runtime.reportToolbarInteractionActive(false);
 
-    const std::size_t lastTimer = fixture.timers.count() - 1;
+    const std::size_t lastTimer = fixture.timers.size() - 1;
     fixture.timers.fireEvenIfStopped(lastTimer);
     QVERIFY(!fixture.runtime.snapshot().toolbarRevealed);
 }
@@ -150,7 +168,7 @@ void TestWindowChromeRuntime::explicitRevealRestoresHiddenFullscreenToolbar()
     ChromeFixture fixture;
     fixture.runtime.observeVisibility(kiriview::WindowVisibility::Fullscreen);
 
-    fixture.timers.fireEvenIfStopped(fixture.timers.count() - 1);
+    fixture.timers.fireEvenIfStopped(fixture.timers.size() - 1);
     QVERIFY(!fixture.runtime.snapshot().toolbarRevealed);
 
     fixture.runtime.requestToolbarReveal();
@@ -162,7 +180,7 @@ void TestWindowChromeRuntime::supersededTimeoutsCannotMutateCurrentState()
     ChromeFixture fixture;
     fixture.runtime.observeVisibility(kiriview::WindowVisibility::Fullscreen);
     fixture.runtime.reportPointerMoved(false);
-    const std::size_t supersededPointerTimer = fixture.timers.count() - 1;
+    const std::size_t supersededPointerTimer = fixture.timers.size() - 1;
 
     fixture.runtime.reportPointerMoved(false);
     QVERIFY(!fixture.runtime.snapshot().pointerHidden);
@@ -170,7 +188,7 @@ void TestWindowChromeRuntime::supersededTimeoutsCannotMutateCurrentState()
     QVERIFY(!fixture.runtime.snapshot().pointerHidden);
 
     fixture.runtime.observeVisibility(kiriview::WindowVisibility::Windowed);
-    fixture.timers.fireEvenIfStopped(fixture.timers.count() - 1);
+    fixture.timers.fireEvenIfStopped(fixture.timers.size() - 1);
     QVERIFY(!fixture.runtime.snapshot().pointerHidden);
     QVERIFY(!fixture.runtime.snapshot().toolbarRevealed);
 }

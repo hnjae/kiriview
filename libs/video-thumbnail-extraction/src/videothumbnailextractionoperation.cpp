@@ -75,9 +75,8 @@ struct DeadlineExpiredEvent
 {
 };
 
-using ExtractionEvent
-    = std::variant<VideoThumbnailBackendMediaFacts, qint64, VideoThumbnailBackendFrame,
-        VideoThumbnailEmbeddedImages, BackendErrorEvent, DeadlineExpiredEvent>;
+using ExtractionEvent = std::variant<VideoThumbnailBackendMediaFacts, VideoThumbnailBackendFrame,
+    VideoThumbnailEmbeddedImages, BackendErrorEvent, DeadlineExpiredEvent>;
 
 class VideoThumbnailExtractionOperation final : public QObject
 {
@@ -135,7 +134,6 @@ public:
 
         backend_->setCallbacks({
             [this](VideoThumbnailBackendMediaFacts facts) { enqueue(facts); },
-            [this](qint64 positionMsec) { enqueue(positionMsec); },
             [this](VideoThumbnailBackendFrame frame) { enqueue(std::move(frame)); },
             [this](VideoThumbnailEmbeddedImages images) { enqueue(std::move(images)); },
             [this](VideoThumbnailBackendError error, const QString&) {
@@ -203,8 +201,6 @@ private:
                 using Event = std::remove_cvref_t<decltype(payload)>;
                 if constexpr (std::is_same_v<Event, VideoThumbnailBackendMediaFacts>) {
                     handleMediaFacts(payload);
-                } else if constexpr (std::is_same_v<Event, qint64>) {
-                    handlePosition(payload);
                 } else if constexpr (std::is_same_v<Event, VideoThumbnailBackendFrame>) {
                     handleFrame(std::forward<decltype(payload)>(payload));
                 } else if constexpr (std::is_same_v<Event, VideoThumbnailEmbeddedImages>) {
@@ -254,8 +250,6 @@ private:
         awaitingFrame_ = true;
         backend_->play();
     }
-
-    void handlePosition(qint64) { }
 
     void handleFrame(VideoThumbnailBackendFrame frame)
     {

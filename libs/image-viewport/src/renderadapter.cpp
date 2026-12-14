@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 KIM Hyunjae
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+#include "presentationgeometry_p.h"
 #include "renderadapter_scenegraph_p.h"
 
 #include <QtGui/QMatrix4x4>
@@ -15,15 +16,6 @@
 #include <vector>
 
 namespace {
-
-int normalizedRotation(int degrees)
-{
-    int normalized = degrees % 360;
-    if (normalized < 0) {
-        normalized += 360;
-    }
-    return normalized;
-}
 
 QRectF unrotatedTargetRect(const QRectF& targetRect, int rotationDegrees)
 {
@@ -46,25 +38,12 @@ QMatrix4x4 rotationTransform(const QRectF& targetRect, int rotationDegrees)
     return matrix;
 }
 
-bool positiveFinite(QSizeF size)
-{
-    return std::isfinite(size.width()) && std::isfinite(size.height()) && size.width() > 0.0
-        && size.height() > 0.0;
-}
-
-bool finiteRect(const QRectF& rect)
-{
-    return std::isfinite(rect.x()) && std::isfinite(rect.y()) && std::isfinite(rect.width())
-        && std::isfinite(rect.height()) && std::isfinite(rect.right())
-        && std::isfinite(rect.bottom());
-}
-
 bool invertedRect(const QRectF& rect) { return rect.width() < 0.0 || rect.height() < 0.0; }
 
 bool sceneGraphRect(const QRectF& rect)
 {
     constexpr double maximum = (std::numeric_limits<float>::max)();
-    return finiteRect(rect) && qAbs(rect.x()) <= maximum && qAbs(rect.y()) <= maximum
+    return isFiniteRect(rect) && qAbs(rect.x()) <= maximum && qAbs(rect.y()) <= maximum
         && qAbs(rect.width()) <= maximum && qAbs(rect.height()) <= maximum
         && qAbs(rect.right()) <= maximum && qAbs(rect.bottom()) <= maximum;
 }
@@ -83,7 +62,7 @@ bool validBackground(const RenderAdapter::Input& input)
         }
         const QSizeF sourceSize(input.itemSize.width() / input.checkerboardCellSize,
             input.itemSize.height() / input.checkerboardCellSize);
-        return positiveFinite(sourceSize);
+        return isPositiveSize(sourceSize);
     }
     }
     return false;
@@ -91,8 +70,8 @@ bool validBackground(const RenderAdapter::Input& input)
 
 bool payloadFactsValid(const ImageViewportInternal::PreparedPayload& payload)
 {
-    return !payload.image.isNull() && positiveFinite(payload.sourceLogicalSize)
-        && positiveFinite(payload.payloadRasterSize)
+    return !payload.image.isNull() && isPositiveSize(payload.sourceLogicalSize)
+        && isPositiveSize(payload.payloadRasterSize)
         && payload.payloadRasterSize == QSizeF(payload.image.size());
 }
 
@@ -136,7 +115,7 @@ bool mapLogicalRectToRaster(
         return false;
     }
     rasterRect = QRectF(QPointF(left, top), QPointF(right, bottom));
-    return finiteRect(rasterRect);
+    return isFiniteRect(rasterRect);
 }
 
 QImage checkerboardImage(const RenderAdapter::RenderPlan::BackgroundLayer& background)
@@ -201,6 +180,7 @@ public:
 
     void appendImageLayer(RenderImageLayerNode* layer)
     {
+        Q_ASSERT(m_imageLayers.size() < m_imageLayers.capacity());
         appendChildNode(layer);
         m_imageLayers.push_back(layer);
     }
@@ -298,7 +278,7 @@ RenderAdapter::RenderPlan RenderAdapter::createPlan(const Input& input) const
     }
 
     const QRectF itemBounds(QPointF(), input.itemSize);
-    if (!positiveFinite(input.itemSize) || !sceneGraphRect(itemBounds) || !validBackground(input)) {
+    if (!isPositiveSize(input.itemSize) || !sceneGraphRect(itemBounds) || !validBackground(input)) {
         plan.result = CommitResult::Failed;
         plan.failedRole = imageLayers.isEmpty() ? ImageViewportPageRole::Primary
                                                 : imageLayers.constFirst().role;
@@ -330,7 +310,7 @@ RenderAdapter::RenderPlan RenderAdapter::createPlan(const Input& input) const
             plan.failureCause = RenderFailureCause::InvalidRolePayload;
             return plan;
         }
-        if (!finiteRect(layer.sourceRect) || !sceneGraphRect(layer.targetRect)
+        if (!isFiniteRect(layer.sourceRect) || !sceneGraphRect(layer.targetRect)
             || invertedRect(layer.sourceRect) || invertedRect(layer.targetRect)
             || targetEmpty != sourceEmpty) {
             plan.result = CommitResult::Failed;

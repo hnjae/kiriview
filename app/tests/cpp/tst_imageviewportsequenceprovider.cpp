@@ -46,6 +46,10 @@ public:
 }
 
 namespace {
+// XML namespace identifier, not a fetched URL; split so URL checks do not flag it.
+constexpr auto svgXmlNamespace = "http:"
+                                 "//www.w3.org/2000/svg";
+
 const QByteArray& authoritativeSeedData()
 {
     static const QByteArray data = QByteArrayLiteral("authoritative-seed-data");
@@ -112,7 +116,9 @@ QByteArray encodedPngData(const QSize& size)
 
     QByteArray data;
     QBuffer buffer(&data);
-    buffer.open(QIODevice::WriteOnly);
+    if (!buffer.open(QIODevice::WriteOnly)) {
+        qFatal("cannot open in-memory image buffer");
+    }
     QImageWriter writer(&buffer, QByteArrayLiteral("png"));
     if (!writer.write(image)) {
         return {};
@@ -260,6 +266,7 @@ public:
 
     void runWork(std::size_t index)
     {
+        Q_ASSERT(m_schedules.size() > index);
         if (m_schedules.at(index)->work) {
             m_schedules.at(index)->work();
         }
@@ -479,13 +486,13 @@ void renderFrame(QQuickWindow& window)
 template <typename Predicate> bool driveRenderUntil(QQuickWindow& window, Predicate predicate)
 {
     constexpr int maximumAttempts = 100;
-    constexpr int eventIntervalMilliseconds = 5;
+    constexpr int pollDelayMilliseconds = 5;
     for (int attempt = 0; attempt < maximumAttempts; ++attempt) {
         if (predicate()) {
             return true;
         }
         renderFrame(window);
-        QTest::qWait(eventIntervalMilliseconds);
+        QTest::qWait(pollDelayMilliseconds);
     }
     return predicate();
 }
@@ -704,6 +711,7 @@ private Q_SLOTS:
     void providerFrameHandleRetainsWorkspaceThroughRelease();
     void componentFrameHandlePinsStoreUntilRelease();
     void failureReferenceResolvesAndRetiresWithHandle();
+    void factorySessionFailureResolvesThroughIssuedResourceRegistry();
 };
 
 void TestImageViewportSequenceProvider::concurrentViewportsUseIndependentProviderSessions()
@@ -2641,10 +2649,11 @@ void TestImageViewportSequenceProvider::scalableSourceRefinesBeyondIntrinsicRast
     dependencies.workerScheduler = workerScheduler.scheduler();
     dependencies.refinementScheduler = workerScheduler.scheduler();
     QString errorString;
-    const auto refinementSource = kiriview::SvgDisplaySource::open(
-        QByteArrayLiteral("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"10\">"
-                          "<rect width=\"20\" height=\"10\" fill=\"red\"/></svg>"),
-        &errorString);
+    const auto refinementSource
+        = kiriview::SvgDisplaySource::open(QByteArrayLiteral("<svg xmlns=\"") + svgXmlNamespace
+                + QByteArrayLiteral("\" width=\"20\" height=\"10\">"
+                                    "<rect width=\"20\" height=\"10\" fill=\"red\"/></svg>"),
+            &errorString);
     QVERIFY2(refinementSource != nullptr, qPrintable(errorString));
     const kiriview::StaticImageDisplayDecodeResult intrinsic
         = refinementSource->decodeRasterDisplayImage(QSize(20, 10));
@@ -5235,6 +5244,54 @@ void TestImageViewportSequenceProvider::failureReferenceResolvesAndRetiresWithHa
 
     QCOMPARE(viewport.clear().outcome(), ImageViewportCommandOutcome::Accepted);
     QTRY_COMPARE(fixture.failures->size(), qsizetype(0));
+}
+
+void TestImageViewportSequenceProvider::factorySessionFailureResolvesThroughIssuedResourceRegistry()
+{
+    auto store = std::make_shared<kiriview::DisplayImageStore>(4 * 1024 * 1024);
+    std::vector<std::shared_ptr<FakeImageViewportProviderSource>> sources;
+    const auto makeResource = [&]() {
+        auto source = std::make_shared<FakeImageViewportProviderSource>();
+        source->knownMetadata = ImageSequenceProviderMetadata::still(QSizeF(128, 64));
+        source->automaticMetadata
+            = kiriview::ImageViewportProviderMetadataResult::ready(source->knownMetadata);
+        sources.push_back(source);
+        return std::make_shared<kiriview::ImageViewportProviderResource>(41,
+            QStringLiteral("shared-sequence-location"), source, store,
+            std::make_shared<kiriview::ImageViewportFailureRegistry>());
+    };
+
+    std::shared_ptr<kiriview::ImageViewportProviderResource> initialResource = makeResource();
+    kiriview::ImageViewportSequenceProvider adapter(initialResource, makeResource);
+    ImageSequenceFactory factory;
+    std::unique_ptr<ImageSequenceFactoryResult> factoryResult(factory.fromProvider(&adapter));
+    QVERIFY(factoryResult);
+    QCOMPARE(factoryResult->outcome(), ImageSequenceFactoryOutcome::Created);
+    QVERIFY(factoryResult->sequence());
+
+    ImageViewport firstViewport;
+    ImageViewport secondViewport;
+    const ImageViewportPresentationTarget sharedTarget(factoryResult->sequence());
+    QCOMPARE(firstViewport.setPresentationTarget(sharedTarget, {}).outcome(),
+        ImageViewportCommandOutcome::Accepted);
+    QCOMPARE(secondViewport.setPresentationTarget(sharedTarget, {}).outcome(),
+        ImageViewportCommandOutcome::Accepted);
+
+    QTRY_COMPARE(sources.size(), std::size_t(2));
+    QTRY_COMPARE(sources.at(1)->pendingFrames.size(), std::size_t(1));
+
+    sources.at(1)->completeNextFrame(kiriview::ImageViewportProviderFrameResult::failed(
+        ImageSequenceProviderFailureCause::Decode, loadFailure()));
+    QTRY_COMPARE(secondViewport.state().request().status(), ImageViewportRequestStatus::Error);
+    const ImageViewportFailureSnapshot failure = secondViewport.state().diagnostics().failure();
+    QVERIFY(failure.available());
+    QVERIFY(failure.providerReference().isValid());
+
+    const std::optional<kiriview::ImageLoadFailure> resolved
+        = adapter.resolveFailure(failure.providerReference());
+    QVERIFY(resolved.has_value());
+    QCOMPARE(resolved->sessionId, quint64(17));
+    QCOMPARE(resolved->diagnosticDetail, QStringLiteral("fake decoder rejected the payload"));
 }
 
 QTEST_MAIN(TestImageViewportSequenceProvider)

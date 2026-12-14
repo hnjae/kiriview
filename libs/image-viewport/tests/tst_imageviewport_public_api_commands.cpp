@@ -96,21 +96,6 @@ void ImageViewportPublicApiCommandsTest::transitionPolicyMatchesDocumentedSurfac
     QVERIFY(anchorPolicy.isValid());
 }
 
-static ImageViewportCommandOutcome setSpreadDirectionCommand(
-    ImageViewport& item, ImageViewportSpreadDirection direction)
-{
-    ImageViewportPresentationCommand command;
-    command.setSpreadDirection(direction);
-    return item.setPresentation(command).outcome();
-}
-
-static ImageViewportCommandOutcome setPageGapCommand(ImageViewport& item, double gap)
-{
-    ImageViewportPresentationCommand command;
-    command.setPageGap(gap);
-    return item.setPresentation(command).outcome();
-}
-
 static ImageViewportCommandOutcome rotateByQuarterTurn(ImageViewport& item, int delta)
 {
     ImageViewportPresentationCommand command;
@@ -129,39 +114,6 @@ static ImageViewportCommandOutcome toggleMirrorVertically(ImageViewport& item, b
 {
     ImageViewportPresentationCommand command;
     command.setToggleMirrorVertically(toggle);
-    return item.setPresentation(command).outcome();
-}
-
-static ImageViewportCommandOutcome setPreferredManualZoomPercentCommand(
-    ImageViewport& item, double percent)
-{
-    ImageViewportPresentationCommand command;
-    command.setPreferredManualZoomPercent(percent);
-    return item.setPresentation(command).outcome();
-}
-
-static ImageViewportCommandOutcome setQualityTogglesCommand(
-    ImageViewport& item, bool smoothing, bool mipmap)
-{
-    ImageViewportPresentationCommand command;
-    command.setSmoothing(smoothing);
-    command.setMipmap(mipmap);
-    return item.setPresentation(command).outcome();
-}
-
-static ImageViewportCommandOutcome setBackgroundCommand(
-    ImageViewport& item, ImageViewportBackgroundMode mode, QColor color)
-{
-    ImageViewportPresentationCommand command;
-    command.setBackgroundMode(mode);
-    command.setBackgroundColor(color);
-    return item.setPresentation(command).outcome();
-}
-
-static ImageViewportCommandOutcome setLoopingCommand(ImageViewport& item, bool looping)
-{
-    ImageViewportPresentationCommand command;
-    command.setLooping(looping);
     return item.setPresentation(command).outcome();
 }
 
@@ -309,7 +261,7 @@ void ImageViewportPublicApiCommandsTest::setPresentationTargetAcceptsPrimaryAndS
 
     QCOMPARE(outcome.outcome(), ImageViewportCommandOutcome::Accepted);
     QCOMPARE(viewportPrimarySequence(item), primaryResult->sequence());
-    QCOMPARE(viewportPrimarySequence(item), primaryResult->sequence());
+    QCOMPARE(item.state().primary().present(), true);
     QCOMPARE(viewportSecondarySequence(item), secondaryResult->sequence());
     QCOMPARE(secondaryObservedDuringStateSignal, secondaryResult->sequence());
     QCOMPARE(primaryFrameCount(item), 1);
@@ -353,7 +305,7 @@ void ImageViewportPublicApiCommandsTest::
 
     QCOMPARE(spreadOutcome.outcome(), ImageViewportCommandOutcome::Accepted);
     QCOMPARE(viewportPrimarySequence(item), primaryResult->sequence());
-    QCOMPARE(viewportPrimarySequence(item), primaryResult->sequence());
+    QCOMPARE(item.state().primary().present(), true);
     QCOMPARE(viewportSecondarySequence(item), secondaryResult->sequence());
     QCOMPARE(secondaryFrameCount(item), 1);
 
@@ -366,7 +318,7 @@ void ImageViewportPublicApiCommandsTest::
 
     QCOMPARE(replacementOutcome.outcome(), ImageViewportCommandOutcome::Accepted);
     QCOMPARE(viewportPrimarySequence(item), replacementResult->sequence());
-    QCOMPARE(viewportPrimarySequence(item), replacementResult->sequence());
+    QCOMPARE(item.state().secondary().present(), false);
     QCOMPARE(viewportSecondarySequence(item), nullptr);
     QCOMPARE(item.state().presentation().pageGap(), 4.0);
 }
@@ -437,7 +389,8 @@ void ImageViewportPublicApiCommandsTest::
         ImageViewportCommandOutcome::Accepted);
     QCOMPARE(viewportPrimarySequence(item), primaryResult->sequence());
     QCOMPARE(viewportSecondarySequence(item), secondaryResult->sequence());
-    QCOMPARE(item.state().request().acceptedRoleSet(), ImageViewportRoleSet(true, true));
+    QCOMPARE(item.state().request().acceptedRoleSet(),
+        ImageViewportRoleSet(ImageViewportRoleFlag::Primary | ImageViewportRoleFlag::Secondary));
     QCOMPARE(item.state().primary().sequence(), primaryResult->sequence());
     QCOMPARE(item.state().secondary().sequence(), secondaryResult->sequence());
     QCOMPARE(primaryFrameCount(item), 1);
@@ -450,7 +403,7 @@ void ImageViewportPublicApiCommandsTest::
         ImageViewportCommandOutcome::Accepted);
     QCOMPARE(viewportPrimarySequence(item), nullptr);
     QCOMPARE(viewportSecondarySequence(item), nullptr);
-    QCOMPARE(item.state().request().acceptedRoleSet(), ImageViewportRoleSet(false, false));
+    QCOMPARE(item.state().request().acceptedRoleSet(), ImageViewportRoleSet());
     QCOMPARE(displayStatus(item), ImageViewportDisplayStatus::Empty);
 }
 
@@ -511,7 +464,7 @@ void ImageViewportPublicApiCommandsTest::
     ImageViewport item;
     item.setSize(QSizeF(100.0, 100.0));
     QCOMPARE(item.state().request().acceptedPresentationTargetGeneration().isValid(), false);
-    QCOMPARE(item.state().request().acceptedRoleSet(), ImageViewportRoleSet(false, false));
+    QCOMPARE(item.state().request().acceptedRoleSet(), ImageViewportRoleSet());
 
     QCOMPARE(item.setPresentationTarget(ImageViewportPresentationTarget(primaryResult->sequence()),
                      PresentationTargetTransitionPolicy {})
@@ -521,7 +474,8 @@ void ImageViewportPublicApiCommandsTest::
     const ImageViewportPresentationTargetGenerationToken primaryGeneration
         = primarySnapshot.request().acceptedPresentationTargetGeneration();
     QVERIFY(primaryGeneration.isValid());
-    QCOMPARE(primarySnapshot.request().acceptedRoleSet(), ImageViewportRoleSet(true, false));
+    QCOMPARE(primarySnapshot.request().acceptedRoleSet(),
+        ImageViewportRoleSet(ImageViewportRoleFlag::Primary));
     QCOMPARE(primarySnapshot.primary().present(), true);
     QCOMPARE(primarySnapshot.primary().sequence(), primaryResult->sequence());
     QCOMPARE(primarySnapshot.primary().request().presentationTargetGeneration(), primaryGeneration);
@@ -537,7 +491,8 @@ void ImageViewportPublicApiCommandsTest::
         = spreadSnapshot.request().acceptedPresentationTargetGeneration();
     QVERIFY(spreadGeneration.isValid());
     QVERIFY(spreadGeneration != primaryGeneration);
-    QCOMPARE(spreadSnapshot.request().acceptedRoleSet(), ImageViewportRoleSet(true, true));
+    QCOMPARE(spreadSnapshot.request().acceptedRoleSet(),
+        ImageViewportRoleSet(ImageViewportRoleFlag::Primary | ImageViewportRoleFlag::Secondary));
     QCOMPARE(spreadSnapshot.primary().request().presentationTargetGeneration(), spreadGeneration);
     QCOMPARE(spreadSnapshot.secondary().present(), true);
     QCOMPARE(spreadSnapshot.secondary().sequence(), secondaryResult->sequence());
@@ -549,7 +504,7 @@ void ImageViewportPublicApiCommandsTest::
         ImageViewportCommandOutcome::Accepted);
     const ImageViewportStateSnapshot clearSnapshot = item.state();
     QCOMPARE(clearSnapshot.request().acceptedPresentationTargetGeneration().isValid(), false);
-    QCOMPARE(clearSnapshot.request().acceptedRoleSet(), ImageViewportRoleSet(false, false));
+    QCOMPARE(clearSnapshot.request().acceptedRoleSet(), ImageViewportRoleSet());
     QCOMPARE(clearSnapshot.primary().present(), false);
     QCOMPARE(clearSnapshot.secondary().present(), false);
 }
@@ -695,7 +650,7 @@ void ImageViewportPublicApiCommandsTest::primaryOnlyPresentationTargetClearsSeco
         PresentationTargetTransitionPolicy {});
 
     QCOMPARE(viewportPrimarySequence(item), replacementResult->sequence());
-    QCOMPARE(viewportPrimarySequence(item), replacementResult->sequence());
+    QCOMPARE(item.state().secondary().present(), false);
     QCOMPARE(viewportSecondarySequence(item), nullptr);
     QCOMPARE(secondaryFrameCount(item), -1);
 }
@@ -725,7 +680,7 @@ void ImageViewportPublicApiCommandsTest::
 
     QCOMPARE(outcome.outcome(), ImageViewportCommandOutcome::Accepted);
     QCOMPARE(viewportPrimarySequence(item), nullptr);
-    QCOMPARE(viewportPrimarySequence(item), nullptr);
+    QCOMPARE(item.state().primary().present(), false);
     QCOMPARE(viewportSecondarySequence(item), nullptr);
     QCOMPARE(requestStatusValue(item), enumValue(item.metaObject(), "RequestStatus", "NoRequest"));
     QCOMPARE(displayStatusValue(item), enumValue(item.metaObject(), "DisplayStatus", "Empty"));
@@ -766,7 +721,7 @@ void ImageViewportPublicApiCommandsTest::
     QCOMPARE(*frameRequestCount, 0);
     QCOMPARE(*closeCount, 0);
     QCOMPARE(viewportPrimarySequence(item), nullptr);
-    QCOMPARE(viewportPrimarySequence(item), nullptr);
+    QCOMPARE(item.state().primary().present(), false);
     QCOMPARE(viewportSecondarySequence(item), nullptr);
     QCOMPARE(requestStatusValue(item), enumValue(item.metaObject(), "RequestStatus", "NoRequest"));
     QCOMPARE(requestReasonValue(item), enumValue(item.metaObject(), "RequestReason", "NoRequest"));
@@ -804,7 +759,8 @@ void ImageViewportPublicApiCommandsTest::
     mirrorCommand.setMirrorHorizontally(true);
     mirrorCommand.setMirrorVertically(true);
     QCOMPARE(item.setPresentation(mirrorCommand).outcome(), ImageViewportCommandOutcome::Accepted);
-    QCOMPARE(setQualityTogglesCommand(item, false, true), ImageViewportCommandOutcome::Accepted);
+    QCOMPARE(setQualityTogglesCommand(item, QualityToggles { .smoothing = false, .mipmap = true }),
+        ImageViewportCommandOutcome::Accepted);
     QCOMPARE(setBackgroundCommand(
                  item, ImageViewportBackgroundMode::SolidColor, QColor(20, 40, 60, 255)),
         ImageViewportCommandOutcome::Accepted);
@@ -934,7 +890,7 @@ void ImageViewportPublicApiCommandsTest::invalidPresentationTargetCommandsPreser
     QCOMPARE(playbackPhaseValue(item), playbackPhase);
     QCOMPARE(revisionTokenProperty(item, "requestRevision"), requestRevision);
     QCOMPARE(revisionTokenProperty(item, "displayRevision"), displayRevision);
-    QCOMPARE(stateSpy.count(), 1);
+    QCOMPARE(stateSpy.size(), 1);
 
     PresentationTargetTransitionPolicy invalidPolicy;
     invalidPolicy.setPageGapTransition(
@@ -954,7 +910,7 @@ void ImageViewportPublicApiCommandsTest::invalidPresentationTargetCommandsPreser
     QCOMPARE(playbackPhaseValue(item), playbackPhase);
     QCOMPARE(revisionTokenProperty(item, "requestRevision"), requestRevision);
     QCOMPARE(revisionTokenProperty(item, "displayRevision"), displayRevision);
-    QCOMPARE(stateSpy.count(), 2);
+    QCOMPARE(stateSpy.size(), 2);
 }
 
 void ImageViewportPublicApiCommandsTest::roleCommandsWithInvalidRolePublishCommandDiagnostics()
@@ -1110,7 +1066,7 @@ void ImageViewportPublicApiCommandsTest::presentationCommandAppliesAndRejectsTra
     QCOMPARE(item.state().presentation(), beforeEmptyCommand.presentation());
     QCOMPARE(item.state().request(), beforeEmptyCommand.request());
     QCOMPARE(item.state().display(), beforeEmptyCommand.display());
-    QCOMPARE(emptyCommandStateSpy.count(), 1);
+    QCOMPARE(emptyCommandStateSpy.size(), 1);
 
     ImageViewportPresentationCommand command;
     command.setFitMode(ImageViewportFitMode::Manual);
@@ -1135,7 +1091,7 @@ void ImageViewportPublicApiCommandsTest::presentationCommandAppliesAndRejectsTra
             [&] { observedAcceptedSnapshots.append(item.state()); });
     QCOMPARE(item.setPresentation(command).outcome(), ImageViewportCommandOutcome::Accepted);
     disconnect(acceptedStateConnection);
-    QCOMPARE(acceptedCommandStateSpy.count(), 1);
+    QCOMPARE(acceptedCommandStateSpy.size(), 1);
     QCOMPARE(observedAcceptedSnapshots.size(), 1);
     QCOMPARE(observedAcceptedSnapshots.constFirst(), item.state());
     QCOMPARE(item.state().diagnostics().commandReason(), ImageViewportCommandReason::NoCommand);
@@ -1360,7 +1316,7 @@ void ImageViewportPublicApiCommandsTest::invalidPresentationTargetTransitionPoli
     QCOMPARE(revisionTokenProperty(item, "requestRevision"), requestRevision);
     QCOMPARE(revisionTokenProperty(item, "displayRevision"), displayRevision);
     verifyRevisionChanged(item, "commandRevision", commandRevision);
-    QCOMPARE(stateSpy.count(), 1);
+    QCOMPARE(stateSpy.size(), 1);
     QCOMPARE(commandReasonValue(item), enumValue(metaObject, "CommandReason", "InvalidRequest"));
     QCOMPARE(requestStatusValue(item), enumValue(metaObject, "RequestStatus", "Ready"));
     QCOMPARE(displayStatusValue(item), enumValue(metaObject, "DisplayStatus", "Ready"));
@@ -1487,7 +1443,9 @@ void ImageViewportPublicApiCommandsTest::relativeMirrorCommandsToggleAndCompose(
     QCOMPARE(item.state().presentation().mirrorVertically(), true);
 
     const ImageViewportStateSnapshot beforeInvalid = item.state();
-    QCOMPARE(toggleMirrorHorizontally(item, false), ImageViewportCommandOutcome::Invalid);
+    const bool commandWithoutMirrorToggle = false;
+    QCOMPARE(toggleMirrorHorizontally(item, commandWithoutMirrorToggle),
+        ImageViewportCommandOutcome::Invalid);
     QCOMPARE(item.state().presentation(), beforeInvalid.presentation());
 
     ImageViewportPresentationCommand conflictingHorizontal;
@@ -1557,7 +1515,7 @@ void ImageViewportPublicApiCommandsTest::invalidPresentationCommandsPreserveDiag
     QCOMPARE(revisionTokenProperty(item, "requestRevision"), requestRevision);
     QCOMPARE(revisionTokenProperty(item, "displayRevision"), displayRevision);
 
-    QCOMPARE(stateSpy.count(), 0);
+    QCOMPARE(stateSpy.size(), 0);
 
     const ImageViewportStateSnapshot beforeCompositeNoop = item.state();
     ImageViewportPresentationCommand compositeNoop;
@@ -1583,7 +1541,7 @@ void ImageViewportPublicApiCommandsTest::invalidPresentationCommandsPreserveDiag
     QCOMPARE(compositeNoopResult.outcome(), ImageViewportCommandOutcome::Accepted);
     QCOMPARE(item.state(), beforeCompositeNoop);
     QCOMPARE(compositeNoopResult.snapshotRevision(), beforeCompositeNoop.revisions().snapshot());
-    QCOMPARE(stateSpy.count(), 0);
+    QCOMPARE(stateSpy.size(), 0);
 
     QCOMPARE(setSpreadDirectionCommand(item, ImageViewportSpreadDirection::RightToLeft),
         ImageViewportCommandOutcome::Accepted);
@@ -1593,7 +1551,7 @@ void ImageViewportPublicApiCommandsTest::invalidPresentationCommandsPreserveDiag
     verifyRevisionChanged(item, "commandRevision", commandRevision);
     verifyRevisionChanged(item, "displayRevision", displayRevision);
     QCOMPARE(revisionTokenProperty(item, "requestRevision"), requestRevision);
-    QCOMPARE(stateSpy.count(), 1);
+    QCOMPARE(stateSpy.size(), 1);
 }
 
 void ImageViewportPublicApiCommandsTest::

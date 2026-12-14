@@ -27,6 +27,7 @@
 #include <QCoreApplication>
 #include <QFile>
 #include <QImage>
+#include <QList>
 #include <QObject>
 #include <QPointer>
 #include <QQuickWindow>
@@ -145,7 +146,7 @@ public:
     {
         const QString key = keyForUrl(parentUrl);
         m_candidates[key] = std::move(candidates);
-        const std::vector<std::shared_ptr<Subscription>> subscriptions = m_subscriptions;
+        const QList<std::shared_ptr<Subscription>> subscriptions = m_subscriptions;
         for (const std::shared_ptr<Subscription>& subscription : subscriptions) {
             if (subscription->completion.isActive() && subscription->parentKey == key
                 && subscription->callback) {
@@ -190,6 +191,12 @@ public:
                 subscription->errorCallback = std::move(errorCallback);
                 kiriview::ImageIoJob job
                     = kiriview::TestSupport::Detail::startManualIoJob(receiver, subscription);
+                for (qsizetype index = m_subscriptions.size() - 1; index >= 0; --index) {
+                    const std::shared_ptr<Subscription>& existing = m_subscriptions.at(index);
+                    if (existing == nullptr || !existing->completion.isActive()) {
+                        m_subscriptions.removeAt(index);
+                    }
+                }
                 m_subscriptions.push_back(subscription);
                 return job;
             },
@@ -208,7 +215,7 @@ private:
     };
 
     std::map<QString, std::vector<kiriview::DirectMediaNavigationCandidate>> m_candidates;
-    std::vector<std::shared_ptr<Subscription>> m_subscriptions;
+    QList<std::shared_ptr<Subscription>> m_subscriptions;
 };
 
 struct ManualDirectMediaNavigationCandidateLoad
@@ -247,6 +254,7 @@ public:
 
     ManualDirectMediaNavigationCandidateLoad& loadAt(std::size_t index)
     {
+        Q_ASSERT(m_loads.size() > index);
         return *m_loads.at(index);
     }
 
@@ -316,9 +324,10 @@ public:
     explicit FakeOpenedCollectionMediaEntrySource(
         std::vector<kiriview::ImageDocumentPageCandidate> candidates)
     {
-        m_entries.reserve(candidates.size());
+        std::vector<kiriview::MediaEntrySourceEntry> entries;
+        entries.reserve(candidates.size());
         for (kiriview::ImageDocumentPageCandidate& candidate : candidates) {
-            m_entries.push_back(kiriview::MediaEntrySourceEntry {
+            entries.push_back(kiriview::MediaEntrySourceEntry {
                 std::move(candidate.url),
                 std::move(candidate.name),
                 candidate.kind == kiriview::ImageDocumentPageKind::Video
@@ -326,6 +335,7 @@ public:
                     : kiriview::MediaEntrySourceEntryKind::Image,
             });
         }
+        m_entries = std::move(entries);
     }
 
     kiriview::MediaEntrySourceEntriesResult loadEntries() override
@@ -338,7 +348,9 @@ public:
     {
         QByteArray data;
         QBuffer buffer(&data);
-        buffer.open(QIODevice::WriteOnly);
+        if (!buffer.open(QIODevice::WriteOnly)) {
+            qFatal("cannot open in-memory image buffer");
+        }
         QImage image(QSize(1, 1), QImage::Format_RGBA8888);
         image.fill(Qt::red);
         image.save(&buffer, "PNG");
@@ -363,7 +375,9 @@ public:
     {
         auto device = std::make_unique<QBuffer>();
         device->setData(QByteArrayLiteral("video"));
-        device->open(QIODevice::ReadOnly);
+        if (!device->open(QIODevice::ReadOnly)) {
+            qFatal("cannot open fake video buffer");
+        }
         return kiriview::MediaEntrySourceVideoPlaybackDevice { {}, std::move(device) };
     }
 
@@ -411,7 +425,11 @@ public:
 
     std::size_t operationCount() const { return m_operations.size(); }
 
-    ManualMediaOpenWithOperation& operationAt(std::size_t index) { return *m_operations.at(index); }
+    ManualMediaOpenWithOperation& operationAt(std::size_t index)
+    {
+        Q_ASSERT(m_operations.size() > index);
+        return *m_operations.at(index);
+    }
 
     void finishOperationAt(
         std::size_t index, kiriview::MediaOpenWithResult result, const QString& errorString = {})

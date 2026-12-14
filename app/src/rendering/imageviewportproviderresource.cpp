@@ -677,6 +677,9 @@ void ImageViewportProviderResource::requestFrameHandle(QObject* receiver,
         active->id = constructionId;
         active->identity = identity;
         m_activeFrameConstructions.push_back(std::move(active));
+        // Construction ids are distinct and drawn below the running counter, so
+        // the active count can never exceed the id just handed out.
+        Q_ASSERT(m_activeFrameConstructions.size() <= constructionId);
     }
 
     const std::weak_ptr<ImageViewportProviderResource> resource = weak_from_this();

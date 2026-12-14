@@ -53,7 +53,8 @@ public:
     }
     ViewportProviderTransportBatch takeProviderTransport()
     {
-        return std::move(m_draft.providerTransport);
+        auto out = std::move(m_draft.providerTransport);
+        return out;
     }
     [[nodiscard]] const ViewportPlaybackScheduleEffect& playbackSchedule(
         ImageViewportPageRole role = ImageViewportPageRole::Primary) const
@@ -98,7 +99,11 @@ public:
 
     [[nodiscard]] ImageViewportCommandOutcome outcome() const { return m_outcome; }
     [[nodiscard]] const ViewportEngineTransition& transition() const { return m_transition; }
-    ViewportEngineTransition takeTransition() { return std::move(m_transition); }
+    ViewportEngineTransition takeTransition()
+    {
+        auto out = std::move(m_transition);
+        return out;
+    }
 
 private:
     friend class ViewportEngine;

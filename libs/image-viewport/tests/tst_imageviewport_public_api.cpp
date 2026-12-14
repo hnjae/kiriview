@@ -454,7 +454,7 @@ void ImageViewportPublicApiTest::manualZoomLimitPropertiesExposeDefaultsAndDoNot
     QCOMPARE(viewportDisplayRevision(item), displayRevision);
     QCOMPARE(viewportRequestRevision(item), requestRevision);
     QCOMPARE(viewportCommandRevision(item), commandRevision);
-    QCOMPARE(stateSpy.count(), 0);
+    QCOMPARE(stateSpy.size(), 0);
 }
 
 void ImageViewportPublicApiTest::coordinateHelpersExposeInvalidDefaultsAndDoNotAdvanceRevisions()
@@ -476,7 +476,7 @@ void ImageViewportPublicApiTest::coordinateHelpersExposeInvalidDefaultsAndDoNotA
     QCOMPARE(viewportDisplayRevision(item), displayRevision);
     QCOMPARE(viewportRequestRevision(item), requestRevision);
     QCOMPARE(viewportCommandRevision(item), commandRevision);
-    QCOMPARE(stateSpy.count(), 0);
+    QCOMPARE(stateSpy.size(), 0);
 }
 
 void ImageViewportPublicApiTest::typedPublicValueDefaultsExposeDocumentedFields()
@@ -559,8 +559,11 @@ void ImageViewportPublicApiTest::roleGeometrySnapshotFields()
 
     ImageViewport primaryOnly;
     primaryOnly.setSize(QSizeF(16.0, 8.0));
-    primaryOnly.setPresentationTarget(ImageViewportPresentationTarget(primaryResult->sequence()),
-        PresentationTargetTransitionPolicy {});
+    QCOMPARE(primaryOnly
+                 .setPresentationTarget(ImageViewportPresentationTarget(primaryResult->sequence()),
+                     PresentationTargetTransitionPolicy {})
+                 .outcome(),
+        ImageViewportCommandOutcome::Accepted);
     acknowledgePendingRenderCommitForTest(primaryOnly);
 
     const ImageViewportRoleGeometrySnapshot unavailableSecondary
@@ -741,7 +744,7 @@ void ImageViewportPublicApiTest::revisionTokensExposeValidityAndEquality()
     QCOMPARE(viewportDisplayRevision(item), changedDisplayRevision);
     QCOMPARE(viewportRequestRevision(item), initialRequestRevision);
     QVERIFY(viewportCommandRevision(item) != initialCommandRevision);
-    QCOMPARE(stateSpy.count(), 1);
+    QCOMPARE(stateSpy.size(), 1);
 }
 
 void ImageViewportPublicApiTest::typedPresentationTargetTransitionPolicyPreservesStateWhenInvalid()
@@ -779,7 +782,7 @@ void ImageViewportPublicApiTest::typedPresentationTargetTransitionPolicyPreserve
     QCOMPARE(viewportDisplayRevision(item), displayRevision);
     QVERIFY(viewportCommandRevision(item).isValid());
     QVERIFY(viewportCommandRevision(item) != commandRevision);
-    QCOMPARE(stateSpy.count(), 1);
+    QCOMPARE(stateSpy.size(), 1);
     QCOMPARE(
         commandReasonValue(item), enumValue(item.metaObject(), "CommandReason", "InvalidRequest"));
 }
@@ -794,7 +797,7 @@ void ImageViewportPublicApiTest::targetlessGeometryChangeIsRevisionNeutral()
 
     QVERIFY(revisionTokenProperty(item, "displayRevision").isValid());
     QCOMPARE(item.state(), initialState);
-    QCOMPARE(stateSpy.count(), 0);
+    QCOMPARE(stateSpy.size(), 0);
     QCOMPARE(displayStatusValue(item), enumValue(item.metaObject(), "DisplayStatus", "Empty"));
     QCOMPARE(contentRect(item), QRectF());
     QCOMPARE(visibleImageRect(item), QRectF());
@@ -803,7 +806,7 @@ void ImageViewportPublicApiTest::targetlessGeometryChangeIsRevisionNeutral()
 
     QVERIFY(revisionTokenProperty(item, "displayRevision").isValid());
     QCOMPARE(item.state(), initialState);
-    QCOMPARE(stateSpy.count(), 0);
+    QCOMPARE(stateSpy.size(), 0);
 
     const double changedWidth = 100.0 + 5.0e-13;
     QVERIFY(changedWidth != 100.0);
@@ -811,7 +814,7 @@ void ImageViewportPublicApiTest::targetlessGeometryChangeIsRevisionNeutral()
 
     QVERIFY(revisionTokenProperty(item, "displayRevision").isValid());
     QCOMPARE(item.state(), initialState);
-    QCOMPARE(stateSpy.count(), 0);
+    QCOMPARE(stateSpy.size(), 0);
 }
 QTEST_MAIN(ImageViewportPublicApiTest)
 

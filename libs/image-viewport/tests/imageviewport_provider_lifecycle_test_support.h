@@ -14,13 +14,16 @@
 #include <QtCore/QThread>
 #include <QtTest/QTest>
 
+#include <atomic>
+#include <memory>
+
 namespace {
 
 class SlowCleanupProviderSession final : public ImageSequenceProviderSession
 {
 public:
-    explicit SlowCleanupProviderSession(const std::shared_ptr<int>& cancelRequestCount,
-        const std::shared_ptr<int>& closeCount, int cleanupDelayMilliseconds,
+    explicit SlowCleanupProviderSession(const std::shared_ptr<std::atomic<int>>& cancelRequestCount,
+        const std::shared_ptr<std::atomic<int>>& closeCount, int cleanupDelayMilliseconds,
         QObject* parent = nullptr)
         : ImageSequenceProviderSession(parent)
         , m_cancelRequestCount(cancelRequestCount)
@@ -36,11 +39,12 @@ public:
             m_lastMetadataToken = request.token();
             break;
         case ImageSequenceProviderRequestKind::Cancel:
-            *m_cancelRequestCount += request.tokens().size();
+            m_cancelRequestCount->fetch_add(
+                static_cast<int>(request.tokens().size()), std::memory_order_relaxed);
             break;
         case ImageSequenceProviderRequestKind::Close:
             QTest::qSleep(m_cleanupDelayMilliseconds);
-            ++*m_closeCount;
+            m_closeCount->fetch_add(1, std::memory_order_relaxed);
             break;
         default:
             break;
@@ -53,8 +57,8 @@ public:
     }
 
 private:
-    std::shared_ptr<int> m_cancelRequestCount;
-    std::shared_ptr<int> m_closeCount;
+    std::shared_ptr<std::atomic<int>> m_cancelRequestCount;
+    std::shared_ptr<std::atomic<int>> m_closeCount;
     int m_cleanupDelayMilliseconds = 0;
     ImageSequenceProviderRequestToken m_lastMetadataToken;
 };
@@ -63,8 +67,8 @@ class SlowCleanupProviderSessionFactory final
 {
 public:
     explicit SlowCleanupProviderSessionFactory(QThread* thread,
-        const std::shared_ptr<int>& cancelRequestCount, const std::shared_ptr<int>& closeCount,
-        int cleanupDelayMilliseconds)
+        const std::shared_ptr<std::atomic<int>>& cancelRequestCount,
+        const std::shared_ptr<std::atomic<int>>& closeCount, int cleanupDelayMilliseconds)
         : m_thread(thread)
         , m_cancelRequestCount(cancelRequestCount)
         , m_closeCount(closeCount)
@@ -85,8 +89,8 @@ public:
 
 private:
     QThread* m_thread = nullptr;
-    std::shared_ptr<int> m_cancelRequestCount;
-    std::shared_ptr<int> m_closeCount;
+    std::shared_ptr<std::atomic<int>> m_cancelRequestCount;
+    std::shared_ptr<std::atomic<int>> m_closeCount;
     int m_cleanupDelayMilliseconds = 0;
     QPointer<SlowCleanupProviderSession> m_lastSession;
 };

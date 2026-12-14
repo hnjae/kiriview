@@ -238,7 +238,15 @@ void TestApplicationActionRuntime::actionStateSnapshotBuildsRuntimePolicyInput()
         false,
     };
     snapshot.documentSession.activeNavigation
-        = kiriview::ActiveNavigationSnapshot { true, true, true, true, true, false, false, 2, 3 };
+        = kiriview::ActiveNavigationSnapshot { .available = true,
+              .known = true,
+              .editable = true,
+              .canOpenPrevious = true,
+              .canOpenNext = true,
+              .atKnownFirst = false,
+              .atKnownLast = false,
+              .currentNumber = 2,
+              .count = 3 };
     snapshot.documentSession.displayedMediaOpenWithAvailable = true;
     snapshot.documentSession.displayedFileDeletionAvailable = true;
     snapshot.documentSession.imagePannable = true;

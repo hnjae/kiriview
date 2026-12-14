@@ -16,6 +16,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <string_view>
 #include <unistd.h>
 #include <utility>
 #include <variant>
@@ -133,8 +134,8 @@ QString libArchiveEntryPath(archive_entry* entry)
 int archiveEntryNestingDepth(QStringView entryPath)
 {
     int depth = 1;
-    for (const QChar character : entryPath) {
-        if (character == QLatin1Char('/')) {
+    for (const char16_t character : std::u16string_view(entryPath.utf16(), entryPath.size())) {
+        if (character == u'/') {
             ++depth;
         }
     }
@@ -258,8 +259,15 @@ std::optional<LibArchiveMediaEntrySourceMetadata> scanLibArchiveMediaEntrySource
             std::optional<kiriview::MediaEntrySourceEntry> mediaEntry
                 = Backend::openedCollectionMediaEntry(openedCollectionScope, entryPath);
             if (mediaEntry.has_value()) {
-                metadata.entryOrderByPath[mediaEntry->name] = currentEntryOrder;
-                metadata.entries.push_back(std::move(*mediaEntry));
+                // Archives may contain several entries with the same path; the
+                // snapshot and the order map must agree that the first
+                // occurrence owns the name, or loading serves a different
+                // entry's bytes than the listed one.
+                const auto inserted
+                    = metadata.entryOrderByPath.emplace(mediaEntry->name, currentEntryOrder);
+                if (inserted.second) {
+                    metadata.entries.push_back(std::move(*mediaEntry));
+                }
             }
         }
 

@@ -105,23 +105,6 @@ inline bool providerResolvedCapability(
     return defaultSupport;
 }
 
-inline bool providerFactsContradictCapabilities(const ImageSequenceProviderKnownFacts& facts,
-    ImageSequenceProviderCapabilitySupport timedPlaybackSupport,
-    ImageSequenceProviderCapabilitySupport frameSeekSupport,
-    ImageSequenceProviderCapabilitySupport positionSeekSupport)
-{
-    if (!facts.isSpecified() || facts.isLogicalSizeOnly()) {
-        return false;
-    }
-
-    const bool timedFacts = facts.isTimedFrameCount() || facts.isTimedFrameList();
-    if (facts.isStill() && providerCapabilityKnownFalse(frameSeekSupport)) {
-        return true;
-    }
-    return (providerCapabilityKnownTrue(timedPlaybackSupport) && !timedFacts)
-        || (providerCapabilityKnownTrue(positionSeekSupport) && !timedFacts);
-}
-
 inline bool providerFactsContradictMetadata(
     const ImageSequenceProviderKnownFacts& facts, const ImageSequenceProviderMetadata& metadata)
 {

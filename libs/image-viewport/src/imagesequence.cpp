@@ -27,6 +27,16 @@ QImage copyImagePayload(const QImage& image)
     return image.copy();
 }
 
+QImage retainedImagePayload(
+    const QImage& normalizedImage, ImageFrame::OrientationPolicy orientationPolicy)
+{
+    if (orientationPolicy != ImageFrame::OrientationPolicy::Identity
+        || normalizedImage.isDetached()) {
+        return normalizedImage;
+    }
+    return copyImagePayload(normalizedImage);
+}
+
 QImage normalizedImageForOrientation(
     const QImage& image, ImageFrame::OrientationPolicy orientationPolicy)
 {
@@ -506,7 +516,7 @@ ImageFrame::ImageFrame(const QImage& image, OrientationPolicy orientationPolicy,
     if (normalizedImage.sizeInBytes() > ImageSequenceLimits::maximumPayloadBytes()) {
         return;
     }
-    m_image = copyImagePayload(normalizedImage);
+    m_image = retainedImagePayload(normalizedImage, orientationPolicy);
 }
 
 ImageFrame::ImageFrame(const QImage& image, QSizeF sourceLogicalSize, qint64 payloadByteSize,
@@ -552,7 +562,7 @@ ImageFrame::ImageFrame(const QImage& image, QSizeF sourceLogicalSize, qint64 pay
         return;
     }
     retainFacts();
-    m_image = copyImagePayload(normalizedImage);
+    m_image = retainedImagePayload(normalizedImage, orientationPolicy);
 }
 
 ImageFrame::ImageFrame(const QImage& image, qsizetype payloadByteSizeOverride, QObject* parent)
@@ -686,7 +696,7 @@ TimedImageFrameList::TimedImageFrameList(QObject* parent)
 {
 }
 
-int TimedImageFrameList::count() const { return m_frameDurations.size(); }
+int TimedImageFrameList::size() const { return m_frameDurations.size(); }
 
 QList<TimedImageFrame> TimedImageFrameList::frames() const { return m_frames; }
 
@@ -830,6 +840,7 @@ bool TimedImageFrameList::appendFrame(const TimedImageFrame& timedFrame)
     m_frameDurations.append(durationMilliseconds);
     m_frames.append(timedFrame);
     m_retainedPayloadBytes += framePayloadBytes;
+    m_totalDuration += durationMilliseconds;
     if (!m_errorString.isEmpty()) {
         m_errorString.clear();
         Q_EMIT diagnosticsChanged();
@@ -850,6 +861,7 @@ void TimedImageFrameList::clear()
     m_frameDurations.clear();
     m_frames.clear();
     m_retainedPayloadBytes = 0;
+    m_totalDuration = 0;
     m_errorString.clear();
     if (shouldEmitCountChanged) {
         Q_EMIT countChanged();
@@ -869,11 +881,7 @@ QSizeF TimedImageFrameList::logicalSize() const { return m_logicalSize; }
 
 QVector<int> TimedImageFrameList::frameDurations() const { return m_frameDurations; }
 
-int TimedImageFrameList::totalDuration() const
-{
-    const TimingIntervals timing = TimingIntervals::fromFrameDurations(m_frameDurations);
-    return timing.isValid() ? timing.totalDuration() : 0;
-}
+int TimedImageFrameList::totalDuration() const { return m_totalDuration; }
 
 void TimedImageFrameList::setErrorString(const QString& errorString)
 {

@@ -190,7 +190,8 @@ void ApplicationCommandRouter::handleScanForwardAction(
 
     const bool viewportMoved = callBool(ports.imagePresentation.requestViewportScanForward);
     const kiriview::ImageShortcutNavigationPolicy::ScanAction action
-        = m_navigationPolicy.scanForwardAction(input.imagePannable, viewportMoved);
+        = m_navigationPolicy.scanForwardAction(
+            { .imagePannable = input.imagePannable, .viewportMoved = viewportMoved });
     switch (action) {
     case kiriview::ImageShortcutNavigationPolicy::ScanAction::RequestNextActiveNavigationFromScan:
         callVoid(ports.session.requestNextActiveNavigationWithBoundary);
@@ -210,9 +211,11 @@ void ApplicationCommandRouter::handleScanBackwardAction(
 
     const bool viewportMoved = callBool(ports.imagePresentation.requestViewportScanBackward);
     const kiriview::ImageShortcutNavigationPolicy::ScanAction action
-        = m_navigationPolicy.scanBackwardAction(input.imagePannable, viewportMoved,
-            input.imageDocumentPageNavigationActive, input.atKnownFirstActiveNavigation,
-            input.canOpenPreviousActiveNavigation);
+        = m_navigationPolicy.scanBackwardAction({ .imagePannable = input.imagePannable,
+            .viewportMoved = viewportMoved,
+            .imageDocumentPageNavigationActive = input.imageDocumentPageNavigationActive,
+            .atKnownFirstActiveNavigation = input.atKnownFirstActiveNavigation,
+            .canOpenPreviousActiveNavigation = input.canOpenPreviousActiveNavigation });
     switch (action) {
     case kiriview::ImageShortcutNavigationPolicy::ScanAction::
         RequestPreviousActiveNavigationFromScan:
@@ -246,10 +249,12 @@ bool ApplicationCommandRouter::executeHorizontalArrowShortcut(ApplicationCommand
         return false;
     }
 
+    const bool horizontallyPannable
+        = callBool(ports.imagePresentation.imageViewportHorizontallyPannable);
     const kiriview::ImageShortcutNavigationPolicy::HorizontalArrowAction action
-        = m_navigationPolicy.horizontalArrowAction(leftArrow,
-            callBool(ports.imagePresentation.imageViewportHorizontallyPannable),
-            input.rightToLeftReadingActive);
+        = m_navigationPolicy.horizontalArrowAction({ .leftArrow = leftArrow,
+            .horizontallyPannable = horizontallyPannable,
+            .rightToLeftReadingActive = input.rightToLeftReadingActive });
     switch (action) {
     case kiriview::ImageShortcutNavigationPolicy::HorizontalArrowAction::PanLeft:
         panBy(ports, -keyboardPanDistance, 0.0);
@@ -278,7 +283,8 @@ bool ApplicationCommandRouter::executeSinglePageArrowShortcut(ApplicationCommand
     }
 
     const kiriview::ImageShortcutNavigationPolicy::SinglePageArrowAction action
-        = m_navigationPolicy.singlePageArrowAction(leftArrow, input.rightToLeftReadingActive);
+        = m_navigationPolicy.singlePageArrowAction(
+            { .leftArrow = leftArrow, .rightToLeftReadingActive = input.rightToLeftReadingActive });
     switch (action) {
     case kiriview::ImageShortcutNavigationPolicy::SinglePageArrowAction::OpenPreviousSinglePage:
         callVoid(ports.imageDocument.openPreviousSinglePage);

@@ -8,6 +8,7 @@
 #include "imageviewportstate_p.h"
 #include "imageviewporttoken_p.h"
 #include "internalobservation_p.h"
+#include "viewportrendercontract_p.h"
 #include <ImageViewport/imageviewport.h>
 
 #include <memory>
@@ -49,7 +50,7 @@ quint64 pendingRenderPayloadIdForTest(const ImageViewport& item);
 quint64 secondaryPendingRenderPayloadIdForTest(const ImageViewport& item);
 quint64 currentRenderAttemptForTest(const ImageViewport& item);
 void reportRenderQualityFallbackForTest(
-    ImageViewport& item, quint64 renderAttempt, bool smoothingUnavailable, bool mipmapUnavailable);
+    ImageViewport& item, quint64 renderAttempt, ViewportRenderQualityFallbackFact qualityFallback);
 void discardRetainedDisplayForResourcePressureForTest(ImageViewport& item);
 void acknowledgeRenderCommitForTest(
     ImageViewport& item, quint64 generation, quint64 requestId, quint64 preparedPayloadId);

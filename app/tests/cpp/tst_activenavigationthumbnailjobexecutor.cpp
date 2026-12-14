@@ -114,8 +114,9 @@ void TestActiveNavigationThumbnailJobExecutor::cacheHitCompletesWithRequestIdent
     QCOMPARE(completions.size(), std::size_t(1));
     QCOMPARE(completions.front().workId.value, quint64(41));
     QCOMPARE(completions.front().bucket, Bucket::Large);
-    QVERIFY(std::holds_alternative<kiriview::ActiveNavigationThumbnailReadyWorkResult>(
-        completions.front().result));
+    QVERIFY(
+        std::get_if<kiriview::ActiveNavigationThumbnailReadyWorkResult>(&completions.front().result)
+        != nullptr);
 }
 
 void TestActiveNavigationThumbnailJobExecutor::cacheMissKeepsWorkIdentityAcrossGeneration()

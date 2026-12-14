@@ -34,7 +34,7 @@ void updatePlaybackPhase(
     if (phase == ImageViewportPlaybackPhase::Stopped) {
         playback.discardPendingAuthoredLoopIterations();
     }
-    for (auto& rolePlayback : playback.roles) {
+    for (RolePlaybackState& rolePlayback : playback.roles) {
         if (rolePlayback.phase == phase) {
             continue;
         }

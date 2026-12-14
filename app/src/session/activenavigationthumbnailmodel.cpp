@@ -50,7 +50,7 @@ QVariant ActiveNavigationThumbnailModel::data(const QModelIndex& index, int role
 
 QHash<int, QByteArray> ActiveNavigationThumbnailModel::roleNames() const
 {
-    return {
+    static const QHash<int, QByteArray> roles {
         { NumberRole, QByteArrayLiteral("number") },
         { UrlRole, QByteArrayLiteral("url") },
         { LabelRole, QByteArrayLiteral("label") },
@@ -60,12 +60,14 @@ QHash<int, QByteArray> ActiveNavigationThumbnailModel::roleNames() const
         { ThumbnailStatusRole, QByteArrayLiteral("thumbnailStatus") },
         { ThumbnailImageSourceRole, QByteArrayLiteral("thumbnailImageSource") },
     };
+    return roles;
 }
 
 void ActiveNavigationThumbnailModel::setRows(
     std::vector<ActiveNavigationThumbnailRow> rows, quint64 navigationGeneration)
 {
     if (sameRows(m_rows, rows)) {
+        applyNavigationGeneration(navigationGeneration);
         return;
     }
 
@@ -86,8 +88,22 @@ void ActiveNavigationThumbnailModel::setRows(
     }
 
     m_rows = std::move(rows);
+    applyNavigationGeneration(navigationGeneration);
     for (int row : changedRows) {
         Q_EMIT dataChanged(index(row, 0), index(row, 0), { CurrentRole });
+    }
+}
+
+void ActiveNavigationThumbnailModel::applyNavigationGeneration(quint64 navigationGeneration)
+{
+    if (m_navigationGeneration == navigationGeneration) {
+        return;
+    }
+
+    m_navigationGeneration = navigationGeneration;
+    if (!m_rows.empty()) {
+        Q_EMIT dataChanged(index(0, 0), index(static_cast<int>(m_rows.size()) - 1, 0),
+            { NavigationGenerationRole });
     }
 }
 

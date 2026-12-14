@@ -74,7 +74,7 @@ bool operationAtType(const kiriview::ImageDocumentRuntimePlan& plan, std::size_t
         return false;
     }
 
-    return std::holds_alternative<Operation>(plan.at(index));
+    return std::get_if<Operation>(&plan.at(index)) != nullptr;
 }
 
 kiriview::ImageDocumentRuntimePlan beginSourceLoad(

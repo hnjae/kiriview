@@ -5,6 +5,35 @@
 #define KIRIVIEW_IMAGESHORTCUTNAVIGATIONPOLICY_H
 
 namespace kiriview {
+
+struct HorizontalArrowShortcutInput
+{
+    bool leftArrow = false;
+    bool horizontallyPannable = false;
+    bool rightToLeftReadingActive = false;
+};
+
+struct SinglePageArrowShortcutInput
+{
+    bool leftArrow = false;
+    bool rightToLeftReadingActive = false;
+};
+
+struct ScanForwardShortcutInput
+{
+    bool imagePannable = false;
+    bool viewportMoved = false;
+};
+
+struct ScanBackwardShortcutInput
+{
+    bool imagePannable = false;
+    bool viewportMoved = false;
+    bool imageDocumentPageNavigationActive = false;
+    bool atKnownFirstActiveNavigation = false;
+    bool canOpenPreviousActiveNavigation = false;
+};
+
 class ImageShortcutNavigationPolicy final
 {
 public:
@@ -29,14 +58,13 @@ public:
     };
 
     [[nodiscard]] ImageShortcutNavigationPolicy::HorizontalArrowAction horizontalArrowAction(
-        bool leftArrow, bool horizontallyPannable, bool rightToLeftReadingActive) const;
+        HorizontalArrowShortcutInput input) const;
     [[nodiscard]] ImageShortcutNavigationPolicy::SinglePageArrowAction singlePageArrowAction(
-        bool leftArrow, bool rightToLeftReadingActive) const;
+        SinglePageArrowShortcutInput input) const;
     [[nodiscard]] ImageShortcutNavigationPolicy::ScanAction scanForwardAction(
-        bool imagePannable, bool viewportMoved) const;
-    [[nodiscard]] ImageShortcutNavigationPolicy::ScanAction scanBackwardAction(bool imagePannable,
-        bool viewportMoved, bool imageDocumentPageNavigationActive,
-        bool atKnownFirstActiveNavigation, bool canOpenPreviousActiveNavigation) const;
+        ScanForwardShortcutInput input) const;
+    [[nodiscard]] ImageShortcutNavigationPolicy::ScanAction scanBackwardAction(
+        ScanBackwardShortcutInput input) const;
 };
 }
 

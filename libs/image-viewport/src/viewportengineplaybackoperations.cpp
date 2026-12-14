@@ -25,22 +25,6 @@ ImageViewportInternal::RequestState::RoleState& requestRole(
     return request.roles[role == ImageViewportPageRole::Secondary ? 1U : 0U];
 }
 
-void mergeChanges(ImageViewportInternal::ViewportChangeSet& target,
-    const ImageViewportInternal::ViewportChangeSet& source)
-{
-    target.requestState |= source.requestState;
-    target.displayState |= source.displayState;
-    target.playbackPhase |= source.playbackPhase;
-    target.diagnostics |= source.diagnostics;
-    target.displayRevision |= source.displayRevision;
-    target.requestRevision |= source.requestRevision;
-    target.commandRevision |= source.commandRevision;
-    target.presentationRevision |= source.presentationRevision;
-    target.targetPresentationRevision |= source.targetPresentationRevision;
-    target.adoptTargetPresentationRevision |= source.adoptTargetPresentationRevision;
-    target.scheduleUpdate |= source.scheduleUpdate;
-}
-
 bool effectiveLooping(const ImageViewportInternal::PlaybackState& playback,
     ImageViewportPageRole role, ImageSequenceAuthoredAnimationFacts facts)
 {
@@ -199,7 +183,7 @@ ViewportEnginePlaybackStopReduction reduceViewportEnginePlaybackStop(
         if (!result.providerFrameTransport[index].cancelToken.isValid()) {
             result.providerFrameTransport[index].cancelToken = cancelled;
         }
-        mergeChanges(result.changes, materialized.changes);
+        result.changes.merge(materialized.changes);
     };
 
     if (rolePlayback.phase != ImageViewportPlaybackPhase::Stopped && restore.identity.id != 0
@@ -367,7 +351,7 @@ ViewportEnginePlaybackSeekReduction reduceViewportEnginePlaybackSeek(
         access.m_roles = std::move(mutation.roles);
         access.m_nextRevision = mutation.nextRevision;
         result.providerFrameTransport[index] = materialized.effect;
-        mergeChanges(result.changes, materialized.changes);
+        result.changes.merge(materialized.changes);
     };
 
     beginRolePlaybackSpreadRequest(request, playback, access.m_roles, input.role,
@@ -443,7 +427,7 @@ ViewportEnginePlaybackPlayReduction reduceViewportEnginePlaybackPlay(
         access.m_roles = std::move(mutation.roles);
         access.m_nextRevision = mutation.nextRevision;
         result.providerFrameTransport[index] = materialized.effect;
-        mergeChanges(result.changes, materialized.changes);
+        result.changes.merge(materialized.changes);
     };
 
     if (source.facts.provider && !provider.facts.metadataReady) {
@@ -609,7 +593,7 @@ ViewportEnginePlaybackTickReduction reduceViewportEnginePlaybackTick(
         access.m_roles = std::move(mutation.roles);
         access.m_nextRevision = mutation.nextRevision;
         result.providerFrameTransport[index] = materialized.effect;
-        mergeChanges(result.changes, materialized.changes);
+        result.changes.merge(materialized.changes);
         if (materialized.accepted) {
             auto& mutatedRolePlayback = playback.forRole(role);
             if (authoredFiniteWrap) {
@@ -657,7 +641,7 @@ ViewportEngineAuthoredAutoplayReduction reduceViewportEngineAuthoredAutoplay(
     if (access.requestStatus() == ImageViewportRequestStatus::NoRequest
         || access.requestStatus() == ImageViewportRequestStatus::Unsupported
         || access.requestStatus() == ImageViewportRequestStatus::Error) {
-        for (auto& rolePlayback : playback.roles) {
+        for (RolePlaybackState& rolePlayback : playback.roles) {
             if (rolePlayback.authoredAutoplayArbitration
                 == AuthoredAutoplayArbitrationState::Pending) {
                 rolePlayback.authoredAutoplayArbitration

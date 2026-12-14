@@ -20,10 +20,10 @@ public:
         const QString diagnostic = m_diagnostic;
         return ImageSequenceProviderDescriptor(ImageSequenceProviderMetadata::still(QSizeF(4, 2)),
             ImageSequenceProviderThreadingContract::AffinityBound, [diagnostic]() {
-                Q_UNUSED(diagnostic);
                 return ImageSequenceProviderSessionFactoryResult::failed(
                     ImageSequenceProviderFailure(
-                        ImageSequenceProviderFailureCause::ProviderInternal));
+                        ImageSequenceProviderFailureCause::ProviderInternal, nullptr,
+                        ImageSequenceUntrustedDiagnostic(diagnostic)));
             });
     }
 
@@ -299,6 +299,7 @@ void ImageViewportProviderTerminalDiagnosticsTest::sessionFactoryDiagnosticsAreP
     QVERIFY(!errorString.contains(QLatin1Char('<')));
     QVERIFY(!errorString.contains(QLatin1Char('>')));
     QVERIFY(!errorString.contains(QLatin1Char('\n')));
+    QCOMPARE(errorString, QStringLiteral("provider session creation failed"));
 }
 
 void ImageViewportProviderTerminalDiagnosticsTest::emptySessionFactoryDiagnosticUsesSafeFallback()
@@ -314,7 +315,7 @@ void ImageViewportProviderTerminalDiagnosticsTest::emptySessionFactoryDiagnostic
 
     QCOMPARE(item.state().request().status(), ImageViewportRequestStatus::Error);
     QCOMPARE(item.state().request().reason(), ImageViewportRequestReason::ProviderFailure);
-    QVERIFY(!viewportErrorString(item).isEmpty());
+    QCOMPARE(viewportErrorString(item), QStringLiteral("provider session creation failed"));
 }
 
 QTEST_MAIN(ImageViewportProviderTerminalDiagnosticsTest)

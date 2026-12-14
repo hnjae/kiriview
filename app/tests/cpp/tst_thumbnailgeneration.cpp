@@ -74,7 +74,9 @@ QByteArray encodedPngData()
 
     QByteArray data;
     QBuffer buffer(&data);
-    buffer.open(QIODevice::WriteOnly);
+    if (!buffer.open(QIODevice::WriteOnly)) {
+        qFatal("cannot open in-memory image buffer");
+    }
     QImageWriter writer(&buffer, QByteArrayLiteral("png"));
     if (!writer.write(image)) {
         return {};

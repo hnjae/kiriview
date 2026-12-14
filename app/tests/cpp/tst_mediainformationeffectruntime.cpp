@@ -50,11 +50,11 @@ void TestMediaInformationEffectRuntime::unavailableProjectionRejectsEffects()
             [&copiedCount](const QString&) { ++copiedCount; },
             [&revealedCount](const QUrl&) -> QObject* {
                 ++revealedCount;
-                return new QObject();
+                return new QObject(nullptr);
             },
             [&openedLocationCount](const QUrl&) -> QObject* {
                 ++openedLocationCount;
-                return new QObject();
+                return new QObject(nullptr);
             },
         });
 
@@ -79,7 +79,7 @@ void TestMediaInformationEffectRuntime::commandsResolveTheLatestCommittedTarget(
             [&copiedTexts](const QString& text) { copiedTexts.push_back(text); },
             [&openedTargets, &jobs](const QUrl& targetUrl) -> QObject* {
                 openedTargets.push_back(targetUrl);
-                auto* job = new QObject();
+                auto* job = new QObject(nullptr);
                 jobs.push_back(job);
                 return job;
             },
@@ -125,11 +125,11 @@ void TestMediaInformationEffectRuntime::openLocationRequestUsesLocationEffect()
             {},
             [&revealedCount](const QUrl&) -> QObject* {
                 ++revealedCount;
-                return new QObject();
+                return new QObject(nullptr);
             },
             [&openedLocation, &job](const QUrl& locationUrl) -> QObject* {
                 openedLocation = locationUrl;
-                auto* createdJob = new QObject();
+                auto* createdJob = new QObject(nullptr);
                 job = createdJob;
                 return createdJob;
             },
@@ -154,7 +154,7 @@ void TestMediaInformationEffectRuntime::admittedJobIsOwnedUntilRuntimeTeardown()
         kiriview::MediaInformationEffects {
             {},
             [&job](const QUrl&) -> QObject* {
-                auto* createdJob = new QObject();
+                auto* createdJob = new QObject(nullptr);
                 job = createdJob;
                 return createdJob;
             },
@@ -176,7 +176,7 @@ void TestMediaInformationEffectRuntime::commandPortAndReturnedJobSurviveSynchron
     std::unique_ptr<kiriview::MediaInformationEffectRuntime> runtime;
     kiriview::MediaInformationEffects effects;
     effects.revealInFileManager = [&runtime, &returnedJob](const QUrl&) -> QObject* {
-        auto* job = new QObject();
+        auto* job = new QObject(nullptr);
         returnedJob = job;
         runtime.reset();
         return job;

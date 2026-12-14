@@ -306,8 +306,14 @@ void TestDocumentSessionState::publicSnapshotCommitsProjectionValuesBeforePublis
     kiriview::DocumentSessionPublicProjectionInput input;
     input.documentKind = kiriview::DocumentSessionKind::Image;
     input.imageSourceMayRepresentDocument = true;
-    input.imageDocumentPageNavigation = kiriview::ImageDocumentPageActiveNavigationSnapshot { true,
-        true, true, false, false, 2, 4 };
+    input.imageDocumentPageNavigation
+        = kiriview::ImageDocumentPageActiveNavigationSnapshot { .known = true,
+              .canOpenPrevious = true,
+              .canOpenNext = true,
+              .atKnownFirst = false,
+              .atKnownLast = false,
+              .currentNumber = 2,
+              .count = 4 };
     input.imageWindowTitleFileName = QStringLiteral("book.cbz");
     input.imageReadyForDeletion = true;
     input.displayedMediaOpenWithAvailable = true;
@@ -338,8 +344,13 @@ void TestDocumentSessionState::publicSnapshotOnlyNotifiesChangedProjectionOutput
     kiriview::DocumentSessionPublicProjectionInput input;
     input.documentKind = kiriview::DocumentSessionKind::Video;
     input.directMediaNavigation = kiriview::DirectMediaActiveNavigationInput {
-        kiriview::DirectMediaNavigationBoundaryState { false, false, true, true, 1, 1 },
-        true,
+        .boundaryState = kiriview::DirectMediaNavigationBoundaryState { .canOpenPrevious = false,
+            .canOpenNext = false,
+            .atKnownFirst = true,
+            .atKnownLast = true,
+            .currentNumber = 1,
+            .count = 1 },
+        .known = true,
     };
     input.videoSourcePresent = true;
     input.displayedMediaOpenWithAvailable = true;
@@ -350,8 +361,14 @@ void TestDocumentSessionState::publicSnapshotOnlyNotifiesChangedProjectionOutput
     input.documentKind = kiriview::DocumentSessionKind::Image;
     input.directMediaNavigation = {};
     input.imageSourceMayRepresentDocument = true;
-    input.imageDocumentPageNavigation = kiriview::ImageDocumentPageActiveNavigationSnapshot { true,
-        false, false, true, true, 1, 1 };
+    input.imageDocumentPageNavigation
+        = kiriview::ImageDocumentPageActiveNavigationSnapshot { .known = true,
+              .canOpenPrevious = false,
+              .canOpenNext = false,
+              .atKnownFirst = true,
+              .atKnownLast = true,
+              .currentNumber = 1,
+              .count = 1 };
     input.imageReadyForDeletion = true;
     input.videoSourcePresent = false;
     state.updatePublicSnapshot(snapshotInputForProjection(input));
@@ -418,8 +435,13 @@ void TestDocumentSessionState::publicSnapshotCommitsOneRevisionedBatch()
     input.session.documentKind = kiriview::DocumentSessionKind::Image;
     input.session.directImageLoadMayUseImageDocumentSourceScope = true;
     input.session.directMediaNavigation = kiriview::DirectMediaActiveNavigationInput {
-        kiriview::DirectMediaNavigationBoundaryState { false, false, true, true, 1, 1 },
-        true,
+        .boundaryState = kiriview::DirectMediaNavigationBoundaryState { .canOpenPrevious = false,
+            .canOpenNext = false,
+            .atKnownFirst = true,
+            .atKnownLast = true,
+            .currentNumber = 1,
+            .count = 1 },
+        .known = true,
     };
     input.image.windowTitleFileName = QStringLiteral("01.png");
     input.image.directMediaSize = QSize(640, 480);

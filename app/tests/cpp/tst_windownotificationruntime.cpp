@@ -67,8 +67,12 @@ public:
         };
     }
 
-    const ManualTimerState& timer(std::size_t index) const { return *m_timers.at(index); }
-    std::size_t count() const { return m_timers.size(); }
+    const ManualTimerState& timer(std::size_t index) const
+    {
+        Q_ASSERT(m_timers.size() > index);
+        return *m_timers.at(index);
+    }
+    std::size_t size() const { return m_timers.size(); }
 
     void fireEvenIfStopped(std::size_t index)
     {
@@ -164,7 +168,7 @@ void TestWindowNotificationRuntime::supersededTimeoutCannotDismissReplacement()
         kiriview::WindowNotificationScope::NavigationBoundary,
         QStringLiteral("First image"),
     });
-    const std::size_t supersededTimer = fixture.timers.count() - 1;
+    const std::size_t supersededTimer = fixture.timers.size() - 1;
 
     fixture.runtime.submit({
         kiriview::WindowNotificationScope::OperationFailure,
@@ -174,7 +178,7 @@ void TestWindowNotificationRuntime::supersededTimeoutCannotDismissReplacement()
     QVERIFY(fixture.runtime.snapshot().active);
     QCOMPARE(fixture.runtime.snapshot().message, QStringLiteral("Could not delete file"));
 
-    fixture.timers.fireEvenIfStopped(fixture.timers.count() - 1);
+    fixture.timers.fireEvenIfStopped(fixture.timers.size() - 1);
     QVERIFY(!fixture.runtime.snapshot().active);
 }
 

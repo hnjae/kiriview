@@ -43,7 +43,7 @@ ViewportProviderRequestTokenAllocationResult allocateViewportProviderRequestToke
         request);
     auto& playback = access.playback();
     playback.discardPendingAuthoredLoopIterations();
-    for (auto& rolePlayback : playback.roles) {
+    for (ImageViewportInternal::RolePlaybackState& rolePlayback : playback.roles) {
         rolePlayback.providerStartPending = false;
         rolePlayback.stopWhenRequestReady = false;
         if (rolePlayback.phase != ImageViewportPlaybackPhase::Stopped) {

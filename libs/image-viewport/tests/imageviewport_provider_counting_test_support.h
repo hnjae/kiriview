@@ -21,7 +21,7 @@ class CountingProviderSession final : public ImageSequenceProviderSession
 public:
     explicit CountingProviderSession(const std::shared_ptr<int>& metadataRequestCount,
         const std::shared_ptr<int>& frameRequestCount,
-        const std::shared_ptr<int>& lastRequestedFrame, const std::shared_ptr<int>& closeCount,
+        const std::shared_ptr<int>& lastRequestedFrame, const std::shared_ptr<int>& closeCount = {},
         const std::shared_ptr<int>& playbackRequestCount = {},
         const std::shared_ptr<int>& lastPlaybackFrame = {},
         const std::shared_ptr<int>& lastPlaybackPosition = {},
@@ -101,7 +101,9 @@ public:
             }
             break;
         case ImageSequenceProviderRequestKind::Close:
-            ++*m_closeCount;
+            if (m_closeCount) {
+                ++*m_closeCount;
+            }
             break;
         }
     }
@@ -210,7 +212,7 @@ public:
     explicit CountingProviderSessionFactory(const std::shared_ptr<int>& sessionCount,
         const std::shared_ptr<int>& metadataRequestCount,
         const std::shared_ptr<int>& frameRequestCount,
-        const std::shared_ptr<int>& lastRequestedFrame, const std::shared_ptr<int>& closeCount,
+        const std::shared_ptr<int>& lastRequestedFrame, const std::shared_ptr<int>& closeCount = {},
         const std::shared_ptr<int>& playbackRequestCount = {},
         const std::shared_ptr<int>& lastPlaybackFrame = {},
         const std::shared_ptr<int>& lastPlaybackPosition = {},
@@ -251,6 +253,7 @@ public:
 
     [[nodiscard]] CountingProviderSession* sessionAt(qsizetype index) const
     {
+        Q_ASSERT(index >= 0 && m_sessions.size() > index);
         return m_sessions.at(index);
     }
 
@@ -333,6 +336,77 @@ private:
     ImageSequenceAuthoredAnimationFacts m_authoredAnimationFacts;
     ImageSequenceProviderThreadingContract m_threadingContract
         = ImageSequenceProviderThreadingContract::AffinityBound;
+};
+
+struct CountingProviderRequestSinks
+{
+    std::shared_ptr<int> playbackRequestCount;
+    std::shared_ptr<int> lastPlaybackFrame;
+    std::shared_ptr<int> lastPlaybackPosition;
+    std::shared_ptr<int> cancelRequestCount;
+    std::shared_ptr<ImageSequenceProviderRequestToken> lastCancelledToken;
+    std::shared_ptr<int> positionRequestCount;
+    std::shared_ptr<int> lastPositionFrame;
+    std::shared_ptr<int> lastRequestedPosition;
+};
+
+struct CountingProviderFixture
+{
+    const std::shared_ptr<int> sessionCount = std::make_shared<int>(0);
+    const std::shared_ptr<int> metadataRequestCount = std::make_shared<int>(0);
+    const std::shared_ptr<int> frameRequestCount = std::make_shared<int>(0);
+    const std::shared_ptr<int> lastRequestedFrame = std::make_shared<int>(-1);
+    const std::shared_ptr<int> closeCount = std::make_shared<int>(0);
+    const std::shared_ptr<CountingProviderSessionFactory> sessionFactory
+        = std::make_shared<CountingProviderSessionFactory>(
+            sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
+
+    [[nodiscard]] std::shared_ptr<CountingProviderSessionFactory> sessionFactoryWith(
+        const CountingProviderRequestSinks& sinks) const
+    {
+        return std::make_shared<CountingProviderSessionFactory>(sessionCount, metadataRequestCount,
+            frameRequestCount, lastRequestedFrame, closeCount, sinks.playbackRequestCount,
+            sinks.lastPlaybackFrame, sinks.lastPlaybackPosition, sinks.cancelRequestCount,
+            sinks.lastCancelledToken, sinks.positionRequestCount, sinks.lastPositionFrame,
+            sinks.lastRequestedPosition);
+    }
+};
+
+struct CountingProviderPlaybackFixture
+{
+    const std::shared_ptr<int> sessionCount = std::make_shared<int>(0);
+    const std::shared_ptr<int> metadataRequestCount = std::make_shared<int>(0);
+    const std::shared_ptr<int> frameRequestCount = std::make_shared<int>(0);
+    const std::shared_ptr<int> lastRequestedFrame = std::make_shared<int>(-1);
+    const std::shared_ptr<int> closeCount = std::make_shared<int>(0);
+    const std::shared_ptr<int> playbackRequestCount = std::make_shared<int>(0);
+    const std::shared_ptr<int> lastPlaybackFrame = std::make_shared<int>(-1);
+    const std::shared_ptr<int> lastPlaybackPosition = std::make_shared<int>(-1);
+    const std::shared_ptr<CountingProviderSessionFactory> sessionFactory
+        = std::make_shared<CountingProviderSessionFactory>(sessionCount, metadataRequestCount,
+            frameRequestCount, lastRequestedFrame, closeCount, playbackRequestCount,
+            lastPlaybackFrame, lastPlaybackPosition);
+};
+
+struct CountingProviderSequenceFixture
+{
+    const std::shared_ptr<int> sessionCount = std::make_shared<int>(0);
+    const std::shared_ptr<int> metadataRequestCount = std::make_shared<int>(0);
+    const std::shared_ptr<int> frameRequestCount = std::make_shared<int>(0);
+    const std::shared_ptr<int> lastRequestedFrame = std::make_shared<int>(-1);
+    std::shared_ptr<CountingProviderSessionFactory> sessionFactory;
+    CountingProviderAdapter adapter;
+    std::unique_ptr<ImageSequenceFactoryResult> result;
+
+    CountingProviderSequenceFixture()
+        : sessionFactory(std::make_shared<CountingProviderSessionFactory>(
+              sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame))
+        , adapter(sessionFactory)
+    {
+        ImageSequenceFactory factory;
+        result.reset(factory.fromProvider(&adapter));
+        QVERIFY(result->sequence());
+    }
 };
 
 void drainQueuedProviderResults()

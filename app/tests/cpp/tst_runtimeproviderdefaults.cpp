@@ -60,6 +60,7 @@ public:
 
     void runWork(std::size_t index)
     {
+        Q_ASSERT(m_schedules.size() > index);
         if (m_schedules.at(index).work) {
             m_schedules.at(index).work();
         }

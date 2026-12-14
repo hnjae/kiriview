@@ -71,7 +71,7 @@ public:
     quint64 secondaryPendingRenderPayloadIdForTest() const;
     quint64 currentRenderAttemptForTest() const;
     void reportRenderQualityFallbackForTest(
-        quint64 renderAttempt, bool smoothingUnavailable, bool mipmapUnavailable);
+        quint64 renderAttempt, ViewportRenderQualityFallbackFact qualityFallback);
     void discardRetainedDisplayForResourcePressureForTest();
     ImageViewportInternal::RenderFailureDiagnostic
     lastAcceptedRenderFailureDiagnosticForTest() const;

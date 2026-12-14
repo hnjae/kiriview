@@ -4,9 +4,10 @@
 #pragma once
 
 #include <QCoreApplication>
-#include <QElapsedTimer>
+#include <QDeadlineTimer>
 #include <QEventLoop>
 #include <QQmlComponent>
+#include <chrono>
 
 inline void drainQmlPostedEvents()
 {
@@ -16,12 +17,12 @@ inline void drainQmlPostedEvents()
     QCoreApplication::processEvents(QEventLoop::AllEvents);
 }
 
-inline bool waitForQmlComponentReady(QQmlComponent& component, int timeoutMs = 10000)
+inline bool waitForQmlComponentReady(
+    QQmlComponent& component, std::chrono::milliseconds timeout = std::chrono::seconds { 10 })
 {
-    QElapsedTimer timer;
-    timer.start();
+    QDeadlineTimer deadline(timeout);
 
-    while (component.isLoading() && timer.elapsed() < timeoutMs) {
+    while (component.isLoading() && !deadline.hasExpired()) {
         QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
     }
 

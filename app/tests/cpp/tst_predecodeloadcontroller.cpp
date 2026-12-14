@@ -59,7 +59,11 @@ public:
     }
 
     [[nodiscard]] std::size_t scheduleCount() const { return m_schedules.size(); }
-    [[nodiscard]] bool canceled(std::size_t index) const { return m_schedules.at(index)->canceled; }
+    [[nodiscard]] bool canceled(std::size_t index) const
+    {
+        Q_ASSERT(m_schedules.size() > index);
+        return m_schedules.at(index)->canceled;
+    }
     void runWork(std::size_t index)
     {
         if (m_schedules.at(index)->work) {

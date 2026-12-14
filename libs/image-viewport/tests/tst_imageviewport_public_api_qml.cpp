@@ -22,7 +22,7 @@ public:
         return value;
     }
 
-    [[nodiscard]] int count() const { return m_count; }
+    [[nodiscard]] int size() const { return m_count; }
 
 private:
     int m_count = 0;
@@ -258,7 +258,7 @@ ImageViewport {
     QVERIFY(viewport);
     acknowledgePendingRenderCommitForTest(*viewport);
     QCoreApplication::processEvents();
-    const int refreshCountBefore = recorder.count();
+    const int refreshCountBefore = recorder.size();
 
     ImageViewportPresentationCommand zoomCommand;
     zoomCommand.setPreferredManualZoomPercent(200.0);
@@ -266,7 +266,7 @@ ImageViewport {
         viewport->setPresentation(zoomCommand).outcome(), ImageViewportCommandOutcome::Accepted);
     QCoreApplication::processEvents();
 
-    QVERIFY(recorder.count() > refreshCountBefore);
+    QVERIFY(recorder.size() > refreshCountBefore);
     QCOMPARE(object->property("observedMaximum").toDouble(),
         viewport->state().presentation().maximumManualZoomPercent());
 }

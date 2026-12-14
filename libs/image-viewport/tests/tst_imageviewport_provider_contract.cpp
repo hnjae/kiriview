@@ -6,6 +6,8 @@
 #include <QtCore/QElapsedTimer>
 #include <ranges>
 
+#include <atomic>
+
 namespace {
 ImageSequenceProviderFrameEnvelope exactTestEnvelope(QSizeF logicalSize, QSize payloadSize,
     qint64 payloadBytes, bool hasAlpha, int frame = 0, int frameStart = -1, int frameDuration = -1)
@@ -19,6 +21,30 @@ ImageSequenceProviderFrameEnvelope exactTestEnvelope(QSizeF logicalSize, QSize p
     envelope.setFrameStartPosition(frameStart);
     envelope.setFrameDuration(frameDuration);
     return envelope;
+}
+
+void verifyRejectedKnownMetadata(
+    const ImageSequenceProviderMetadata& metadata, const QString& expectedDiagnostic)
+{
+    ImageSequenceFactory factory;
+    const auto sessionCount = std::make_shared<int>(0);
+    const auto metadataRequestCount = std::make_shared<int>(0);
+    const auto frameRequestCount = std::make_shared<int>(0);
+    const auto lastRequestedFrame = std::make_shared<int>(-1);
+    const auto closeCount = std::make_shared<int>(0);
+    auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(
+        sessionCount, metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
+    CountingProviderAdapter adapter(sessionFactory, metadata);
+
+    std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
+
+    QVERIFY(result);
+    QCOMPARE(result->sequence(), nullptr);
+    QCOMPARE(result->outcome(), ImageSequenceFactoryOutcome::Rejected);
+    QVERIFY(result->errorString().contains(expectedDiagnostic));
+    QCOMPARE(*sessionCount, 0);
+    QCOMPARE(*metadataRequestCount, 0);
+    QCOMPARE(*frameRequestCount, 0);
 }
 
 class TypedProviderSession final // clazy:exclude=missing-qobject-macro
@@ -982,29 +1008,6 @@ void ImageViewportProviderContractTest::providerFactoryRejectsContradictoryConst
 
 void ImageViewportProviderContractTest::providerFactoryRejectsInvalidKnownMetadata()
 {
-    auto verifyRejectedKnownMetadata
-        = [](const ImageSequenceProviderMetadata& metadata, const QString& expectedDiagnostic) {
-              ImageSequenceFactory factory;
-              const auto sessionCount = std::make_shared<int>(0);
-              const auto metadataRequestCount = std::make_shared<int>(0);
-              const auto frameRequestCount = std::make_shared<int>(0);
-              const auto lastRequestedFrame = std::make_shared<int>(-1);
-              const auto closeCount = std::make_shared<int>(0);
-              auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(sessionCount,
-                  metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-              CountingProviderAdapter adapter(sessionFactory, metadata);
-
-              std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
-
-              QVERIFY(result);
-              QCOMPARE(result->sequence(), nullptr);
-              QCOMPARE(result->outcome(), ImageSequenceFactoryOutcome::Rejected);
-              QVERIFY(result->errorString().contains(expectedDiagnostic));
-              QCOMPARE(*sessionCount, 0);
-              QCOMPARE(*metadataRequestCount, 0);
-              QCOMPARE(*frameRequestCount, 0);
-          };
-
     verifyRejectedKnownMetadata(
         ImageSequenceProviderMetadata::still(QSizeF(std::numeric_limits<double>::infinity(), 8.0)),
         QStringLiteral("provider metadata is invalid"));
@@ -1026,29 +1029,6 @@ void ImageViewportProviderContractTest::providerFactoryRejectsInvalidKnownMetada
 
 void ImageViewportProviderContractTest::providerFactoryRejectsPublishedKnownMetadataLimits()
 {
-    auto verifyRejectedKnownMetadata
-        = [](const ImageSequenceProviderMetadata& metadata, const QString& expectedDiagnostic) {
-              ImageSequenceFactory factory;
-              const auto sessionCount = std::make_shared<int>(0);
-              const auto metadataRequestCount = std::make_shared<int>(0);
-              const auto frameRequestCount = std::make_shared<int>(0);
-              const auto lastRequestedFrame = std::make_shared<int>(-1);
-              const auto closeCount = std::make_shared<int>(0);
-              auto sessionFactory = std::make_shared<CountingProviderSessionFactory>(sessionCount,
-                  metadataRequestCount, frameRequestCount, lastRequestedFrame, closeCount);
-              CountingProviderAdapter adapter(sessionFactory, metadata);
-
-              std::unique_ptr<ImageSequenceFactoryResult> result(factory.fromProvider(&adapter));
-
-              QVERIFY(result);
-              QCOMPARE(result->sequence(), nullptr);
-              QCOMPARE(result->outcome(), ImageSequenceFactoryOutcome::Rejected);
-              QVERIFY(result->errorString().contains(expectedDiagnostic));
-              QCOMPARE(*sessionCount, 0);
-              QCOMPARE(*metadataRequestCount, 0);
-              QCOMPARE(*frameRequestCount, 0);
-          };
-
     verifyRejectedKnownMetadata(
         ImageSequenceProviderMetadata::still(QSizeF(
             static_cast<double>(ImageSequenceLimits::maximumSourceLogicalWidth()) + 1.0, 8.0)),
@@ -1078,13 +1058,13 @@ void ImageViewportProviderContractTest::providerSessionEntryPointsUseSessionAffi
         workerThread.wait(1000);
     });
 
-    const auto metadataRequestThread = std::make_shared<QThread*>(nullptr);
-    const auto frameRequestThread = std::make_shared<QThread*>(nullptr);
-    const auto playbackRequestThread = std::make_shared<QThread*>(nullptr);
-    const auto cancelRequestThread = std::make_shared<QThread*>(nullptr);
-    const auto closeThread = std::make_shared<QThread*>(nullptr);
-    const auto releaseThread = std::make_shared<QThread*>(nullptr);
-    const auto handleDestructionThread = std::make_shared<QThread*>(nullptr);
+    const auto metadataRequestThread = std::make_shared<std::atomic<QThread*>>(nullptr);
+    const auto frameRequestThread = std::make_shared<std::atomic<QThread*>>(nullptr);
+    const auto playbackRequestThread = std::make_shared<std::atomic<QThread*>>(nullptr);
+    const auto cancelRequestThread = std::make_shared<std::atomic<QThread*>>(nullptr);
+    const auto closeThread = std::make_shared<std::atomic<QThread*>>(nullptr);
+    const auto releaseThread = std::make_shared<std::atomic<QThread*>>(nullptr);
+    const auto handleDestructionThread = std::make_shared<std::atomic<QThread*>>(nullptr);
     auto sessionFactory
         = std::make_shared<AffinityProviderSessionFactory>(&workerThread, metadataRequestThread,
             frameRequestThread, playbackRequestThread, cancelRequestThread, closeThread);
@@ -1101,23 +1081,24 @@ void ImageViewportProviderContractTest::providerSessionEntryPointsUseSessionAffi
 
         AffinityProviderSession* session = sessionFactory->lastSession();
         QVERIFY(session);
-        QCOMPARE(*metadataRequestThread, &workerThread);
+        QCOMPARE(metadataRequestThread->load(), &workerThread);
 
         emitProviderMetadataReady(session, session->lastMetadataToken(),
             ImageSequenceProviderMetadata::timedFrameList(QSizeF(16.0, 8.0), { 100, 250 }));
         drainQueuedProviderResults();
-        QCOMPARE(*frameRequestThread, &workerThread);
+        QCOMPARE(frameRequestThread->load(), &workerThread);
 
         QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
         image.fill(Qt::transparent);
         auto* handle = new ImageSequenceProviderFrameHandle(
             new ImageFrame(image), [releaseThread](ImageFrame* frame) {
-                *releaseThread = QThread::currentThread();
+                releaseThread->store(QThread::currentThread());
                 delete frame;
             });
         handle->moveToThread(&workerThread);
-        QObject::connect(handle, &QObject::destroyed, handle,
-            [handleDestructionThread]() { *handleDestructionThread = QThread::currentThread(); });
+        QObject::connect(handle, &QObject::destroyed, handle, [handleDestructionThread]() {
+            handleDestructionThread->store(QThread::currentThread());
+        });
         emitProviderFrameHandleReady(session, session->lastFrameToken(), handle,
             ImageSequenceProviderFrameEnvelope::timedFrame(0, 0, 100));
         drainQueuedProviderResults();
@@ -1126,19 +1107,19 @@ void ImageViewportProviderContractTest::providerSessionEntryPointsUseSessionAffi
         QCOMPARE(item.play(ImageViewportPageRole::Primary).outcome(),
             ImageViewportCommandOutcome::Accepted);
         advancePlaybackForTest(item, 100);
-        QCOMPARE(*playbackRequestThread, &workerThread);
+        QCOMPARE(playbackRequestThread->load(), &workerThread);
         QVERIFY(session->lastPlaybackToken().isValid());
 
         QCOMPARE(item.stop(ImageViewportPageRole::Primary).outcome(),
             ImageViewportCommandOutcome::Accepted);
-        QCOMPARE(*cancelRequestThread, &workerThread);
+        QCOMPARE(cancelRequestThread->load(), &workerThread);
 
         QCOMPARE(item.clear().outcome(), ImageViewportCommandOutcome::Accepted);
-        QTRY_COMPARE(*releaseThread, &workerThread);
-        QTRY_COMPARE(*handleDestructionThread, &workerThread);
+        QTRY_COMPARE(releaseThread->load(), &workerThread);
+        QTRY_COMPARE(handleDestructionThread->load(), &workerThread);
     }
 
-    QTRY_COMPARE(*closeThread, &workerThread);
+    QTRY_COMPARE(closeThread->load(), &workerThread);
 }
 
 void ImageViewportProviderContractTest::affinityBoundReleaseDoesNotBlockViewportCleanup()
@@ -1150,13 +1131,13 @@ void ImageViewportProviderContractTest::affinityBoundReleaseDoesNotBlockViewport
         workerThread.wait(1000);
     });
 
-    const auto metadataRequestThread = std::make_shared<QThread*>(nullptr);
-    const auto frameRequestThread = std::make_shared<QThread*>(nullptr);
-    const auto playbackRequestThread = std::make_shared<QThread*>(nullptr);
-    const auto cancelRequestThread = std::make_shared<QThread*>(nullptr);
-    const auto closeThread = std::make_shared<QThread*>(nullptr);
-    const auto releaseCount = std::make_shared<int>(0);
-    const auto releaseThread = std::make_shared<QThread*>(nullptr);
+    const auto metadataRequestThread = std::make_shared<std::atomic<QThread*>>(nullptr);
+    const auto frameRequestThread = std::make_shared<std::atomic<QThread*>>(nullptr);
+    const auto playbackRequestThread = std::make_shared<std::atomic<QThread*>>(nullptr);
+    const auto cancelRequestThread = std::make_shared<std::atomic<QThread*>>(nullptr);
+    const auto closeThread = std::make_shared<std::atomic<QThread*>>(nullptr);
+    const auto releaseCount = std::make_shared<std::atomic<int>>(0);
+    const auto releaseThread = std::make_shared<std::atomic<QThread*>>(nullptr);
     auto sessionFactory
         = std::make_shared<AffinityProviderSessionFactory>(&workerThread, metadataRequestThread,
             frameRequestThread, playbackRequestThread, cancelRequestThread, closeThread);
@@ -1181,9 +1162,9 @@ void ImageViewportProviderContractTest::affinityBoundReleaseDoesNotBlockViewport
         image.fill(Qt::transparent);
         auto* handle = new ImageSequenceProviderFrameHandle(
             new ImageFrame(image), [releaseCount, releaseThread](ImageFrame* frame) {
-                *releaseThread = QThread::currentThread();
+                releaseThread->store(QThread::currentThread());
                 QThread::msleep(250);
-                ++*releaseCount;
+                releaseCount->fetch_add(1);
                 delete frame;
             });
         handle->moveToThread(&workerThread);
@@ -1200,8 +1181,8 @@ void ImageViewportProviderContractTest::affinityBoundReleaseDoesNotBlockViewport
         QVERIFY2(clearElapsedMilliseconds < 100,
             qPrintable(QStringLiteral("clear() blocked for %1 ms").arg(clearElapsedMilliseconds)));
         QTRY_COMPARE(*releaseCount, 1);
-        QCOMPARE(*releaseThread, &workerThread);
-        QTRY_COMPARE(*closeThread, &workerThread);
+        QCOMPARE(releaseThread->load(), &workerThread);
+        QTRY_COMPARE(closeThread->load(), &workerThread);
     }
 }
 
@@ -1215,13 +1196,13 @@ void ImageViewportProviderContractTest::providerThreadSafeSessionEntryPointsUseV
     });
 
     QThread* viewportThread = QThread::currentThread();
-    const auto metadataRequestThread = std::make_shared<QThread*>(nullptr);
-    const auto frameRequestThread = std::make_shared<QThread*>(nullptr);
-    const auto playbackRequestThread = std::make_shared<QThread*>(nullptr);
-    const auto cancelRequestThread = std::make_shared<QThread*>(nullptr);
-    const auto closeThread = std::make_shared<QThread*>(nullptr);
-    const auto releaseThread = std::make_shared<QThread*>(nullptr);
-    const auto handleDestructionThread = std::make_shared<QThread*>(nullptr);
+    const auto metadataRequestThread = std::make_shared<std::atomic<QThread*>>(nullptr);
+    const auto frameRequestThread = std::make_shared<std::atomic<QThread*>>(nullptr);
+    const auto playbackRequestThread = std::make_shared<std::atomic<QThread*>>(nullptr);
+    const auto cancelRequestThread = std::make_shared<std::atomic<QThread*>>(nullptr);
+    const auto closeThread = std::make_shared<std::atomic<QThread*>>(nullptr);
+    const auto releaseThread = std::make_shared<std::atomic<QThread*>>(nullptr);
+    const auto handleDestructionThread = std::make_shared<std::atomic<QThread*>>(nullptr);
     auto sessionFactory
         = std::make_shared<AffinityProviderSessionFactory>(&workerThread, metadataRequestThread,
             frameRequestThread, playbackRequestThread, cancelRequestThread, closeThread);
@@ -1241,24 +1222,25 @@ void ImageViewportProviderContractTest::providerThreadSafeSessionEntryPointsUseV
 
         AffinityProviderSession* session = sessionFactory->lastSession();
         QVERIFY(session);
-        QCOMPARE(*metadataRequestThread, viewportThread);
+        QCOMPARE(metadataRequestThread->load(), viewportThread);
 
         emitProviderMetadataReady(session, session->lastMetadataToken(),
             ImageSequenceProviderMetadata::timedFrameList(QSizeF(16.0, 8.0), { 100, 250 }));
-        QCOMPARE(*frameRequestThread, nullptr);
+        QCOMPARE(frameRequestThread->load(), nullptr);
         drainQueuedProviderResults();
-        QCOMPARE(*frameRequestThread, viewportThread);
+        QCOMPARE(frameRequestThread->load(), viewportThread);
 
         QImage image(16, 8, QImage::Format_ARGB32_Premultiplied);
         image.fill(Qt::transparent);
         auto* handle = new ImageSequenceProviderFrameHandle(
             new ImageFrame(image), [releaseThread](ImageFrame* frame) {
-                *releaseThread = QThread::currentThread();
+                releaseThread->store(QThread::currentThread());
                 delete frame;
             });
         handle->moveToThread(&workerThread);
-        QObject::connect(handle, &QObject::destroyed, handle,
-            [handleDestructionThread]() { *handleDestructionThread = QThread::currentThread(); });
+        QObject::connect(handle, &QObject::destroyed, handle, [handleDestructionThread]() {
+            handleDestructionThread->store(QThread::currentThread());
+        });
         emitProviderFrameHandleReady(session, session->lastFrameToken(), handle,
             ImageSequenceProviderFrameEnvelope::timedFrame(0, 0, 100));
         drainQueuedProviderResults();
@@ -1267,19 +1249,19 @@ void ImageViewportProviderContractTest::providerThreadSafeSessionEntryPointsUseV
         QCOMPARE(item.play(ImageViewportPageRole::Primary).outcome(),
             ImageViewportCommandOutcome::Accepted);
         advancePlaybackForTest(item, 100);
-        QCOMPARE(*playbackRequestThread, viewportThread);
+        QCOMPARE(playbackRequestThread->load(), viewportThread);
         QVERIFY(session->lastPlaybackToken().isValid());
 
         QCOMPARE(item.stop(ImageViewportPageRole::Primary).outcome(),
             ImageViewportCommandOutcome::Accepted);
-        QCOMPARE(*cancelRequestThread, viewportThread);
+        QCOMPARE(cancelRequestThread->load(), viewportThread);
 
         QCOMPARE(item.clear().outcome(), ImageViewportCommandOutcome::Accepted);
-        QCOMPARE(*releaseThread, viewportThread);
-        QTRY_COMPARE(*handleDestructionThread, &workerThread);
+        QCOMPARE(releaseThread->load(), viewportThread);
+        QTRY_COMPARE(handleDestructionThread->load(), &workerThread);
     }
 
-    QTRY_COMPARE(*closeThread, &workerThread);
+    QTRY_COMPARE(closeThread->load(), &workerThread);
 }
 
 void ImageViewportProviderContractTest::providerSequenceOpensSessionAfterAdapterDestruction()
