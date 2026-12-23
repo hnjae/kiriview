@@ -3,10 +3,15 @@
 
 #include "decoding/qimagereaderdisplaysource.h"
 
+#include "decoding/imagedecoderequest.h"
+#include "decoding/imagedecodeworkspace.h"
+#include "decoding/staticimagedecode.h"
+
 #include <QBuffer>
 #include <QByteArrayList>
 #include <QColor>
 #include <QImage>
+#include <QImageReader>
 #include <QImageWriter>
 #include <QObject>
 #include <QTest>
@@ -71,6 +76,10 @@ private Q_SLOTS:
     void pngRefinementPreflightIncludesFullSourceFallback();
     void grayscalePngRefinementPreflightIncludesSmoothScaleConversion();
     void initialPreflightAccountsOnlyForSelectedDisplayPath();
+    void tallPageFitsDefaultOperationLimit_data();
+    void tallPageFitsDefaultOperationLimit();
+    void refinementPreflightCoversDecodedRaster_data();
+    void refinementPreflightCoversDecodedRaster();
     void failedOpenPreservesBackendDiagnostic();
     void failedDisplayDecodePreservesDiagnostics();
     void jpegSourceDecodesFirstDisplayToViewport();
@@ -159,6 +168,98 @@ void TestQImageReaderDisplaySource::initialPreflightAccountsOnlyForSelectedDispl
     QVERIFY(*selectedPeak >= *firstDisplayPeak);
     QVERIFY(*selectedPeak < *blockingPeak);
     QVERIFY(*fallbackPeak >= *blockingPeak);
+}
+
+void TestQImageReaderDisplaySource::tallPageFitsDefaultOperationLimit_data()
+{
+    QTest::addColumn<QByteArray>("format");
+
+    QTest::newRow("jxl") << QByteArrayLiteral("jxl");
+    QTest::newRow("webp") << QByteArrayLiteral("webp");
+}
+
+void TestQImageReaderDisplaySource::tallPageFitsDefaultOperationLimit()
+{
+    QFETCH(const QByteArray, format);
+    if (!imageWriterSupports(format)) {
+        QSKIP("Qt image writer for this format is unavailable");
+    }
+
+    constexpr qsizetype operationByteLimit = qsizetype { 1024 } * 1024 * 1024;
+    const QSize sourceSize(2160, 15751);
+    QImage image(sourceSize, QImage::Format_RGB32);
+    image.fill(Qt::white);
+    QString errorString;
+    const QByteArray data = encodedImageData(image, format, &errorString);
+    QVERIFY2(!data.isEmpty(), qPrintable(errorString));
+    image = {};
+
+    kiriview::StaticImageDisplayDecodeDiagnostics diagnostics;
+    const std::shared_ptr<kiriview::QImageReaderDisplaySource> source
+        = kiriview::QImageReaderDisplaySource::open(data, format, &diagnostics);
+    QVERIFY2(source != nullptr, qPrintable(diagnostics.diagnosticDetail));
+
+    const std::optional<qsizetype> fullDetailPeak
+        = source->rasterDisplayRefinementPeakByteCost(sourceSize);
+    QVERIFY(fullDetailPeak.has_value());
+    QVERIFY2(*fullDetailPeak <= operationByteLimit, qPrintable(QString::number(*fullDetailPeak)));
+
+    const kiriview::DecodedImageResult result
+        = kiriview::staticDecodedImageResult(source, kiriview::ImageDecodeRequest {}, &errorString,
+            std::make_shared<kiriview::ImageDecodeWorkspaceBudget>(
+                2 * operationByteLimit, operationByteLimit));
+    QVERIFY2(kiriview::decodedImageResultImage(result) != nullptr, qPrintable(errorString));
+}
+
+void TestQImageReaderDisplaySource::refinementPreflightCoversDecodedRaster_data()
+{
+    QTest::addColumn<QByteArray>("format");
+    QTest::addColumn<QImage::Format>("writtenFormat");
+    QTest::addColumn<int>("decodedBytesPerPixel");
+
+    QTest::newRow("jxl-8-bit") << QByteArrayLiteral("jxl") << QImage::Format_RGB32 << 4;
+    QTest::newRow("jxl-8-bit-alpha") << QByteArrayLiteral("jxl") << QImage::Format_ARGB32 << 4;
+    QTest::newRow("jxl-16-bit") << QByteArrayLiteral("jxl") << QImage::Format_RGBA64 << 8;
+    QTest::newRow("jxl-16-bit-float") << QByteArrayLiteral("jxl") << QImage::Format_RGBA16FPx4 << 8;
+    QTest::newRow("jxl-32-bit-float")
+        << QByteArrayLiteral("jxl") << QImage::Format_RGBA32FPx4 << 16;
+    QTest::newRow("webp") << QByteArrayLiteral("webp") << QImage::Format_ARGB32 << 4;
+}
+
+void TestQImageReaderDisplaySource::refinementPreflightCoversDecodedRaster()
+{
+    QFETCH(const QByteArray, format);
+    QFETCH(const QImage::Format, writtenFormat);
+    QFETCH(const int, decodedBytesPerPixel);
+    if (!imageWriterSupports(format)) {
+        QSKIP("Qt image writer for this format is unavailable");
+    }
+
+    const QSize sourceSize(64, 32);
+    QImage image(sourceSize, writtenFormat);
+    image.fill(QColor(10, 20, 30, 40));
+    QString errorString;
+    QByteArray data = encodedImageData(image, format, &errorString);
+    QVERIFY2(!data.isEmpty(), qPrintable(errorString));
+
+    kiriview::StaticImageDisplayDecodeDiagnostics diagnostics;
+    const std::shared_ptr<kiriview::QImageReaderDisplaySource> source
+        = kiriview::QImageReaderDisplaySource::open(data, format, &diagnostics);
+    QVERIFY2(source != nullptr, qPrintable(diagnostics.diagnosticDetail));
+
+    QBuffer buffer(&data);
+    QVERIFY(buffer.open(QIODevice::ReadOnly));
+    const QImage decoded = QImageReader(&buffer, format).read();
+    QCOMPARE(decoded.sizeInBytes(),
+        qsizetype { sourceSize.width() } * sourceSize.height() * decodedBytesPerPixel);
+
+    // The full decoded source, the smooth-scale working copy, and both scaled rasters overlap.
+    const QSize rasterSize(8, 4);
+    const std::optional<qsizetype> peak = source->rasterDisplayRefinementPeakByteCost(rasterSize);
+    QVERIFY(peak.has_value());
+    const qsizetype scaledByteCost
+        = qsizetype { rasterSize.width() } * rasterSize.height() * decodedBytesPerPixel;
+    QVERIFY(*peak >= 2 * (decoded.sizeInBytes() + scaledByteCost));
 }
 
 void TestQImageReaderDisplaySource::sourceDecodesBlockingAndRasterDisplayImages()

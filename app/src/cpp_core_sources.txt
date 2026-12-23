@@ -175,6 +175,7 @@ src/predecode/predecodeschedulestate.cpp
 src/predecode/predecodewindowplan.cpp
 src/decoding/qimagereaderdecoder.cpp
 src/decoding/qimagereaderdisplaysource.cpp
+src/decoding/qtreaderrasterformat.cpp
 src/decoding/rawdecoder.cpp
 src/decoding/rawthumbnailpreview.cpp
 src/application/shortcuthelpmodel.cpp

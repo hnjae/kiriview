@@ -7,6 +7,7 @@
 #include "cache/imagebytecost.h"
 #include "decoding/bufferedimagereader.h"
 #include "imagerendering.h"
+#include "qtreaderrasterformat.h"
 #include "staticimagedisplaysourcehelpers_p.h"
 
 #include <QImageIOHandler>
@@ -161,7 +162,8 @@ std::shared_ptr<QImageReaderDisplaySource> QImageReaderDisplaySource::open(const
 
     return std::make_shared<QImageReaderDisplaySource>(data, format, imageSize,
         StaticImageReaderTransform { transformations }, readerImageSize,
-        reader.supportsOption(QImageIOHandler::ScaledSize), reader.imageFormat());
+        reader.supportsOption(QImageIOHandler::ScaledSize),
+        qtReaderRasterFormat(reader, data, format));
 }
 
 QImageReaderDisplaySource::QImageReaderDisplaySource(QByteArray data, QByteArray format,
