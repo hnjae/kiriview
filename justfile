@@ -77,9 +77,16 @@ run:
         app/build-dir \
         kiriview
 
+# flatpak-builder 1.4.12 and older unmount rofiles-fuse with `fusermount`, which
+# FUSE 3-only hosts lack, so the second uncached module fails to mount. Remove
+# --disable-rofiles-fuse from the recipes below and docs/flatpak.md once the
+# packaged flatpak-builder has the fix for
+# https://github.com/flatpak/flatpak-builder/issues/486.
+
 [group('build')]
 install:
     flatpak-builder \
+        --disable-rofiles-fuse \
         --install \
         --user \
         --disable-tests \
@@ -92,6 +99,7 @@ install:
 [group('build')]
 build:
     flatpak-builder \
+        --disable-rofiles-fuse \
         --disable-tests \
         --install-deps-from=flathub \
         --delete-build-dirs \
@@ -104,6 +112,7 @@ build-flatpak-with-test:
     set -eu
 
     flatpak-builder \
+        --disable-rofiles-fuse \
         --install-deps-from=flathub \
         --delete-build-dirs \
         --force-clean app/build-dir \

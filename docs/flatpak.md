@@ -18,6 +18,7 @@ Build and install KiriView into your user Flatpak installation from the reposito
 
 ```sh
 flatpak-builder \
+    --disable-rofiles-fuse \
     --default-branch main \
     --user \
     --install \
