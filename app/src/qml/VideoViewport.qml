@@ -79,7 +79,6 @@ MediaViewportDelegate {
 
     Component.onCompleted: {
         updateVideoOutputAttachment();
-        reportVideoOutputGeometry();
         schedulePlaybackControlEnvironmentReport();
     }
     Component.onDestruction: {

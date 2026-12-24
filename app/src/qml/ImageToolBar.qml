@@ -24,8 +24,6 @@ Controls.ToolBar {
     required property var actions
     required property var navigationPresentationProvider
     property bool compact: false
-    property bool floating: false
-    property bool transientOverlay: false
     property var applicationMenuActions: []
     property bool showApplicationMenuActions: false
     property bool zoomPercentAvailable: imageReady
@@ -83,10 +81,6 @@ Controls.ToolBar {
 
     function updateApplicationMenuButtonAnchor(button) {
         applicationMenuCoordinator.updateButtonAnchor(button);
-    }
-
-    function popupApplicationMenu() {
-        return applicationMenuCoordinator.popupMenu();
     }
 
     function openApplicationMenu() {
@@ -232,12 +226,6 @@ Controls.ToolBar {
     topPadding: toolbarVerticalPadding
     bottomPadding: toolbarVerticalPadding
 
-    Component.onCompleted: {
-        if (floating) {
-            background = floatingBackgroundComponent.createObject(root);
-        }
-    }
-
     ImageToolBarRetainedPresentation {
         id: retainedPresentation
 
@@ -290,30 +278,6 @@ Controls.ToolBar {
         menuActions: root.applicationMenuActions
         menuEnabled: root.showApplicationMenuActions
         menuPopup: applicationMenuPopup
-    }
-
-    HoverHandler {
-        id: toolbarHoverHandler
-
-        enabled: root.floating || root.transientOverlay
-    }
-
-    Component {
-        id: floatingBackgroundComponent
-
-        Kirigami.ShadowedRectangle {
-            color: Kirigami.Theme.backgroundColor
-            opacity: 0.84
-            radius: Kirigami.Units.cornerRadius
-
-            border.color: Kirigami.ColorUtils.linearInterpolation(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, Kirigami.Theme.frameContrast)
-            border.width: 1
-
-            shadow.color: Qt.rgba(0, 0, 0, 0.35)
-            shadow.size: Kirigami.Units.smallSpacing
-            shadow.xOffset: 0
-            shadow.yOffset: Math.max(1, Math.round(Kirigami.Units.smallSpacing / 2))
-        }
     }
 
     component ImageToolbarToggleButton: Controls.Control {

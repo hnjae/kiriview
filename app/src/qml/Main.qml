@@ -346,7 +346,6 @@ StatefulApp.StatefulWindow {
                 root.documentSession.openActiveNavigationAtNumber(number);
             }
             showApplicationMenuActions: !root.menuBarMode && !root.fullscreen
-            transientOverlay: root.fullscreen
             visible: !root.fullscreen || root.windowShell.toolbarRevealed
             zoomEditable: root.documentSession.activeZoomEditable
             zoomPercent: root.documentSession.activeZoomPercent

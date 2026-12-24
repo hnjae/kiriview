@@ -19,7 +19,6 @@ Item {
     readonly property var nextContainerAction: nextContainerManagedAction.proxy
     readonly property var previousImageAction: previousImageManagedAction.proxy
     readonly property var nextImageAction: nextImageManagedAction.proxy
-    readonly property var goToPageAction: goToPageManagedAction.proxy
     readonly property var firstImageAction: firstImageManagedAction.proxy
     readonly property var lastImageAction: lastImageManagedAction.proxy
     readonly property var zoomAction: zoomManagedAction.proxy
@@ -28,14 +27,6 @@ Item {
     readonly property var fitWidthAction: fitWidthManagedAction.proxy
     readonly property var twoPageModeAction: twoPageModeManagedAction.proxy
     readonly property var rightToLeftReadingAction: rightToLeftReadingManagedAction.proxy
-    readonly property var infoPanelAction: infoPanelManagedAction.proxy
-    readonly property var thumbnailPanelAction: thumbnailPanelManagedAction.proxy
-    readonly property var zoomInAction: zoomInManagedAction.proxy
-    readonly property var scanForwardAction: scanForwardManagedAction.proxy
-    readonly property var scanBackwardAction: scanBackwardManagedAction.proxy
-    readonly property var fullscreenAction: fullscreenManagedAction.proxy
-    readonly property var showMenubarAction: showMenubarManagedAction.proxy
-    readonly property var quitAction: quitManagedAction.proxy
     readonly property var openMenuAction: openManagedAction.menuProxy
     readonly property var openWithMenuAction: openWithManagedAction.menuProxy
     readonly property var moveToTrashMenuAction: moveToTrashManagedAction.menuProxy
@@ -387,27 +378,6 @@ Item {
         id: zoomOutManagedAction
 
         actionId: KiriViewApplication.ViewZoomOutAction
-        application: root.application
-    }
-
-    ManagedAction {
-        id: scanForwardManagedAction
-
-        actionId: KiriViewApplication.ViewScanForwardAction
-        application: root.application
-    }
-
-    ManagedAction {
-        id: scanBackwardManagedAction
-
-        actionId: KiriViewApplication.ViewScanBackwardAction
-        application: root.application
-    }
-
-    ManagedAction {
-        id: videoPlaybackManagedAction
-
-        actionId: KiriViewApplication.ViewToggleVideoPlaybackAction
         application: root.application
     }
 

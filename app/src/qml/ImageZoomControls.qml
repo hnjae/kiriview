@@ -293,16 +293,6 @@ RowLayout {
                     zoomTextInput.edited = false;
                 }
 
-                function textFromValue(value, locale) {
-                    return plainZoomText(value);
-                }
-
-                function valueFromText(text, locale) {
-                    const withoutPercent = text.toString().replace("%", "").trim();
-                    const parsedValue = Number.fromLocaleString(locale, withoutPercent);
-                    return Number.isFinite(parsedValue) ? Math.round(parsedValue) : zoomSpinBox.value;
-                }
-
                 function zoomText() {
                     return zoomTextInput.text.toString();
                 }

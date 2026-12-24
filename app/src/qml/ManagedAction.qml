@@ -11,7 +11,6 @@ Item {
     required property KiriViewApplication application
     required property int actionId
     property int displayHint: 0
-    property string fixedShortcutText: ""
     property string menuIconName: ""
     readonly property int shortcutRevision: application.shortcutRevision
     readonly property int actionStateRevision: application.actionStateRevision
@@ -19,9 +18,6 @@ Item {
     readonly property string menuShortcutText: {
         void root.shortcutRevision;
         return root.application.menuShortcutTextForId(root.actionId);
-    }
-    readonly property string menuDisplayShortcutText: {
-        return root.fixedShortcutText.length > 0 ? root.fixedShortcutText : root.menuShortcutText;
     }
     readonly property string toolbarDisplayText: {
         void root.actionStateRevision;
@@ -43,7 +39,6 @@ Item {
     readonly property var sourceAction: application.actionForId(actionId)
     readonly property ActionProxy proxy: ActionProxy {
         displayHint: root.displayHint
-        displayShortcutText: root.fixedShortcutText
         placementVisible: root.runtimePlacementEnabled
         sourceAction: root.sourceAction
         textOverride: root.toolbarDisplayText
@@ -52,7 +47,7 @@ Item {
     readonly property ActionProxy menuProxy: ActionProxy {
         displayHint: root.displayHint
         menuIconName: root.menuIconName
-        menuShortcutText: root.menuDisplayShortcutText
+        menuShortcutText: root.menuShortcutText
         placementVisible: root.runtimePlacementEnabled
         sourceAction: root.sourceAction
         textOverride: root.menuDisplayText
