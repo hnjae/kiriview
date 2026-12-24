@@ -42,6 +42,7 @@ Controls.Menu {
     Controls.MenuItem {
         objectName: "fitToWindowMenuItem"
 
+        autoExclusive: true
         checkable: true
         checked: root.fitModeSelection === root.fitMode
         enabled: root.fitAction?.enabled ?? false
@@ -54,6 +55,7 @@ Controls.Menu {
     Controls.MenuItem {
         objectName: "fitWidthMenuItem"
 
+        autoExclusive: true
         checkable: true
         checked: root.fitModeSelection === root.fitWidthMode
         enabled: root.fitWidthAction?.enabled ?? false
@@ -66,6 +68,7 @@ Controls.Menu {
     Controls.MenuItem {
         objectName: "fitHeightMenuItem"
 
+        autoExclusive: true
         checkable: true
         checked: root.fitModeSelection === root.fitHeightMode
         enabled: root.fitHeightAction?.enabled ?? false

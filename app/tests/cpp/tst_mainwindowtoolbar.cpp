@@ -93,6 +93,7 @@ private Q_SLOTS:
     void zoomShortcutFocusesZoomInput();
     void zoomInputAppliesOnlyEditedValue_data();
     void zoomInputAppliesOnlyEditedValue();
+    void choosingTheCurrentFitModeKeepsItChecked();
     void fullscreenZoomShortcutRevealsToolbarAndFocusesInput();
     void directoryImageDocumentShowsPagePosition();
     void pageNumberWheelNavigatesSemantically();
@@ -1933,6 +1934,45 @@ void TestMainWindowToolBar::zoomInputAppliesOnlyEditedValue()
     QTest::keyClick(fixture.window, Qt::Key_Up);
     QVERIFY(document->zoomPercent() > 80.0);
     QCOMPARE(text(), percentText());
+}
+
+void TestMainWindowToolBar::choosingTheCurrentFitModeKeepsItChecked()
+{
+    QString imageSourcePath;
+    QString videoSourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> mediaDirectory
+        = createMediaDirectory(&imageSourcePath, &videoSourcePath, &errorString);
+    QVERIFY2(mediaDirectory != nullptr, qPrintable(errorString));
+
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    openSourceUrl(fixture, imageSourcePath);
+
+    QAction* fitAction = fixture.application->actionForId(KiriViewApplication::ViewFitAction);
+    QVERIFY(fitAction != nullptr);
+    QTRY_VERIFY(fitAction->isEnabled());
+    QVERIFY(fitAction->isChecked());
+    fitAction->trigger();
+    QVERIFY(fitAction->isChecked());
+
+    QQuickItem* fitButton = findQuickItem(fixture.window, QStringLiteral("fitModeMenuButton"));
+    QVERIFY(fitButton != nullptr);
+    clickItem(fixture.window, fitButton, Qt::LeftButton);
+    const auto menuItem = [&fixture](const QString& objectName) {
+        const QList<QQuickItem*> items = visibleItemsByObjectName(fixture.window, objectName);
+        return items.isEmpty() ? nullptr : items.first();
+    };
+    const auto fitItem = [&menuItem] { return menuItem(QStringLiteral("fitToWindowMenuItem")); };
+    QTRY_VERIFY(fitItem() != nullptr);
+    QTRY_VERIFY(menuItem(QStringLiteral("fitWidthMenuItem"))->y() >= fitItem()->height());
+    QVERIFY(fitItem()->property("checked").toBool());
+    clickItem(fixture.window, fitItem(), Qt::LeftButton);
+    QTRY_VERIFY(fitItem() == nullptr);
+
+    clickItem(fixture.window, fitButton, Qt::LeftButton);
+    QTRY_VERIFY(fitItem() != nullptr);
+    QVERIFY(fitItem()->property("checked").toBool());
 }
 
 void TestMainWindowToolBar::fullscreenZoomShortcutRevealsToolbarAndFocusesInput()

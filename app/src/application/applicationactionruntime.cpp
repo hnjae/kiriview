@@ -569,6 +569,9 @@ void ApplicationActionRuntime::handleActionTriggered(ActionId actionId, QAction*
         return;
     }
     handleActionTriggered(actionId);
+    // Qt toggles a checkable action before it emits triggered, so a command that changes no state
+    // leaves the action with the wrong check mark.
+    applyActionState();
 }
 
 void ApplicationActionRuntime::applyActionState()
