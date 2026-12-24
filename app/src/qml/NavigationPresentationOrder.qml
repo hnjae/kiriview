@@ -84,6 +84,12 @@ QtObject {
         return root.menuActionForId(projectedActionId(slot));
     }
 
+    function menuIconNameForId(actionId) {
+        const slots = [KiriViewApplication.LeadingImageMenuActionSlot, KiriViewApplication.TrailingImageMenuActionSlot, KiriViewApplication.FirstImageMenuActionSlot, KiriViewApplication.LastImageMenuActionSlot, KiriViewApplication.LeadingArchiveMenuActionSlot, KiriViewApplication.TrailingArchiveMenuActionSlot];
+        const slot = slots.find(candidate => root.projectedActionId(candidate) === actionId);
+        return slot === undefined ? "" : root.iconNameForSlot(slot, true);
+    }
+
     function iconNameForSlot(slot, menuAction) {
         const action = menuAction ? root.menuActionForId(projectedIconActionId(slot)) : root.actionForId(projectedIconActionId(slot));
         return action?.icon.name ?? "";

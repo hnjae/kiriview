@@ -28,6 +28,7 @@
 #include <QFont>
 #include <QFontDatabase>
 #include <QGuiApplication>
+#include <QIcon>
 #include <QImage>
 #include <QMetaEnum>
 #include <QMetaProperty>
@@ -37,6 +38,7 @@
 #include <QPointer>
 #include <QPointingDevice>
 #include <QQmlApplicationEngine>
+#include <QQmlProperty>
 #include <QQuickItem>
 #include <QQuickStyle>
 #include <QQuickWindow>
@@ -106,6 +108,7 @@ private Q_SLOTS:
     void rightButtonWheelSuppressesContextMenuTap();
     void menusGroupRelatedCommandsInSubmenus();
     void submenuCommandsRunFromTheirMenus();
+    void menusFollowTheReadingDirection();
     void nativeTouchpadPinchFromFitModes_data();
     void nativeTouchpadPinchFromFitModes();
     void touchscreenPinchZoomsAndTranslates();
@@ -961,6 +964,26 @@ QObject* submenuByTitle(QObject* menu, const QString& title)
 {
     const QQuickItem* item = menuItemByText(menu, title);
     return item == nullptr ? nullptr : item->property("subMenu").value<QObject*>();
+}
+
+// Named icons resolve only from an installed theme, which the test environment lacks.
+bool createIconTheme(const QString& themesPath, const QString& themeName, const QStringList& icons)
+{
+    const QDir theme(themesPath + QLatin1Char('/') + themeName);
+    if (!theme.mkpath(QStringLiteral("16x16/actions"))) {
+        return false;
+    }
+    QFile index(theme.filePath(QStringLiteral("index.theme")));
+    if (!index.open(QIODevice::WriteOnly)) {
+        return false;
+    }
+    index.write("[Icon Theme]\nName=Test\nDirectories=16x16/actions\n\n"
+                "[16x16/actions]\nSize=16\nContext=Actions\nType=Fixed\n");
+    QImage image(16, 16, QImage::Format_ARGB32);
+    image.fill(Qt::black);
+    return std::ranges::all_of(icons, [&](const QString& icon) {
+        return image.save(theme.filePath(QStringLiteral("16x16/actions/%1.png").arg(icon)));
+    });
 }
 
 void closePopup(QObject* popup)
@@ -2418,6 +2441,87 @@ void TestMainWindowToolBar::submenuCommandsRunFromTheirMenus()
     QTRY_VERIFY(!menuItemByText(contextMenu, QStringLiteral("Zoom"))->isEnabled());
     QVERIFY(!menuItemByText(contextMenu, QStringLiteral("Fit"))->isEnabled());
     QVERIFY(!menuItemByText(contextMenu, QStringLiteral("Rotate and Flip"))->isEnabled());
+}
+
+void TestMainWindowToolBar::menusFollowTheReadingDirection()
+{
+    QTemporaryDir themesDirectory;
+    QVERIFY(themesDirectory.isValid());
+    const QString themeName = QStringLiteral("kiriview-test");
+    QVERIFY(createIconTheme(themesDirectory.path(), themeName,
+        { QStringLiteral("go-previous"), QStringLiteral("go-next"),
+            QStringLiteral("go-first-symbolic"), QStringLiteral("go-last-symbolic"),
+            QStringLiteral("go-previous-use"), QStringLiteral("go-next-use") }));
+    const auto restoreTheme
+        = qScopeGuard([themeName = QIcon::themeName(), searchPaths = QIcon::themeSearchPaths()] {
+              QIcon::setThemeSearchPaths(searchPaths);
+              QIcon::setThemeName(themeName);
+          });
+    QIcon::setThemeSearchPaths({ themesDirectory.path() });
+    QIcon::setThemeName(themeName);
+
+    QString sourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> archiveDirectory
+        = createPortraitComicBookArchive(&sourcePath, &errorString);
+    QVERIFY2(archiveDirectory != nullptr, qPrintable(errorString));
+
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    openSourceUrl(fixture, sourcePath);
+    KiriDocumentSession* documentSession = findDocumentSession(fixture.window);
+    QVERIFY(documentSession != nullptr);
+    QTRY_VERIFY(documentSession->activeImageReady());
+    QVERIFY(!documentSession->activeImageRightToLeftReadingActive());
+
+    QObject* applicationMenu = findObject(fixture.window, QStringLiteral("toolbarApplicationMenu"));
+    QVERIFY(applicationMenu != nullptr);
+    QObject* contextMenu = findObject(fixture.window, QStringLiteral("viewerContextMenu"));
+    QVERIFY(contextMenu != nullptr);
+    const auto goMenu = [&] { return submenuByTitle(applicationMenu, QStringLiteral("Go")); };
+    const auto iconName = [](QObject* menu, const QString& command) {
+        const QQuickItem* item = menuItemByText(menu, command);
+        return item == nullptr ? QString() : QQmlProperty::read(item, "icon.name").toString();
+    };
+
+    const QString previous = QStringLiteral("Previous");
+    const QString next = QStringLiteral("Next");
+    const QString first = QStringLiteral("First Image");
+    const QString last = QStringLiteral("Last Image");
+    const QString previousArchive = QStringLiteral("Previous Archive");
+    const QString nextArchive = QStringLiteral("Next Archive");
+    const auto pageCommands = [&](QObject* menu) {
+        QStringList texts = menuItemTexts(menu);
+        texts.removeIf([&](const QString& text) {
+            return text != previous && text != next && text != first && text != last;
+        });
+        return texts;
+    };
+
+    QCOMPARE(pageCommands(goMenu()), QStringList({ previous, next, first, last }));
+    QCOMPARE(pageCommands(contextMenu), QStringList({ previous, next, first, last }));
+    const QString previousIcon = iconName(goMenu(), previous);
+    const QString nextIcon = iconName(goMenu(), next);
+    const QString firstIcon = iconName(goMenu(), first);
+    const QString lastIcon = iconName(goMenu(), last);
+    const QString previousArchiveIcon = iconName(goMenu(), previousArchive);
+    const QString nextArchiveIcon = iconName(goMenu(), nextArchive);
+    QVERIFY(!previousIcon.isEmpty() && !nextIcon.isEmpty());
+    QVERIFY(previousIcon != nextIcon);
+    QVERIFY(firstIcon != lastIcon);
+
+    documentSession->imageDocument()->requestToggleRightToLeftReading();
+    QTRY_VERIFY(documentSession->activeImageRightToLeftReadingActive());
+
+    for (QObject* menu : { goMenu(), contextMenu }) {
+        QCOMPARE(pageCommands(menu), QStringList({ next, previous, first, last }));
+        QCOMPARE(iconName(menu, next), previousIcon);
+        QCOMPARE(iconName(menu, previous), nextIcon);
+        QCOMPARE(iconName(menu, first), lastIcon);
+        QCOMPARE(iconName(menu, last), firstIcon);
+    }
+    QCOMPARE(iconName(goMenu(), nextArchive), previousArchiveIcon);
+    QCOMPARE(iconName(goMenu(), previousArchive), nextArchiveIcon);
 }
 
 void TestMainWindowToolBar::toolbarZoomWheelAppliesFineManualStep_data()

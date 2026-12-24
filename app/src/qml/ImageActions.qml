@@ -73,7 +73,7 @@ Item {
     readonly property bool collectionMode: root.documentSession.activeImageOpenedCollectionScopeActive
     readonly property bool mediaMode: root.imageMode || root.videoMode
     readonly property var applicationMenuNavigationActions: navigationPresentationOrder.applicationMenuNavigationActions
-    readonly property var goSubmenuPageActions: root.imageMode || root.videoMode ? [previousImageManagedAction.menuProxy, nextImageManagedAction.menuProxy, goToPageManagedAction.menuProxy, firstImageManagedAction.menuProxy, lastImageManagedAction.menuProxy] : []
+    readonly property var goSubmenuPageActions: root.imageMode || root.videoMode ? [navigationPresentationOrder.leadingImageMenuAction, navigationPresentationOrder.trailingImageMenuAction, goToPageManagedAction.menuProxy, firstImageManagedAction.menuProxy, lastImageManagedAction.menuProxy] : []
     readonly property var goSubmenuArchiveActions: root.imageMode || root.collectionMode ? root.applicationMenuNavigationActions : []
     readonly property var applicationMenuDocumentActions: {
         const actions = [];
@@ -90,7 +90,7 @@ Item {
     }
     readonly property var applicationMenuViewActions: (root.imageMode ? [zoomManagedAction.menuProxy] : []).concat([infoPanelManagedAction.menuProxy, thumbnailPanelManagedAction.menuProxy, fullscreenManagedAction.menuProxy])
     readonly property var applicationMenuActions: [openManagedAction.menuProxy, openWithManagedAction.menuProxy, applicationMenuFileSeparator, moveToTrashManagedAction.menuProxy, deleteFileManagedAction.menuProxy].concat(root.applicationMenuDocumentActions, [applicationMenuViewSeparator], root.applicationMenuViewActions, [applicationMenuSettingsSeparator, showMenubarManagedAction.menuProxy, configureShortcutsManagedAction.menuProxy, applicationMenuHelpSeparator, shortcutHelpManagedAction.menuProxy, applicationMenuQuitSeparator, quitManagedAction.menuProxy])
-    readonly property var contextMenuActions: [openManagedAction.menuProxy, openWithManagedAction.menuProxy, contextMenuNavigationSeparator, previousImageManagedAction.menuProxy, nextImageManagedAction.menuProxy, firstImageManagedAction.menuProxy, lastImageManagedAction.menuProxy, contextMenuImageSeparator, zoomSubmenuAction, fitSubmenuAction, transformSubmenuAction, contextMenuViewSeparator, infoPanelManagedAction.menuProxy, thumbnailPanelManagedAction.menuProxy, fullscreenManagedAction.menuProxy]
+    readonly property var contextMenuActions: [openManagedAction.menuProxy, openWithManagedAction.menuProxy, contextMenuNavigationSeparator, navigationPresentationOrder.leadingImageMenuAction, navigationPresentationOrder.trailingImageMenuAction, firstImageManagedAction.menuProxy, lastImageManagedAction.menuProxy, contextMenuImageSeparator, zoomSubmenuAction, fitSubmenuAction, transformSubmenuAction, contextMenuViewSeparator, infoPanelManagedAction.menuProxy, thumbnailPanelManagedAction.menuProxy, fullscreenManagedAction.menuProxy]
 
     component SubmenuAction: Kirigami.Action {
         readonly property bool submenu: true
@@ -214,6 +214,7 @@ Item {
         actionId: KiriViewApplication.GoPreviousArchiveAction
         application: root.application
         displayHint: Kirigami.DisplayHint.AlwaysHide
+        menuIconName: navigationPresentationOrder.menuIconNameForId(actionId)
     }
 
     ManagedAction {
@@ -222,6 +223,7 @@ Item {
         actionId: KiriViewApplication.GoNextArchiveAction
         application: root.application
         displayHint: Kirigami.DisplayHint.AlwaysHide
+        menuIconName: navigationPresentationOrder.menuIconNameForId(actionId)
     }
 
     ManagedAction {
@@ -229,6 +231,7 @@ Item {
 
         actionId: KiriViewApplication.GoPreviousImageAction
         application: root.application
+        menuIconName: navigationPresentationOrder.menuIconNameForId(actionId)
     }
 
     ManagedAction {
@@ -236,6 +239,7 @@ Item {
 
         actionId: KiriViewApplication.GoNextImageAction
         application: root.application
+        menuIconName: navigationPresentationOrder.menuIconNameForId(actionId)
     }
 
     ManagedAction {
@@ -250,6 +254,7 @@ Item {
 
         actionId: KiriViewApplication.GoFirstImageAction
         application: root.application
+        menuIconName: navigationPresentationOrder.menuIconNameForId(actionId)
     }
 
     ManagedAction {
@@ -257,6 +262,7 @@ Item {
 
         actionId: KiriViewApplication.GoLastImageAction
         application: root.application
+        menuIconName: navigationPresentationOrder.menuIconNameForId(actionId)
     }
 
     ManagedAction {

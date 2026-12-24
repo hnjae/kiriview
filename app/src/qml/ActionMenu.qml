@@ -50,6 +50,7 @@ Controls.Menu {
                             required property var modelData
 
                             action: modelData
+                            icon.name: modelData.menuIconName || modelData.icon.name
                         }
                     }
                 }

@@ -12,6 +12,7 @@ Item {
     required property int actionId
     property int displayHint: 0
     property string fixedShortcutText: ""
+    property string menuIconName: ""
     readonly property int shortcutRevision: application.shortcutRevision
     readonly property int actionStateRevision: application.actionStateRevision
     readonly property bool runtimePlacementEnabled: root.actionStateRevision >= 0 && root.application.actionPlacementEnabled(root.actionId)
@@ -50,6 +51,7 @@ Item {
     }
     readonly property ActionProxy menuProxy: ActionProxy {
         displayHint: root.displayHint
+        menuIconName: root.menuIconName
         menuShortcutText: root.menuDisplayShortcutText
         placementVisible: root.runtimePlacementEnabled
         sourceAction: root.sourceAction

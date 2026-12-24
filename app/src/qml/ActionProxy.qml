@@ -9,6 +9,7 @@ Kirigami.Action {
 
     required property var sourceAction
     property string displayShortcutText: ""
+    property string menuIconName: ""
     property string menuShortcutText: ""
     property bool placementVisible: true
     property string textOverride: ""

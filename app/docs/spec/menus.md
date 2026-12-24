@@ -18,11 +18,11 @@ The menubar and toolbar application menu keep each action's identity, text, shor
 
 The Open With action is labeled `Open With...` in menus and is placed immediately after Open in the File menu and toolbar application menu.
 
-Adjacent navigation actions are projected in reading progression order. When Right-to-Left Reading is active, the adjacent page navigation pair is displayed as Next before Previous, and the adjacent archive navigation pair is displayed as Next Archive before Previous Archive. First and Last keep their normal order because their page-index meaning does not change with reading direction.
+Every menu lists adjacent navigation actions in reading progression order. When Right-to-Left Reading is active, the adjacent page navigation pair is displayed as Next before Previous, and the adjacent archive navigation pair is displayed as Next Archive before Previous Archive. First and Last keep their normal order because their page-index meaning does not change with reading direction.
 
 Go to Page is placed after the adjacent Previous and Next actions and before First and Last in the menubar Go menu and the Go submenu of the toolbar application menu. It remains disabled when page-number entry is unavailable.
 
-The menubar Go menu projects directional navigation icons to match the displayed reading progression meaning without changing the underlying action identity. When Right-to-Left Reading is active, Next uses the previous-direction icon, Previous uses the next-direction icon, First uses the last-boundary icon, and Last uses the first-boundary icon.
+Every menu matches directional navigation icons to the displayed reading progression without changing the underlying action identity. When Right-to-Left Reading is active, Next uses the previous-direction icon, Previous uses the next-direction icon, First uses the last-boundary icon, and Last uses the first-boundary icon. The adjacent archive actions exchange their icons in the same way.
 
 The toolbar application menu groups these commands in submenus and lists every other command at its top level:
 
