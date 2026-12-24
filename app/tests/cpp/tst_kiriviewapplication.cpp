@@ -293,6 +293,9 @@ private Q_SLOTS:
     void shortcutConfigurationModelExposesDeclaredScopedSlots();
     void shortcutConfigurationEditsScopesIndependently();
     void shortcutConflictsNameOtherActionsInEitherScope();
+    void shortcutErrorsNameEachRejectedEntry();
+    void recordedShortcutTextsMatchDispatchedKeys();
+    void defaultShortcutTextsIgnoreConfiguredShortcuts();
     void viewerLocalShortcutEditsUseBoundedCanonicalAdmission();
     void persistedViewerLocalShortcutsUseBoundedCanonicalRecovery();
     void emptyViewerLocalShortcutAssignmentPersistsAcrossReconstruction();
@@ -977,6 +980,61 @@ void TestKiriViewApplication::shortcutConflictsNameOtherActionsInEitherScope()
         KiriViewApplication::FileOpenAction, programWide, { QStringLiteral("Ctrl+Q") }));
     QCOMPARE(application.programWideShortcutsForId(KiriViewApplication::FileOpenAction),
         QList<QKeySequence>({ shortcut(QStringLiteral("Ctrl+Q")) }));
+}
+
+void TestKiriViewApplication::shortcutErrorsNameEachRejectedEntry()
+{
+    KiriViewApplication application;
+    constexpr auto programWide = KiriViewApplication::ProgramWideShortcutScope;
+    constexpr auto viewerLocal = KiriViewApplication::ViewerLocalShortcutScope;
+
+    const QStringList errors = application.shortcutErrorTexts(programWide,
+        { QStringLiteral("Ctrl+O"), QStringLiteral("Ctrl+"), QStringLiteral("K"), QString() });
+    QCOMPARE(errors.size(), 2);
+    QVERIFY(errors.at(0).contains(QStringLiteral("Ctrl+")));
+    QVERIFY(errors.at(1).contains(QStringLiteral("K")));
+
+    QVERIFY(application.shortcutErrorTexts(viewerLocal, { QStringLiteral("K") }).isEmpty());
+    QVERIFY(application.shortcutErrorTexts(programWide, {}).isEmpty());
+    const QStringList fiveShortcuts { QStringLiteral("1"), QStringLiteral("2"), QStringLiteral("3"),
+        QStringLiteral("4"), QStringLiteral("5") };
+    QCOMPARE(application.shortcutErrorTexts(viewerLocal, fiveShortcuts).size(), 1);
+}
+
+void TestKiriViewApplication::recordedShortcutTextsMatchDispatchedKeys()
+{
+    const KiriViewApplication application;
+    const auto recorded = [&application](Qt::Key key, Qt::KeyboardModifiers modifiers) {
+        return application.recordedShortcutText(key, modifiers.toInt());
+    };
+
+    for (const QKeyCombination combination : { QKeyCombination(Qt::ControlModifier, Qt::Key_K),
+             QKeyCombination(Qt::NoModifier, Qt::Key_Space),
+             QKeyCombination(Qt::ShiftModifier, Qt::Key_Question),
+             QKeyCombination(Qt::KeypadModifier, Qt::Key_1),
+             QKeyCombination(Qt::NoModifier, Qt::Key_F5) }) {
+        const QString text = recorded(combination.key(), combination.keyboardModifiers());
+        QCOMPARE(shortcut(text), QKeySequence(combination));
+    }
+
+    QVERIFY(recorded(Qt::Key_Control, Qt::ControlModifier).isEmpty());
+    QVERIFY(recorded(Qt::Key_Shift, Qt::ShiftModifier).isEmpty());
+    QVERIFY(recorded(Qt::Key_unknown, Qt::NoModifier).isEmpty());
+}
+
+void TestKiriViewApplication::defaultShortcutTextsIgnoreConfiguredShortcuts()
+{
+    KiriViewApplication application;
+    constexpr auto quit = KiriViewApplication::FileQuitAction;
+    constexpr auto programWide = KiriViewApplication::ProgramWideShortcutScope;
+    constexpr auto viewerLocal = KiriViewApplication::ViewerLocalShortcutScope;
+    QVERIFY(application.setShortcutTextsForId(quit, programWide, { QStringLiteral("Alt+Q") }));
+    QVERIFY(application.setShortcutTextsForId(quit, viewerLocal, {}));
+
+    QCOMPARE(application.defaultShortcutTexts(quit, programWide),
+        QStringList({ QStringLiteral("Ctrl+Q") }));
+    QCOMPARE(
+        application.defaultShortcutTexts(quit, viewerLocal), QStringList({ QStringLiteral("Q") }));
 }
 
 void TestKiriViewApplication::viewerLocalShortcutEditsUseBoundedCanonicalAdmission()

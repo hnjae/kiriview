@@ -18,6 +18,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #: src/application/applicationactionstatepolicy.cpp
 #, kde-format
@@ -272,6 +273,26 @@ msgstr ""
 msgctxt "@info %1 is a shortcut, %2 an action, %3 its scope"
 msgid "%1 is already assigned to %2 (%3)."
 msgstr ""
+
+#: src/application/applicationshortcutruntime.cpp
+#, kde-format
+msgctxt "@info %1 is a key"
+msgid "%1 needs a modifier key, such as Ctrl, in this scope."
+msgstr ""
+
+#: src/application/applicationshortcutruntime.cpp
+#, kde-format
+msgctxt "@info %1 is text that the user entered"
+msgid "%1 is not a valid shortcut."
+msgstr ""
+
+#: src/application/applicationshortcutruntime.cpp
+#, kde-format
+msgctxt "@info"
+msgid "This scope accepts only %1 shortcut."
+msgid_plural "This scope accepts at most %1 shortcuts."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/application/applicationzoompresets.h
 msgctxt "@action"
@@ -1023,20 +1044,35 @@ msgstr ""
 #: src/qml/ShortcutConfigurationDialog.qml
 msgctxt "@info"
 msgid ""
-"Enter up to four shortcuts, one per line, using portable key names such as "
-"Ctrl+O. Leave the field empty to unassign this slot."
+"Record up to four shortcuts, or type one per line, such as Ctrl+O. Leave the "
+"field empty to unassign this slot."
 msgstr ""
 
 #: src/qml/ShortcutConfigurationDialog.qml
 msgctxt "@info"
 msgid ""
-"Enter one shortcut per line using portable key names, for example Ctrl+O. "
-"Leave the field empty to unassign this slot."
+"Record shortcuts, or type one per line, such as Ctrl+O. Leave the field "
+"empty to unassign this slot."
 msgstr ""
 
 #: src/qml/ShortcutConfigurationDialog.qml
 msgctxt "@info:placeholder"
 msgid "Ctrl+O"
+msgstr ""
+
+#: src/qml/ShortcutConfigurationDialog.qml
+msgctxt "@action:button"
+msgid "Press a Shortcut…"
+msgstr ""
+
+#: src/qml/ShortcutConfigurationDialog.qml
+msgctxt "@action:button"
+msgid "Record Shortcut"
+msgstr ""
+
+#: src/qml/ShortcutConfigurationDialog.qml
+msgctxt "@action:button"
+msgid "Restore Default"
 msgstr ""
 
 #: src/qml/ShortcutConfigurationDialog.qml

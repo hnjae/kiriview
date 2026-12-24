@@ -17,6 +17,7 @@
 
 #include <ImageViewport/imageviewport.h>
 #include <KLocalizedQmlContext>
+#include <KSharedConfig>
 #include <KZip>
 #include <QAccessible>
 #include <QBuffer>
@@ -63,6 +64,7 @@ class TestMainWindowToolBar : public QObject
 private Q_SLOTS:
     void initTestCase();
     void init();
+    void cleanup();
     void startupCreatesOneVisibleToolbarWithDisabledMediaControls();
     void shellOwnsFinalWindowTitleProjection();
     void toolbarPageReadoutUsesSystemFixedWidthFont();
@@ -110,6 +112,7 @@ private Q_SLOTS:
     void currentThumbnailIsAccessiblySelected();
     void shortcutConfigurationControlsHaveDistinctAccessibleNames();
     void shortcutEditorKeepsRejectedAndUnconfirmedInput();
+    void shortcutEditorRecordsKeysAndRestoresDefaults();
     void thumbnailStripIsOneTabStopThatOpensThumbnails();
     void thumbnailsShowKeyboardFocusInEveryColorScheme_data();
     void thumbnailsShowKeyboardFocusInEveryColorScheme();
@@ -228,6 +231,12 @@ void resetConfig()
     state->config()->sync();
     state->config()->reparseConfiguration();
     state->read();
+
+    KSharedConfig::Ptr appConfig = KSharedConfig::openConfig();
+    appConfig->deleteGroup(QStringLiteral("Shortcuts"));
+    appConfig->deleteGroup(QStringLiteral("ViewerLocalShortcuts"));
+    appConfig->sync();
+    appConfig->reparseConfiguration();
 }
 
 QUrl mainQmlUrl()
@@ -993,6 +1002,8 @@ void TestMainWindowToolBar::initTestCase()
         QQuickStyle::setStyle(QStringLiteral("org.kde.desktop"));
     }
 }
+
+void TestMainWindowToolBar::cleanup() { resetConfig(); }
 
 void TestMainWindowToolBar::init()
 {
@@ -3190,6 +3201,10 @@ void TestMainWindowToolBar::shortcutEditorKeepsRejectedAndUnconfirmedInput()
         QCOMPARE(shortcuts(), originalShortcuts);
     };
     applyKeepsEditorOpen(QStringLiteral("Ctrl+"));
+    applyKeepsEditorOpen(QStringLiteral("Ctrl+Q\nF1\nCtrl+G"));
+    const auto sceneBottom
+        = [](const QQuickItem* item) { return item->mapToScene(QPointF(0.0, item->height())).y(); };
+    QTRY_VERIFY(sceneBottom(message) <= applyButton->mapToScene(QPointF()).y());
     applyKeepsEditorOpen(QStringLiteral("Ctrl+Q"));
     QVERIFY(message->property("text").toString().contains(QStringLiteral("Ctrl+Q")));
     applyKeepsEditorOpen(QStringLiteral("F1"));
@@ -3198,6 +3213,89 @@ void TestMainWindowToolBar::shortcutEditorKeepsRejectedAndUnconfirmedInput()
     clickItem(fixture.window, applyButton, Qt::LeftButton);
     QTRY_VERIFY(!editorDialog->property("visible").toBool());
     QCOMPARE(shortcuts(), QList<QKeySequence>({ QKeySequence(Qt::Key_F1) }));
+}
+
+void TestMainWindowToolBar::shortcutEditorRecordsKeysAndRestoresDefaults()
+{
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    resizeWindow(fixture, QSize(1200, 800));
+    fixture.application->actionForId(KiriViewApplication::OptionsConfigureKeybindingAction)
+        ->trigger();
+    QObject* configurationDialog
+        = findObject(fixture.window, QStringLiteral("shortcutConfigurationDialog"));
+    QObject* editorDialog = findObject(fixture.window, QStringLiteral("shortcutSlotEditorDialog"));
+    QVERIFY(configurationDialog != nullptr);
+    QVERIFY(editorDialog != nullptr);
+    QTRY_VERIFY(configurationDialog->property("opened").toBool());
+    clickItem(fixture.window,
+        visibleDelegatesByObjectName(fixture.window, QStringLiteral("shortcutConfigurationRow"))
+            .constFirst(),
+        Qt::LeftButton);
+    QTRY_VERIFY(editorDialog->property("opened").toBool());
+
+    QQuickItem* input
+        = findQuickItem(fixture.window, QStringLiteral("shortcutConfigurationTextArea"));
+    QQuickItem* message
+        = findQuickItem(fixture.window, QStringLiteral("shortcutConfigurationMessage"));
+    QQuickItem* recordButton
+        = findQuickItem(fixture.window, QStringLiteral("shortcutConfigurationRecordButton"));
+    QQuickItem* defaultButton
+        = findQuickItem(fixture.window, QStringLiteral("shortcutConfigurationDefaultButton"));
+    QQuickItem* applyButton
+        = findQuickItem(fixture.window, QStringLiteral("shortcutConfigurationApplyButton"));
+    QVERIFY(input != nullptr);
+    QVERIFY(message != nullptr);
+    QVERIFY(recordButton != nullptr);
+    QVERIFY(defaultButton != nullptr);
+    QVERIFY(applyButton != nullptr);
+    const auto text = [input]() { return input->property("text").toString(); };
+    const QString defaultText = text();
+    QVERIFY(!defaultButton->isEnabled());
+    QCOMPARE(fixture.window->activeFocusItem(), recordButton);
+
+    input->setProperty("text", QString());
+    QVERIFY(defaultButton->isEnabled());
+    QTest::keyClick(fixture.window, Qt::Key_Space);
+    QTest::keyClick(fixture.window, Qt::Key_Control, Qt::ControlModifier);
+    QCOMPARE(text(), QString());
+    QTest::keyClick(fixture.window, Qt::Key_K, Qt::ControlModifier);
+    QCOMPARE(text(), QStringLiteral("Ctrl+K"));
+    QTest::keyClick(fixture.window, Qt::Key_J, Qt::ControlModifier);
+    QCOMPARE(text(), QStringLiteral("Ctrl+K"));
+
+    clickItem(fixture.window, recordButton, Qt::LeftButton);
+    QTest::keyClick(fixture.window, Qt::Key_Q, Qt::ControlModifier);
+    QCOMPARE(text(), QStringLiteral("Ctrl+K\nCtrl+Q"));
+    clickItem(fixture.window, recordButton, Qt::LeftButton);
+    QTest::keyClick(fixture.window, Qt::Key_K, Qt::ControlModifier);
+    QCOMPARE(text(), QStringLiteral("Ctrl+K\nCtrl+Q"));
+
+    clickItem(fixture.window, recordButton, Qt::LeftButton);
+    QTest::keyClick(fixture.window, Qt::Key_Escape);
+    QTest::keyClick(fixture.window, Qt::Key_J, Qt::ControlModifier);
+    QCOMPARE(text(), QStringLiteral("Ctrl+K\nCtrl+Q"));
+    QVERIFY(editorDialog->property("opened").toBool());
+
+    clickItem(fixture.window, recordButton, Qt::LeftButton);
+    QTest::keyClick(fixture.window, Qt::Key_Tab);
+    QVERIFY(fixture.window->activeFocusItem() != recordButton);
+    QCOMPARE(text(), QStringLiteral("Ctrl+K\nCtrl+Q"));
+
+    QVERIFY(!message->isVisible());
+    clickItem(fixture.window, recordButton, Qt::LeftButton);
+    QTest::keyClick(fixture.window, Qt::Key_J);
+    QTRY_VERIFY(message->isVisible());
+
+    clickItem(fixture.window, defaultButton, Qt::LeftButton);
+    QCOMPARE(text(), defaultText);
+    QTRY_VERIFY(!message->isVisible());
+    clickItem(fixture.window, recordButton, Qt::LeftButton);
+    QTest::keyClick(fixture.window, Qt::Key_K, Qt::ControlModifier);
+    clickItem(fixture.window, applyButton, Qt::LeftButton);
+    QTRY_VERIFY(!editorDialog->property("visible").toBool());
+    QVERIFY(fixture.application->programWideShortcutsForId(KiriViewApplication::FileOpenAction)
+            .contains(QKeySequence(Qt::ControlModifier | Qt::Key_K)));
 }
 
 void TestMainWindowToolBar::thumbnailStripIsOneTabStopThatOpensThumbnails()

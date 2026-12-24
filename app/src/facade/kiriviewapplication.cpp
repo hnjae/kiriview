@@ -365,6 +365,25 @@ QStringList KiriViewApplication::shortcutConflictTexts(
         static_cast<Actions::ApplicationShortcutActivationScope>(scope), portableTexts);
 }
 
+QStringList KiriViewApplication::shortcutErrorTexts(
+    ShortcutScope scope, const QStringList& portableTexts) const
+{
+    return m_actionRuntime->shortcutErrorTexts(
+        static_cast<Actions::ApplicationShortcutActivationScope>(scope), portableTexts);
+}
+
+QStringList KiriViewApplication::defaultShortcutTexts(ActionId actionId, ShortcutScope scope) const
+{
+    return m_actionRuntime->defaultShortcutTexts(
+        domainActionId(actionId), static_cast<Actions::ApplicationShortcutActivationScope>(scope));
+}
+
+QString KiriViewApplication::recordedShortcutText(int key, int modifiers) const
+{
+    return Actions::recordedShortcutText(
+        QKeyCombination(Qt::KeyboardModifiers::fromInt(modifiers), static_cast<Qt::Key>(key)));
+}
+
 QString KiriViewApplication::menuShortcutTextForId(ActionId actionId) const
 {
     return m_actionRuntime->menuShortcutTextForId(domainActionId(actionId));

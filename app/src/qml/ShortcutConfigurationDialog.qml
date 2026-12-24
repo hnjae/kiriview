@@ -21,6 +21,8 @@ FormCard.FormCardDialog {
     property string editingScopeText: ""
     property string editorErrorText: ""
     property string editorConflictText: ""
+    property bool recordingShortcut: false
+    readonly property string editingDefaultText: root.application.defaultShortcutTexts(root.editingActionId, root.editingActivationScope).join("\n")
     readonly property real dialogMargin: Kirigami.Units.gridUnit
     readonly property real maximumDialogWidth: Kirigami.Units.gridUnit * 38
     readonly property real maximumDialogHeight: Kirigami.Units.gridUnit * 34
@@ -48,12 +50,52 @@ FormCard.FormCardDialog {
         root.editorConflictText = "";
     }
 
+    function enteredShortcutTexts() {
+        return shortcutTextArea.text.split(/\r?\n/).filter(text => text.trim().length > 0);
+    }
+
+    function showEntryErrors(shortcutTexts) {
+        root.editorErrorText = root.application.shortcutErrorTexts(root.editingActivationScope, shortcutTexts).join("\n");
+        return root.editorErrorText.length > 0;
+    }
+
+    function recordShortcut(event) {
+        const unmodified = event.modifiers === Qt.NoModifier;
+        if ((unmodified && event.key === Qt.Key_Tab) || (event.key === Qt.Key_Backtab && event.modifiers === Qt.ShiftModifier)) {
+            event.accepted = false;
+            return;
+        }
+
+        event.accepted = true;
+        if (unmodified && event.key === Qt.Key_Escape) {
+            root.recordingShortcut = false;
+            return;
+        }
+
+        const recordedText = event.isAutoRepeat ? "" : root.application.recordedShortcutText(event.key, event.modifiers);
+        if (recordedText.length === 0) {
+            return;
+        }
+
+        root.recordingShortcut = false;
+        const shortcutTexts = root.enteredShortcutTexts();
+        if (!shortcutTexts.some(text => text.trim() === recordedText)) {
+            shortcutTexts.push(recordedText);
+            shortcutTextArea.text = shortcutTexts.join("\n");
+        }
+        root.showEntryErrors(shortcutTexts);
+    }
+
     function applyEditedShortcuts() {
-        const shortcutTexts = shortcutTextArea.text.split(/\r?\n/);
+        const shortcutTexts = root.enteredShortcutTexts();
+        if (root.showEntryErrors(shortcutTexts)) {
+            root.editorConflictText = "";
+            return;
+        }
+
         if (root.editorConflictText.length === 0) {
             const conflictTexts = root.application.shortcutConflictTexts(root.editingActionId, root.editingActivationScope, shortcutTexts);
             if (conflictTexts.length > 0) {
-                root.editorErrorText = "";
                 root.editorConflictText = conflictTexts.concat(KI18n.i18nc("@info", "If more than one of these actions is available, the shortcut runs only one of them.")).join("\n");
                 return;
             }
@@ -62,7 +104,6 @@ FormCard.FormCardDialog {
         if (root.application.setShortcutTextsForId(root.editingActionId, root.editingActivationScope, shortcutTexts)) {
             shortcutEditorDialog.close();
         } else {
-            root.editorConflictText = "";
             root.editorErrorText = KI18n.i18nc("@info", "One or more shortcuts are invalid for this scope.");
         }
     }
@@ -215,14 +256,15 @@ FormCard.FormCardDialog {
 
         anchors.centerIn: parent
         closePolicy: Controls.Popup.CloseOnEscape
+        focus: true
         modal: true
         parent: Controls.Overlay.overlay
         title: root.editingActionText
         width: Math.min(Kirigami.Units.gridUnit * 26, root.availableDialogWidth)
 
-        ColumnLayout {
-            width: parent.width
+        onOpened: recordButton.forceActiveFocus(Qt.TabFocusReason)
 
+        contentItem: ColumnLayout {
             Controls.Label {
                 Layout.fillWidth: true
                 text: root.editingScopeText
@@ -230,7 +272,7 @@ FormCard.FormCardDialog {
 
             Controls.Label {
                 Layout.fillWidth: true
-                text: root.editingActivationScope === KiriViewApplication.ViewerLocalShortcutScope ? KI18n.i18nc("@info", "Enter up to four shortcuts, one per line, using portable key names such as Ctrl+O. Leave the field empty to unassign this slot.") : KI18n.i18nc("@info", "Enter one shortcut per line using portable key names, for example Ctrl+O. Leave the field empty to unassign this slot.")
+                text: root.editingActivationScope === KiriViewApplication.ViewerLocalShortcutScope ? KI18n.i18nc("@info", "Record up to four shortcuts, or type one per line, such as Ctrl+O. Leave the field empty to unassign this slot.") : KI18n.i18nc("@info", "Record shortcuts, or type one per line, such as Ctrl+O. Leave the field empty to unassign this slot.")
                 wrapMode: Text.Wrap
             }
 
@@ -250,6 +292,45 @@ FormCard.FormCardDialog {
                     wrapMode: TextEdit.NoWrap
 
                     onTextChanged: root.clearEditorMessage()
+                }
+            }
+
+            RowLayout {
+                spacing: Kirigami.Units.smallSpacing
+
+                Controls.Button {
+                    id: recordButton
+
+                    objectName: "shortcutConfigurationRecordButton"
+
+                    down: pressed || root.recordingShortcut
+                    icon.name: "media-record-symbolic"
+                    text: root.recordingShortcut ? KI18n.i18nc("@action:button", "Press a Shortcut…") : KI18n.i18nc("@action:button", "Record Shortcut")
+
+                    Keys.enabled: root.recordingShortcut
+                    Keys.onPressed: event => root.recordShortcut(event)
+                    // Without this, the dialog's Escape handling and other shortcuts take the key first.
+                    Keys.onShortcutOverride: event => event.accepted = true
+
+                    onActiveFocusChanged: {
+                        if (!activeFocus) {
+                            root.recordingShortcut = false;
+                        }
+                    }
+                    onClicked: {
+                        forceActiveFocus(Qt.TabFocusReason);
+                        root.recordingShortcut = !root.recordingShortcut;
+                    }
+                }
+
+                Controls.Button {
+                    objectName: "shortcutConfigurationDefaultButton"
+
+                    enabled: shortcutTextArea.text !== root.editingDefaultText
+                    icon.name: "edit-reset-symbolic"
+                    text: KI18n.i18nc("@action:button", "Restore Default")
+
+                    onClicked: shortcutTextArea.text = root.editingDefaultText
                 }
             }
 

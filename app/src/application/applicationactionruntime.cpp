@@ -314,6 +314,18 @@ QStringList ApplicationActionRuntime::shortcutConflictTexts(ActionId actionId,
     return m_shortcutRuntime->shortcutConflictTexts(actionId, scope, portableTexts);
 }
 
+QStringList ApplicationActionRuntime::shortcutErrorTexts(
+    ApplicationShortcutActivationScope scope, const QStringList& portableTexts)
+{
+    return ApplicationShortcutRuntime::shortcutErrorTexts(scope, portableTexts);
+}
+
+QStringList ApplicationActionRuntime::defaultShortcutTexts(
+    ActionId actionId, ApplicationShortcutActivationScope scope) const
+{
+    return m_shortcutRuntime->defaultShortcutTexts(actionId, scope);
+}
+
 QString ApplicationActionRuntime::menuShortcutTextForId(ActionId actionId) const
 {
     return m_shortcutRuntime->menuShortcutTextForId(actionId);

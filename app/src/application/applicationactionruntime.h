@@ -113,6 +113,10 @@ public:
         const QStringList& portableTexts);
     [[nodiscard]] QStringList shortcutConflictTexts(ActionId actionId,
         ApplicationShortcutActivationScope scope, const QStringList& portableTexts) const;
+    [[nodiscard]] static QStringList shortcutErrorTexts(
+        ApplicationShortcutActivationScope scope, const QStringList& portableTexts);
+    [[nodiscard]] QStringList defaultShortcutTexts(
+        ActionId actionId, ApplicationShortcutActivationScope scope) const;
     [[nodiscard]] QString menuShortcutTextForId(ActionId actionId) const;
     [[nodiscard]] int actionStateRevision() const;
     [[nodiscard]] bool actionPlacementEnabled(ActionId actionId) const;

@@ -36,6 +36,30 @@ bool isDeletionOrNavigationKey(Qt::Key key)
     }
 }
 
+bool keyIsModifierOrUnknown(Qt::Key key)
+{
+    switch (key) {
+    case Qt::Key_Shift:
+    case Qt::Key_Control:
+    case Qt::Key_Meta:
+    case Qt::Key_Alt:
+    case Qt::Key_AltGr:
+    case Qt::Key_Super_L:
+    case Qt::Key_Super_R:
+    case Qt::Key_Hyper_L:
+    case Qt::Key_Hyper_R:
+    case Qt::Key_CapsLock:
+    case Qt::Key_NumLock:
+    case Qt::Key_ScrollLock:
+    case Qt::Key_Mode_switch:
+    case Qt::Key_Multi_key:
+    case Qt::Key_unknown:
+        return true;
+    default:
+        return static_cast<int>(key) == 0;
+    }
+}
+
 bool shortcutCombinationIsMenuDisplaySafe(QKeyCombination combination)
 {
     const Qt::Key key = combination.key();
@@ -247,6 +271,18 @@ std::optional<QList<QKeySequence>> admitViewerLocalShortcutTexts(const QStringLi
         parsed.push_back(shortcut);
     }
     return admitViewerLocalShortcuts(parsed);
+}
+
+QString recordedShortcutText(QKeyCombination combination)
+{
+    const QKeySequence shortcut(combination);
+    if (keyIsModifierOrUnknown(combination.key())) {
+        return {};
+    }
+
+    const QString text = shortcut.toString(QKeySequence::PortableText);
+    return QKeySequence::fromString(text, QKeySequence::PortableText) == shortcut ? text
+                                                                                  : QString();
 }
 
 const QList<ApplicationShortcutRoute>& shortcutRoutes()

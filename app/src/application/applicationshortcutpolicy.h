@@ -97,6 +97,7 @@ QKeySequence menuShortcut(const QList<QKeySequence>& shortcuts);
 QList<QKeySequence> sanitizeProgramWideShortcuts(const QList<QKeySequence>& shortcuts);
 std::optional<QList<QKeySequence>> admitViewerLocalShortcuts(const QList<QKeySequence>& shortcuts);
 std::optional<QList<QKeySequence>> admitViewerLocalShortcutTexts(const QStringList& portableTexts);
+QString recordedShortcutText(QKeyCombination combination);
 const QList<ApplicationShortcutRoute>& shortcutRoutes();
 FixedShortcutDispatchOutcome fixedShortcutDispatchOutcome(
     FixedShortcutDispatchInput input, const QKeySequence& shortcut);

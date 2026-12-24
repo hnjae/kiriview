@@ -664,6 +664,56 @@ QStringList ApplicationShortcutRuntime::shortcutConflictTexts(ActionId actionId,
     return texts;
 }
 
+QStringList ApplicationShortcutRuntime::shortcutErrorTexts(
+    ApplicationShortcutActivationScope scope, const QStringList& portableTexts)
+{
+    if (admittedShortcutsFromTexts(scope, portableTexts).has_value()) {
+        return {};
+    }
+
+    QStringList errors;
+    for (const QString& portableText : portableTexts) {
+        if (admittedShortcutsFromTexts(scope, { portableText }).has_value()) {
+            continue;
+        }
+        const QString text = portableText.trimmed();
+        const QString error = validatedShortcutsFromPortableTexts({ portableText }).has_value()
+            ? i18nc("@info %1 is a key", "%1 needs a modifier key, such as Ctrl, in this scope.",
+                  text)
+            : i18nc("@info %1 is text that the user entered", "%1 is not a valid shortcut.", text);
+        if (!errors.contains(error)) {
+            errors.push_back(error);
+        }
+    }
+    if (errors.isEmpty()) {
+        errors.push_back(i18ncp("@info", "This scope accepts only %1 shortcut.",
+            "This scope accepts at most %1 shortcuts.", maximumViewerLocalShortcutCount));
+    }
+
+    return errors;
+}
+
+QStringList ApplicationShortcutRuntime::defaultShortcutTexts(
+    ActionId actionId, ApplicationShortcutActivationScope scope) const
+{
+    switch (scope) {
+    case ApplicationShortcutActivationScope::ProgramWide: {
+        QAction* action = m_actionRegistry.actionForId(actionId);
+        return action == nullptr ? QStringList()
+                                 : portableShortcutTexts(sanitizeProgramWideShortcuts(
+                                       KirigamiActionCollection::defaultShortcuts(action)));
+    }
+    case ApplicationShortcutActivationScope::ViewerLocal: {
+        const ActionDefinition* definition = definitionForId(actionId);
+        return definition == nullptr
+            ? QStringList()
+            : portableShortcutTexts(defaultShortcuts(definition->defaultViewerLocalShortcuts));
+    }
+    }
+
+    return {};
+}
+
 QList<ShortcutHelpRow> ApplicationShortcutRuntime::shortcutHelpRows() const
 {
     QList<ShortcutHelpRow> rows;
