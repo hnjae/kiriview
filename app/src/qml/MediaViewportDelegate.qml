@@ -9,6 +9,7 @@ FocusScope {
     id: root
 
     required property var documentSession
+    property var openAction: null
     property bool presentationActive: true
     property bool contextMenuButtonPressed: false
     property real bottomControlsHeight: 0

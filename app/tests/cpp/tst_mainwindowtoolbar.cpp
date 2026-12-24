@@ -2575,6 +2575,7 @@ void TestMainWindowToolBar::openButtonFitsInTheSmallestWindow_data()
 
     QTest::newRow("no file") << QString();
     QTest::newRow("broken image") << QStringLiteral("broken.png");
+    QTest::newRow("broken video") << QStringLiteral("broken.mp4");
 }
 
 void TestMainWindowToolBar::openButtonFitsInTheSmallestWindow()

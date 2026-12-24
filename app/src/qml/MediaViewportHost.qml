@@ -69,6 +69,7 @@ Item {
             setSource(root.activeDelegateSource, {
                 "documentSession": root.documentSession,
                 "objectName": root.imageMode ? "imageViewport" : "videoViewport",
+                "openAction": root.openAction,
                 "presentationActive": true
             });
         }

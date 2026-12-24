@@ -153,13 +153,13 @@ MediaViewportDelegate {
         width: Math.min(parent.width - Kirigami.Units.largeSpacing * 2, Kirigami.Units.gridUnit * 18)
     }
 
-    Kirigami.PlaceholderMessage {
-        anchors.centerIn: parent
+    OpenPlaceholder {
         explanation: root.videoDocument.errorString
-        icon.name: "dialog-error-symbolic"
+        iconName: "dialog-error-symbolic"
+        openAction: root.openAction
         text: KI18n.i18nc("@info:placeholder", "Unable to open video")
         visible: root.videoDocument.status === KiriVideoDocument.Error
-        width: Math.min(parent.width - Kirigami.Units.largeSpacing * 2, Kirigami.Units.gridUnit * 24)
+        z: 2
     }
 
     VideoFloatingControls {
