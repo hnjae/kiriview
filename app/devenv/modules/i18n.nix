@@ -153,6 +153,8 @@ let
           --language=JavaScript \
           --keyword=i18n \
           --keyword=i18nc:1c,2 \
+          --keyword=i18np:1,2 \
+          --keyword=i18ncp:1c,2,3 \
           --keyword=xi18n \
           --keyword=xi18nc:1c,2 \
           --output="$generated_pot" \
