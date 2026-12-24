@@ -88,11 +88,18 @@ QByteArray rarArchiveData()
         "Cm9uZR13VlEDBQQA"));
 }
 
-void writeRarArchive(const QString& path)
+// RAR 4 archive: an entry whose Unicode name libarchive cannot convert, then 01.png.
+QByteArray rarArchiveDataWithUndecodableName()
+{
+    return QByteArray::fromBase64(QByteArrayLiteral(
+        "UmFyIRoHAM+QcwAADQAAAAAAAABdRXQAgiYAAwAAAAMAAAADZorKEaFcoVwUMAYApIEAAP8yLmpw"
+        "Z3R3bxicdACAJgADAAAAAwAAAAPxhmx6oVyhXBQwBgCkgQAAMDEucG5nb25lxD17AEAHAA=="));
+}
+
+void writeRarArchive(const QString& path, const QByteArray& data = rarArchiveData())
 {
     QFile archive(path);
     QVERIFY(archive.open(QIODevice::WriteOnly));
-    const QByteArray data = rarArchiveData();
     QCOMPARE(archive.write(data), static_cast<qint64>(data.size()));
     archive.close();
 }
@@ -229,6 +236,7 @@ private Q_SLOTS:
     void readingArchiveEntryReturnsOriginalBytes();
     void readingDirectoryEntryReturnsOriginalBytes();
     void readingRarEntryReturnsOriginalBytes();
+    void rarWithUndecodableEntryNameOpensOtherEntries();
     void imageDataReadsEnforceSourceBudget();
     void standaloneHelpersMatchMediaEntrySourceResults();
     void entrySnapshotSourcesReturnEntryFactsAndOwnDefensiveListing();
@@ -670,6 +678,30 @@ void TestMediaEntrySourceBackend::readingDirectoryEntryReturnsOriginalBytes()
 
     QVERIFY(success != nullptr);
     QCOMPARE(success->data, expected);
+}
+
+void TestMediaEntrySourceBackend::rarWithUndecodableEntryNameOpensOtherEntries()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString archivePath = dir.filePath(QStringLiteral("book.cbr"));
+    writeRarArchive(archivePath, rarArchiveDataWithUndecodableName());
+
+    const std::optional<kiriview::OpenedCollectionScopeLocation> archiveCollection
+        = archiveCollectionForPath(archivePath);
+    QVERIFY(archiveCollection.has_value());
+    const kiriview::MediaEntrySourceEntriesResult entriesResult
+        = kiriview::loadMediaEntrySourceEntries(*archiveCollection);
+    const kiriview::MediaEntrySourceEntries* entries = mediaEntrySourceEntries(entriesResult);
+    QVERIFY(entries != nullptr);
+    QVERIFY(entryNamed(*entries, QStringLiteral("01.png")) != nullptr);
+
+    const kiriview::MediaEntrySourceImageDataResult dataResult
+        = kiriview::loadMediaEntrySourceImageData(*archiveCollection,
+            archivePageUrl(archiveCollection->rootUrl(), QStringLiteral("01.png")));
+    const kiriview::MediaEntrySourceImageData* data = mediaEntrySourceImageData(dataResult);
+    QVERIFY(data != nullptr);
+    QCOMPARE(data->data, QByteArrayLiteral("one"));
 }
 
 void TestMediaEntrySourceBackend::readingRarEntryReturnsOriginalBytes()

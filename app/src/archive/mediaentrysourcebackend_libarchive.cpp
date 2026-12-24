@@ -43,6 +43,13 @@ QString libArchiveErrorString(archive* reader, const QString& fallback)
     return QString::fromLocal8Bit(message);
 }
 
+// ARCHIVE_WARN reports a completed operation, such as a header read whose entry name libarchive
+// cannot convert. The reader stays usable for that entry and for the entries after it.
+bool libArchiveOperationCompleted(int status)
+{
+    return status == ARCHIVE_OK || status == ARCHIVE_WARN;
+}
+
 LibArchiveReader makeLibArchiveReader()
 {
     return LibArchiveReader(archive_read_new(), archive_read_free);
@@ -239,7 +246,7 @@ std::optional<LibArchiveMediaEntrySourceMetadata> scanLibArchiveMediaEntrySource
         if (status == ARCHIVE_EOF) {
             return metadata;
         }
-        if (status != ARCHIVE_OK) {
+        if (!libArchiveOperationCompleted(status)) {
             *diagnosticDetail = libArchiveErrorString(
                 reader, QStringLiteral("libarchive could not read the next archive header"));
             return std::nullopt;
@@ -411,7 +418,7 @@ private:
                     QStringLiteral("libarchive reached end of archive before the requested entry"),
                     targetEntryPath));
             }
-            if (status != ARCHIVE_OK) {
+            if (!libArchiveOperationCompleted(status)) {
                 return Backend::mediaEntrySourceErrorResult<
                     kiriview::MediaEntrySourceImageDataResult>(Backend::mediaEntrySourceError(
                     kiriview::MediaEntrySourceErrorCause::EntryReadFailed,
