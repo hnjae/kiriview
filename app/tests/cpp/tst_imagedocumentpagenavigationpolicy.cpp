@@ -64,7 +64,7 @@ private Q_SLOTS:
     void pageNavigationAdjacentTargetUsesKnownCurrentIndex();
     void pageNavigationPreviewReusesKnownList();
     void pageNavigationPreviewKeepsKnownListWhenCurrentTemporarilyMissing();
-    void pageNavigationInsertsFallbackCurrentUrl();
+    void pageNavigationSelectsCurrentUrlAmongTargets();
     void pageNavigationUpdateKeepsCandidateListWhenCurrentMissing();
 };
 
@@ -281,7 +281,7 @@ void TestImageDocumentPageNavigationPolicy::
     QVERIFY(unknownState.targets.empty());
 }
 
-void TestImageDocumentPageNavigationPolicy::pageNavigationInsertsFallbackCurrentUrl()
+void TestImageDocumentPageNavigationPolicy::pageNavigationSelectsCurrentUrlAmongTargets()
 {
     PageNavigationState state = kiriview::pageNavigationStateForTargets(
         pageTargets({ indexedImageUrl(0), indexedImageUrl(1) }), indexedImageUrl(1));
@@ -306,8 +306,8 @@ void TestImageDocumentPageNavigationPolicy::
         { indexedImageUrl(0), indexedImageUrl(1) });
 
     state = kiriview::pageNavigationStateForTargets({}, indexedImageUrl(9));
-    QCOMPARE(state.currentIndex, 0);
-    compareUrls(kiriview::imageDocumentPageTargetUrls(state.targets), { indexedImageUrl(9) });
+    QCOMPARE(state.currentIndex, -1);
+    QVERIFY(state.targets.empty());
 }
 
 QTEST_GUILESS_MAIN(TestImageDocumentPageNavigationPolicy)

@@ -196,18 +196,10 @@ PageNavigationState pageNavigationStateForTargets(
     std::vector<ImageDocumentPageTarget> targets, const QUrl& currentUrl)
 {
     PageNavigationState state { std::move(targets), -1 };
-    std::vector<QUrl> urls = imageDocumentPageTargetUrls(state.targets);
-    const std::optional<std::size_t> current = currentUrlIndex(urls, currentUrl);
+    const std::optional<std::size_t> current
+        = currentUrlIndex(imageDocumentPageTargetUrls(state.targets), currentUrl);
     if (current.has_value()) {
         state.currentIndex = boundedIndex(*current);
-        return state;
-    }
-    if (currentUrl.isValid() && !currentUrl.isEmpty() && state.targets.empty()) {
-        const QUrl normalizedUrl = normalizedImageUrl(currentUrl);
-        state.targets.insert(state.targets.begin(),
-            ImageDocumentPageTarget { normalizedUrl, ImageDocumentPageKind::Image,
-                userVisibleFileNameForUrl(normalizedUrl) });
-        state.currentIndex = 0;
     }
 
     return state;

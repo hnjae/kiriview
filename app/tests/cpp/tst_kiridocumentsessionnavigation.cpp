@@ -24,6 +24,7 @@ private Q_SLOTS:
     void routeProjectionReentrantNavigationPreservesNewerRequest();
     void siblingArchiveNavigationContinuesPastEmptyArchive_data();
     void siblingArchiveNavigationContinuesPastEmptyArchive();
+    void openedEmptyDirectoryCollectionHasUnknownActiveNavigation();
 };
 
 #include "kiridocumentsession_navigation.inc"

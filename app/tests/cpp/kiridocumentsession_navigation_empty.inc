@@ -8,3 +8,21 @@ void TestKiriDocumentSessionNavigation::emptySessionProjectsUnavailableActiveNav
 
     compareUnavailableActiveNavigation(*session);
 }
+
+void TestKiriDocumentSessionNavigation::openedEmptyDirectoryCollectionHasUnknownActiveNavigation()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    FakeDirectMediaNavigationCandidateProvider directMediaNavigationProvider;
+    std::unique_ptr<KiriDocumentSession> session
+        = createSessionWithProvider(directMediaNavigationProvider.provider(), nullptr, nullptr, {},
+            kiriview::TestSupport::staticImageDataDecoder(), {}, {}, {}, {},
+            mediaEntrySourceFactoryForCandidates({}));
+
+    session->setSourceUrl(localUrl(directory.path()));
+
+    QTRY_COMPARE(session->imageDocument()->status(), KiriImageDocument::Status::Error);
+    QVERIFY(!session->activeNavigationKnown());
+    QCOMPARE(session->activeNavigationCurrentNumber(), 0);
+    QCOMPARE(session->activeNavigationCount(), 0);
+}
