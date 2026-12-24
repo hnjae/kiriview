@@ -6,6 +6,8 @@
 
 #include <KIO/Global>
 #include <KJob>
+#include <QApplication>
+#include <QDialog>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -15,9 +17,12 @@
 #include <QTest>
 #include <QUrl>
 #include <QVariant>
+#include <QWindow>
+#include <algorithm>
 #include <cstddef>
 #include <fcntl.h>
 #include <memory>
+#include <optional>
 #include <sys/stat.h>
 #include <unistd.h>
 #include <utility>
@@ -207,6 +212,7 @@ private Q_SLOTS:
     void validationFailureHasDiagnosticWithoutRawCode();
     void completionActionRoutesDeletionResults();
     void flatpakLocalTrashConfirmsBeforeUsingHostTrash();
+    void defaultTrashConfirmationBlocksApplicationWindow();
     void rejectedFlatpakTrashConfirmationCancelsWithoutSideEffect();
     void failedHostTrashPreservesFailureWithoutKioFallback();
     void nonPortalRoutesUseKio_data();
@@ -366,6 +372,31 @@ void TestFileDeletion::flatpakLocalTrashConfirmsBeforeUsingHostTrash()
     QCOMPARE(fixture.completions.size(), std::size_t(1));
     QCOMPARE(fixture.completions.front().result, kiriview::FileDeletionResult::Succeeded);
     QVERIFY(!job.isActive());
+}
+
+void TestFileDeletion::defaultTrashConfirmationBlocksApplicationWindow()
+{
+    QWindow applicationWindow;
+    applicationWindow.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&applicationWindow));
+
+    std::optional<kiriview::FileDeletionConfirmationResult> confirmation;
+    const kiriview::ImageIoJob job = kiriview::defaultTrashConfirmationProvider()(this,
+        QUrl::fromLocalFile(QStringLiteral("/media/photo.png")),
+        [&confirmation](
+            kiriview::FileDeletionConfirmationResult result) { confirmation = result; });
+
+    const QWidgetList widgets = QApplication::topLevelWidgets();
+    const auto found = std::ranges::find_if(widgets, [](const QWidget* widget) {
+        return widget->isVisible() && qobject_cast<const QDialog*>(widget) != nullptr;
+    });
+    QVERIFY(found != widgets.end());
+    auto* dialog = qobject_cast<QDialog*>(*found);
+    QCOMPARE(dialog->windowModality(), Qt::WindowModal);
+    QCOMPARE(dialog->windowHandle()->transientParent(), &applicationWindow);
+
+    dialog->reject();
+    QCOMPARE(confirmation, kiriview::FileDeletionConfirmationResult::Rejected);
 }
 
 void TestFileDeletion::rejectedFlatpakTrashConfirmationCancelsWithoutSideEffect()
@@ -1019,6 +1050,6 @@ void TestFileDeletion::hostTrashAdapterMapsInvokerFailure()
     QVERIFY(!job.isActive());
 }
 
-QTEST_GUILESS_MAIN(TestFileDeletion)
+QTEST_MAIN(TestFileDeletion)
 
 #include "tst_filedeletion.moc"

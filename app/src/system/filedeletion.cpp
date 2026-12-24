@@ -9,13 +9,13 @@
 #include <KIO/DeleteOrTrashJob>
 #include <KJob>
 #include <KLocalizedString>
-#include <QApplication>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
 #include <QDBusUnixFileDescriptor>
 #include <QFile>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QList>
 #include <QMessageBox>
 #include <QObject>
@@ -23,6 +23,8 @@
 #include <QPushButton>
 #include <QStringList>
 #include <QVariant>
+#include <QWindow>
+#include <algorithm>
 #include <cerrno>
 #include <fcntl.h>
 #include <limits>
@@ -170,6 +172,16 @@ kiriview::ImageIoJob startKioFileDeletion(QObject* receiver,
     return ioJob;
 }
 
+QWindow* visibleApplicationWindow()
+{
+    const QWindowList windows = QGuiApplication::topLevelWindows();
+    const auto found = std::ranges::find_if(windows, [](const QWindow* window) {
+        return window->isVisible() && window->type() == Qt::Window
+            && window->transientParent() == nullptr;
+    });
+    return found == windows.end() ? nullptr : *found;
+}
+
 kiriview::ImageIoJob startTrashConfirmation(
     QObject* receiver, const QUrl& targetUrl, kiriview::FileDeletionConfirmationCallback callback)
 {
@@ -178,7 +190,7 @@ kiriview::ImageIoJob startTrashConfirmation(
         translatedKioMarkup("@info",
             "Do you really want to move this item to the Trash?<nl/><filename>%1</filename>",
             displayedTarget),
-        QMessageBox::Cancel, qApp->activeWindow());
+        QMessageBox::Cancel);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     QPushButton* acceptButton = dialog->addButton(
         translatedKioText("@action:button", "Move to Trash"), QMessageBox::AcceptRole);
@@ -204,6 +216,10 @@ kiriview::ImageIoJob startTrashConfirmation(
                              : kiriview::FileDeletionConfirmationResult::Rejected);
             });
         });
+    // QApplication::activeWindow() finds only widgets, so the QML window must become the dialog's
+    // parent as a window handle. Without a parent the dialog blocks no window.
+    dialog->winId();
+    dialog->windowHandle()->setTransientParent(visibleApplicationWindow());
     dialog->show();
     return job;
 }
@@ -596,20 +612,23 @@ FileDeletionProvider fileDeletionProviderForRuntime(FileDeletionRuntimeDependenc
     };
 }
 
+FileDeletionConfirmationProvider defaultTrashConfirmationProvider()
+{
+    return [](QObject* receiver, const QUrl& targetUrl, FileDeletionConfirmationCallback callback) {
+        return startTrashConfirmation(receiver, targetUrl, std::move(callback));
+    };
+}
+
 FileDeletionProvider defaultFileDeletionProvider()
 {
     FileDeletionProvider kioProvider
         = [](QObject* receiver, const FileDeletionRequest& request, FileDeletionCallback callback) {
               return startKioFileDeletion(receiver, request, std::move(callback));
           };
-    FileDeletionConfirmationProvider confirmationProvider
-        = [](QObject* receiver, const QUrl& targetUrl, FileDeletionConfirmationCallback callback) {
-              return startTrashConfirmation(receiver, targetUrl, std::move(callback));
-          };
     return fileDeletionProviderForRuntime(FileDeletionRuntimeDependencies {
         QFileInfo(QStringLiteral("/.flatpak-info")).isFile(),
         std::move(kioProvider),
-        std::move(confirmationProvider),
+        defaultTrashConfirmationProvider(),
         hostTrashProviderForPortal(invokeTrashPortal),
     });
 }

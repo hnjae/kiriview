@@ -72,6 +72,7 @@ struct FileDeletionRuntimeDependencies
 
 FileDeletionCompletionAction fileDeletionCompletionAction(FileDeletionResult result);
 FileDeletionProvider defaultFileDeletionProvider();
+FileDeletionConfirmationProvider defaultTrashConfirmationProvider();
 FileDeletionProvider fileDeletionProviderWithDefault(FileDeletionProvider provider);
 HostTrashProvider hostTrashProviderForPortal(HostTrashPortalInvoker invoker);
 bool hostTrashPortalReplySucceeded(const QVariantList& arguments);
