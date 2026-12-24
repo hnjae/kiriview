@@ -87,9 +87,11 @@ ApplicationActionState applicationActionState(
     case ActionId::ViewZoom50PercentAction:
     case ActionId::ViewZoom100PercentAction:
     case ActionId::ViewZoom200PercentAction:
+        return state(input.readyActionsEnabled);
     case ActionId::ViewScanForwardAction:
     case ActionId::ViewScanBackwardAction:
-        return state(input.readyActionsEnabled);
+        return state(
+            input.videoMode ? activeNavigationActionEnabled(input) : input.readyActionsEnabled);
     case ActionId::ViewToggleVideoPlaybackAction:
         return state(input.videoMode && input.helpActionsEnabled && !input.fileDeletionInProgress);
     case ActionId::ViewGoToContentStartAction:

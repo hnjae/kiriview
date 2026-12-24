@@ -142,6 +142,8 @@ private Q_SLOTS:
     void tabFollowsVisualOrder();
     void tabReentersVideoBeforePlaybackControls();
     void hiddenVideoControlsStayReachable();
+    void scanShortcutsNavigateFromVideo_data();
+    void scanShortcutsNavigateFromVideo();
     void thumbnailStripIsOneTabStopThatOpensThumbnails();
     void thumbnailsShowKeyboardFocusInEveryColorScheme_data();
     void thumbnailsShowKeyboardFocusInEveryColorScheme();
@@ -180,7 +182,11 @@ public:
     }
     void pause() override { setPlaying(false); }
     void stop() override { }
-    void setPosition(qint64) override { }
+    void setPosition(qint64 position) override
+    {
+        m_position = position;
+        m_callbacks.positionChanged();
+    }
     void setMuted(bool) override { }
     void setVideoOutput(QObject* videoOutput) override { m_videoOutput = videoOutput; }
     [[nodiscard]] QObject* videoOutput() const override { return m_videoOutput; }
@@ -189,7 +195,7 @@ public:
         return m_loaded ? kiriview::VideoMediaStatus::Loaded : kiriview::VideoMediaStatus::Null;
     }
     [[nodiscard]] qint64 duration() const override { return 20000; }
-    [[nodiscard]] qint64 position() const override { return 0; }
+    [[nodiscard]] qint64 position() const override { return m_position; }
     [[nodiscard]] bool playing() const override { return m_playing; }
     [[nodiscard]] bool seekable() const override { return true; }
     [[nodiscard]] bool hasVideo() const override { return m_loaded; }
@@ -208,6 +214,7 @@ private:
 
     Playback m_playback;
     bool m_playing = false;
+    qint64 m_position = 0;
     kiriview::VideoMediaBackendCallbacks m_callbacks;
     QPointer<QObject> m_videoOutput;
     bool m_loaded = false;
@@ -4260,6 +4267,45 @@ void TestMainWindowToolBar::hiddenVideoControlsStayReachable()
     QTest::keyClick(fixture.window, Qt::Key_Tab);
     QVERIFY(playback->shown());
     QCOMPARE(fixture.window->activeFocusItem(), playButton);
+}
+
+void TestMainWindowToolBar::scanShortcutsNavigateFromVideo_data()
+{
+    QTest::addColumn<Qt::Key>("key");
+    QTest::addColumn<Qt::KeyboardModifiers>("modifiers");
+    QTest::addColumn<int>("expectedNumber");
+
+    QTest::newRow("period") << Qt::Key_Period << Qt::KeyboardModifiers() << 3;
+    QTest::newRow("space") << Qt::Key_Space << Qt::KeyboardModifiers() << 3;
+    QTest::newRow("comma") << Qt::Key_Comma << Qt::KeyboardModifiers() << 1;
+    QTest::newRow("shift space") << Qt::Key_Space << Qt::KeyboardModifiers(Qt::ShiftModifier) << 1;
+}
+
+void TestMainWindowToolBar::scanShortcutsNavigateFromVideo()
+{
+    QFETCH(Qt::Key, key);
+    QFETCH(Qt::KeyboardModifiers, modifiers);
+    QFETCH(int, expectedNumber);
+
+    QString imageSourcePath;
+    QString videoSourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> mediaDirectory
+        = createMediaDirectory(&imageSourcePath, &videoSourcePath, &errorString);
+    QVERIFY2(mediaDirectory != nullptr, qPrintable(errorString));
+
+    toolbarVideoMediaBackendFactoryOverride
+        = []() { return std::make_unique<ReadyVideoMediaBackend>(); };
+    const auto restoreBackend = qScopeGuard([]() { toolbarVideoMediaBackendFactoryOverride = {}; });
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    openSourceUrl(fixture, videoSourcePath);
+    const KiriDocumentSession* documentSession = findDocumentSession(fixture.window);
+    QTRY_VERIFY(documentSession->activeVideoReady());
+    QTRY_COMPARE(documentSession->activeNavigationCurrentNumber(), 2);
+
+    QTest::keyClick(fixture.window, key, modifiers);
+    QTRY_COMPARE(documentSession->activeNavigationCurrentNumber(), expectedNumber);
 }
 
 void TestMainWindowToolBar::thumbnailStripIsOneTabStopThatOpensThumbnails()
