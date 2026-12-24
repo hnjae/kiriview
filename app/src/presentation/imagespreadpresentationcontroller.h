@@ -82,7 +82,7 @@ public:
     [[nodiscard]] int currentLastPageNumber() const;
     [[nodiscard]] ImageDocumentPageActiveNavigationSnapshot activeNavigationSnapshot() const;
     [[nodiscard]] ImageSpreadPageNavigationTarget imageDocumentPageNavigationTarget(
-        NavigationDirection direction) const;
+        NavigationDirection direction);
     [[nodiscard]] int relativePageNavigationTarget(int offset) const;
 
     [[nodiscard]] bool twoPageModeEnabled() const;
@@ -151,6 +151,7 @@ private:
     [[nodiscard]] bool readingControlsAvailable() const;
     [[nodiscard]] bool secondaryPageVisibleForNavigation() const;
     [[nodiscard]] ImageSpreadPageNavigationContext pageNavigationContext() const;
+    void cachePredecodedPageSize(const std::optional<QUrl>& url);
     void scheduleAdjacentPredecode();
     [[nodiscard]] ImageDocumentPageNavigationSnapshot pageNavigationSnapshot() const;
     void notifyTwoPageModeChanged();

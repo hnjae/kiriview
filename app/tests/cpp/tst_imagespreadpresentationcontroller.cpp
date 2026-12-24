@@ -125,6 +125,7 @@ class TestImageSpreadPresentationController : public QObject
 
 private Q_SLOTS:
     void pagePairingAndWidthCacheRemainApplicationOwned();
+    void previousOpensPredecodedWidePageThatWasNeverDisplayed();
     void shapeChangeSubmitsRequestedTargets();
     void pendingReplacementReplansWhenTwoPageModeIsReenabled();
     void collectionVideoKeepsReadingCommandsWithoutPairingUntilNextImage();
@@ -141,6 +142,22 @@ void TestImageSpreadPresentationController::pagePairingAndWidthCacheRemainApplic
     fixture.predecodedSizes[fixture.pageUrls.at(5)] = QSize(800, 1200);
     fixture.displayPrimary(5, QSize(800, 1200));
     fixture.controller.refreshSecondaryPage();
+    QVERIFY(fixture.controller.secondaryPageVisible());
+
+    const kiriview::ImageSpreadPageNavigationTarget target
+        = fixture.controller.imageDocumentPageNavigationTarget(
+            kiriview::NavigationDirection::Previous);
+    QVERIFY(target.handledBySpread);
+    QCOMPARE(target.pageNumber, 4);
+}
+
+void TestImageSpreadPresentationController::previousOpensPredecodedWidePageThatWasNeverDisplayed()
+{
+    SpreadFixture fixture;
+    fixture.predecodedSizes[fixture.pageUrls.at(3)] = QSize(1200, 800);
+    fixture.predecodedSizes[fixture.pageUrls.at(5)] = QSize(800, 1200);
+    fixture.displayPrimary(5, QSize(800, 1200));
+    fixture.controller.setTwoPageModeEnabled(true);
     QVERIFY(fixture.controller.secondaryPageVisible());
 
     const kiriview::ImageSpreadPageNavigationTarget target

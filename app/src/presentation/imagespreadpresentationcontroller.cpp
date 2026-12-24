@@ -73,10 +73,14 @@ ImageSpreadPresentationController::activeNavigationSnapshot() const
 }
 
 ImageSpreadPageNavigationTarget
-ImageSpreadPresentationController::imageDocumentPageNavigationTarget(
-    NavigationDirection direction) const
+ImageSpreadPresentationController::imageDocumentPageNavigationTarget(NavigationDirection direction)
 {
-    return m_secondaryPageRefresh.pageNavigationTarget(direction, pageNavigationContext());
+    const ImageSpreadPageNavigationContext context = pageNavigationContext();
+    if (direction == NavigationDirection::Previous && context.secondaryPageVisible) {
+        cachePredecodedPageSize(
+            context.navigation.urlAtPage(context.navigation.currentPageNumber() - 1));
+    }
+    return m_secondaryPageRefresh.pageNavigationTarget(direction, context);
 }
 
 int ImageSpreadPresentationController::relativePageNavigationTarget(int offset) const
@@ -478,6 +482,21 @@ ImageSpreadPageNavigationContext ImageSpreadPresentationController::pageNavigati
         secondaryPageVisibleForNavigation(),
         pageNavigationSnapshot(),
     };
+}
+
+void ImageSpreadPresentationController::cachePredecodedPageSize(const std::optional<QUrl>& url)
+{
+    if (!url.has_value() || !m_callbacks.findPredecodedImage
+        || m_secondaryPageRefresh.cachedPageIsWide(*url).has_value()) {
+        return;
+    }
+
+    const std::optional<PredecodedImage> predecoded
+        = m_callbacks.findPredecodedImage(DisplayedImageLocation::fromOpenedCollectionScope(
+            *url, m_state.displayedOpenedCollectionScope()));
+    if (predecoded.has_value()) {
+        m_secondaryPageRefresh.cachePageSize(*url, predecoded->displayImage.originalSize);
+    }
 }
 
 void ImageSpreadPresentationController::scheduleAdjacentPredecode()
