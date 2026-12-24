@@ -6,9 +6,9 @@ The main window has exactly one toolbar instance.
 
 The main window toolbar shows media controls without a page title.
 
-The leading side of the toolbar contains Previous, the current page number, `of`, the total item count, and Next.
+The leading side of the toolbar contains Previous, the current page number, `/`, the total item count, and Next.
 
-The current page number, `of`, and total item count use the system fixed-width font.
+The current page number, `/`, and total item count use the system fixed-width font.
 
 The trailing action toolbar shows as many trailing controls as fit and moves the rest into an overflow menu. When it runs out of horizontal space, KiriView keeps the zoom percentage visible the longest, then the Fit menu button. The Fit menu button shows its selected fit label when there is enough toolbar space and collapses to icon-only when space is constrained. Every control in the overflow menu shows its label beside its icon.
 
@@ -42,7 +42,7 @@ When visible, the Right-to-Left Reading control is immediately to the left of th
 
 The toolbar page navigation readout and page-number entry use the current active navigation scope. The toolbar does not show a mixed readout from more than one scope.
 
-When active navigation is unavailable or unknown, the toolbar page navigation readout displays `– of –` and keeps the page-number entry and navigation buttons disabled.
+When active navigation is unavailable or unknown, the toolbar page navigation readout displays `– / –` and keeps the page-number entry and navigation buttons disabled.
 
 The toolbar page navigation arrow buttons keep their physical affordance. The left arrow button triggers Previous in Left-to-Right Reading mode and Next in Right-to-Left Reading mode. The right arrow button triggers Next in Left-to-Right Reading mode and Previous in Right-to-Left Reading mode. Each button's tooltip and accessible text follow the action that button triggers.
 
@@ -52,6 +52,6 @@ The toolbar page navigation arrow buttons, page-number entry, shared Previous, N
 
 The toolbar exposes these facts to assistive technology:
 
-- The page-number entry has a name that identifies it as the page number.
+- The page-number entry has a name that identifies it as the page number. When active navigation is known, its description states the total item count in a complete phrase. The `/` separator is not exposed.
 - The zoom entry has the constant name `Zoom` and exposes the rounded zoom percentage and its limits as its value. The read-only zoom display exposes the percentage as its description.
 - The Fit menu button has the selected fit mode as its name.

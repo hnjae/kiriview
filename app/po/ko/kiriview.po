@@ -924,9 +924,11 @@ msgid "Page number"
 msgstr ""
 
 #: src/qml/ImageDocumentPageNavigation.qml
-msgctxt "@label:page count"
-msgid "of"
-msgstr ""
+msgctxt "@info accessible description of the page number field"
+msgid "%1 page in total"
+msgid_plural "%1 pages in total"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/qml/ImageStateOverlay.qml
 msgctxt "@info:placeholder"

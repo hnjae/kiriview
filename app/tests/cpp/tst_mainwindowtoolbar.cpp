@@ -1217,7 +1217,7 @@ void TestMainWindowToolBar::toolbarPageReadoutUsesSystemFixedWidthFont()
     QQuickItem* pageNumberField = findQuickItem(fixture.window, QStringLiteral("pageNumberField"));
     QQuickItem* pageCountLabel = findQuickItem(fixture.window, QStringLiteral("pageCountLabel"));
     const QList<QQuickItem*> pageCountSeparatorLabels
-        = visibleItemsByText(fixture.window, QStringLiteral("of"));
+        = visibleItemsByText(fixture.window, QStringLiteral("/"));
     QVERIFY(pageNumberField != nullptr);
     QVERIFY(pageCountLabel != nullptr);
     QCOMPARE(pageCountSeparatorLabels.size(), 1);
@@ -3776,6 +3776,16 @@ void TestMainWindowToolBar::toolbarInputsExposeAccessibleNamesAndValues()
     QVERIFY(fitButton != nullptr);
 
     QVERIFY(!pageNumber->text(QAccessible::Name).isEmpty());
+    const QString itemCount = findQuickItem(fixture.window, QStringLiteral("pageCountLabel"))
+                                  ->property("text")
+                                  .toString();
+    QVERIFY(itemCount.toInt() > 1);
+    QVERIFY(pageNumber->text(QAccessible::Description).contains(itemCount));
+    const QAccessibleInterface* pageNavigation = pageNumber->parent();
+    QVERIFY(pageNavigation != nullptr);
+    for (int index = 0; index < pageNavigation->childCount(); ++index) {
+        QVERIFY(pageNavigation->child(index)->text(QAccessible::Name) != QStringLiteral("/"));
+    }
 
     KiriImageDocument* imageDocument = documentSession->imageDocument();
     const QString zoomName = zoom->text(QAccessible::Name);

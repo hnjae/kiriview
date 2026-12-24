@@ -158,6 +158,7 @@ RowLayout {
         property bool completingEdit: false
 
         Accessible.name: KI18n.i18nc("@label:textbox", "Page number")
+        Accessible.description: root.pageNavigationAvailable && root.itemCount > 0 ? KI18n.i18ncp("@info accessible description of the page number field", "%1 page in total", "%1 pages in total", root.itemCount) : ""
 
         Layout.preferredWidth: Math.max(Kirigami.Units.gridUnit * 3, pageNumberMetrics.advanceWidth + leftPadding + rightPadding + root.controlSpacing * 2)
         enabled: root.pageNavigationAvailable && root.activeNavigationEditable
@@ -287,8 +288,10 @@ RowLayout {
     }
 
     Controls.Label {
+        Accessible.ignored: true
+
         font: Kirigami.Theme.fixedWidthFont
-        text: KI18n.i18nc("@label:page count", "of")
+        text: "/"
         textFormat: Text.PlainText
     }
 
