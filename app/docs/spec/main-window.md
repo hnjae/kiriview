@@ -46,6 +46,8 @@ While an accepted selected media target is loading or has a target-specific erro
 
 When no accepted media target or opened collection is selected, the window title is `KiriView`.
 
+The displayed image or video has the window title, without the em dash and `KiriView`, as its accessible name.
+
 ## Keyboard Focus Order
 
 `Tab` moves keyboard focus through the visible areas of the main window in this order:

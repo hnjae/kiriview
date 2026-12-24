@@ -91,6 +91,8 @@ MediaViewportDelegate {
 
         objectName: "videoSurface"
 
+        Accessible.name: root.documentSession.windowTitleSubject
+        Accessible.role: Accessible.Graphic
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right

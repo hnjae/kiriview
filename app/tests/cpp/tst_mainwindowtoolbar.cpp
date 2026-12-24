@@ -26,6 +26,7 @@
 #include <QDir>
 #include <QDragEnterEvent>
 #include <QFile>
+#include <QFileInfo>
 #include <QFont>
 #include <QFontDatabase>
 #include <QGuiApplication>
@@ -146,6 +147,7 @@ private Q_SLOTS:
     void hiddenVideoControlsStayReachable();
     void videoTimelineTellsAssistiveTechnologyTheTime();
     void toastIsAnnouncedToAssistiveTechnology();
+    void viewportsNameTheCurrentMediaItem();
     void scanShortcutsNavigateFromVideo_data();
     void scanShortcutsNavigateFromVideo();
     void altArrowShortcutsSeekInVideo();
@@ -4375,6 +4377,31 @@ void TestMainWindowToolBar::toastIsAnnouncedToAssistiveTechnology()
     QTRY_COMPARE(announcements, QStringList({ message }));
     fixture.windowShell->reportItemsDropped(2);
     QTRY_COMPARE(announcements, QStringList({ message, message }));
+}
+
+void TestMainWindowToolBar::viewportsNameTheCurrentMediaItem()
+{
+    QString imageSourcePath;
+    QString videoSourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> mediaDirectory
+        = createMediaDirectory(&imageSourcePath, &videoSourcePath, &errorString);
+    QVERIFY2(mediaDirectory != nullptr, qPrintable(errorString));
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+
+    const auto verifyViewport = [&fixture](const QString& sourcePath, const QString& objectName) {
+        openSourceUrl(fixture, sourcePath);
+        QQuickItem* viewport = nullptr;
+        QTRY_VERIFY((viewport = findQuickItem(fixture.window, objectName)) != nullptr);
+        QAccessibleInterface* accessible = QAccessible::queryAccessibleInterface(viewport);
+        QVERIFY(accessible != nullptr);
+        QCOMPARE(accessible->role(), QAccessible::Graphic);
+        QTRY_VERIFY(
+            accessible->text(QAccessible::Name).startsWith(QFileInfo(sourcePath).fileName()));
+    };
+    verifyViewport(imageSourcePath, QStringLiteral("imageViewport"));
+    verifyViewport(videoSourcePath, QStringLiteral("videoSurface"));
 }
 
 void TestMainWindowToolBar::hiddenVideoControlsStayReachable()

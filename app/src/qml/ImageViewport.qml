@@ -9,6 +9,9 @@ import org.hnjae.kiriview
 MediaViewportDelegate {
     id: root
 
+    Accessible.name: root.documentSession.windowTitleSubject
+    Accessible.role: Accessible.Graphic
+
     readonly property var imageDocument: root.documentSession.imageDocument
     property bool imageReady: root.presentationActive && root.documentSession.activeImageReady
     readonly property bool imageHorizontallyPannable: root.presentationActive && root.imageDocument.viewportHorizontallyPannable
