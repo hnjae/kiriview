@@ -99,6 +99,12 @@ MediaViewportDelegate {
         color: "black"
         focus: true
 
+        // The disabled hidden controls are not Tab stops, so they must be back before Tab moves on.
+        Keys.onTabPressed: event => {
+            root.playbackControls.reveal();
+            event.accepted = false;
+        }
+
         VideoOutput {
             id: videoOutput
 
@@ -173,6 +179,12 @@ MediaViewportDelegate {
         playbackControls: root.playbackControls
         visible: root.playbackControls.ready
         z: 10
+
+        onEnabledChanged: {
+            if (!enabled && root.activeFocus) {
+                root.requestViewportFocus();
+            }
+        }
     }
 
     Kirigami.InlineMessage {

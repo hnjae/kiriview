@@ -141,6 +141,7 @@ private Q_SLOTS:
     void tabFollowsVisualOrder_data();
     void tabFollowsVisualOrder();
     void tabReentersVideoBeforePlaybackControls();
+    void hiddenVideoControlsStayReachable();
     void thumbnailStripIsOneTabStopThatOpensThumbnails();
     void thumbnailsShowKeyboardFocusInEveryColorScheme_data();
     void thumbnailsShowKeyboardFocusInEveryColorScheme();
@@ -155,6 +156,16 @@ kiriview::VideoMediaBackendFactory toolbarVideoMediaBackendFactoryOverride;
 class ReadyVideoMediaBackend final : public kiriview::VideoMediaBackend
 {
 public:
+    enum class Playback {
+        StaysPaused,
+        FollowsCommands,
+    };
+
+    explicit ReadyVideoMediaBackend(Playback playback = Playback::StaysPaused)
+        : m_playback(playback)
+    {
+    }
+
     void setCallbacks(kiriview::VideoMediaBackendCallbacks callbacks) override
     {
         m_callbacks = std::move(callbacks);
@@ -165,8 +176,9 @@ public:
     {
         m_callbacks.mediaStatusChanged();
         m_callbacks.hasVideoChanged();
+        setPlaying(m_playback == Playback::FollowsCommands);
     }
-    void pause() override { }
+    void pause() override { setPlaying(false); }
     void stop() override { }
     void setPosition(qint64) override { }
     void setMuted(bool) override { }
@@ -178,7 +190,7 @@ public:
     }
     [[nodiscard]] qint64 duration() const override { return 20000; }
     [[nodiscard]] qint64 position() const override { return 0; }
-    [[nodiscard]] bool playing() const override { return false; }
+    [[nodiscard]] bool playing() const override { return m_playing; }
     [[nodiscard]] bool seekable() const override { return true; }
     [[nodiscard]] bool hasVideo() const override { return m_loaded; }
     [[nodiscard]] bool hasAudio() const override { return false; }
@@ -186,6 +198,16 @@ public:
     [[nodiscard]] bool muted() const override { return false; }
 
 private:
+    void setPlaying(bool playing)
+    {
+        if (m_playing != playing) {
+            m_playing = playing;
+            m_callbacks.playingChanged();
+        }
+    }
+
+    Playback m_playback;
+    bool m_playing = false;
     kiriview::VideoMediaBackendCallbacks m_callbacks;
     QPointer<QObject> m_videoOutput;
     bool m_loaded = false;
@@ -4195,6 +4217,49 @@ void TestMainWindowToolBar::tabReentersVideoBeforePlaybackControls()
     QCOMPARE(stops.value(2)->objectName(), QStringLiteral("videoPlaybackMuteButton"));
     QVERIFY(viewport->contains(viewport->mapFromItem(stops.constLast(), QPointF(1, 1))));
     QVERIFY(!controls->isAncestorOf(stops.constLast()));
+}
+
+void TestMainWindowToolBar::hiddenVideoControlsStayReachable()
+{
+    QString imageSourcePath;
+    QString videoSourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> mediaDirectory
+        = createMediaDirectory(&imageSourcePath, &videoSourcePath, &errorString);
+    QVERIFY2(mediaDirectory != nullptr, qPrintable(errorString));
+
+    toolbarVideoMediaBackendFactoryOverride = []() {
+        return std::make_unique<ReadyVideoMediaBackend>(
+            ReadyVideoMediaBackend::Playback::FollowsCommands);
+    };
+    const auto restoreBackend = qScopeGuard([]() { toolbarVideoMediaBackendFactoryOverride = {}; });
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    resizeWindow(fixture, QSize(1200, 800));
+    openSourceUrl(fixture, videoSourcePath);
+    const KiriVideoPlaybackControls* playback
+        = findDocumentSession(fixture.window)->videoDocument()->playbackControls();
+    QTRY_VERIFY(playback->playing());
+    QTRY_VERIFY(!playback->fixedMode());
+
+    QQuickItem* playButton
+        = findQuickItem(fixture.window, QStringLiteral("videoPlaybackPlayPauseButton"));
+    QVERIFY(playButton != nullptr);
+
+    // A click leaves the focus on the button but must not keep the controls visible.
+    clickItem(fixture.window, playButton, Qt::LeftButton);
+    QTRY_VERIFY(!playback->playing());
+    clickItem(fixture.window, playButton, Qt::LeftButton);
+    QTRY_VERIFY(playback->playing());
+    moveMouse(fixture.window, QPoint(600, 300));
+    QTRY_VERIFY(!playback->shown());
+
+    const QQuickItem* videoSurface = findQuickItem(fixture.window, QStringLiteral("videoSurface"));
+    QTRY_COMPARE(fixture.window->activeFocusItem(), videoSurface);
+
+    QTest::keyClick(fixture.window, Qt::Key_Tab);
+    QVERIFY(playback->shown());
+    QCOMPARE(fixture.window->activeFocusItem(), playButton);
 }
 
 void TestMainWindowToolBar::thumbnailStripIsOneTabStopThatOpensThumbnails()

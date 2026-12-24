@@ -17,7 +17,7 @@ Controls.Control {
 
     required property KiriVideoPlaybackControls playbackControls
     readonly property bool fixedMode: playbackControls.fixedMode
-    readonly property bool interactionActive: controlsHoverHandler.hovered || playPauseButton.pressed || playPauseButton.activeFocus || timelineSlider.pressed || timelineSlider.activeFocus || muteButton.pressed || muteButton.activeFocus
+    readonly property bool interactionActive: controlsHoverHandler.hovered || playPauseButton.pressed || playPauseButton.visualFocus || timelineSlider.pressed || timelineSlider.visualFocus || muteButton.pressed || muteButton.visualFocus
     readonly property real floatingNaturalWidth: leftPadding + rightPadding + controlsRow.implicitWidth
     readonly property real floatingSideMargin: Kirigami.Units.largeSpacing
     readonly property real availableResponsiveWidth: parent ? Math.max(0, parent.width - floatingSideMargin * 2) : floatingNaturalWidth
