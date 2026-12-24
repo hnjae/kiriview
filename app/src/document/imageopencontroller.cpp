@@ -191,7 +191,7 @@ void ImageOpenController::finishViewportImageLoadReady(
     if (!m_callbacks.commitViewportPresentation(*currentSession, imageSize)) {
         finishLoadWithError(*currentSession,
             imagePresentationFailure(
-                *currentSession, imageErrorText(ImageErrorTextId::DecodeImageAnimation)));
+                *currentSession, imageErrorText(ImageErrorTextId::DecodeImage)));
         return;
     }
     if (!operationIsCurrent(revision)) {
@@ -309,8 +309,8 @@ void ImageOpenController::finishStartedViewportImageLoad(const ImageLoadSession&
     if (m_callbacks.startViewportImageTarget(session)) {
         return;
     }
-    finishViewportImageLoadWithError(session,
-        imagePresentationFailure(session, imageErrorText(ImageErrorTextId::DecodeImageAnimation)));
+    finishViewportImageLoadWithError(
+        session, imagePresentationFailure(session, imageErrorText(ImageErrorTextId::DecodeImage)));
 }
 
 void ImageOpenController::finishResolvedViewportImageLoad(
@@ -319,8 +319,8 @@ void ImageOpenController::finishResolvedViewportImageLoad(
     if (m_callbacks.resolveViewportImageTarget(session, std::move(predecoded))) {
         return;
     }
-    finishViewportImageLoadWithError(session,
-        imagePresentationFailure(session, imageErrorText(ImageErrorTextId::DecodeImageAnimation)));
+    finishViewportImageLoadWithError(
+        session, imagePresentationFailure(session, imageErrorText(ImageErrorTextId::DecodeImage)));
 }
 
 void ImageOpenController::finishLoadWithError(

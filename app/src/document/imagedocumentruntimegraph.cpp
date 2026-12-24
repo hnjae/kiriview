@@ -957,7 +957,7 @@ void ImageDocumentRuntimeGraph::failSpreadReplacement(
     }
 
     const ImageLoadSession primarySession = replacement->selectedSession;
-    const QString userMessage = imageErrorText(ImageErrorTextId::DecodeImageAnimation);
+    const QString userMessage = imageErrorText(ImageErrorTextId::DecodeImage);
     ImageLoadFailure reportedFailure = failure.has_value()
         ? std::move(*failure)
         : viewportPresentationFailure(primarySession, userMessage, diagnosticDetail);
