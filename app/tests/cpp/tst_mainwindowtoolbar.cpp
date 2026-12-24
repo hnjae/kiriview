@@ -109,6 +109,7 @@ private Q_SLOTS:
     void toolbarInputsExposeAccessibleNamesAndValues();
     void currentThumbnailIsAccessiblySelected();
     void shortcutConfigurationControlsHaveDistinctAccessibleNames();
+    void shortcutEditorKeepsRejectedAndUnconfirmedInput();
     void secondaryTextIsLegibleInEveryColorScheme_data();
     void secondaryTextIsLegibleInEveryColorScheme();
 };
@@ -3139,6 +3140,61 @@ void TestMainWindowToolBar::shortcutConfigurationControlsHaveDistinctAccessibleN
     QTRY_VERIFY(shortcutInput->isVisible());
     QVERIFY(
         !QAccessible::queryAccessibleInterface(shortcutInput)->text(QAccessible::Name).isEmpty());
+}
+
+void TestMainWindowToolBar::shortcutEditorKeepsRejectedAndUnconfirmedInput()
+{
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    resizeWindow(fixture, QSize(1200, 800));
+    fixture.application->actionForId(KiriViewApplication::OptionsConfigureKeybindingAction)
+        ->trigger();
+    QObject* configurationDialog
+        = findObject(fixture.window, QStringLiteral("shortcutConfigurationDialog"));
+    QObject* editorDialog = findObject(fixture.window, QStringLiteral("shortcutSlotEditorDialog"));
+    QVERIFY(configurationDialog != nullptr);
+    QVERIFY(editorDialog != nullptr);
+    QTRY_VERIFY(configurationDialog->property("opened").toBool());
+
+    const auto shortcuts = [&fixture]() {
+        return fixture.application->programWideShortcutsForId(KiriViewApplication::FileOpenAction);
+    };
+    const QList<QKeySequence> originalShortcuts = shortcuts();
+    clickItem(fixture.window,
+        visibleDelegatesByObjectName(fixture.window, QStringLiteral("shortcutConfigurationRow"))
+            .constFirst(),
+        Qt::LeftButton);
+    QTRY_VERIFY(editorDialog->property("opened").toBool());
+    QQuickItem* input
+        = findQuickItem(fixture.window, QStringLiteral("shortcutConfigurationTextArea"));
+    QQuickItem* applyButton
+        = findQuickItem(fixture.window, QStringLiteral("shortcutConfigurationApplyButton"));
+    QQuickItem* message
+        = findQuickItem(fixture.window, QStringLiteral("shortcutConfigurationMessage"));
+    QVERIFY(input != nullptr);
+    QVERIFY(applyButton != nullptr);
+    QVERIFY(message != nullptr);
+    QVERIFY(input->property("text").toString().startsWith(
+        originalShortcuts.constFirst().toString(QKeySequence::PortableText)));
+    QVERIFY(!message->isVisible());
+
+    const auto applyKeepsEditorOpen = [&](const QString& text) {
+        input->setProperty("text", text);
+        QVERIFY(!message->isVisible());
+        clickItem(fixture.window, applyButton, Qt::LeftButton);
+        QTRY_VERIFY(message->isVisible());
+        QVERIFY(editorDialog->property("opened").toBool());
+        QCOMPARE(shortcuts(), originalShortcuts);
+    };
+    applyKeepsEditorOpen(QStringLiteral("Ctrl+"));
+    applyKeepsEditorOpen(QStringLiteral("Ctrl+Q"));
+    QVERIFY(message->property("text").toString().contains(QStringLiteral("Ctrl+Q")));
+    applyKeepsEditorOpen(QStringLiteral("F1"));
+    QVERIFY(message->property("text").toString().contains(QStringLiteral("F1")));
+
+    clickItem(fixture.window, applyButton, Qt::LeftButton);
+    QTRY_VERIFY(!editorDialog->property("visible").toBool());
+    QCOMPARE(shortcuts(), QList<QKeySequence>({ QKeySequence(Qt::Key_F1) }));
 }
 
 void TestMainWindowToolBar::secondaryTextIsLegibleInEveryColorScheme_data()

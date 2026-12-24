@@ -86,7 +86,11 @@ In Keyboard Shortcuts configuration and Keyboard Shortcuts help, the action text
 
 Each Keyboard Shortcuts configuration row has an accessible name with the action, the scope, and the current shortcuts. The accessible name of each edit button identifies the action and the scope that the button edits, and the accessible name of the shortcut entry is the action.
 
-Each viewer-local action slot accepts at most four distinct nonblank key sequences. Viewer-local shortcut input is rejected before normalization when its collection contains more than sixteen entries; within that input envelope, normalization trims surrounding whitespace, ignores blank entries, preserves the first occurrence of a duplicate sequence, and rejects an invalid or unknown key sequence or a fifth distinct sequence. A rejected edit leaves the previously accepted shortcuts unchanged.
+Two actions can share a shortcut, because actions can be available in different contexts. When more than one of those actions is available, the shortcut runs exactly one of them.
+
+If the user applies a shortcut that another action already uses in either scope, KiriView keeps the editor open and saves nothing. The editor then names each shared shortcut, the other action, and the scope of that action. If the user applies the same text again, KiriView saves the shortcuts. If the user changes the text first, KiriView checks the new text before it saves. The two scopes of one action can share a shortcut without this warning.
+
+Each viewer-local action slot accepts at most four distinct nonblank key sequences. Viewer-local shortcut input is rejected before normalization when its collection contains more than sixteen entries; within that input envelope, normalization trims surrounding whitespace, ignores blank entries, preserves the first occurrence of a duplicate sequence, and rejects an invalid or unknown key sequence or a fifth distinct sequence. A rejected edit leaves the previously accepted shortcuts unchanged and keeps the editor open with an error message.
 
 On launch, a missing viewer-local shortcut setting uses the declared default and an explicitly empty setting remains unassigned. A present setting is reconstructed with the same normalization rules as an accepted edit; malformed, unknown-key, or over-limit settings recover to an unassigned slot and are persisted in that canonical form. Recovery never changes the slot's viewer-local activation scope or creates a program-wide alias.
 

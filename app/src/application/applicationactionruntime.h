@@ -110,6 +110,8 @@ public:
     bool setViewerLocalShortcutsForId(ActionId actionId, const QList<QKeySequence>& shortcuts);
     bool setShortcutTextsForId(ActionId actionId, ApplicationShortcutActivationScope scope,
         const QStringList& portableTexts);
+    [[nodiscard]] QStringList shortcutConflictTexts(ActionId actionId,
+        ApplicationShortcutActivationScope scope, const QStringList& portableTexts) const;
     [[nodiscard]] QString menuShortcutTextForId(ActionId actionId) const;
     [[nodiscard]] int actionStateRevision() const;
     [[nodiscard]] bool actionPlacementEnabled(ActionId actionId) const;

@@ -19,6 +19,8 @@ FormCard.FormCardDialog {
     property int editingActivationScope: KiriViewApplication.ProgramWideShortcutScope
     property string editingActionText: ""
     property string editingScopeText: ""
+    property string editorErrorText: ""
+    property string editorConflictText: ""
     readonly property real dialogMargin: Kirigami.Units.gridUnit
     readonly property real maximumDialogWidth: Kirigami.Units.gridUnit * 38
     readonly property real maximumDialogHeight: Kirigami.Units.gridUnit * 34
@@ -37,8 +39,32 @@ FormCard.FormCardDialog {
         root.editingActionText = actionText;
         root.editingScopeText = scopeText;
         shortcutTextArea.text = portableShortcutTexts.join("\n");
-        editorError.visible = false;
+        root.clearEditorMessage();
         shortcutEditorDialog.open();
+    }
+
+    function clearEditorMessage() {
+        root.editorErrorText = "";
+        root.editorConflictText = "";
+    }
+
+    function applyEditedShortcuts() {
+        const shortcutTexts = shortcutTextArea.text.split(/\r?\n/);
+        if (root.editorConflictText.length === 0) {
+            const conflictTexts = root.application.shortcutConflictTexts(root.editingActionId, root.editingActivationScope, shortcutTexts);
+            if (conflictTexts.length > 0) {
+                root.editorErrorText = "";
+                root.editorConflictText = conflictTexts.concat(KI18n.i18nc("@info", "If more than one of these actions is available, the shortcut runs only one of them.")).join("\n");
+                return;
+            }
+        }
+
+        if (root.application.setShortcutTextsForId(root.editingActionId, root.editingActivationScope, shortcutTexts)) {
+            shortcutEditorDialog.close();
+        } else {
+            root.editorConflictText = "";
+            root.editorErrorText = KI18n.i18nc("@info", "One or more shortcuts are invalid for this scope.");
+        }
     }
 
     closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnReleaseOutside
@@ -222,37 +248,35 @@ FormCard.FormCardDialog {
                     font.family: Kirigami.Theme.fixedWidthFont.family
                     placeholderText: KI18n.i18nc("@info:placeholder", "Ctrl+O")
                     wrapMode: TextEdit.NoWrap
+
+                    onTextChanged: root.clearEditorMessage()
                 }
             }
 
             Controls.Label {
-                id: editorError
+                objectName: "shortcutConfigurationMessage"
 
                 Layout.fillWidth: true
-                color: Kirigami.Theme.negativeTextColor
-                text: KI18n.i18nc("@info", "One or more shortcuts are invalid for this scope.")
-                visible: false
+                color: root.editorErrorText.length > 0 ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.textColor
+                text: root.editorErrorText || root.editorConflictText
+                visible: text.length > 0
                 wrapMode: Text.Wrap
             }
         }
 
         footer: Controls.DialogButtonBox {
             Controls.Button {
-                text: KI18n.i18nc("@action:button", "Apply")
+                objectName: "shortcutConfigurationApplyButton"
 
-                Controls.DialogButtonBox.buttonRole: Controls.DialogButtonBox.AcceptRole
+                text: root.editorConflictText.length > 0 ? KI18n.i18nc("@action:button", "Apply Anyway") : KI18n.i18nc("@action:button", "Apply")
+
+                // AcceptRole closes the dialog even when the shortcuts are not saved.
+                Controls.DialogButtonBox.buttonRole: Controls.DialogButtonBox.ApplyRole
             }
 
             standardButtons: Controls.DialogButtonBox.Cancel
 
-            onAccepted: {
-                const shortcutTexts = shortcutTextArea.text.split(/\r?\n/);
-                if (root.application.setShortcutTextsForId(root.editingActionId, root.editingActivationScope, shortcutTexts)) {
-                    shortcutEditorDialog.close();
-                } else {
-                    editorError.visible = true;
-                }
-            }
+            onApplied: root.applyEditedShortcuts()
             onRejected: shortcutEditorDialog.close()
         }
     }

@@ -91,6 +91,28 @@ std::optional<QList<QKeySequence>> validatedShortcutsFromPortableTexts(const QSt
     return shortcuts;
 }
 
+std::optional<QList<QKeySequence>> admittedShortcutsFromTexts(
+    kiriview::ApplicationActions::ApplicationShortcutActivationScope scope,
+    const QStringList& portableTexts)
+{
+    using Scope = kiriview::ApplicationActions::ApplicationShortcutActivationScope;
+    switch (scope) {
+    case Scope::ProgramWide: {
+        const std::optional<QList<QKeySequence>> shortcuts
+            = validatedShortcutsFromPortableTexts(portableTexts);
+        return shortcuts.has_value()
+                && kiriview::ApplicationActions::sanitizeProgramWideShortcuts(*shortcuts)
+                    == *shortcuts
+            ? shortcuts
+            : std::nullopt;
+    }
+    case Scope::ViewerLocal:
+        return kiriview::ApplicationActions::admitViewerLocalShortcutTexts(portableTexts);
+    }
+
+    return std::nullopt;
+}
+
 QWindow* shortcutWindow(QObject* host)
 {
     auto* window = qobject_cast<QWindow*>(host);
@@ -345,17 +367,17 @@ bool ApplicationShortcutRuntime::setViewerLocalShortcutsForId(
 bool ApplicationShortcutRuntime::setShortcutTextsForId(
     ActionId actionId, ApplicationShortcutActivationScope scope, const QStringList& portableTexts)
 {
+    const std::optional<QList<QKeySequence>> shortcuts
+        = admittedShortcutsFromTexts(scope, portableTexts);
+    if (!shortcuts.has_value()) {
+        return false;
+    }
+
     switch (scope) {
-    case ApplicationShortcutActivationScope::ProgramWide: {
-        const std::optional<QList<QKeySequence>> shortcuts
-            = validatedShortcutsFromPortableTexts(portableTexts);
-        return shortcuts.has_value() && setProgramWideShortcutsForId(actionId, *shortcuts);
-    }
-    case ApplicationShortcutActivationScope::ViewerLocal: {
-        const std::optional<QList<QKeySequence>> shortcuts
-            = admitViewerLocalShortcutTexts(portableTexts);
-        return shortcuts.has_value() && setViewerLocalShortcutsForId(actionId, *shortcuts);
-    }
+    case ApplicationShortcutActivationScope::ProgramWide:
+        return setProgramWideShortcutsForId(actionId, *shortcuts);
+    case ApplicationShortcutActivationScope::ViewerLocal:
+        return setViewerLocalShortcutsForId(actionId, *shortcuts);
     }
 
     return false;
@@ -552,13 +574,11 @@ void ApplicationShortcutRuntime::updateShortcutEnabledStates()
     }
 }
 
-QString ApplicationShortcutRuntime::actionDisplayText(const QAction* action)
+QString ApplicationShortcutRuntime::actionDisplayText(
+    const RegisteredApplicationAction& registeredAction)
 {
-    if (action == nullptr) {
-        return {};
-    }
-
-    const QString text = action->text();
+    const QString text
+        = registeredAction.action == nullptr ? QString() : registeredAction.action->text();
     QString displayText;
     displayText.reserve(text.size());
     for (qsizetype index = 0; index < text.size(); ++index) {
@@ -573,6 +593,11 @@ QString ApplicationShortcutRuntime::actionDisplayText(const QAction* action)
         }
     }
 
+    if (displayText.isEmpty()) {
+        if (const ActionDefinition* definition = definitionForId(registeredAction.actionId)) {
+            return localizedString(definition->text);
+        }
+    }
     return displayText;
 }
 
@@ -605,6 +630,39 @@ QStringList shortcutKeyDisplayTextsForList(const QList<QKeySequence>& shortcuts)
     return texts;
 }
 
+QStringList ApplicationShortcutRuntime::shortcutConflictTexts(ActionId actionId,
+    ApplicationShortcutActivationScope scope, const QStringList& portableTexts) const
+{
+    const QList<QKeySequence> shortcuts
+        = admittedShortcutsFromTexts(scope, portableTexts).value_or(QList<QKeySequence> {});
+    const QList<RegisteredApplicationAction> registeredActions
+        = m_actionRegistry.registeredActions();
+
+    QStringList texts;
+    for (const QKeySequence& shortcut : shortcuts) {
+        for (const RegisteredApplicationAction& registeredAction : registeredActions) {
+            if (registeredAction.actionId == actionId) {
+                continue;
+            }
+            const auto appendConflict = [&](ApplicationShortcutActivationScope otherScope,
+                                            const QList<QKeySequence>& otherShortcuts) {
+                if (otherShortcuts.contains(shortcut)) {
+                    texts.push_back(i18nc("@info %1 is a shortcut, %2 an action, %3 its scope",
+                        "%1 is already assigned to %2 (%3).",
+                        shortcut.toString(QKeySequence::NativeText),
+                        actionDisplayText(registeredAction), shortcutScopeText(otherScope)));
+                }
+            };
+            appendConflict(ApplicationShortcutActivationScope::ProgramWide,
+                programWideShortcutsForId(registeredAction.actionId));
+            appendConflict(ApplicationShortcutActivationScope::ViewerLocal,
+                viewerLocalShortcutsForId(registeredAction.actionId));
+        }
+    }
+
+    return texts;
+}
+
 QList<ShortcutHelpRow> ApplicationShortcutRuntime::shortcutHelpRows() const
 {
     QList<ShortcutHelpRow> rows;
@@ -618,12 +676,7 @@ QList<ShortcutHelpRow> ApplicationShortcutRuntime::shortcutHelpRows() const
         }
 
         const ShortcutHelpCategory category = shortcutHelpCategory(registeredAction.actionId);
-        QString actionText = actionDisplayText(registeredAction.action);
-        if (actionText.isEmpty()) {
-            if (const ActionDefinition* definition = definitionForId(registeredAction.actionId)) {
-                actionText = localizedString(definition->text);
-            }
-        }
+        const QString actionText = actionDisplayText(registeredAction);
         const auto appendRow
             = [&](ApplicationShortcutActivationScope scope, const QList<QKeySequence>& shortcuts) {
                   if (!hasDeclaredShortcutSlot(registeredAction.actionId, scope)) {

@@ -358,6 +358,13 @@ bool KiriViewApplication::setShortcutTextsForId(
         static_cast<Actions::ApplicationShortcutActivationScope>(scope), portableTexts);
 }
 
+QStringList KiriViewApplication::shortcutConflictTexts(
+    ActionId actionId, ShortcutScope scope, const QStringList& portableTexts) const
+{
+    return m_actionRuntime->shortcutConflictTexts(domainActionId(actionId),
+        static_cast<Actions::ApplicationShortcutActivationScope>(scope), portableTexts);
+}
+
 QString KiriViewApplication::menuShortcutTextForId(ActionId actionId) const
 {
     return m_actionRuntime->menuShortcutTextForId(domainActionId(actionId));

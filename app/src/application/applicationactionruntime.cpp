@@ -307,6 +307,12 @@ bool ApplicationActionRuntime::setShortcutTextsForId(
     return m_shortcutRuntime->setShortcutTextsForId(actionId, scope, portableTexts);
 }
 
+QStringList ApplicationActionRuntime::shortcutConflictTexts(ActionId actionId,
+    ApplicationShortcutActivationScope scope, const QStringList& portableTexts) const
+{
+    return m_shortcutRuntime->shortcutConflictTexts(actionId, scope, portableTexts);
+}
+
 QString ApplicationActionRuntime::menuShortcutTextForId(ActionId actionId) const
 {
     return m_shortcutRuntime->menuShortcutTextForId(actionId);

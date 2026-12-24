@@ -267,6 +267,12 @@ msgctxt "@info:keyboard shortcut"
 msgid "Unassigned"
 msgstr ""
 
+#: src/application/applicationshortcutruntime.cpp
+#, kde-format
+msgctxt "@info %1 is a shortcut, %2 an action, %3 its scope"
+msgid "%1 is already assigned to %2 (%3)."
+msgstr ""
+
 #: src/application/applicationzoompresets.h
 msgctxt "@action"
 msgid "Zoom to 50%"
@@ -978,6 +984,18 @@ msgid "Open Image, Video, or Comic Book"
 msgstr ""
 
 #: src/qml/ShortcutConfigurationDialog.qml
+msgctxt "@info"
+msgid ""
+"If more than one of these actions is available, the shortcut runs only one "
+"of them."
+msgstr ""
+
+#: src/qml/ShortcutConfigurationDialog.qml
+msgctxt "@info"
+msgid "One or more shortcuts are invalid for this scope."
+msgstr ""
+
+#: src/qml/ShortcutConfigurationDialog.qml
 msgctxt "@title:window"
 msgid "Configure Keyboard Shortcuts"
 msgstr ""
@@ -1022,8 +1040,8 @@ msgid "Ctrl+O"
 msgstr ""
 
 #: src/qml/ShortcutConfigurationDialog.qml
-msgctxt "@info"
-msgid "One or more shortcuts are invalid for this scope."
+msgctxt "@action:button"
+msgid "Apply Anyway"
 msgstr ""
 
 #: src/qml/ShortcutConfigurationDialog.qml

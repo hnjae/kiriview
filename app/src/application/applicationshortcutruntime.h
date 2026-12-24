@@ -63,6 +63,8 @@ public:
     bool setViewerLocalShortcutsForId(ActionId actionId, const QList<QKeySequence>& shortcuts);
     bool setShortcutTextsForId(ActionId actionId, ApplicationShortcutActivationScope scope,
         const QStringList& portableTexts);
+    [[nodiscard]] QStringList shortcutConflictTexts(ActionId actionId,
+        ApplicationShortcutActivationScope scope, const QStringList& portableTexts) const;
     [[nodiscard]] QString menuShortcutTextForId(ActionId actionId) const;
 
 private:
@@ -71,7 +73,7 @@ private:
     void notifyShortcutRowsChanged();
     void sanitizeProgramWideActionShortcuts();
     void sanitizeProgramWideActionShortcuts(QAction* action);
-    static QString actionDisplayText(const QAction* action);
+    static QString actionDisplayText(const RegisteredApplicationAction& registeredAction);
     [[nodiscard]] QList<ShortcutHelpRow> shortcutHelpRows() const;
     void clearShortcutRouter();
     void rebuildShortcutRouter();

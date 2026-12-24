@@ -292,6 +292,7 @@ private Q_SLOTS:
     void shortcutHelpModelResetsWhenConfigurableRowsChange();
     void shortcutConfigurationModelExposesDeclaredScopedSlots();
     void shortcutConfigurationEditsScopesIndependently();
+    void shortcutConflictsNameOtherActionsInEitherScope();
     void viewerLocalShortcutEditsUseBoundedCanonicalAdmission();
     void persistedViewerLocalShortcutsUseBoundedCanonicalRecovery();
     void emptyViewerLocalShortcutAssignmentPersistsAcrossReconstruction();
@@ -930,6 +931,52 @@ void TestKiriViewApplication::shortcutConfigurationEditsScopesIndependently()
     QCOMPARE(
         reconstructedApplication.viewerLocalShortcutsForId(KiriViewApplication::FileQuitAction),
         QList<QKeySequence>({ shortcut(QStringLiteral("Shift+Q")) }));
+}
+
+void TestKiriViewApplication::shortcutConflictsNameOtherActionsInEitherScope()
+{
+    KiriViewApplication application;
+    const auto conflicts = [&application](KiriViewApplication::ActionId actionId,
+                               KiriViewApplication::ShortcutScope scope, const QStringList& texts) {
+        return application.shortcutConflictTexts(actionId, scope, texts);
+    };
+    const auto displayText = [&application](KiriViewApplication::ActionId actionId) {
+        return application.actionForId(actionId)->text().remove(QLatin1Char('&'));
+    };
+    constexpr auto programWide = KiriViewApplication::ProgramWideShortcutScope;
+    constexpr auto viewerLocal = KiriViewApplication::ViewerLocalShortcutScope;
+
+    const QStringList programWideConflict = conflicts(KiriViewApplication::FileOpenAction,
+        programWide, { QStringLiteral("Ctrl+O"), QStringLiteral(" Ctrl+Q ") });
+    QCOMPARE(programWideConflict.size(), 1);
+    QVERIFY(programWideConflict.constFirst().contains(QStringLiteral("Ctrl+Q")));
+    QVERIFY(programWideConflict.constFirst().contains(
+        displayText(KiriViewApplication::FileQuitAction)));
+
+    QCOMPARE(conflicts(KiriViewApplication::ViewRotateClockwiseAction, viewerLocal,
+                 { QStringLiteral("Ctrl+Q"), QStringLiteral("Q") })
+                 .size(),
+        2);
+    QCOMPARE(conflicts(KiriViewApplication::ViewRotateClockwiseAction, viewerLocal,
+                 { QStringLiteral("F10") })
+                 .size(),
+        1);
+
+    QVERIFY(
+        conflicts(KiriViewApplication::FileOpenAction, programWide, { QStringLiteral("Ctrl+O") })
+            .isEmpty());
+    QVERIFY(
+        conflicts(KiriViewApplication::FileQuitAction, viewerLocal, { QStringLiteral("Ctrl+Q") })
+            .isEmpty());
+    QVERIFY(conflicts(KiriViewApplication::FileOpenAction, programWide, {}).isEmpty());
+    // Unmodified Q is not a valid program-wide shortcut, so there is nothing to confirm.
+    QVERIFY(conflicts(KiriViewApplication::FileOpenAction, programWide, { QStringLiteral("Q") })
+            .isEmpty());
+
+    QVERIFY(application.setShortcutTextsForId(
+        KiriViewApplication::FileOpenAction, programWide, { QStringLiteral("Ctrl+Q") }));
+    QCOMPARE(application.programWideShortcutsForId(KiriViewApplication::FileOpenAction),
+        QList<QKeySequence>({ shortcut(QStringLiteral("Ctrl+Q")) }));
 }
 
 void TestKiriViewApplication::viewerLocalShortcutEditsUseBoundedCanonicalAdmission()

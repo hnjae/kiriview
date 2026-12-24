@@ -152,6 +152,9 @@ public:
         KiriViewApplication::ActionId actionId, const QList<QKeySequence>& shortcuts);
     Q_INVOKABLE bool setShortcutTextsForId(KiriViewApplication::ActionId actionId,
         KiriViewApplication::ShortcutScope scope, const QStringList& portableTexts);
+    Q_INVOKABLE [[nodiscard]] QStringList shortcutConflictTexts(
+        KiriViewApplication::ActionId actionId, KiriViewApplication::ShortcutScope scope,
+        const QStringList& portableTexts) const;
     Q_INVOKABLE [[nodiscard]] QString menuShortcutTextForId(
         KiriViewApplication::ActionId actionId) const;
     Q_INVOKABLE [[nodiscard]] bool actionPlacementEnabled(
