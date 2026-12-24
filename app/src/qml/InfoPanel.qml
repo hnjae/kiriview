@@ -25,6 +25,22 @@ Controls.Pane {
     topPadding: Kirigami.Units.largeSpacing
     bottomPadding: Kirigami.Units.largeSpacing
 
+    component ElidedLabel: Controls.Label {
+        id: elidedLabel
+
+        color: Kirigami.Theme.textColor
+        elide: Text.ElideRight
+        maximumLineCount: 1
+        textFormat: Text.PlainText
+
+        Controls.ToolTip.text: text
+        Controls.ToolTip.visible: truncated && elidedLabelHoverHandler.hovered
+
+        HoverHandler {
+            id: elidedLabelHoverHandler
+        }
+    }
+
     component MetadataSection: ColumnLayout {
         id: sectionRoot
 
@@ -41,14 +57,10 @@ Controls.Pane {
         RowLayout {
             Layout.fillWidth: true
 
-            Controls.Label {
+            ElidedLabel {
                 Layout.fillWidth: true
-                color: Kirigami.Theme.textColor
-                elide: Text.ElideRight
                 font.bold: true
-                maximumLineCount: 1
                 text: sectionRoot.title
-                textFormat: Text.PlainText
             }
 
             Controls.ToolButton {
@@ -91,30 +103,21 @@ Controls.Pane {
                     Layout.fillWidth: true
                     spacing: Kirigami.Units.smallSpacing
 
-                    Controls.Label {
+                    ElidedLabel {
                         Layout.fillWidth: true
                         Layout.minimumWidth: Kirigami.Units.gridUnit * 5
                         Layout.preferredWidth: Kirigami.Units.gridUnit * 7
-                        color: Kirigami.Theme.textColor
-                        elide: Text.ElideRight
-                        maximumLineCount: 1
                         text: rowDelegate.label
-                        textFormat: Text.PlainText
-                        wrapMode: Text.NoWrap
                     }
 
-                    Controls.Label {
+                    ElidedLabel {
                         objectName: "infoPanelMetadataValue"
 
                         Layout.fillWidth: true
-                        color: Kirigami.Theme.textColor
                         elide: Text.ElideMiddle
                         font.family: root.fixedWidthFontFamily
                         horizontalAlignment: Text.AlignRight
-                        maximumLineCount: 1
                         text: rowDelegate.value
-                        textFormat: Text.PlainText
-                        wrapMode: Text.NoWrap
                     }
                 }
             }
@@ -149,16 +152,12 @@ Controls.Pane {
                     source: "documentinfo-symbolic"
                 }
 
-                Controls.Label {
+                ElidedLabel {
                     objectName: "infoPanelHeaderTitle"
 
                     Layout.fillWidth: true
-                    color: Kirigami.Theme.textColor
-                    elide: Text.ElideRight
                     font.bold: true
-                    maximumLineCount: 1
                     text: KI18n.i18nc("@title:window", "Information")
-                    textFormat: Text.PlainText
                 }
 
                 Controls.ToolButton {
@@ -180,29 +179,21 @@ Controls.Pane {
                 spacing: Kirigami.Units.smallSpacing
                 visible: root.mediaInformation.available
 
-                Controls.Label {
+                ElidedLabel {
                     objectName: "infoPanelTitle"
 
                     Layout.fillWidth: true
-                    color: Kirigami.Theme.textColor
-                    elide: Text.ElideRight
                     font.bold: true
                     font.family: root.fixedWidthFontFamily
-                    maximumLineCount: 1
                     text: root.mediaInformation.title
-                    textFormat: Text.PlainText
                 }
 
-                Controls.Label {
+                ElidedLabel {
                     objectName: "infoPanelSummary"
 
                     Layout.fillWidth: true
-                    color: Kirigami.Theme.textColor
-                    elide: Text.ElideRight
                     font.family: root.fixedWidthFontFamily
-                    maximumLineCount: 1
                     text: root.mediaInformation.summary
-                    textFormat: Text.PlainText
                 }
             }
 
@@ -244,13 +235,9 @@ Controls.Pane {
                 }
             }
 
-            Controls.Label {
+            ElidedLabel {
                 Layout.fillWidth: true
-                color: Kirigami.Theme.textColor
-                elide: Text.ElideRight
-                maximumLineCount: 1
                 text: root.mediaInformation.summary
-                textFormat: Text.PlainText
                 visible: !root.mediaInformation.available
             }
 
