@@ -882,22 +882,6 @@ void clickItem(QQuickWindow* window, QQuickItem* item, Qt::MouseButton button)
     QCoreApplication::processEvents();
 }
 
-QQuickItem* findAdvancedMetadataSection(QObject* root)
-{
-    const QList<QQuickItem*> titles = visibleItemsByText(root, QStringLiteral("Advanced Metadata"));
-    for (QQuickItem* title : titles) {
-        QQuickItem* row = title->parentItem();
-        if (row == nullptr) {
-            continue;
-        }
-        QQuickItem* section = row->parentItem();
-        if (section != nullptr && section->property("expanded").isValid()) {
-            return section;
-        }
-    }
-    return nullptr;
-}
-
 void wheelItem(QQuickWindow* window, QQuickItem* item, int angleDeltaY)
 {
     const QPoint point = itemCenter(item);
@@ -2140,14 +2124,22 @@ void TestMainWindowToolBar::infoPanelAdvancedMetadataSectionFoldsRows()
     QTRY_COMPARE(visibleItemsByText(infoPanel, QStringLiteral("Advanced Metadata")).size(), 1);
     QCOMPARE(visibleItemsByText(infoPanel, QStringLiteral("Kiri Tester")).size(), 0);
 
-    QQuickItem* advancedMetadataSection = findAdvancedMetadataSection(infoPanel);
-    QVERIFY(advancedMetadataSection != nullptr);
-    QVERIFY(advancedMetadataSection->setProperty("expanded", true));
-    QCoreApplication::processEvents();
-    QTRY_COMPARE(visibleItemsByText(infoPanel, QStringLiteral("Kiri Tester")).size(), 1);
+    QQuickItem* toggleButton
+        = visibleItemsByObjectName(infoPanel, QStringLiteral("infoPanelSectionToggleButton"))
+              .value(0);
+    QVERIFY(toggleButton != nullptr);
+    const auto toggleName = [toggleButton]() {
+        return QAccessible::queryAccessibleInterface(toggleButton)->text(QAccessible::Name);
+    };
+    const QString collapsedName = toggleName();
+    QVERIFY(collapsedName.contains(QStringLiteral("Advanced Metadata")));
 
-    QVERIFY(advancedMetadataSection->setProperty("expanded", false));
-    QCoreApplication::processEvents();
+    clickItem(fixture.window, toggleButton, Qt::LeftButton);
+    QTRY_COMPARE(visibleItemsByText(infoPanel, QStringLiteral("Kiri Tester")).size(), 1);
+    QVERIFY(toggleName().contains(QStringLiteral("Advanced Metadata")));
+    QVERIFY(toggleName() != collapsedName);
+
+    clickItem(fixture.window, toggleButton, Qt::LeftButton);
     QTRY_COMPARE(visibleItemsByText(infoPanel, QStringLiteral("Kiri Tester")).size(), 0);
 }
 

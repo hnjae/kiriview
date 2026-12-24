@@ -30,7 +30,7 @@ Playable collection videos and unsupported-video placeholders keep the current m
 
 The Camera section shows curated embedded metadata rows only when the values are available: Camera, Taken, Location, Lens, Exposure, ISO, Focal Length, and Software. Camera combines make and model when both exist. Location is shown as coordinates only.
 
-The Advanced Metadata section is collapsed by default and contains parsed embedded tags not already consumed by curated rows, excluding empty, binary, and unprintable values.
+The Advanced Metadata section is collapsed by default and contains parsed embedded tags not already consumed by curated rows, excluding empty, binary, and unprintable values. The accessible name and the tooltip of the button that expands or collapses the section tell which of the two the button does.
 
 ## Info Panel Actions And Layout
 

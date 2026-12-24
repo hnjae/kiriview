@@ -995,6 +995,16 @@ msgid "More toolbar actions"
 msgstr ""
 
 #: src/qml/InfoPanel.qml
+msgctxt "@action:button %1 is the title of a section"
+msgid "Hide %1"
+msgstr ""
+
+#: src/qml/InfoPanel.qml
+msgctxt "@action:button %1 is the title of a section"
+msgid "Show %1"
+msgstr ""
+
+#: src/qml/InfoPanel.qml
 msgctxt "@title:window"
 msgid "Information"
 msgstr ""

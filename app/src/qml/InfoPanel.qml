@@ -52,10 +52,16 @@ Controls.Pane {
             }
 
             Controls.ToolButton {
-                Accessible.name: sectionRoot.title
+                objectName: "infoPanelSectionToggleButton"
+
+                Accessible.name: text
                 display: Controls.AbstractButton.IconOnly
                 icon.name: sectionRoot.expanded ? "go-up-symbolic" : "go-down-symbolic"
+                text: sectionRoot.expanded ? KI18n.i18nc("@action:button %1 is the title of a section", "Hide %1", sectionRoot.title) : KI18n.i18nc("@action:button %1 is the title of a section", "Show %1", sectionRoot.title)
                 visible: sectionRoot.collapsible
+
+                Controls.ToolTip.text: text
+                Controls.ToolTip.visible: hovered && !Kirigami.Settings.hasTransientTouchInput
 
                 onClicked: sectionRoot.expanded = !sectionRoot.expanded
             }
