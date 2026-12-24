@@ -48,6 +48,7 @@ class TestImageInputClassification : public QObject
 
 private Q_SLOTS:
     void contentSelectsRasterAndAnimatedRoutes();
+    void bigTiffFollowsTiffRoutes();
     void bmffBrandsSelectSpecializedRoutes();
     void extensionHintsApplyOnlyAfterContentSignatures();
 };
@@ -64,6 +65,18 @@ void TestImageInputClassification::contentSelectsRasterAndAnimatedRoutes()
     const auto jpeg
         = kiriview::classifyImageInput(QByteArray("\xff\xd8\xff rest", 8), QStringLiteral("x"));
     QCOMPARE(jpeg.qtFormat, kiriview::QtRasterFormat::Jpeg);
+}
+
+void TestImageInputClassification::bigTiffFollowsTiffRoutes()
+{
+    for (const QByteArray& data : { QByteArrayLiteral("II+\0\x08\0\0\0\x10\0\0\0\0\0\0\0"),
+             QByteArrayLiteral("MM\0+\0\x08\0\0\0\0\0\0\0\0\0\x10") }) {
+        const auto tiff = kiriview::classifyImageInput(data, QStringLiteral("image.tif"));
+        QCOMPARE(tiff.kind, kiriview::ImageInputKind::QtRaster);
+        QCOMPARE(tiff.qtFormat, kiriview::QtRasterFormat::Tiff);
+        QCOMPARE(kiriview::classifyImageInput(data, QStringLiteral("photo.dng")).kind,
+            kiriview::ImageInputKind::Raw);
+    }
 }
 
 void TestImageInputClassification::bmffBrandsSelectSpecializedRoutes()

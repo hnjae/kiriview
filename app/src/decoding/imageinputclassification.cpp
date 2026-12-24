@@ -147,6 +147,12 @@ std::optional<TiffByteOrder> tiffByteOrder(QByteArrayView data)
     return std::nullopt;
 }
 
+bool isBigTiff(QByteArrayView data)
+{
+    return data.startsWith(QByteArrayView("II+\0", 4))
+        || data.startsWith(QByteArrayView("MM\0+", 4));
+}
+
 template <typename Integer>
 std::optional<Integer> readTiffInteger(QByteArrayView data, qsizetype offset, TiffByteOrder order)
 {
@@ -255,7 +261,7 @@ ImageInputClassification classifyImageInput(const QByteArray& data, const QStrin
         return qtRaster(QtRasterFormat::Jp2);
     }
     const QString extension = fileNameExtension(fileName);
-    if (tiffByteOrder(bytes).has_value()) {
+    if (isBigTiff(bytes) || tiffByteOrder(bytes).has_value()) {
         return SupportedMediaFormats::isRawImageExtension(extension) || isLikelyTiffRawImage(bytes)
             ? classification(ImageInputKind::Raw)
             : qtRaster(QtRasterFormat::Tiff);
