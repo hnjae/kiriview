@@ -10,7 +10,7 @@ If the matching replacement presentation becomes display-ready within 150 millis
 
 While the selected image target is loading or showing its target-specific error, the window title identifies that selected file or collection. Collection-specific toolbar controls remain placed when the selected target remains in that collection, but controls that require a ready displayed image stay non-interactive until the matching target is ready. While a previous complete image remains as the replacement fallback, valid toolbar controls retain their last complete visual appearance for that fallback's entire lifetime, including while loading feedback is visible, and transition directly to the matching target's presentation when it becomes ready. If no complete fallback exists or the fallback is discarded without a ready replacement, those controls show their current unavailable appearance.
 
-If no media item is selected, the empty state says that no file is selected and offers Open.
+If no media item is selected, the empty state says that no file is selected and offers Open. It also says that KiriView opens images, videos, and comic books, and that users can drag a file onto the window.
 
 If the selected image cannot be opened while no media item is displayed, the error state explains that the selected file or URL could not be opened, shows a stable localized load error when available, and offers Open. Backend-authored diagnostic text is not user-visible. Initial video failures use the stable video error behavior defined in [Video Playback](video-playback.md#source-url-identity) and also offer Open.
 

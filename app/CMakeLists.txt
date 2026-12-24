@@ -304,6 +304,7 @@ set(kiriview_qml_files
     src/qml/MediaWorkspaceHost.qml
     src/qml/MenuActionItem.qml
     src/qml/NavigationPresentationOrder.qml
+    src/qml/OpenPlaceholder.qml
     src/qml/ShortcutConfigurationDialog.qml
     src/qml/ShortcutDelegate.qml
     src/qml/ShortcutHelpDialog.qml

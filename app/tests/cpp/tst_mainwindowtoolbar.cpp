@@ -112,6 +112,8 @@ private Q_SLOTS:
     void submenuCommandsRunFromTheirMenus();
     void menusFollowTheReadingDirection();
     void menuAccessKeysAreUniqueWithinEachMenu();
+    void openButtonFitsInTheSmallestWindow_data();
+    void openButtonFitsInTheSmallestWindow();
     void nativeTouchpadPinchFromFitModes_data();
     void nativeTouchpadPinchFromFitModes();
     void touchscreenPinchZoomsAndTranslates();
@@ -2565,6 +2567,53 @@ void TestMainWindowToolBar::menuAccessKeysAreUniqueWithinEachMenu()
     }
     QVERIFY(checkedMenus >= 10);
     QVERIFY2(clashes.isEmpty(), qPrintable(clashes.join(QStringLiteral("; "))));
+}
+
+void TestMainWindowToolBar::openButtonFitsInTheSmallestWindow_data()
+{
+    QTest::addColumn<QString>("fileName");
+
+    QTest::newRow("no file") << QString();
+    QTest::newRow("broken image") << QStringLiteral("broken.png");
+}
+
+void TestMainWindowToolBar::openButtonFitsInTheSmallestWindow()
+{
+    QFETCH(QString, fileName);
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    resizeWindow(fixture, fixture.window->minimumSize());
+    if (!fileName.isEmpty()) {
+        QFile file(directory.filePath(fileName));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(QByteArray(512, '\0'));
+        file.close();
+        openSourceUrl(fixture, file.fileName());
+    }
+
+    QQuickItem* viewport = findQuickItem(fixture.window, QStringLiteral("mediaViewportSlot"));
+    QVERIFY(viewport != nullptr);
+    const QString openText
+        = findApplication(fixture.window)->actionForId(KiriViewApplication::FileOpenAction)->text();
+    const auto openButton = [&]() -> QQuickItem* {
+        QList<QQuickItem*> items;
+        appendVisibleItemsByText(viewport, openText, &items);
+        const auto button = std::ranges::find_if(
+            items, [](const QQuickItem* item) { return item->inherits("QQuickAbstractButton"); });
+        return button == items.cend() ? nullptr : *button;
+    };
+    const auto openButtonFits = [&] {
+        const QQuickItem* button = openButton();
+        return button != nullptr
+            && QRectF(0, 0, viewport->width(), viewport->height())
+                   .contains(button->mapRectToItem(viewport, button->boundingRect()));
+    };
+
+    QTRY_VERIFY(openButton() != nullptr);
+    QTRY_VERIFY(openButtonFits());
 }
 
 void TestMainWindowToolBar::toolbarZoomWheelAppliesFineManualStep_data()

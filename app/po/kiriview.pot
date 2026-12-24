@@ -930,8 +930,13 @@ msgid "KiriView can’t play this video from the selected collection."
 msgstr ""
 
 #: src/qml/ImageStateOverlay.qml
+msgctxt "@info:usagetip"
+msgid "Open an image, video, or comic book, or drag one here."
+msgstr ""
+
+#: src/qml/ImageStateOverlay.qml
 msgctxt "@info:placeholder"
-msgid "No image selected"
+msgid "No file selected"
 msgstr ""
 
 #: src/qml/ImageStateOverlay.qml

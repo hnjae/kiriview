@@ -99,22 +99,19 @@ Item {
         width: Math.min(parent.width - Kirigami.Units.largeSpacing * 2, Kirigami.Units.gridUnit * 24)
     }
 
-    Kirigami.PlaceholderMessage {
-        anchors.centerIn: parent
-        helpfulAction: root.openAction
-        icon.name: "image-x-generic-symbolic"
-        text: KI18n.i18nc("@info:placeholder", "No image selected")
+    OpenPlaceholder {
+        explanation: KI18n.i18nc("@info:usagetip", "Open an image, video, or comic book, or drag one here.")
+        iconName: "image-x-generic-symbolic"
+        openAction: root.openAction
+        text: KI18n.i18nc("@info:placeholder", "No file selected")
         visible: root.imageDocument.status === KiriImageDocument.Null && !root.unsupportedOpenedCollectionVideo
-        width: Math.min(parent.width - Kirigami.Units.largeSpacing * 2, Kirigami.Units.gridUnit * 18)
     }
 
-    Kirigami.PlaceholderMessage {
-        anchors.centerIn: parent
+    OpenPlaceholder {
         explanation: root.imageDocument.errorString
-        helpfulAction: root.openAction
-        icon.name: "dialog-error-symbolic"
+        iconName: "dialog-error-symbolic"
+        openAction: root.openAction
         text: KI18n.i18nc("@info:placeholder", "Unable to open image")
         visible: root.imageDocument.status === KiriImageDocument.Error && !root.unsupportedOpenedCollectionVideo
-        width: Math.min(parent.width - Kirigami.Units.largeSpacing * 2, Kirigami.Units.gridUnit * 24)
     }
 }
