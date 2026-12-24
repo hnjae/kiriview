@@ -22,7 +22,7 @@ If another file or navigation target is selected before the previous load finish
 
 When a different image target is selected while an image is already displayed, any running animation stops immediately even when its last complete frame remains temporarily visible as the fallback.
 
-If the selected URL cannot be read or the file is not a decodable image or playable video, KiriView keeps the selected target active and shows the target's error state instead of restoring the previous media item.
+If the selected URL cannot be read or the file is not a decodable image or playable video, KiriView keeps the selected target active and shows the target's error state instead of restoring the previous media item. When users open the same source again, KiriView loads it again, so a source that has since become readable is displayed.
 
 If animation playback fails for the displayed image, the UI shows an error state and remains ready for another open action.
 

@@ -17,6 +17,7 @@ struct ImageDocumentSourceLoadSnapshot
     QUrl currentSourceUrl;
     OpenedCollectionScopeLocation displayedOpenedCollectionScope;
     bool rightToLeftReadingEnabled = false;
+    bool currentSourceLoadFailed = false;
 };
 
 struct ImageOpenBeginSourceLoadSnapshot

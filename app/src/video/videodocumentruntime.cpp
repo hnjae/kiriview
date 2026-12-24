@@ -239,6 +239,7 @@ QUrl VideoDocumentRuntime::sourceUrl() const { return m_state.sourceUrl(); }
 void VideoDocumentRuntime::setSourceUrl(const QUrl& sourceUrl)
 {
     if (m_state.sourceUrl() == sourceUrl && m_playbackSourceDevice == nullptr
+        && m_state.status() != VideoDocumentStatus::Error
         && (sourceUrl.isEmpty() || m_sourceTransitionPhase != SourceTransitionPhase::Idle
             || m_mediaBackend != nullptr)) {
         return;

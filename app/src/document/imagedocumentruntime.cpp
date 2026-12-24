@@ -738,6 +738,7 @@ void ImageDocumentRuntime::loadSource(const ImageDocumentSourceLoadRequest& requ
             state.sourceUrl(),
             state.displayedOpenedCollectionScope(),
             rightToLeftReadingEnabled(),
+            state.status() == ImageDocumentStatus::Error,
         },
         request));
 }

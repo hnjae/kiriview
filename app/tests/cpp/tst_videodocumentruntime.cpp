@@ -51,6 +51,7 @@ private Q_SLOTS:
     void invalidStatusSynthesizesStableTypedFailure();
     void invalidStatusPreservesEarlierDetailedFailure();
     void backendRecoveryClearsStaleErrorText();
+    void reopeningFailedSourceLoadsItAgain();
     void sourceDevicePlaybackBypassesResolverAndSkipsMetadata();
     void sourceDeviceOwnerLivesUntilReplacementAndDestruction();
     void defaultBackendCallbackRetainsItsTargetAcrossReentrantReplacement();
@@ -1144,6 +1145,24 @@ void TestVideoDocumentRuntime::backendRecoveryClearsStaleErrorText()
     QCOMPARE(fixture.runtime->status(), kiriview::VideoDocumentStatus::Ready);
     QCOMPARE(fixture.runtime->errorString(), QString());
     QVERIFY(!fixture.runtime->backendFailure().has_value());
+}
+
+void TestVideoDocumentRuntime::reopeningFailedSourceLoadsItAgain()
+{
+    RuntimeFixture fixture;
+    const QUrl sourceUrl = QUrl::fromLocalFile(QStringLiteral("/home/me/clip.mp4"));
+
+    fixture.runtime->setSourceUrl(sourceUrl);
+    fixture.resolveLatest(sourceUrl);
+    fixture.backend->emitError(
+        kiriview::VideoMediaErrorCategory::Format, 2, QStringLiteral("backend failed"));
+    QCOMPARE(fixture.runtime->status(), kiriview::VideoDocumentStatus::Error);
+
+    fixture.runtime->setSourceUrl(sourceUrl);
+
+    QCOMPARE(fixture.runtime->status(), kiriview::VideoDocumentStatus::Loading);
+    QVERIFY(fixture.runtime->errorString().isEmpty());
+    QCOMPARE(fixture.resolverState->requests.size(), std::size_t(2));
 }
 
 void TestVideoDocumentRuntime::sourceDevicePlaybackBypassesResolverAndSkipsMetadata()

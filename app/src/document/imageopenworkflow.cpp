@@ -95,8 +95,9 @@ ImageDocumentRuntimePlan sourceLoadPlan(
     ImageDocumentRuntimePlan plan;
     const OpenedCollectionScopeLocation requestedOpenedCollectionScope
         = openedCollectionScopeForImageDocumentSourceLoad(request);
-    const bool currentSourceLoad = sameSourceKey(sourceKeyForUrl(snapshot.currentSourceUrl),
-                                       sourceKeyForUrl(request.sourceUrl()))
+    const bool currentSourceLoad = !snapshot.currentSourceLoadFailed
+        && sameSourceKey(
+            sourceKeyForUrl(snapshot.currentSourceUrl), sourceKeyForUrl(request.sourceUrl()))
         && (request.externalSource() == nullptr || requestedOpenedCollectionScope.isEmpty()
             || sameOpenedCollectionScopeSnapshot(
                 snapshot.displayedOpenedCollectionScope, requestedOpenedCollectionScope));
@@ -150,6 +151,9 @@ ImageDocumentRuntimePlan sourceLoadPlan(
         plan.emplace_back(ResetRightToLeftReadingOperation {});
     }
     plan.emplace_back(ClearSecondaryPageOperation {});
+    if (snapshot.currentSourceLoadFailed) {
+        plan.emplace_back(ClearMediaEntrySourceOperation {});
+    }
     plan.emplace_back(
         SetLoadingContainerNavigationUrlOperation { request.containerNavigationUrl() });
     plan.emplace_back(PrepareSourceLoadOperation { request });

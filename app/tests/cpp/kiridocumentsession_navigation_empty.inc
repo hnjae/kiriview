@@ -41,6 +41,40 @@ void TestKiriDocumentSessionNavigation::archiveNavigationContinuesFromDirectlyOp
     QVERIFY(session->imageDocument()->containerNavigationAvailable());
 }
 
+void TestKiriDocumentSessionNavigation::reopeningFailedArchiveReadsItAgain()
+{
+    const QUrl archiveUrl = localUrl(QStringLiteral("/books/book.cbz"));
+    const auto archiveReadable = std::make_shared<std::atomic_bool>(false);
+    const auto mediaEntrySourceFactory
+        = [archiveReadable](const kiriview::OpenedCollectionScopeLocation& openedScope,
+              const kiriview::MediaEntrySourceOpenContext&)
+        -> kiriview::MediaEntrySourceOpenResult {
+        std::vector<kiriview::ImageDocumentPageCandidate> pages;
+        if (*archiveReadable) {
+            pages.push_back(kiriview::TestSupport::imageDocumentPageCandidate(
+                kiriview::TestSupport::archivePageUrl(
+                    openedScope.rootUrl(), QStringLiteral("page.png"))));
+        }
+        return kiriview::MediaEntrySourcePtr(
+            std::make_shared<FakeOpenedCollectionMediaEntrySource>(std::move(pages)));
+    };
+    FakeDirectMediaNavigationCandidateProvider directMediaNavigationProvider;
+    std::unique_ptr<KiriDocumentSession> session
+        = createSessionWithProvider(directMediaNavigationProvider.provider(), nullptr, nullptr, {},
+            kiriview::TestSupport::staticImageDataDecoder(), {}, {}, {}, {},
+            mediaEntrySourceFactory);
+
+    session->setSourceUrl(archiveUrl);
+    QTRY_COMPARE(session->imageDocument()->status(), KiriImageDocument::Status::Error);
+
+    *archiveReadable = true;
+    session->setSourceUrl(archiveUrl);
+
+    QTRY_VERIFY2(session->imageDocument()->status() == KiriImageDocument::Status::Ready,
+        qPrintable(session->imageDocument()->errorString()));
+    QCOMPARE(session->activeNavigationCount(), 1);
+}
+
 void TestKiriDocumentSessionNavigation::
     collectionNavigationContinuesPastUndecodableFirstPage_data()
 {

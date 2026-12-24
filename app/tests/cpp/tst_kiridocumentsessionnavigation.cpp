@@ -3,6 +3,8 @@
 
 #include "kiridocumentsession_test_support.h"
 
+#include <atomic>
+
 class TestKiriDocumentSessionNavigation : public QObject
 {
     Q_OBJECT
@@ -26,6 +28,7 @@ private Q_SLOTS:
     void siblingArchiveNavigationContinuesPastEmptyArchive();
     void openedEmptyDirectoryCollectionHasUnknownActiveNavigation();
     void archiveNavigationContinuesFromDirectlyOpenedEmptyArchive();
+    void reopeningFailedArchiveReadsItAgain();
     void collectionNavigationContinuesPastUndecodableFirstPage_data();
     void collectionNavigationContinuesPastUndecodableFirstPage();
 };

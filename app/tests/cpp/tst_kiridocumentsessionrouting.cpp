@@ -32,6 +32,7 @@ private Q_SLOTS:
     void freshDirectImageReadoutUsesRequestedCursorBeforeDisplayedUrl();
     void directImageDocumentPageCandidateCompletionSurvivesCursorConfirmation();
     void directImageReplacementFailureKeepsTargetMediaCursor();
+    void reopeningFailedDirectImageLoadsItAgain();
     void stalePendingDirectImageDocumentPageCandidateCompletionCannotPublishForNewCursor();
     void freshDirectImageFailureKeepsTargetMediaCursor();
     void archiveImageDocumentProjectsActiveNavigationFromPages();

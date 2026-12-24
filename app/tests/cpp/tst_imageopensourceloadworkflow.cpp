@@ -36,6 +36,7 @@ private Q_SLOTS:
     void currentSourceLoadUsesRuntimeSnapshotAndRequestedContainer();
     void equivalentSourceKeysReuseCurrentSourceLoad();
     void equivalentOpenedCollectionSourceKeysReuseCurrentSourceLoad();
+    void failedCurrentSourceStartsFreshLoad();
     void displayedComicBookScopeSuppressesRightToLeftReadingReset();
     void sameScopeImageNavigationStartsOpenWithoutReplacementReset();
     void replacementSourceLoadStartsFreshRuntimeWork();
@@ -150,6 +151,29 @@ void TestImageOpenSourceLoadWorkflow::currentSourceLoadUsesRuntimeSnapshotAndReq
         operationAt<kiriview::SelectImageTargetOperation>(plan, 2).target.openedCollectionScope,
         request.openedCollectionScope());
     QCOMPARE(operationAt<kiriview::SetContainerNavigationUrlOperation>(plan, 3).url, containerUrl);
+}
+
+void TestImageOpenSourceLoadWorkflow::failedCurrentSourceStartsFreshLoad()
+{
+    const QUrl sourceUrl = localUrl(QStringLiteral("/images/page.png"));
+    const kiriview::ImageDocumentSourceLoadSnapshot snapshot {
+        sourceUrl,
+        {},
+        false,
+        true,
+    };
+    const kiriview::ImageDocumentRuntimePlan plan
+        = kiriview::ImageOpenWorkflow::sourceLoadPlan(snapshot,
+            kiriview::ImageDocumentSourceLoadRequest::fromExternalSource(
+                kiriview::resolvedNavigationSource(sourceUrl, {})));
+
+    QVERIFY(hasOperationTypes(plan,
+        operationTypes<kiriview::CancelOpenOperation, kiriview::CancelFileDeletionOperation,
+            kiriview::CancelAllNavigationOperation, kiriview::CancelPredecodeOperation,
+            kiriview::ClearSecondaryPageOperation, kiriview::ClearMediaEntrySourceOperation,
+            kiriview::SetLoadingContainerNavigationUrlOperation,
+            kiriview::PrepareSourceLoadOperation, kiriview::SelectImageTargetOperation,
+            kiriview::BeginOpenOperation>()));
 }
 
 void TestImageOpenSourceLoadWorkflow::displayedComicBookScopeSuppressesRightToLeftReadingReset()

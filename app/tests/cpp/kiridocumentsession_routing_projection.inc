@@ -179,6 +179,31 @@ void TestKiriDocumentSessionRouting::directImageReplacementFailureKeepsTargetMed
     QVERIFY(session->atKnownLastActiveNavigation());
 }
 
+void TestKiriDocumentSessionRouting::reopeningFailedDirectImageLoadsItAgain()
+{
+    FakeDirectMediaNavigationCandidateProvider directMediaNavigationProvider;
+    kiriview::TestSupport::ManualImageDataLoader imageDataLoader;
+    const QUrl image = localUrl(QStringLiteral("/media/01.png"));
+    directMediaNavigationProvider.setMedia(
+        localUrl(QStringLiteral("/media/")), { directMediaNavigationCandidate(image) });
+    std::unique_ptr<KiriDocumentSession> session
+        = createSession(directMediaNavigationProvider, nullptr, &imageDataLoader);
+
+    session->setSourceUrl(image);
+    imageDataLoader.failBackLoad(kiriview::TestSupport::backendImageDataLoadFailure(
+        image, QStringLiteral("load failed")));
+    QTRY_COMPARE(session->imageDocument()->status(), KiriImageDocument::Status::Error);
+
+    session->setSourceUrl(image);
+
+    QCOMPARE(session->imageDocument()->status(), KiriImageDocument::Status::Loading);
+    QCOMPARE(imageDataLoader.loadCount(), std::size_t(2));
+    imageDataLoader.finishBackLoad(QByteArrayLiteral("readable"));
+    QTRY_COMPARE(session->imageDocument()->status(), KiriImageDocument::Status::Ready);
+    QCOMPARE(session->imageDocument()->displayedUrl(), image);
+    QVERIFY(session->imageDocument()->errorString().isEmpty());
+}
+
 void TestKiriDocumentSessionRouting::
     stalePendingDirectImageDocumentPageCandidateCompletionCannotPublishForNewCursor()
 {
