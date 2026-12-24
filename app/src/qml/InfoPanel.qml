@@ -89,7 +89,7 @@ Controls.Pane {
                         Layout.fillWidth: true
                         Layout.minimumWidth: Kirigami.Units.gridUnit * 5
                         Layout.preferredWidth: Kirigami.Units.gridUnit * 7
-                        color: Kirigami.Theme.disabledTextColor
+                        color: Kirigami.Theme.textColor
                         elide: Text.ElideRight
                         maximumLineCount: 1
                         text: rowDelegate.label
@@ -191,7 +191,7 @@ Controls.Pane {
                     objectName: "infoPanelSummary"
 
                     Layout.fillWidth: true
-                    color: Kirigami.Theme.disabledTextColor
+                    color: Kirigami.Theme.textColor
                     elide: Text.ElideRight
                     font.family: root.fixedWidthFontFamily
                     maximumLineCount: 1
@@ -240,7 +240,7 @@ Controls.Pane {
 
             Controls.Label {
                 Layout.fillWidth: true
-                color: Kirigami.Theme.disabledTextColor
+                color: Kirigami.Theme.textColor
                 elide: Text.ElideRight
                 maximumLineCount: 1
                 text: root.mediaInformation.summary

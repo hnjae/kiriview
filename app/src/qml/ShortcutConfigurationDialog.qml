@@ -144,7 +144,7 @@ FormCard.FormCardDialog {
 
                                 Controls.Label {
                                     Layout.fillWidth: true
-                                    color: Kirigami.Theme.disabledTextColor
+                                    color: Kirigami.Theme.textColor
                                     elide: Text.ElideRight
                                     font: Kirigami.Theme.smallFont
                                     text: shortcutRow.scopeText

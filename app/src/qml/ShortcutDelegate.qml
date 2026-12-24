@@ -56,7 +56,7 @@ FormCard.AbstractFormDelegate {
 
                 Accessible.ignored: true
                 Layout.fillWidth: true
-                color: Kirigami.Theme.disabledTextColor
+                color: Kirigami.Theme.textColor
                 elide: Text.ElideRight
                 font: Kirigami.Theme.smallFont
                 text: root.scopeText

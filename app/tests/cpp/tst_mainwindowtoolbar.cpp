@@ -104,6 +104,8 @@ private Q_SLOTS:
     void spaceActivatesControlWithKeyboardFocus();
     void toolbarControlsShowKeyboardFocusInEveryColorScheme_data();
     void toolbarControlsShowKeyboardFocusInEveryColorScheme();
+    void secondaryTextIsLegibleInEveryColorScheme_data();
+    void secondaryTextIsLegibleInEveryColorScheme();
 };
 
 namespace {
@@ -287,6 +289,14 @@ QList<QQuickItem*> visualItemsByObjectName(QObject* root, const QString& objectN
             appendVisualItemsByObjectName(item, objectName, &items);
         }
     }
+    return items;
+}
+
+// Repeater and ListView delegates are not QObject descendants of the window.
+QList<QQuickItem*> visibleDelegatesByObjectName(QQuickWindow* window, const QString& objectName)
+{
+    QList<QQuickItem*> items = visualItemsByObjectName(window, objectName);
+    items.removeIf([](QQuickItem* item) { return !effectivelyVisible(item); });
     return items;
 }
 
@@ -2987,6 +2997,58 @@ void TestMainWindowToolBar::toolbarControlsShowKeyboardFocusInEveryColorScheme()
     compareFocusRendering(QStringLiteral("twoPageToolbarButton"));
     compareFocusRendering(QStringLiteral("rightToLeftToolbarButton"));
     compareFocusRendering(QStringLiteral("fitModeMenuButton"));
+}
+
+void TestMainWindowToolBar::secondaryTextIsLegibleInEveryColorScheme_data()
+{
+    viewerMessagesAreLegibleInEveryColorScheme_data();
+}
+
+void TestMainWindowToolBar::secondaryTextIsLegibleInEveryColorScheme()
+{
+    QFETCH(QColor, background);
+    QFETCH(QColor, text);
+
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QPalette previousPalette = QGuiApplication::palette();
+    const QVariant previousColorScheme = qApp->property("KDE_COLOR_SCHEME_PATH");
+    const auto restoreColors = qScopeGuard([&]() {
+        qApp->setProperty("KDE_COLOR_SCHEME_PATH", previousColorScheme);
+        QGuiApplication::setPalette(previousPalette);
+    });
+    QVERIFY(applyColorScheme(directory.filePath(QStringLiteral("test.colors")), background, text));
+    const QString imagePath = directory.filePath(QStringLiteral("image.png"));
+    QVERIFY(writeTestPng(imagePath));
+
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    resizeWindow(fixture, QSize(1200, 800));
+    const auto firstVisibleItem = [&fixture](const QString& objectName) {
+        const QList<QQuickItem*> items = visibleDelegatesByObjectName(fixture.window, objectName);
+        return items.isEmpty() ? nullptr : items.constFirst();
+    };
+    const auto report = [&](const QString& objectName) {
+        QQuickItem* item = firstVisibleItem(objectName);
+        return item == nullptr ? QStringLiteral("not visible")
+                               : illegibleTextReport(*fixture.window, *item);
+    };
+
+    fixture.application->actionForId(KiriViewApplication::ViewToggleInfoPanelAction)->trigger();
+    QTRY_COMPARE(report(QStringLiteral("infoPanel")), QString());
+    openSourceUrl(fixture, imagePath);
+    QTRY_VERIFY(findDocumentSession(fixture.window)->activeImageReady());
+    QTRY_COMPARE(report(QStringLiteral("infoPanel")), QString());
+
+    fixture.application->actionForId(KiriViewApplication::OptionsConfigureKeybindingAction)
+        ->trigger();
+    QTRY_COMPARE(report(QStringLiteral("shortcutConfigurationRow")), QString());
+    QVERIFY(QMetaObject::invokeMethod(
+        findObject(fixture.window, QStringLiteral("shortcutConfigurationDialog")), "close"));
+    QTRY_VERIFY(!fixture.window->property("helpDialogOpen").toBool());
+
+    fixture.application->actionForId(KiriViewApplication::HelpShortcutsAction)->trigger();
+    QTRY_COMPARE(report(QStringLiteral("shortcutDelegate")), QString());
 }
 
 QTEST_MAIN(TestMainWindowToolBar)
