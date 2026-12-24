@@ -557,6 +557,14 @@ msgstr ""
 
 #: src/facade/kiriwindowshell.cpp
 #, kde-format
+msgctxt "@info:status"
+msgid "Opening only the first of %1 dropped item"
+msgid_plural "Opening only the first of %1 dropped items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/facade/kiriwindowshell.cpp
+#, kde-format
 msgctxt "@title:window"
 msgid "%1 — %2"
 msgstr ""
@@ -882,6 +890,11 @@ msgstr ""
 #: src/qml/ApplicationMenuBar.qml
 msgctxt "@title:menu"
 msgid "&Help"
+msgstr ""
+
+#: src/qml/DropIndicator.qml
+msgctxt "@info:placeholder"
+msgid "Drop to open"
 msgstr ""
 
 #: src/qml/FitModeMenuButton.qml

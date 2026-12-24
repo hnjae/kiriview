@@ -155,6 +155,8 @@ StatefulApp.StatefulWindow {
     }
 
     DropArea {
+        id: dropArea
+
         anchors.fill: parent
         enabled: !root.helpDialogOpen
         z: 100
@@ -166,6 +168,7 @@ StatefulApp.StatefulWindow {
             }
 
             root.openDroppedUrls(drop.urls);
+            root.windowShell.reportItemsDropped(drop.urls.length);
             drop.acceptProposedAction();
         }
         onEntered: drag => {
@@ -173,6 +176,13 @@ StatefulApp.StatefulWindow {
         }
         onPositionChanged: drag => {
             drag.accepted = root.canOpenDroppedUrls(drag);
+        }
+
+        DropIndicator {
+            objectName: "dropIndicator"
+
+            anchors.fill: parent
+            visible: dropArea.containsDrag
         }
     }
 

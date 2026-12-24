@@ -211,6 +211,15 @@ void KiriWindowShell::reportHelpDialogOpen(bool open)
     m_chromeRuntime.reportHelpDialogOpen(open);
 }
 
+void KiriWindowShell::reportItemsDropped(int count)
+{
+    if (count > 1) {
+        submitNotification(kiriview::WindowNotificationScope::PartialOpen,
+            i18ncp("@info:status", "Opening only the first of %1 dropped item",
+                "Opening only the first of %1 dropped items", count));
+    }
+}
+
 void KiriWindowShell::dismissNotification() { m_notificationRuntime.dismiss(); }
 
 kiriview::WindowVisibility KiriWindowShell::runtimeVisibility(QWindow::Visibility visibility)

@@ -8,7 +8,9 @@ When KiriView is launched with `--verbose` or `-v`, it enables diagnostic and pe
 
 Activating the open action shows the XDG portal file chooser, which accepts a single selection only.
 
-Dropping one or more file or URL items onto the running main window opens only the first item in the order supplied by the desktop environment.
+Dropping one or more file or URL items onto the running main window opens only the first item in the order supplied by the desktop environment. If users drop more than one item, an in-app toast notification says that KiriView opens only the first one and gives the number of dropped items.
+
+While users drag file or URL items over the running main window, the window shows that users can drop the items to open them. This indication disappears when the items leave the window or users drop them. The window does not show it for other dragged content.
 
 If the first startup argument is a local file path or file URL and that file does not exist, KiriView prints a clear error message naming the path and reason to standard error, does not open the main window, and exits with code 2.
 

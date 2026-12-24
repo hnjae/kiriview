@@ -18,6 +18,7 @@ enum class WindowNotificationScope {
     UnsupportedAction,
     UnsupportedMedia,
     OperationFailure,
+    PartialOpen,
 };
 
 struct WindowNotificationRequest

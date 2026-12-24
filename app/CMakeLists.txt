@@ -283,6 +283,7 @@ set(kiriview_qml_files
     src/qml/ActionProxy.qml
     src/qml/ActionSubmenu.qml
     src/qml/ApplicationMenuBar.qml
+    src/qml/DropIndicator.qml
     src/qml/FitModeMenu.qml
     src/qml/FitModeMenuButton.qml
     src/qml/ImageActions.qml

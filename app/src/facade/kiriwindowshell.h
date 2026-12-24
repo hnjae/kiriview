@@ -58,6 +58,7 @@ public:
     Q_INVOKABLE void reportTopRevealEntered();
     Q_INVOKABLE void reportToolbarInteractionActive(bool active);
     Q_INVOKABLE void reportHelpDialogOpen(bool open);
+    Q_INVOKABLE void reportItemsDropped(int count);
     Q_INVOKABLE void dismissNotification();
 
 Q_SIGNALS:

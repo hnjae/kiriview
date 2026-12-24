@@ -24,6 +24,7 @@
 #include <QAccessible>
 #include <QBuffer>
 #include <QDir>
+#include <QDragEnterEvent>
 #include <QFile>
 #include <QFont>
 #include <QFontDatabase>
@@ -34,6 +35,7 @@
 #include <QKeySequence>
 #include <QMetaEnum>
 #include <QMetaProperty>
+#include <QMimeData>
 #include <QNativeGestureEvent>
 #include <QObject>
 #include <QPalette>
@@ -82,6 +84,8 @@ private Q_SLOTS:
     void comicPageReplacementKeepsRightToolbarPresentationStable();
     void spreadPageReplacementKeepsRightToolbarPresentationStable();
     void dropOpensFirstUrlOnly();
+    void draggedFilesShowDropIndicator();
+    void droppingSeveralFilesTellsThatOnlyTheFirstOpens();
     void fileDialogUsesSingleSelectionMode();
     void directImageShowsMediaPositionAfterSiblingListing();
     void goToPageShortcutFocusesPageNumberInput();
@@ -1695,6 +1699,62 @@ void TestMainWindowToolBar::dropOpensFirstUrlOnly()
     invokeWithVariant(fixture.window, "openDroppedUrls", urls);
 
     QTRY_COMPARE(documentSession->sourceUrl(), firstUrl);
+}
+
+void TestMainWindowToolBar::draggedFilesShowDropIndicator()
+{
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    const QPoint center(fixture.window->width() / 2, fixture.window->height() / 2);
+    QQuickItem* indicator = findQuickItem(fixture.window, QStringLiteral("dropIndicator"));
+    QVERIFY(indicator != nullptr);
+    QVERIFY(!effectivelyVisible(indicator));
+
+    QMimeData text;
+    text.setText(QStringLiteral("text"));
+    QDragEnterEvent textEnter(center, Qt::CopyAction, &text, Qt::LeftButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(fixture.window, &textEnter);
+    QVERIFY(!effectivelyVisible(indicator));
+    QDragLeaveEvent textLeave;
+    QCoreApplication::sendEvent(fixture.window, &textLeave);
+
+    QMimeData files;
+    files.setUrls({ QUrl::fromLocalFile(QStringLiteral("/tmp/kiriview/drop-first.png")) });
+    QDragEnterEvent fileEnter(center, Qt::CopyAction, &files, Qt::LeftButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(fixture.window, &fileEnter);
+    QVERIFY(effectivelyVisible(indicator));
+    QDragLeaveEvent fileLeave;
+    QCoreApplication::sendEvent(fixture.window, &fileLeave);
+    QVERIFY(!effectivelyVisible(indicator));
+}
+
+void TestMainWindowToolBar::droppingSeveralFilesTellsThatOnlyTheFirstOpens()
+{
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    KiriDocumentSession* documentSession = findDocumentSession(fixture.window);
+    QVERIFY(documentSession != nullptr);
+    const QPoint center(fixture.window->width() / 2, fixture.window->height() / 2);
+    const QUrl firstUrl = QUrl::fromLocalFile(QStringLiteral("/tmp/kiriview/drop-first.png"));
+    const QUrl secondUrl = QUrl::fromLocalFile(QStringLiteral("/tmp/kiriview/drop-second.png"));
+    const auto drop = [&](const QList<QUrl>& urls) {
+        QMimeData files;
+        files.setUrls(urls);
+        QDragEnterEvent enter(center, Qt::CopyAction, &files, Qt::LeftButton, Qt::NoModifier);
+        QCoreApplication::sendEvent(fixture.window, &enter);
+        QDropEvent event(center, Qt::CopyAction, &files, Qt::LeftButton, Qt::NoModifier);
+        QCoreApplication::sendEvent(fixture.window, &event);
+    };
+
+    drop({ secondUrl });
+    QTRY_COMPARE(documentSession->sourceUrl(), secondUrl);
+    QVERIFY(!fixture.windowShell->notificationActive());
+
+    drop({ firstUrl, secondUrl });
+    QTRY_COMPARE(documentSession->sourceUrl(), firstUrl);
+    QTRY_VERIFY(fixture.windowShell->notificationActive());
+    QVERIFY(fixture.windowShell->notificationMessage().contains(QLatin1Char('2')));
+    QVERIFY(!effectivelyVisible(findQuickItem(fixture.window, QStringLiteral("dropIndicator"))));
 }
 
 void TestMainWindowToolBar::fileDialogUsesSingleSelectionMode()
