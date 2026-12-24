@@ -17,6 +17,7 @@
 #include <QQuickItem>
 #include <QQuickView>
 #include <QRectF>
+#include <QSet>
 #include <QSize>
 #include <QStandardPaths>
 #include <QString>
@@ -40,6 +41,8 @@ private Q_SLOTS:
     void outsideClickClosesDialog();
     void presentsConfigurableActionShortcutsAsFormCards();
     void shortcutListScrollsWithinConstrainedDialog();
+    void tabKeepsFocusedShortcutInView();
+    void scrollKeysMoveShortcutList();
 };
 
 namespace {
@@ -395,6 +398,66 @@ void TestShortcutHelpDialog::shortcutListScrollsWithinConstrainedDialog()
     QVERIFY(scrollBounds.bottom() <= dialogBounds.bottom() + epsilon);
 
     QVERIFY(shortcutList->implicitHeight() > scrollView->height() + epsilon);
+}
+
+void TestShortcutHelpDialog::tabKeepsFocusedShortcutInView()
+{
+    ShortcutHelpDialogFixture fixture = createFixture(QSize(900, 700));
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    openDialog(fixture);
+    QQuickItem* scrollView
+        = findChildItem(fixture.view->contentItem(), QStringLiteral("shortcutHelpScrollView"));
+    QVERIFY(scrollView != nullptr);
+    const int rowCount
+        = childObjectCount(fixture.view->contentItem(), QStringLiteral("shortcutDelegate"));
+
+    for (const auto modifiers :
+        { Qt::KeyboardModifiers(), Qt::KeyboardModifiers(Qt::ShiftModifier) }) {
+        QSet<QQuickItem*> focusedRows;
+        for (int step = 0; step < rowCount + 4; ++step) {
+            QTest::keyClick(fixture.view.get(), Qt::Key_Tab, modifiers);
+            QQuickItem* focusedItem = fixture.view->activeFocusItem();
+            QVERIFY(focusedItem != nullptr);
+            if (!scrollView->isAncestorOf(focusedItem)) {
+                continue;
+            }
+            focusedRows.insert(focusedItem);
+            const QRectF viewport = sceneBounds(scrollView).adjusted(-1.0, -1.0, 1.0, 1.0);
+            QVERIFY(viewport.contains(sceneBounds(focusedItem)));
+        }
+        QCOMPARE(focusedRows.size(), rowCount);
+    }
+}
+
+void TestShortcutHelpDialog::scrollKeysMoveShortcutList()
+{
+    ShortcutHelpDialogFixture fixture = createFixture(QSize(900, 700));
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    openDialog(fixture);
+    QQuickItem* scrollView
+        = findChildItem(fixture.view->contentItem(), QStringLiteral("shortcutHelpScrollView"));
+    QQuickItem* shortcutList
+        = findChildItem(fixture.view->contentItem(), QStringLiteral("shortcutHelpList"));
+    QVERIFY(scrollView != nullptr);
+    QVERIFY(shortcutList != nullptr);
+    QTRY_VERIFY(shortcutList->height() > scrollView->height());
+    const auto offsetAfter = [&](Qt::Key key) {
+        QTest::keyClick(fixture.view.get(), key);
+        return sceneBounds(scrollView).top() - sceneBounds(shortcutList).top();
+    };
+    const auto lastOffset = [&]() { return shortcutList->height() - scrollView->height(); };
+
+    const qreal lineOffset = offsetAfter(Qt::Key_Down);
+    QVERIFY(lineOffset > 0.0);
+    QVERIFY(offsetAfter(Qt::Key_PageDown) > lineOffset);
+    QVERIFY(qAbs(offsetAfter(Qt::Key_End) - lastOffset()) <= 1.0);
+    QVERIFY(qAbs(offsetAfter(Qt::Key_Down) - lastOffset()) <= 1.0);
+    const qreal upOffset = offsetAfter(Qt::Key_Up);
+    QVERIFY(upOffset < lastOffset());
+    QVERIFY(offsetAfter(Qt::Key_PageUp) < upOffset);
+    QVERIFY(qAbs(offsetAfter(Qt::Key_Home)) <= 1.0);
+    QVERIFY(qAbs(offsetAfter(Qt::Key_PageUp)) <= 1.0);
+    QVERIFY(dialogOpened(fixture.root));
 }
 
 QTEST_MAIN(TestShortcutHelpDialog)

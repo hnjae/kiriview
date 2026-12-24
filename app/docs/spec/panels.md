@@ -36,7 +36,7 @@ The Advanced Metadata section is collapsed by default and contains parsed embedd
 
 The Info Panel provides icon buttons to copy the current file path and open the containing folder when those operations have a valid target for the current media item.
 
-The Info Panel content is vertically scrollable and keeps labels and values on one elided line per row.
+The Info Panel content is vertically scrollable and keeps labels and values on one elided line per row. When `Tab` or `Shift+Tab` moves keyboard focus to a control in the panel, the content scrolls until that control is visible.
 
 On wide windows, the Info Panel is an inline layout-reserving right-side panel that spans the full content height below the normal toolbar outside fullscreen, or the full window content height in fullscreen.
 

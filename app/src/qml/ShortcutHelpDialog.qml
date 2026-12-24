@@ -26,6 +26,7 @@ FormCard.FormCardDialog {
     readonly property real headerHeightBudget: header ? header.implicitHeight : 0
     readonly property real footerHeightBudget: footer ? footer.implicitHeight : 0
     readonly property real listViewportHeight: Math.max(Kirigami.Units.gridUnit * 8, cappedDialogHeight - headerHeightBudget - footerHeightBudget)
+    readonly property real scrollLineHeight: Kirigami.Units.gridUnit * 2
 
     closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnReleaseOutside
     focus: true
@@ -34,6 +35,15 @@ FormCard.FormCardDialog {
     standardButtons: Controls.Dialog.Ok
     title: KI18n.i18nc("@title:window", "Keyboard Shortcuts")
     width: Math.min(maximumDialogWidth, availableDialogWidth)
+
+    component ScrollShortcut: Shortcut {
+        required property real distance
+
+        context: Qt.ApplicationShortcut
+        enabled: root.opened
+
+        onActivated: scrollView.scrollBy(distance)
+    }
 
     onOpened: {
         const okButton = root.standardButton(Controls.Dialog.Ok);
@@ -87,7 +97,37 @@ FormCard.FormCardDialog {
         onActivated: root.close()
     }
 
-    Controls.ScrollView {
+    ScrollShortcut {
+        distance: -root.scrollLineHeight
+        sequence: "Up"
+    }
+
+    ScrollShortcut {
+        distance: root.scrollLineHeight
+        sequence: "Down"
+    }
+
+    ScrollShortcut {
+        distance: root.scrollLineHeight - scrollView.height
+        sequence: "PgUp"
+    }
+
+    ScrollShortcut {
+        distance: scrollView.height - root.scrollLineHeight
+        sequence: "PgDown"
+    }
+
+    ScrollShortcut {
+        distance: -shortcutList.height
+        sequence: "Home"
+    }
+
+    ScrollShortcut {
+        distance: shortcutList.height
+        sequence: "End"
+    }
+
+    FocusRevealingScrollView {
         id: scrollView
 
         objectName: "shortcutHelpScrollView"

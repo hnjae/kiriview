@@ -142,7 +142,7 @@ FormCard.FormCardDialog {
         }
     }
 
-    Controls.ScrollView {
+    FocusRevealingScrollView {
         id: scrollView
 
         objectName: "shortcutConfigurationScrollView"

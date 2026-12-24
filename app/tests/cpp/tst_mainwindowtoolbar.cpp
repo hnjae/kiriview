@@ -134,6 +134,7 @@ private Q_SLOTS:
     void toolbarInputsExposeAccessibleNamesAndValues();
     void currentThumbnailIsAccessiblySelected();
     void shortcutConfigurationControlsHaveDistinctAccessibleNames();
+    void tabKeepsFocusedShortcutConfigurationRowInView();
     void shortcutEditorKeepsRejectedAndUnconfirmedInput();
     void shortcutEditorRecordsKeysAndRestoresDefaults();
     void toastStaysAboveVideoPlaybackControls_data();
@@ -3922,6 +3923,39 @@ void TestMainWindowToolBar::shortcutConfigurationControlsHaveDistinctAccessibleN
     QTRY_VERIFY(shortcutInput->isVisible());
     QVERIFY(
         !QAccessible::queryAccessibleInterface(shortcutInput)->text(QAccessible::Name).isEmpty());
+}
+
+void TestMainWindowToolBar::tabKeepsFocusedShortcutConfigurationRowInView()
+{
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    resizeWindow(fixture, QSize(1200, 800));
+    fixture.application->actionForId(KiriViewApplication::OptionsConfigureKeybindingAction)
+        ->trigger();
+    QObject* configurationDialog
+        = findObject(fixture.window, QStringLiteral("shortcutConfigurationDialog"));
+    QVERIFY(configurationDialog != nullptr);
+    QTRY_VERIFY(configurationDialog->property("opened").toBool());
+    QQuickItem* scrollView
+        = findQuickItem(fixture.window, QStringLiteral("shortcutConfigurationScrollView"));
+    QVERIFY(scrollView != nullptr);
+    const auto sceneBounds = [](const QQuickItem* item) {
+        return item->mapRectToScene(QRectF(0.0, 0.0, item->width(), item->height()));
+    };
+
+    qsizetype focusedRowCount = 0;
+    for (int step = 0; step < 40; ++step) {
+        QTest::keyClick(fixture.window, Qt::Key_Tab);
+        const QQuickItem* focusedItem = fixture.window->activeFocusItem();
+        QVERIFY(focusedItem != nullptr);
+        if (!scrollView->isAncestorOf(focusedItem)) {
+            continue;
+        }
+        ++focusedRowCount;
+        const QRectF viewport = sceneBounds(scrollView).adjusted(-1.0, -1.0, 1.0, 1.0);
+        QVERIFY(viewport.contains(sceneBounds(focusedItem)));
+    }
+    QVERIFY(focusedRowCount > 20);
 }
 
 void TestMainWindowToolBar::shortcutEditorKeepsRejectedAndUnconfirmedInput()

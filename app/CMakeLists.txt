@@ -286,6 +286,7 @@ set(kiriview_qml_files
     src/qml/DropIndicator.qml
     src/qml/FitModeMenu.qml
     src/qml/FitModeMenuButton.qml
+    src/qml/FocusRevealingScrollView.qml
     src/qml/ImageActions.qml
     src/qml/ImageDocumentPageNavigation.qml
     src/qml/ImageDocumentToolBar.qml

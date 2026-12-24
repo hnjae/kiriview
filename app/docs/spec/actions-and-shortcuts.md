@@ -40,6 +40,10 @@ The Keyboard Shortcuts help is shown as a modal dialog over the main window.
 
 The Keyboard Shortcuts help content remains contained within the modal dialog. When shortcut rows exceed the available dialog content height, the shortcut list scrolls vertically and does not overflow the dialog window.
 
+While the Keyboard Shortcuts help is open, `Up` and `Down` scroll the list by a small step. `Page Up` and `Page Down` scroll the list by about one visible height, and `Home` and `End` scroll to its start and its end.
+
+When `Tab` or `Shift+Tab` moves keyboard focus to a control in Keyboard Shortcuts help or Keyboard Shortcuts configuration, the list scrolls until that control is visible.
+
 It lists user-configurable KiriView actions and their current configured shortcut text.
 
 Program-wide and viewer-local configurable shortcuts are both listed. Viewer-local shortcuts are identified by scope text or grouping.

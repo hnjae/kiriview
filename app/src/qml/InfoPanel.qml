@@ -119,7 +119,7 @@ Controls.Pane {
         color: Kirigami.Theme.backgroundColor
     }
 
-    contentItem: Controls.ScrollView {
+    contentItem: FocusRevealingScrollView {
         id: infoPanelScrollView
 
         objectName: "infoPanelScrollView"
