@@ -108,6 +108,7 @@ private Q_SLOTS:
     void genericShortcutDispatchReportsUnsupportedMediaActions();
     void focusInapplicableBlocksGenericShortcutDispatch();
     void keyboardFocusedControlKeepsUnmodifiedSpace();
+    void focusedThumbnailKeepsHorizontalArrows();
 };
 
 void TestApplicationShortcutPolicy::programWideSanitizationKeepsTextInputSafeShortcuts()
@@ -862,6 +863,50 @@ void TestApplicationShortcutPolicy::keyboardFocusedControlKeepsUnmodifiedSpace()
     QVERIFY(!dispatched(shortcuts.at(0)));
     QVERIFY(dispatched(shortcuts.at(1)));
     QVERIFY(dispatched(shortcuts.at(2)));
+}
+
+void TestApplicationShortcutPolicy::focusedThumbnailKeepsHorizontalArrows()
+{
+    kiriview::ApplicationActions::FixedShortcutDispatchInput fixedInput;
+    fixedInput.helpActionsEnabled = true;
+    fixedInput.viewerShortcutsEnabled = true;
+    fixedInput.readyViewerShortcutsEnabled = true;
+    fixedInput.pannableViewerShortcutsEnabled = true;
+    kiriview::ApplicationActions::GenericShortcutDispatchInput genericInput;
+    genericInput.actionState.helpActionsEnabled = true;
+    genericInput.actionState.readyViewerShortcutsEnabled = true;
+    const QList<QKeySequence> arrows { shortcut(QStringLiteral("Left")),
+        shortcut(QStringLiteral("Right")) };
+    genericInput.bindings = {
+        kiriview::ApplicationActions::GenericShortcutBinding {
+            ActionId::GoNextImageAction,
+            Scope::ReadyViewerShortcutScope,
+            arrows,
+            true,
+        },
+    };
+    const auto fixedDispatched = [&fixedInput](const QKeySequence& sequence) {
+        return kiriview::ApplicationActions::fixedShortcutDispatchOutcome(fixedInput, sequence).kind
+            != kiriview::ApplicationActions::FixedShortcutDispatchKind::None;
+    };
+    const auto genericDispatched = [&genericInput](const QKeySequence& sequence) {
+        return kiriview::ApplicationActions::genericShortcutDispatchOutcome(genericInput, sequence)
+                   .kind
+            != kiriview::ApplicationActions::GenericShortcutDispatchKind::None;
+    };
+
+    for (const QKeySequence& arrow : arrows) {
+        QVERIFY(fixedDispatched(arrow));
+        QVERIFY(genericDispatched(arrow));
+    }
+
+    fixedInput.thumbnailFocused = true;
+    genericInput.actionState.thumbnailFocused = true;
+    for (const QKeySequence& arrow : arrows) {
+        QVERIFY(!fixedDispatched(arrow));
+        QVERIFY(!genericDispatched(arrow));
+    }
+    QVERIFY(fixedDispatched(shortcut(QStringLiteral("Up"))));
 }
 
 QTEST_GUILESS_MAIN(TestApplicationShortcutPolicy)

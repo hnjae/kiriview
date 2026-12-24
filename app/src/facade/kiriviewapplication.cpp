@@ -526,6 +526,7 @@ void KiriViewApplication::updateActionUiGateSnapshot(const QVariantMap& gates)
         .helpDialogOpen = gateValue(gates, QStringLiteral("helpDialogOpen")),
         .textInputFocused = gateValue(gates, QStringLiteral("textInputFocused")),
         .keyboardControlFocused = gateValue(gates, QStringLiteral("keyboardControlFocused")),
+        .thumbnailFocused = gateValue(gates, QStringLiteral("thumbnailFocused")),
         .infoPanelVisible = gateValue(gates, QStringLiteral("infoPanelVisible")),
         .thumbnailPanelVisible = gateValue(gates, QStringLiteral("thumbnailPanelVisible")),
         .fullscreen = gateValue(gates, QStringLiteral("fullscreen")),

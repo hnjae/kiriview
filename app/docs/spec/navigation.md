@@ -48,6 +48,19 @@ The active navigation thumbnail strip keeps the active item visually selected. W
 
 Activating a thumbnail strip item opens the item at that active navigation number, matching toolbar page-number entry behavior.
 
+### Thumbnail Strip Keyboard Focus
+
+The thumbnail strip is one stop in the `Tab` order. When keyboard focus enters the strip, the active item receives the focus.
+
+While a thumbnail has keyboard focus, these keys act on the strip in every reading mode and at every image zoom:
+
+- `Left` and `Right` move the focus to the thumbnail on that side and do not open it. At either end of the strip, the focus does not move.
+- `Space`, `Return`, and `Enter` open the focused thumbnail.
+
+The strip scrolls to keep the focused thumbnail fully visible. If the active item changes while a thumbnail has keyboard focus, the focus moves to the new active item.
+
+The focused thumbnail shows an outline that differs from the active-item border. The outline has a contrast of at least 3:1 against the unfocused appearance of the same thumbnail.
+
 ### Page Number Editing
 
 Go to Page is available from the application navigation menus and through its configured program-wide shortcut. Activating it while page-number entry is available focuses the toolbar page-number entry and selects its complete current text so the user can replace it immediately.
@@ -166,7 +179,7 @@ In Right-to-Left Reading mode, Left and Right keep physical horizontal panning w
 
 When an image is zoomed large enough to pan in any direction, Up and Down pan the image vertically within the available scroll bounds and have no image-navigation fallback. `Shift+,` and `Alt+Home` move the current content to its scan start position, and `Shift+.` and `Alt+End` move the current content to its scan end position. For images, scan start and scan end are the same geometry-aware positions used by scan navigation, including Right-to-Left Reading order. The mouse cursor shows that the image can be dragged to pan.
 
-Keyboard panning and Left/Right viewer navigation are inactive while the page number or zoom input is focused.
+Keyboard panning and Left/Right viewer navigation are inactive while the page number or zoom input is focused. Left and Right are also inactive as viewer shortcuts while a thumbnail has keyboard focus, as [Thumbnail Strip Keyboard Focus](#thumbnail-strip-keyboard-focus) defines.
 
 ## Video Seeking
 

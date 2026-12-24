@@ -45,6 +45,7 @@ struct FixedShortcutDispatchInput
     bool videoMode = false;
     bool helpActionsEnabled = false;
     bool textInputFocused = false;
+    bool thumbnailFocused = false;
     bool infoPanelVisible = false;
     bool fullscreen = false;
     bool viewerShortcutsEnabled = false;

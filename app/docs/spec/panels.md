@@ -50,7 +50,7 @@ The Thumbnail Panel is a compact, layout-reserving bottom filmstrip in the media
 
 The Thumbnail Panel shows a horizontal, scrollable active-navigation strip when the active navigation list is known. Each strip item renders according to the thumbnail eligibility and fallback behavior defined in [Navigation](navigation.md#thumbnail-strip-eligibility). The candidate name is rendered in a fixed-width font on one elided line. The horizontal scrollbar occupies a dedicated lane below the strip items and must not overlap or obscure candidate names.
 
-The Thumbnail Panel has a subtle top separator using the viewer foreground color at reduced opacity. Strip items use compact spacing, a small corner radius, and a subtle hover fill without shadow, glow, or card treatment. The selected strip item is indicated with a 2-pixel border using the theme highlight color.
+The Thumbnail Panel has a subtle top separator using the viewer foreground color at reduced opacity. Strip items use compact spacing, a small corner radius, and a subtle hover fill without shadow, glow, or card treatment. The selected strip item is indicated with a 2-pixel border using the theme highlight color. [Navigation](navigation.md#thumbnail-strip-keyboard-focus) defines the keyboard-focus outline.
 
 The Thumbnail Panel uses image and video icons to distinguish supported still images from supported videos.
 

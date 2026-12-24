@@ -110,6 +110,9 @@ private Q_SLOTS:
     void currentThumbnailIsAccessiblySelected();
     void shortcutConfigurationControlsHaveDistinctAccessibleNames();
     void shortcutEditorKeepsRejectedAndUnconfirmedInput();
+    void thumbnailStripIsOneTabStopThatOpensThumbnails();
+    void thumbnailsShowKeyboardFocusInEveryColorScheme_data();
+    void thumbnailsShowKeyboardFocusInEveryColorScheme();
     void secondaryTextIsLegibleInEveryColorScheme_data();
     void secondaryTextIsLegibleInEveryColorScheme();
 };
@@ -3195,6 +3198,138 @@ void TestMainWindowToolBar::shortcutEditorKeepsRejectedAndUnconfirmedInput()
     clickItem(fixture.window, applyButton, Qt::LeftButton);
     QTRY_VERIFY(!editorDialog->property("visible").toBool());
     QCOMPARE(shortcuts(), QList<QKeySequence>({ QKeySequence(Qt::Key_F1) }));
+}
+
+void TestMainWindowToolBar::thumbnailStripIsOneTabStopThatOpensThumbnails()
+{
+    QString sourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> imageDirectory
+        = createDirectoryCollection(&sourcePath, &errorString);
+    QVERIFY2(imageDirectory != nullptr, qPrintable(errorString));
+
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    resizeWindow(fixture, QSize(1200, 800));
+    openSourceUrl(fixture, sourcePath);
+    KiriDocumentSession* documentSession = findDocumentSession(fixture.window);
+    QVERIFY(documentSession != nullptr);
+    const auto showsPage = [documentSession](int number) {
+        return documentSession->activeImageReady()
+            && documentSession->activeNavigationCurrentNumber() == number;
+    };
+    QTRY_VERIFY(showsPage(1));
+    fixture.application->actionForId(KiriViewApplication::ViewToggleThumbnailPanelAction)
+        ->trigger();
+    QTRY_COMPARE(
+        visibleDelegatesByObjectName(fixture.window, QStringLiteral("thumbnailStripItem")).size(),
+        3);
+
+    const auto focusedThumbnail = [&fixture]() {
+        const QQuickItem* item = fixture.window->activeFocusItem();
+        return item != nullptr && item->objectName() == QStringLiteral("thumbnailStripItem")
+            ? item->property("number").toInt()
+            : 0;
+    };
+    QQuickItem* viewport = findQuickItem(fixture.window, QStringLiteral("imageViewport"));
+    QVERIFY(viewport != nullptr);
+    viewport->forceActiveFocus(Qt::OtherFocusReason);
+
+    constexpr int maximumTabStops = 60;
+    for (int stop = 0; stop < maximumTabStops && focusedThumbnail() == 0; ++stop) {
+        QTest::keyClick(fixture.window, Qt::Key_Tab);
+    }
+    QCOMPARE(focusedThumbnail(), 1);
+
+    QTest::keyClick(fixture.window, Qt::Key_Right);
+    QCOMPARE(focusedThumbnail(), 2);
+    QVERIFY(showsPage(1));
+    QTest::keyClick(fixture.window, Qt::Key_Return);
+    QTRY_VERIFY(showsPage(2));
+    QCOMPARE(focusedThumbnail(), 2);
+
+    QTest::keyClick(fixture.window, Qt::Key_Right);
+    QCOMPARE(focusedThumbnail(), 3);
+    QTest::keyClick(fixture.window, Qt::Key_Space);
+    QTRY_VERIFY(showsPage(3));
+    QCOMPARE(focusedThumbnail(), 3);
+
+    QTest::keyClick(fixture.window, Qt::Key_Home);
+    QTRY_VERIFY(showsPage(1));
+    QTRY_COMPARE(focusedThumbnail(), 1);
+
+    QTest::keyClick(fixture.window, Qt::Key_Right);
+    QCOMPARE(focusedThumbnail(), 2);
+    QTest::keyClick(fixture.window, Qt::Key_Tab);
+    QCOMPARE(focusedThumbnail(), 0);
+    QTest::keyClick(fixture.window, Qt::Key_Backtab, Qt::ShiftModifier);
+    QCOMPARE(focusedThumbnail(), 1);
+    QTest::keyClick(fixture.window, Qt::Key_Right);
+    QTest::keyClick(fixture.window, Qt::Key_Backtab, Qt::ShiftModifier);
+    QCOMPARE(focusedThumbnail(), 0);
+
+    viewport->forceActiveFocus(Qt::OtherFocusReason);
+    QTest::keyClick(fixture.window, Qt::Key_Right);
+    QTRY_VERIFY(showsPage(2));
+}
+
+void TestMainWindowToolBar::thumbnailsShowKeyboardFocusInEveryColorScheme_data()
+{
+    viewerMessagesAreLegibleInEveryColorScheme_data();
+}
+
+void TestMainWindowToolBar::thumbnailsShowKeyboardFocusInEveryColorScheme()
+{
+    QFETCH(QColor, background);
+    QFETCH(QColor, text);
+
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QPalette previousPalette = QGuiApplication::palette();
+    const QVariant previousColorScheme = qApp->property("KDE_COLOR_SCHEME_PATH");
+    const auto restoreColors = qScopeGuard([&]() {
+        qApp->setProperty("KDE_COLOR_SCHEME_PATH", previousColorScheme);
+        QGuiApplication::setPalette(previousPalette);
+    });
+    QVERIFY(applyColorScheme(directory.filePath(QStringLiteral("test.colors")), background, text));
+
+    QString sourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> imageDirectory
+        = createDirectoryCollection(&sourcePath, &errorString);
+    QVERIFY2(imageDirectory != nullptr, qPrintable(errorString));
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    resizeWindow(fixture, QSize(1200, 800));
+    openSourceUrl(fixture, sourcePath);
+    KiriDocumentSession* documentSession = findDocumentSession(fixture.window);
+    QVERIFY(documentSession != nullptr);
+    QTRY_VERIFY(documentSession->activeImageReady());
+    fixture.application->actionForId(KiriViewApplication::ViewToggleThumbnailPanelAction)
+        ->trigger();
+    QList<QQuickItem*> thumbnails;
+    QTRY_COMPARE((thumbnails = visibleDelegatesByObjectName(
+                      fixture.window, QStringLiteral("thumbnailStripItem")))
+                     .size(),
+        3);
+    QQuickItem* viewport = findQuickItem(fixture.window, QStringLiteral("imageViewport"));
+    QVERIFY(viewport != nullptr);
+    constexpr int thumbnailLoadMilliseconds = 500;
+    QTest::qWait(thumbnailLoadMilliseconds);
+
+    for (QQuickItem* thumbnail : std::as_const(thumbnails)) {
+        constexpr double minimumContrast = 3.0;
+        viewport->forceActiveFocus(Qt::OtherFocusReason);
+        const QImage unfocused = fixture.window->grabWindow();
+        thumbnail->forceActiveFocus(Qt::TabFocusReason);
+        QVERIFY(thumbnail->hasActiveFocus());
+        const double contrast
+            = strongestRenderedChange(unfocused, fixture.window->grabWindow(), *thumbnail);
+        QVERIFY2(contrast >= minimumContrast,
+            qPrintable(QStringLiteral("thumbnail %1 focus contrast %2")
+                    .arg(thumbnail->property("number").toInt())
+                    .arg(contrast)));
+    }
 }
 
 void TestMainWindowToolBar::secondaryTextIsLegibleInEveryColorScheme_data()

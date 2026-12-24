@@ -110,6 +110,12 @@ bool exactShortcut(const QKeySequence& shortcut, const char* portableText)
         == QKeySequence::ExactMatch;
 }
 
+bool focusedThumbnailTakesShortcut(bool thumbnailFocused, const QKeySequence& shortcut)
+{
+    return thumbnailFocused
+        && (exactShortcut(shortcut, "Left") || exactShortcut(shortcut, "Right"));
+}
+
 std::optional<qint64> fixedVideoSeekShortcutDeltaMilliseconds(const QKeySequence& shortcut)
 {
     if (exactShortcut(shortcut, "Alt+Left")) {
@@ -252,7 +258,7 @@ const QList<ApplicationShortcutRoute>& shortcutRoutes()
 FixedShortcutDispatchOutcome fixedShortcutDispatchOutcome(
     FixedShortcutDispatchInput input, const QKeySequence& shortcut)
 {
-    if (!input.focusApplicable) {
+    if (!input.focusApplicable || focusedThumbnailTakesShortcut(input.thumbnailFocused, shortcut)) {
         return {};
     }
 
@@ -355,7 +361,8 @@ GenericShortcutDispatchOutcome genericShortcutDispatchOutcome(
     if (!input.focusApplicable || shortcut.isEmpty()) {
         return {};
     }
-    if (input.actionState.keyboardControlFocused && exactShortcut(shortcut, "Space")) {
+    if ((input.actionState.keyboardControlFocused && exactShortcut(shortcut, "Space"))
+        || focusedThumbnailTakesShortcut(input.actionState.thumbnailFocused, shortcut)) {
         return {};
     }
 

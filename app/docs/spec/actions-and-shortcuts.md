@@ -22,7 +22,7 @@ Viewer-local configurable shortcuts are shown in Keyboard Shortcuts help and Kir
 
 Viewer-local shortcuts are inactive while text input, input-method-sensitive UI, shortcut help, modal UI, inactive windows, or other viewer-suppressed states are active.
 
-While a control has visible keyboard focus, unmodified `Space` goes to that control and triggers no configurable shortcut. Every other shortcut keeps its normal activation scope. A control that received focus from a pointer press does not take `Space`.
+While a control has visible keyboard focus, unmodified `Space` goes to that control and triggers no configurable shortcut. A thumbnail with keyboard focus also takes unmodified `Left`, `Right`, `Return`, and `Enter`, as [Navigation](navigation.md#thumbnail-strip-keyboard-focus) defines. Every other shortcut keeps its normal activation scope. A control that received focus from a pointer press does not take `Space`.
 
 Unmodified ASCII printable key sequences are allowed for viewer-local configurable shortcuts but disallowed for program-wide configurable shortcuts.
 

@@ -78,6 +78,7 @@ Actions::ApplicationActionStateInput actionStateInput(
     input.rightToLeftReadingActive = projection.rightToLeftReadingActive;
     input.textInputFocused = gates.textInputFocused;
     input.keyboardControlFocused = gates.keyboardControlFocused;
+    input.thumbnailFocused = gates.thumbnailFocused;
     input.infoPanelVisible = gates.infoPanelVisible;
     input.thumbnailPanelVisible = gates.thumbnailPanelVisible;
     input.fullscreen = gates.fullscreen;

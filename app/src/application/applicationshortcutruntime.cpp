@@ -518,6 +518,7 @@ bool ApplicationShortcutRuntime::handleFixedShortcutEvent(const QKeySequence& sh
         m_actionStateInput.videoMode,
         m_actionStateInput.helpActionsEnabled,
         m_actionStateInput.textInputFocused,
+        m_actionStateInput.thumbnailFocused,
         m_actionStateInput.infoPanelVisible,
         m_actionStateInput.fullscreen,
         m_actionStateInput.viewerShortcutsEnabled,

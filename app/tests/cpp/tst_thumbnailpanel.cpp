@@ -90,6 +90,7 @@ private Q_SLOTS:
     void scrolledThumbnailClickDispatchesWithoutScrollMovement();
     void delegateReportsThumbnailDemandThroughSessionModel();
     void hidingWithdrawsAndReopeningReplacesThumbnailDemandWindow();
+    void arrowKeysMoveFocusAndKeepItVisible();
 };
 
 namespace {
@@ -587,6 +588,51 @@ void TestThumbnailPanel::scrolledThumbnailClickDispatchesWithoutScrollMovement()
         qPrintable(QStringLiteral("contentX moved from %1 to %2")
                 .arg(scrolledPosition)
                 .arg(contentX(*fixture.thumbnailStrip))));
+}
+
+void TestThumbnailPanel::arrowKeysMoveFocusAndKeepItVisible()
+{
+    ThumbnailPanelFixture fixture = createFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    QVERIFY2(waitForActiveNavigation(*fixture.documentSession, 1, testImageCount),
+        "active navigation did not become ready");
+    fixture.view->requestActivate();
+    QVERIFY(QTest::qWaitForWindowActive(fixture.view.get()));
+
+    const auto focusedNumber = [&fixture]() {
+        const QQuickItem* item = fixture.view->activeFocusItem();
+        return item != nullptr && item->objectName() == QStringLiteral("thumbnailStripItem")
+            ? item->property("number").toInt()
+            : 0;
+    };
+    const auto fullyVisible = [&fixture](int number) {
+        const double start
+            = itemStart(*fixture.thumbnailStrip, number) - contentX(*fixture.thumbnailStrip);
+        return start >= -fuzzyPixel
+            && start + realProperty(*fixture.thumbnailStrip, "delegateWidth")
+            <= fixture.thumbnailStrip->width() + fuzzyPixel;
+    };
+
+    QTRY_VERIFY(thumbnailDelegateForNumber(*fixture.thumbnailStrip, 1) != nullptr);
+    QTRY_VERIFY(thumbnailDelegateForNumber(*fixture.thumbnailStrip, 1)->isEnabled());
+    QTest::keyClick(fixture.view.get(), Qt::Key_Tab);
+    QCOMPARE(focusedNumber(), 1);
+    QTest::keyClick(fixture.view.get(), Qt::Key_Left);
+    QCOMPARE(focusedNumber(), 1);
+
+    for (int number = 2; number <= testImageCount; ++number) {
+        QTest::keyClick(fixture.view.get(), Qt::Key_Right);
+        QCOMPARE(focusedNumber(), number);
+        QVERIFY(fullyVisible(number));
+    }
+    QTest::keyClick(fixture.view.get(), Qt::Key_Right);
+    QCOMPARE(focusedNumber(), testImageCount);
+    QCOMPARE(fixture.documentSession->activeNavigationCurrentNumber(), 1);
+
+    fixture.documentSession->openActiveNavigationAtNumber(9);
+    QVERIFY(waitForActiveNavigation(*fixture.documentSession, 9, testImageCount));
+    QTRY_COMPARE(focusedNumber(), 9);
+    QTRY_VERIFY(fullyVisible(9));
 }
 
 QTEST_MAIN(TestThumbnailPanel)

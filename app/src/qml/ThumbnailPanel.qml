@@ -15,6 +15,7 @@ Controls.Pane {
     required property KiriDocumentSession documentSession
     required property color viewerForegroundColor
     required property color viewerSurfaceColor
+    readonly property bool thumbnailFocused: thumbnailStrip.activeFocus
 
     leftPadding: Kirigami.Units.smallSpacing
     rightPadding: Kirigami.Units.smallSpacing
@@ -57,6 +58,8 @@ Controls.Pane {
             Layout.fillWidth: true
             boundsBehavior: Flickable.StopAtBounds
             clip: true
+            // The document session owns the current item, so arrow keys must not change it here.
+            keyNavigationEnabled: false
             currentIndex: root.documentSession.activeNavigationCurrentNumber - 1
             model: root.documentSession.activeNavigationThumbnailModel
             orientation: ListView.Horizontal
@@ -73,11 +76,27 @@ Controls.Pane {
             property bool automaticScrollAnimationRunning: false
             property bool demandWindowReportPending: false
             property double lastCurrentIndexChangeTimestamp: 0
+            property int focusedIndex: -1
             property real preferredZoneSnapPosition: 0
             property double userScrollSuppressionUntilTimestamp: 0
 
             preferredHighlightBegin: preferredZoneSnapPosition
             preferredHighlightEnd: preferredZoneSnapPosition + delegateWidth
+
+            function revealThumbnail(index) {
+                automaticScrollAnimationEnabled = false;
+                positionViewAtIndex(index, ListView.Contain);
+                scheduleThumbnailDemandWindow();
+            }
+
+            function focusThumbnail(index) {
+                if (index < 0 || index >= count) {
+                    return;
+                }
+
+                revealThumbnail(index);
+                itemAtIndex(index)?.forceActiveFocus(Qt.TabFocusReason);
+            }
 
             function containCurrentItem(forceImmediate) {
                 if (currentIndex < 0 || currentIndex >= count) {
@@ -306,6 +325,19 @@ Controls.Pane {
                 Qt.callLater(reportThumbnailDemandWindow);
             }
 
+            Keys.onLeftPressed: focusThumbnail(focusedIndex - 1)
+            Keys.onRightPressed: focusThumbnail(focusedIndex + 1)
+
+            onActiveFocusChanged: {
+                if (!activeFocus) {
+                    focusedIndex = -1;
+                }
+            }
+            onCurrentItemChanged: {
+                if (activeFocus) {
+                    currentItem?.forceActiveFocus(Qt.TabFocusReason);
+                }
+            }
             onCountChanged: {
                 containCurrentItem(true);
                 scheduleThumbnailDemandWindow();
@@ -358,6 +390,7 @@ Controls.Pane {
             delegate: Controls.ItemDelegate {
                 id: thumbnailDelegate
 
+                required property int index
                 required property bool current
                 required property string iconName
                 required property string label
@@ -374,13 +407,16 @@ Controls.Pane {
                 Accessible.selectable: true
                 Accessible.selected: current
                 Accessible.onPressAction: click()
+                activeFocusOnTab: index === (thumbnailStrip.focusedIndex >= 0 ? thumbnailStrip.focusedIndex : thumbnailStrip.currentIndex)
                 enabled: root.documentSession.activeNavigationEditable
                 height: thumbnailStrip.height
                 hoverEnabled: true
                 leftPadding: Kirigami.Units.smallSpacing
                 rightPadding: Kirigami.Units.smallSpacing
                 topPadding: Kirigami.Units.smallSpacing
-                bottomPadding: Kirigami.Units.smallSpacing
+                // The extra space separates the name from the focus outline. The style would add it to the inset.
+                bottomPadding: Kirigami.Units.smallSpacing + 2
+                bottomInset: 0
                 width: thumbnailStrip.delegateWidth
 
                 Controls.ToolTip.text: label
@@ -424,7 +460,19 @@ Controls.Pane {
                     };
                 }
 
+                Keys.onEnterPressed: click()
+                Keys.onReturnPressed: click()
+
                 Component.onCompleted: thumbnailStrip.scheduleThumbnailDemandWindow()
+                onActiveFocusChanged: {
+                    if (activeFocus) {
+                        const focusEntersStrip = thumbnailStrip.focusedIndex < 0;
+                        thumbnailStrip.focusedIndex = index;
+                        if (focusEntersStrip) {
+                            thumbnailStrip.revealThumbnail(index);
+                        }
+                    }
+                }
                 onNavigationGenerationChanged: thumbnailStrip.scheduleThumbnailDemandWindow()
                 onThumbnailDevicePixelRatioChanged: thumbnailStrip.scheduleThumbnailDemandWindow()
                 onXChanged: thumbnailStrip.scheduleThumbnailDemandWindow()
@@ -443,6 +491,16 @@ Controls.Pane {
                         border.width: thumbnailDelegate.current ? 2 : 0
                         color: "transparent"
                         radius: 3
+                    }
+
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: 2
+                        border.color: root.viewerForegroundColor
+                        border.width: 2
+                        color: "transparent"
+                        radius: 3
+                        visible: thumbnailDelegate.activeFocus
                     }
                 }
 
