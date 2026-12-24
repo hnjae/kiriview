@@ -20,6 +20,8 @@ Outside fullscreen, the toolbar uses normal application header placement, reserv
 
 Open, Open With, Previous Archive, and Next Archive are provided by the application menu and shortcuts rather than fixed toolbar buttons. Previous Archive and Next Archive use visually distinct previous/next-use icons so they are not confused with page Previous and Next navigation.
 
+`Tab` moves keyboard focus through the visible toolbar controls from the leading side to the trailing side.
+
 ## Collection Controls
 
 When the active navigation scope is a directly opened archive or local directory collection, the trailing action toolbar contains Right-to-Left Reading, Two-Page Spread, a Fit menu button, zoom, and, when Hamburger Menu presentation is active outside fullscreen, a toolbar application menu button.

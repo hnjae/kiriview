@@ -11,6 +11,7 @@
 #include "facade/kiriviewapplication.h"
 #include "facade/kiriwindowshell.h"
 #include "facade/menuaccesskeyrouter.h"
+#include "facade/siblingfocusorder.h"
 #include "image_async_test_support.h"
 #include "kiriviewstate.h"
 #include "localization/localization.h"
@@ -117,6 +118,9 @@ private Q_SLOTS:
     void shortcutEditorRecordsKeysAndRestoresDefaults();
     void toastStaysAboveVideoPlaybackControls_data();
     void toastStaysAboveVideoPlaybackControls();
+    void tabFollowsVisualOrder_data();
+    void tabFollowsVisualOrder();
+    void tabReentersVideoBeforePlaybackControls();
     void thumbnailStripIsOneTabStopThatOpensThumbnails();
     void thumbnailsShowKeyboardFocusInEveryColorScheme_data();
     void thumbnailsShowKeyboardFocusInEveryColorScheme();
@@ -268,6 +272,7 @@ void registerKiriViewQmlTypes()
         "KiriMediaInformation", "KiriMediaInformation is owned by KiriDocumentSession");
     qmlRegisterType<KiriVideoDocument>("org.hnjae.kiriview", 1, 0, "KiriVideoDocument");
     qmlRegisterType<MenuAccessKeyRouter>("org.hnjae.kiriview", 1, 0, "MenuAccessKeyRouter");
+    qmlRegisterType<SiblingFocusOrder>("org.hnjae.kiriview", 1, 0, "SiblingFocusOrder");
     registered = true;
 }
 
@@ -3395,6 +3400,115 @@ void TestMainWindowToolBar::toastStaysAboveVideoPlaybackControls()
                 .arg(sceneRect(toast).bottom())
                 .arg(sceneRect(controls).top())));
     QVERIFY(sceneRect(toast).top() >= 0.0);
+}
+
+void TestMainWindowToolBar::tabFollowsVisualOrder_data()
+{
+    QTest::addColumn<int>("windowWidth");
+    QTest::addColumn<Qt::LayoutDirection>("layoutDirection");
+
+    QTest::newRow("labeled controls") << 1200 << Qt::LeftToRight;
+    QTest::newRow("collapsed controls") << 360 << Qt::LeftToRight;
+    QTest::newRow("overflowing controls") << 290 << Qt::LeftToRight;
+    QTest::newRow("right-to-left layout") << 1200 << Qt::RightToLeft;
+}
+
+void TestMainWindowToolBar::tabFollowsVisualOrder()
+{
+    QFETCH(int, windowWidth);
+    QFETCH(Qt::LayoutDirection, layoutDirection);
+
+    const Qt::LayoutDirection previousDirection = QGuiApplication::layoutDirection();
+    const auto restoreDirection = qScopeGuard(
+        [previousDirection]() { QGuiApplication::setLayoutDirection(previousDirection); });
+    QGuiApplication::setLayoutDirection(layoutDirection);
+
+    QString sourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> archiveDirectory
+        = createPortraitComicBookArchive(&sourcePath, &errorString);
+    QVERIFY2(archiveDirectory != nullptr, qPrintable(errorString));
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    resizeWindow(fixture, QSize(windowWidth, 800));
+    openSourceUrl(fixture, sourcePath);
+    const KiriDocumentSession* documentSession = findDocumentSession(fixture.window);
+    QVERIFY(documentSession != nullptr);
+    QTRY_VERIFY(documentSession->activeImageReady());
+    fixture.application->actionForId(KiriViewApplication::ViewToggleThumbnailPanelAction)
+        ->trigger();
+    QTRY_VERIFY(!visibleDelegatesByObjectName(fixture.window, QStringLiteral("thumbnailStripItem"))
+            .isEmpty());
+
+    QQuickItem* viewport = findQuickItem(fixture.window, QStringLiteral("imageViewport"));
+    const QQuickItem* toolbar = findQuickItem(fixture.window, QStringLiteral("mainImageToolBar"));
+    QVERIFY(viewport != nullptr);
+    QVERIFY(toolbar != nullptr);
+    viewport->forceActiveFocus(Qt::OtherFocusReason);
+    QTest::keyClick(fixture.window, Qt::Key_Tab);
+    QCOMPARE(fixture.window->activeFocusItem()->objectName(), QStringLiteral("thumbnailStripItem"));
+
+    QStringList stops;
+    QList<qreal> positions;
+    constexpr int maximumTabStops = 20;
+    for (int stop = 0; stop < maximumTabStops; ++stop) {
+        QTest::keyClick(fixture.window, Qt::Key_Tab);
+        const QQuickItem* item = fixture.window->activeFocusItem();
+        QVERIFY(item != nullptr);
+        if (item == viewport) {
+            break;
+        }
+        QVERIFY2(toolbar->isAncestorOf(item), qPrintable(item->objectName()));
+        stops.append(item->objectName());
+        const qreal center = item->mapToScene(QPointF(item->width() / 2, 0)).x();
+        positions.append(layoutDirection == Qt::LeftToRight ? center : -center);
+    }
+    QCOMPARE(fixture.window->activeFocusItem(), viewport);
+    QVERIFY2(positions.size() >= 4, qPrintable(stops.join(QStringLiteral(", "))));
+    QVERIFY2(std::is_sorted(positions.cbegin(), positions.cend()),
+        qPrintable(stops.join(QStringLiteral(", "))));
+}
+
+void TestMainWindowToolBar::tabReentersVideoBeforePlaybackControls()
+{
+    QString imageSourcePath;
+    QString videoSourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> mediaDirectory
+        = createMediaDirectory(&imageSourcePath, &videoSourcePath, &errorString);
+    QVERIFY2(mediaDirectory != nullptr, qPrintable(errorString));
+
+    toolbarVideoMediaBackendFactoryOverride
+        = []() { return std::make_unique<ReadyVideoMediaBackend>(); };
+    const auto restoreBackend = qScopeGuard([]() { toolbarVideoMediaBackendFactoryOverride = {}; });
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    resizeWindow(fixture, QSize(1200, 800));
+    openSourceUrl(fixture, videoSourcePath);
+
+    QQuickItem* playButton = nullptr;
+    QTRY_VERIFY((playButton = visibleItemsByObjectName(
+                     fixture.window, QStringLiteral("videoPlaybackPlayPauseButton"))
+                        .value(0))
+        != nullptr);
+    const QQuickItem* viewport = findQuickItem(fixture.window, QStringLiteral("videoViewport"));
+    const QQuickItem* controls
+        = findQuickItem(fixture.window, QStringLiteral("videoPlaybackControls"));
+    QTRY_VERIFY(playButton->isEnabled());
+    playButton->forceActiveFocus(Qt::TabFocusReason);
+
+    QList<const QQuickItem*> stops;
+    constexpr int maximumTabStops = 20;
+    do {
+        stops.append(fixture.window->activeFocusItem());
+        QTest::keyClick(fixture.window, Qt::Key_Tab);
+    } while (fixture.window->activeFocusItem() != playButton && stops.size() < maximumTabStops);
+    QCOMPARE(fixture.window->activeFocusItem(), playButton);
+
+    QCOMPARE(stops.value(1)->objectName(), QStringLiteral("videoPlaybackSlider"));
+    QCOMPARE(stops.value(2)->objectName(), QStringLiteral("videoPlaybackMuteButton"));
+    QVERIFY(viewport->contains(viewport->mapFromItem(stops.constLast(), QPointF(1, 1))));
+    QVERIFY(!controls->isAncestorOf(stops.constLast()));
 }
 
 void TestMainWindowToolBar::thumbnailStripIsOneTabStopThatOpensThumbnails()

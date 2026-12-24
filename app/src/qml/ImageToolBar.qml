@@ -179,6 +179,15 @@ Controls.ToolBar {
         return KI18n.i18nc("@action:button", "Fit to Window");
     }
 
+    // ToolBarLayout adds its delegates in an arbitrary order.
+    function arrangeActionFocusOrder() {
+        const position = function (item) {
+            const index = root.toolbarActions.indexOf(item.KirigamiLayouts.ToolBarLayout.action);
+            return index < 0 ? root.toolbarActions.length : index;
+        };
+        actionFocusOrder.arrange(Array.from(actionToolLayout.children).sort((left, right) => position(left) - position(right)));
+    }
+
     function reportControlPopup(control, popupVisible) {
         if (popupVisible) {
             controlWithOpenPopup = control;
@@ -228,6 +237,10 @@ Controls.ToolBar {
         zoomPercentAvailableFallback: root.zoomPercentAvailable
         zoomPercentFallback: root.zoomPercent
         zoomPercentKnownFallback: root.zoomPercentKnown
+    }
+
+    SiblingFocusOrder {
+        id: actionFocusOrder
     }
 
     ImageToolBarTextInputCoordinator {
@@ -956,6 +969,7 @@ Controls.ToolBar {
             layoutDirection: root.mirrored ? Qt.RightToLeft : Qt.LeftToRight
             spacing: root.controlSpacing
 
+            onChildrenChanged: Qt.callLater(root.arrangeActionFocusOrder)
             onHiddenActionsChanged: {
                 if (hiddenActions.length === 0) {
                     toolbarOverflowMenu.dismiss();

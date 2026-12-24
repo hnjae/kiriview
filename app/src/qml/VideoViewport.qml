@@ -28,6 +28,13 @@ MediaViewportDelegate {
     // Independent of auto-hide, so content placed above the controls stays still.
     bottomControlsHeight: floatingControls.visible ? height - floatingControls.y : 0
 
+    // As a Tab stop, a focus scope passes the focus to its last focused child, which skips controls.
+    activeFocusOnTab: false
+
+    function requestViewportFocus() {
+        videoSurface.forceActiveFocus();
+    }
+
     function reportPlaybackControlEnvironment() {
         root.playbackControls.reportEnvironment(root.width, root.height, root.controlGridUnit, root.controlFloatingNaturalWidth, root.controlFloatingSideMargin, root.controlMobile, root.controlTransientTouchInput, root.controlLongAnimationDuration, root.controlAutoHideDelay);
     }
@@ -82,11 +89,15 @@ MediaViewportDelegate {
     Rectangle {
         id: videoSurface
 
+        objectName: "videoSurface"
+
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: root.controlsReserveSpace ? floatingControls.top : parent.bottom
+        activeFocusOnTab: true
         color: "black"
+        focus: true
 
         VideoOutput {
             id: videoOutput

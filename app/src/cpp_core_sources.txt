@@ -130,6 +130,7 @@ src/application/menuaccesskeyinput.cpp
 src/application/menuaccesskeymenuruntime.cpp
 src/application/menuaccesskeyrouterruntime.cpp
 src/facade/menuaccesskeyrouter.cpp
+src/facade/siblingfocusorder.cpp
 src/application/menuaccesskeysessionstate.cpp
 src/document/imageopencontroller.cpp
 src/document/imageopenapplicationplanapplier.cpp

@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 src/facade/menuaccesskeyrouter.h
+src/facade/siblingfocusorder.h
 src/facade/kiridocumentsession.h
 src/facade/kiriimagedocument.h
 src/facade/kiriimageviewportsurface.h

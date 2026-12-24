@@ -44,6 +44,17 @@ While an accepted selected media target is loading or has a target-specific erro
 
 When no accepted media target or opened collection is selected, the window title is `KiriView`.
 
+## Keyboard Focus Order
+
+`Tab` moves keyboard focus through the visible areas of the main window in this order:
+
+1. The toolbar, as [Toolbar](toolbar.md#toolbar-layout) defines.
+2. The media viewport, then its video playback controls.
+3. The thumbnail strip.
+4. The information panel.
+
+After the last area, the focus returns to the first area. `Shift+Tab` moves the focus in the opposite order.
+
 ## Fullscreen
 
 Ctrl+F and F11 toggle the main window between normal windowed display and system fullscreen. The viewer-local Fullscreen shortcut is F.

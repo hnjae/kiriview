@@ -8,6 +8,7 @@
 #include "facade/kirivideodocument.h"
 #include "facade/kiriviewapplication.h"
 #include "facade/menuaccesskeyrouter.h"
+#include "facade/siblingfocusorder.h"
 #include "localization/localization.h"
 
 #include "qml_component_test_support.h"
@@ -115,6 +116,7 @@ void registerKiriViewQmlTypes()
         "KiriMediaInformation", "KiriMediaInformation is owned by KiriDocumentSession");
     qmlRegisterType<KiriVideoDocument>("org.hnjae.kiriview", 1, 0, "KiriVideoDocument");
     qmlRegisterType<MenuAccessKeyRouter>("org.hnjae.kiriview", 1, 0, "MenuAccessKeyRouter");
+    qmlRegisterType<SiblingFocusOrder>("org.hnjae.kiriview", 1, 0, "SiblingFocusOrder");
     registered = true;
 }
 
