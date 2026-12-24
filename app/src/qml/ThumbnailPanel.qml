@@ -27,7 +27,7 @@ Controls.Pane {
             thumbnailStrip.containCurrentItem(true);
             thumbnailStrip.scheduleThumbnailDemandWindow();
         } else {
-            thumbnailStrip.automaticScrollAnimationEnabled = false;
+            revealAnimation.stop();
             thumbnailStrip.reportHiddenThumbnailDemandWindow();
         }
     }
@@ -72,8 +72,6 @@ Controls.Pane {
             readonly property real preferredZoneEnd: Math.max(preferredZoneStart + Math.min(delegateWidth, width), width - preferredZoneInset)
             readonly property int rapidCurrentIndexIntervalMs: 180
             readonly property int userScrollSuppressionIntervalMs: 700
-            property bool automaticScrollAnimationEnabled: false
-            property bool automaticScrollAnimationRunning: false
             property bool demandWindowReportPending: false
             property double lastCurrentIndexChangeTimestamp: 0
             property int focusedIndex: -1
@@ -84,7 +82,7 @@ Controls.Pane {
             preferredHighlightEnd: preferredZoneSnapPosition + delegateWidth
 
             function revealThumbnail(index) {
-                automaticScrollAnimationEnabled = false;
+                revealAnimation.stop();
                 positionViewAtIndex(index, ListView.Contain);
                 scheduleThumbnailDemandWindow();
             }
@@ -98,44 +96,54 @@ Controls.Pane {
                 itemAtIndex(index)?.forceActiveFocus(Qt.TabFocusReason);
             }
 
+            // positionViewAtIndex() bypasses a Behavior on contentX, so the animation runs separately.
+            function revealCurrentItem(positionMode, animated) {
+                revealAnimation.stop();
+                const start = contentX;
+                positionViewAtIndex(currentIndex, positionMode);
+                if (animated && contentX !== start) {
+                    revealAnimation.from = start;
+                    revealAnimation.to = contentX;
+                    contentX = start;
+                    revealAnimation.start();
+                }
+            }
+
             function containCurrentItem(forceImmediate) {
                 if (currentIndex < 0 || currentIndex >= count) {
-                    automaticScrollAnimationEnabled = false;
+                    revealAnimation.stop();
                     return;
                 }
 
-                automaticScrollAnimationEnabled = shouldAnimateContainment(forceImmediate !== true);
-                positionViewAtIndex(currentIndex, ListView.Contain);
+                revealCurrentItem(ListView.Contain, shouldAnimateContainment(forceImmediate !== true));
             }
 
             function followCurrentItemInPreferredZone(forceImmediate) {
                 if (currentIndex < 0 || currentIndex >= count) {
-                    automaticScrollAnimationEnabled = false;
+                    revealAnimation.stop();
                     return;
                 }
 
                 if (userScrollSuppressionActive()) {
                     const containmentDelta = containmentDeltaForCurrentItem();
                     if (containmentDelta === 0) {
-                        automaticScrollAnimationEnabled = false;
+                        revealAnimation.stop();
                         return;
                     }
 
-                    automaticScrollAnimationEnabled = shouldAnimateReveal(containmentDelta, forceImmediate !== true);
-                    positionViewAtIndex(currentIndex, ListView.Contain);
+                    revealCurrentItem(ListView.Contain, shouldAnimateReveal(containmentDelta, forceImmediate !== true));
                     return;
                 }
 
                 const delta = preferredZoneDeltaForCurrentItem();
                 if (delta === 0) {
-                    automaticScrollAnimationEnabled = false;
+                    revealAnimation.stop();
                     return;
                 }
 
                 preferredZoneSnapPosition = preferredZoneSnapPositionForCurrentReveal(delta);
 
-                automaticScrollAnimationEnabled = shouldAnimateReveal(delta, forceImmediate !== true);
-                positionViewAtIndex(currentIndex, ListView.SnapPosition);
+                revealCurrentItem(ListView.SnapPosition, shouldAnimateReveal(delta, forceImmediate !== true));
             }
 
             function preferredZoneSnapPositionForCurrentReveal(delta) {
@@ -160,7 +168,7 @@ Controls.Pane {
                     containCurrentItem(forceImmediate);
                     return;
                 default:
-                    automaticScrollAnimationEnabled = false;
+                    revealAnimation.stop();
                     return;
                 }
             }
@@ -230,7 +238,7 @@ Controls.Pane {
             }
 
             function shouldAnimateReveal(delta, allowAnimation) {
-                if (!allowAnimation || !root.visible || width <= 0 || automaticScrollAnimationRunning) {
+                if (!allowAnimation || !root.visible || width <= 0 || revealAnimation.running) {
                     return false;
                 }
 
@@ -243,7 +251,7 @@ Controls.Pane {
             }
 
             function noteUserThumbnailScroll() {
-                automaticScrollAnimationEnabled = false;
+                revealAnimation.stop();
                 userScrollSuppressionUntilTimestamp = Date.now() + userScrollSuppressionIntervalMs;
             }
 
@@ -357,20 +365,13 @@ Controls.Pane {
                 scheduleThumbnailDemandWindow();
             }
 
-            Behavior on contentX {
-                enabled: thumbnailStrip.automaticScrollAnimationEnabled
+            NumberAnimation {
+                id: revealAnimation
 
-                NumberAnimation {
-                    duration: 140
-                    easing.type: Easing.OutCubic
-
-                    onRunningChanged: {
-                        thumbnailStrip.automaticScrollAnimationRunning = running;
-                        if (!running) {
-                            thumbnailStrip.automaticScrollAnimationEnabled = false;
-                        }
-                    }
-                }
+                duration: Kirigami.Units.shortDuration
+                easing.type: Easing.OutCubic
+                property: "contentX"
+                target: thumbnailStrip
             }
 
             Controls.ScrollBar.horizontal: Controls.ScrollBar {

@@ -319,14 +319,20 @@ bool waitForContentX(const QQuickItem& thumbnailStrip, double expected)
 
 bool waitForThumbnailStripIdle(const QQuickItem& thumbnailStrip)
 {
+    constexpr int settledMs = 150;
     QElapsedTimer timer;
     timer.start();
+    QElapsedTimer settled;
+    settled.start();
+    double position = contentX(thumbnailStrip);
     while (timer.elapsed() < 1000) {
-        if (!thumbnailStrip.property("automaticScrollAnimationEnabled").toBool()
-            && !thumbnailStrip.property("automaticScrollAnimationRunning").toBool()) {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+        if (!nearlyEqual(contentX(thumbnailStrip), position)) {
+            position = contentX(thumbnailStrip);
+            settled.restart();
+        } else if (settled.elapsed() >= settledMs) {
             return true;
         }
-        QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
     }
 
     return false;
