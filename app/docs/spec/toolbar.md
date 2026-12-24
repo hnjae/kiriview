@@ -14,6 +14,8 @@ The trailing action toolbar shows as many trailing controls as fit and moves the
 
 Visible trailing toolbar controls align to a common vertical center and use consistent outer spacing between adjacent top-level controls. The Fit menu button is rendered as one top-level toolbar control with the same vertical alignment and spacing as adjacent visible trailing toolbar controls.
 
+With keyboard focus, the Right-to-Left Reading, Two-Page Spread, Fit menu, and icon-only zoom buttons each show an outline. The outline has a contrast of at least 3:1 against the unfocused appearance of the same button, including its checked state.
+
 Outside fullscreen, the toolbar uses normal application header placement, reserves layout space above the image viewing area, and remains visible even when no image or video is open.
 
 Open, Open With, Previous Archive, and Next Archive are provided by the application menu and shortcuts rather than fixed toolbar buttons. Previous Archive and Next Archive use visually distinct previous/next-use icons so they are not confused with page Previous and Next navigation.

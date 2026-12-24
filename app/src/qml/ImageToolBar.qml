@@ -325,6 +325,8 @@ Controls.ToolBar {
         }
 
         background: Rectangle {
+            border.color: Kirigami.Theme.textColor
+            border.width: toggleButton.visualFocus ? 2 : 0
             color: {
                 if (toggleButton.presentationChecked) {
                     return Kirigami.ColorUtils.linearInterpolation(Kirigami.Theme.backgroundColor, Kirigami.Theme.highlightColor, 0.32);
@@ -478,6 +480,8 @@ Controls.ToolBar {
         }
 
         background: Rectangle {
+            border.color: Kirigami.Theme.textColor
+            border.width: zoomIconButton.visualFocus ? 2 : 0
             color: {
                 if (!zoomIconButton.interactionEnabled) {
                     return "transparent";

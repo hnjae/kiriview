@@ -80,6 +80,8 @@ Controls.Control {
     }
 
     background: Rectangle {
+        border.color: Kirigami.Theme.textColor
+        border.width: root.visualFocus ? 2 : 0
         color: {
             if (!root.interactionEnabled) {
                 return "transparent";

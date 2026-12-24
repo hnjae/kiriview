@@ -100,6 +100,8 @@ private Q_SLOTS:
     void staleTouchscreenPinchCannotMutateReplacementImage();
     void fullscreenChromeProjectionRendersImmediately();
     void fullscreenReusesSingleToolbarAndHidesApplicationMenuButton();
+    void toolbarControlsShowKeyboardFocusInEveryColorScheme_data();
+    void toolbarControlsShowKeyboardFocusInEveryColorScheme();
 };
 
 namespace {
@@ -897,15 +899,19 @@ void appendVisibleTextItems(QQuickItem* root, QList<QQuickItem*>* items)
     }
 }
 
+QRect renderedPixels(const QImage& frame, const QQuickItem& item)
+{
+    const double scale = frame.width() / item.window()->contentItem()->width();
+    const QRectF sceneRect = item.mapRectToScene(QRectF(0, 0, item.width(), item.height()));
+    return QRectF(sceneRect.topLeft() * scale, sceneRect.size() * scale)
+        .toAlignedRect()
+        .intersected(frame.rect());
+}
+
 // Rendered pixels cover every source of illegibility: theme colors, opacity, and overlaps.
 double renderedTextContrast(const QImage& frame, const QQuickItem& textItem)
 {
-    const double scale = frame.width() / textItem.window()->contentItem()->width();
-    const QRectF sceneRect
-        = textItem.mapRectToScene(QRectF(0, 0, textItem.width(), textItem.height()));
-    const QRect pixels = QRectF(sceneRect.topLeft() * scale, sceneRect.size() * scale)
-                             .toAlignedRect()
-                             .intersected(frame.rect());
+    const QRect pixels = renderedPixels(frame, textItem);
     if (pixels.isEmpty()) {
         return 0.0;
     }
@@ -914,6 +920,19 @@ double renderedTextContrast(const QImage& frame, const QQuickItem& textItem)
     for (int y = pixels.top(); y <= pixels.bottom(); ++y) {
         for (int x = pixels.left(); x <= pixels.right(); ++x) {
             contrast = std::max(contrast, contrastRatio(background, frame.pixel(x, y)));
+        }
+    }
+    return contrast;
+}
+
+// The strongest per-pixel contrast between two renderings of the same item.
+double strongestRenderedChange(const QImage& before, const QImage& after, const QQuickItem& item)
+{
+    const QRect area = renderedPixels(after, item);
+    double contrast = 1.0;
+    for (int y = area.top(); y <= area.bottom(); ++y) {
+        for (int x = area.left(); x <= area.right(); ++x) {
+            contrast = std::max(contrast, contrastRatio(before.pixel(x, y), after.pixel(x, y)));
         }
     }
     return contrast;
@@ -2804,6 +2823,65 @@ void TestMainWindowToolBar::fullscreenReusesSingleToolbarAndHidesApplicationMenu
     const QList<QQuickItem*> visibleApplicationMenuButtons
         = visibleItemsByObjectName(fixture.window, QStringLiteral("toolbarApplicationMenuButton"));
     QVERIFY(visibleApplicationMenuButtons.isEmpty());
+}
+
+void TestMainWindowToolBar::toolbarControlsShowKeyboardFocusInEveryColorScheme_data()
+{
+    viewerMessagesAreLegibleInEveryColorScheme_data();
+}
+
+void TestMainWindowToolBar::toolbarControlsShowKeyboardFocusInEveryColorScheme()
+{
+    QFETCH(QColor, background);
+    QFETCH(QColor, text);
+
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QPalette previousPalette = QGuiApplication::palette();
+    const QVariant previousColorScheme = qApp->property("KDE_COLOR_SCHEME_PATH");
+    const auto restoreColors = qScopeGuard([&]() {
+        qApp->setProperty("KDE_COLOR_SCHEME_PATH", previousColorScheme);
+        QGuiApplication::setPalette(previousPalette);
+    });
+    QVERIFY(applyColorScheme(directory.filePath(QStringLiteral("test.colors")), background, text));
+
+    QString archivePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> archiveDirectory
+        = createPortraitComicBookArchive(&archivePath, &errorString);
+    QVERIFY2(archiveDirectory != nullptr, qPrintable(errorString));
+    MainWindowFixture fixture = createMainWindowFixture(QUrl::fromLocalFile(archivePath));
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    KiriDocumentSession* documentSession = findDocumentSession(fixture.window);
+    QVERIFY(documentSession != nullptr);
+    QTRY_VERIFY(documentSession->activeImageReady());
+    documentSession->imageDocument()->requestToggleTwoPageMode();
+    QTRY_VERIFY(findQuickItem(fixture.window, QStringLiteral("imageViewport")) != nullptr);
+    QQuickItem* viewport = findQuickItem(fixture.window, QStringLiteral("imageViewport"));
+
+    const auto compareFocusRendering = [&](const QString& objectName) {
+        constexpr double minimumContrast = 3.0;
+        QList<QQuickItem*> controls;
+        QTRY_COMPARE((controls = visibleItemsByObjectName(fixture.window, objectName)).size(), 1);
+        QQuickItem* control = controls.constFirst();
+        viewport->forceActiveFocus(Qt::OtherFocusReason);
+        const QImage unfocused = fixture.window->grabWindow();
+        control->forceActiveFocus(Qt::TabFocusReason);
+        QVERIFY(control->hasActiveFocus());
+        const double contrast
+            = strongestRenderedChange(unfocused, fixture.window->grabWindow(), *control);
+        QVERIFY2(contrast >= minimumContrast,
+            qPrintable(QStringLiteral("%1 focus contrast %2").arg(objectName).arg(contrast)));
+    };
+
+    resizeWindow(fixture, QSize(1200, 800));
+    QQuickItem* twoPageButton
+        = findQuickItem(fixture.window, QStringLiteral("twoPageToolbarButton"));
+    QVERIFY(twoPageButton != nullptr);
+    QTRY_VERIFY(twoPageButton->property("checked").toBool());
+    compareFocusRendering(QStringLiteral("twoPageToolbarButton"));
+    compareFocusRendering(QStringLiteral("rightToLeftToolbarButton"));
+    compareFocusRendering(QStringLiteral("fitModeMenuButton"));
 }
 
 QTEST_MAIN(TestMainWindowToolBar)
