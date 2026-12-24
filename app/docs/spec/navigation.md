@@ -71,6 +71,8 @@ Entering a whole-number page and pressing Enter or clicking the image viewing ar
 
 If the entered text is not a whole number, KiriView leaves the current item open and restores the displayed page number.
 
+While the user has not changed the text, the page-number entry shows the current page number, even if the page changes during focus. Leaving the entry without a change opens no page. An empty entry that loses focus shows the current page number again.
+
 Pressing Escape while editing the page number cancels the edit, restores the displayed page number, returns focus to the image viewing area, and does not leave fullscreen.
 
 ### Pending Selection And Loading

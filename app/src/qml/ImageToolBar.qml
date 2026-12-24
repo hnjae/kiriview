@@ -97,10 +97,6 @@ Controls.ToolBar {
         return applicationMenuCoordinator.toggleMenu();
     }
 
-    function resetPageNumberText() {
-        textInputCoordinator.resetPageNumber();
-    }
-
     function focusPageNumberInput() {
         return pageNavigation.focusPageNumberInput();
     }
@@ -979,10 +975,6 @@ Controls.ToolBar {
 
             Connections {
                 target: textInputCoordinator
-
-                function onPageNumberResetRequested() {
-                    pageNavigation.resetPageNumberText();
-                }
 
                 function onCancelRequested(returnViewerFocus) {
                     pageNavigation.cancelEditing(returnViewerFocus);

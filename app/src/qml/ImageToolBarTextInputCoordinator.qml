@@ -10,7 +10,6 @@ QtObject {
     property bool zoomFocused: false
     readonly property bool active: pageNavigationFocused || zoomFocused
 
-    signal pageNumberResetRequested
     signal cancelRequested(bool returnViewerFocus)
     signal commitRequested(bool returnViewerFocus)
     signal focusReturnRequested
@@ -31,9 +30,5 @@ QtObject {
 
         commitRequested(returnViewerFocus === undefined ? true : returnViewerFocus);
         return true;
-    }
-
-    function resetPageNumber() {
-        pageNumberResetRequested();
     }
 }

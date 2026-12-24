@@ -108,10 +108,6 @@ RowLayout {
         return currentItemNumber > 0 ? currentItemNumber.toString() : root.unknownNavigationText;
     }
 
-    function resetPageNumberText() {
-        pageNumberField.resetPageNumberText();
-    }
-
     function triggerNavigationAction(action) {
         if (action !== null && action !== undefined && action.enabled) {
             action.trigger();
@@ -156,6 +152,7 @@ RowLayout {
         objectName: "pageNumberField"
 
         property bool completingEdit: false
+        property bool edited: false
 
         Accessible.name: KI18n.i18nc("@label:textbox", "Page number")
         Accessible.description: root.pageNavigationAvailable && root.itemCount > 0 ? KI18n.i18ncp("@info accessible description of the page number field", "%1 page in total", "%1 pages in total", root.itemCount) : ""
@@ -177,7 +174,7 @@ RowLayout {
             }
 
             completingEdit = true;
-            resetPageNumberText();
+            edited = false;
             focus = false;
             completingEdit = false;
             if (returnViewerFocus === true) {
@@ -204,14 +201,10 @@ RowLayout {
         }
 
         function commitPageNumber() {
-            if (!root.pageNavigationAvailable || !root.activeNavigationEditable) {
-                resetPageNumberText();
-                return;
-            }
-
             const trimmedText = text.trim();
-            if (trimmedText.length === 0) {
-                resetPageNumberText();
+            const submitted = edited && trimmedText.length > 0 && root.pageNavigationAvailable && root.activeNavigationEditable;
+            edited = false;
+            if (!submitted) {
                 return;
             }
 
@@ -222,16 +215,25 @@ RowLayout {
                     root.openActiveNavigationAtNumber(targetNumber);
                 }
             }
-            resetPageNumberText();
         }
 
-        function resetPageNumberText() {
-            text = root.pageNumberText();
+        // TextField does not emit editingFinished when it loses focus with text that the validator rejects.
+        onActiveFocusChanged: {
+            if (!activeFocus) {
+                edited = false;
+            }
         }
-
-        Component.onCompleted: resetPageNumberText()
+        onTextChanged: edited = activeFocus && text !== root.pageNumberText()
         onAccepted: commitEditing(true)
         onEditingFinished: commitEditing(false)
+
+        Binding {
+            property: "text"
+            restoreMode: Binding.RestoreNone
+            target: pageNumberField
+            value: root.pageNumberText()
+            when: !pageNumberField.edited
+        }
 
         WheelHandler {
             id: pageNumberWheelHandler
@@ -336,30 +338,9 @@ RowLayout {
         onClicked: root.triggerNavigationAction(navigationAction)
     }
 
-    onCurrentItemNumberChanged: {
-        if (!pageNumberField.activeFocus) {
-            pageNumberField.resetPageNumberText();
-        }
-    }
-
     onItemCountChanged: {
         if (root.activeNavigationKnown && root.itemCount > 0) {
             root.pageNumberDigitCapacity = Math.max(root.pageNumberDigitCapacity, root.itemCount.toString().length);
-        }
-        if (!pageNumberField.activeFocus) {
-            pageNumberField.resetPageNumberText();
-        }
-    }
-
-    onActiveNavigationKnownChanged: {
-        if (!pageNumberField.activeFocus) {
-            pageNumberField.resetPageNumberText();
-        }
-    }
-
-    onPageNavigationAvailableChanged: {
-        if (!pageNumberField.activeFocus) {
-            pageNumberField.resetPageNumberText();
         }
     }
 }

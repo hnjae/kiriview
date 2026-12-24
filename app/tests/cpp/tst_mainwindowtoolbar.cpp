@@ -93,6 +93,7 @@ private Q_SLOTS:
     void zoomShortcutFocusesZoomInput();
     void zoomInputAppliesOnlyEditedValue_data();
     void zoomInputAppliesOnlyEditedValue();
+    void pageNumberInputAppliesOnlyEditedValue();
     void choosingTheCurrentFitModeKeepsItChecked();
     void fullscreenZoomShortcutRevealsToolbarAndFocusesInput();
     void directoryImageDocumentShowsPagePosition();
@@ -1934,6 +1935,49 @@ void TestMainWindowToolBar::zoomInputAppliesOnlyEditedValue()
     QTest::keyClick(fixture.window, Qt::Key_Up);
     QVERIFY(document->zoomPercent() > 80.0);
     QCOMPARE(text(), percentText());
+}
+
+void TestMainWindowToolBar::pageNumberInputAppliesOnlyEditedValue()
+{
+    QString sourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> imageDirectory
+        = createDirectoryCollection(&sourcePath, &errorString);
+    QVERIFY2(imageDirectory != nullptr, qPrintable(errorString));
+
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    openSourceUrl(fixture, sourcePath);
+    KiriDocumentSession* session = findDocumentSession(fixture.window);
+    QTRY_VERIFY(session->activeNavigationEditable());
+    QTRY_COMPARE(session->activeNavigationCurrentNumber(), 1);
+    QQuickItem* pageNumberField = findQuickItem(fixture.window, QStringLiteral("pageNumberField"));
+    QVERIFY(pageNumberField != nullptr);
+    const auto text = [pageNumberField] { return pageNumberField->property("text").toString(); };
+    const auto focusInput = [&] {
+        QTest::keyClick(fixture.window, Qt::Key_G, Qt::ControlModifier);
+        return QTest::qWaitFor([&] { return pageNumberField->hasActiveFocus(); });
+    };
+
+    QVERIFY(focusInput());
+    session->openActiveNavigationAtNumber(3);
+    QTRY_COMPARE(session->activeNavigationCurrentNumber(), 3);
+    QCOMPARE(text(), QStringLiteral("3"));
+    QTest::keyClick(fixture.window, Qt::Key_Tab);
+    QVERIFY(!pageNumberField->hasActiveFocus());
+    QCOMPARE(session->activeNavigationCurrentNumber(), 3);
+
+    QVERIFY(focusInput());
+    QTest::keyClick(fixture.window, Qt::Key_Backspace);
+    QCOMPARE(text(), QString());
+    QTest::keyClick(fixture.window, Qt::Key_Tab);
+    QVERIFY(!pageNumberField->hasActiveFocus());
+    QCOMPARE(text(), QStringLiteral("3"));
+
+    QVERIFY(focusInput());
+    QTest::keyClick(fixture.window, Qt::Key_2);
+    QTest::keyClick(fixture.window, Qt::Key_Tab);
+    QTRY_COMPARE(session->activeNavigationCurrentNumber(), 2);
 }
 
 void TestMainWindowToolBar::choosingTheCurrentFitModeKeepsItChecked()
