@@ -380,7 +380,7 @@ void TestFileDeletion::defaultTrashConfirmationBlocksApplicationWindow()
     applicationWindow.show();
     QVERIFY(QTest::qWaitForWindowExposed(&applicationWindow));
 
-    std::optional<kiriview::FileDeletionConfirmationResult> confirmation;
+    std::optional<kiriview::FileDeletionConfirmationResult> confirmation = std::nullopt;
     const kiriview::ImageIoJob job = kiriview::defaultTrashConfirmationProvider()(this,
         QUrl::fromLocalFile(QStringLiteral("/media/photo.png")),
         [&confirmation](

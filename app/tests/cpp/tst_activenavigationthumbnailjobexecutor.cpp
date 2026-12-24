@@ -167,8 +167,9 @@ void TestActiveNavigationThumbnailJobExecutor::invalidCacheEntryStartsGeneration
 
     QCOMPARE(completions.size(), std::size_t(1));
     QCOMPARE(completions.front().workId.value, quint64(11));
-    QVERIFY(std::holds_alternative<kiriview::ActiveNavigationThumbnailReadyWorkResult>(
-        completions.front().result));
+    QVERIFY(
+        std::get_if<kiriview::ActiveNavigationThumbnailReadyWorkResult>(&completions.front().result)
+        != nullptr);
 }
 
 void TestActiveNavigationThumbnailJobExecutor::readyGenerationPreservesCacheInstallDiagnostic()

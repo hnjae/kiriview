@@ -605,7 +605,7 @@ void TestThumbnailGeneration::outdatedCacheEntryIsRegenerated()
 
     modificationTime = 9;
     QObject owner;
-    std::optional<kiriview::ThumbnailGenerationResult> delivered;
+    std::optional<kiriview::ThumbnailGenerationResult> delivered = std::nullopt;
     const kiriview::ThumbnailGenerationProvider provider
         = kiriview::defaultThumbnailGenerationProvider({}, dependencies);
     const kiriview::ImageIoJob job
