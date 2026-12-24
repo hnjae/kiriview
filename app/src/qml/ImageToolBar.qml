@@ -46,7 +46,8 @@ Controls.ToolBar {
     readonly property int edgeMargin: controlSpacing
     readonly property int fitModeSelection: imageDocument?.fitModeSelection ?? KiriImageDocument.Fit
     readonly property bool fitMenuButtonTextVisible: width >= Kirigami.Units.gridUnit * 40
-    readonly property bool interactionActive: textInputCoordinator.active || applicationMenuCoordinator.open
+    readonly property bool interactionActive: textInputCoordinator.active || applicationMenuCoordinator.open || toolbarOverflowMenu.visible || controlWithOpenPopup !== null
+    property Item controlWithOpenPopup: null
     readonly property int presentedFitModeSelection: fitModeForActionId(retainedPresentation.presentedFitActionId)
     readonly property bool presentedImageReady: retainedPresentation.presentedImageReady
     readonly property bool presentedZoomEditable: retainedPresentation.presentedZoomEditable
@@ -176,6 +177,14 @@ Controls.ToolBar {
             return KI18n.i18nc("@action:button", "Fit Width");
         }
         return KI18n.i18nc("@action:button", "Fit to Window");
+    }
+
+    function reportControlPopup(control, popupVisible) {
+        if (popupVisible) {
+            controlWithOpenPopup = control;
+        } else if (controlWithOpenPopup === control) {
+            controlWithOpenPopup = null;
+        }
     }
 
     function triggerFitMode(zoomMode) {
@@ -402,6 +411,8 @@ Controls.ToolBar {
     component ImageToolbarZoomIconButton: Controls.Control {
         id: zoomIconButton
 
+        objectName: "zoomToolbarIconButton"
+
         required property bool interactionEnabled
         required property bool presentationEnabled
         required property Component zoomControlsComponent
@@ -528,6 +539,7 @@ Controls.ToolBar {
             y: zoomIconButton.height
 
             onClosed: zoomIconButton.zoomFocusPending = false
+            onVisibleChanged: root.reportControlPopup(zoomIconButton, visible)
 
             contentItem: Loader {
                 id: zoomPopupLoader
@@ -701,6 +713,7 @@ Controls.ToolBar {
             onFitModeTriggered: function (zoomMode) {
                 root.triggerFitMode(zoomMode);
             }
+            onMenuVisibleChanged: root.reportControlPopup(this, menuVisible)
         }
         iconDisplayComponent: FitModeMenuButton {
             action: root.fitMenuAction
@@ -718,6 +731,7 @@ Controls.ToolBar {
             onFitModeTriggered: function (zoomMode) {
                 root.triggerFitMode(zoomMode);
             }
+            onMenuVisibleChanged: root.reportControlPopup(this, menuVisible)
         }
         displayHint: Kirigami.DisplayHint.KeepVisible
         enabled: retainedPresentation.fitInteractionEnabled

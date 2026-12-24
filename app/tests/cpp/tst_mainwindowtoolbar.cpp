@@ -100,6 +100,7 @@ private Q_SLOTS:
     void staleTouchscreenPinchCannotMutateReplacementImage();
     void fullscreenChromeProjectionRendersImmediately();
     void fullscreenReusesSingleToolbarAndHidesApplicationMenuButton();
+    void fullscreenToolbarStaysWhileFitMenuIsOpen();
     void toolbarControlsShowKeyboardFocusInEveryColorScheme_data();
     void toolbarControlsShowKeyboardFocusInEveryColorScheme();
 };
@@ -2823,6 +2824,58 @@ void TestMainWindowToolBar::fullscreenReusesSingleToolbarAndHidesApplicationMenu
     const QList<QQuickItem*> visibleApplicationMenuButtons
         = visibleItemsByObjectName(fixture.window, QStringLiteral("toolbarApplicationMenuButton"));
     QVERIFY(visibleApplicationMenuButtons.isEmpty());
+}
+
+void TestMainWindowToolBar::fullscreenToolbarStaysWhileFitMenuIsOpen()
+{
+    kiriview::TestSupport::ManualTimerScheduler timerScheduler;
+    QString imageSourcePath;
+    QString videoSourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> mediaDirectory
+        = createMediaDirectory(&imageSourcePath, &videoSourcePath, &errorString);
+    QVERIFY2(mediaDirectory != nullptr, qPrintable(errorString));
+
+    MainWindowFixture fixture = createMainWindowFixture(QUrl(), timerScheduler.scheduler());
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    resizeWindow(fixture, QSize(1200, 800));
+    openSourceUrl(fixture, imageSourcePath);
+    KiriDocumentSession* documentSession = findDocumentSession(fixture.window);
+    QVERIFY(documentSession != nullptr);
+    QTRY_VERIFY(documentSession->activeImageReady());
+
+    fixture.window->setVisibility(QWindow::FullScreen);
+    QTRY_VERIFY(fixture.windowShell->fullscreen());
+    QVERIFY(fixture.windowShell->toolbarRevealed());
+
+    QList<QQuickItem*> buttons;
+    QTRY_COMPARE(
+        (buttons = visibleItemsByObjectName(fixture.window, QStringLiteral("fitModeMenuButton")))
+            .size(),
+        1);
+    clickItem(fixture.window, buttons.constFirst(), Qt::LeftButton);
+    const auto openMenuItems = [&fixture]() {
+        return visibleItemsByObjectName(fixture.window, QStringLiteral("fitWidthMenuItem"));
+    };
+    QTRY_COMPARE(openMenuItems().size(), 1);
+
+    // Rescheduling destroys older timers, so only the timers this movement creates are safe to use.
+    const auto letPointerIdle = [&]() {
+        const std::size_t firstNewTimer = timerScheduler.timerCount();
+        fixture.windowShell->reportPointerMoved(false);
+        for (std::size_t index = firstNewTimer; index < timerScheduler.timerCount(); ++index) {
+            timerScheduler.timerAt(index).fire();
+        }
+        QCoreApplication::processEvents();
+    };
+    letPointerIdle();
+    QVERIFY(fixture.windowShell->toolbarRevealed());
+    QCOMPARE(openMenuItems().size(), 1);
+
+    clickItem(fixture.window, openMenuItems().constFirst(), Qt::LeftButton);
+    QTRY_COMPARE(openMenuItems().size(), 0);
+    letPointerIdle();
+    QTRY_VERIFY(!fixture.windowShell->toolbarRevealed());
 }
 
 void TestMainWindowToolBar::toolbarControlsShowKeyboardFocusInEveryColorScheme_data()

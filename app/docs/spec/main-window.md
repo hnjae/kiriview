@@ -58,7 +58,7 @@ The fullscreen overlay toolbar is shown when entering fullscreen and when the po
 
 Fullscreen hides the pointer when entering fullscreen. Moving the pointer shows it again, and KiriView hides it again after 1.0 seconds without pointer movement.
 
-The fullscreen overlay toolbar hides after 1.0 seconds without pointer movement unless the user is actively interacting with toolbar controls or a toolbar input is focused. Pointer hover over the toolbar or top reveal area does not keep the toolbar visible by itself.
+The fullscreen overlay toolbar hides after 1.0 seconds without pointer movement unless the user is actively interacting with toolbar controls or a toolbar input is focused. An open toolbar menu or popup counts as active interaction. Pointer hover over the toolbar or top reveal area does not keep the toolbar visible by itself.
 
 Leaving fullscreen restores the window's previous windowed, maximized, or minimized state and restores the normal header toolbar.
 

@@ -25,6 +25,7 @@ Controls.Control {
     property bool interactionEnabled: false
 
     readonly property int display: textVisible ? Controls.AbstractButton.TextBesideIcon : Controls.AbstractButton.IconOnly
+    readonly property bool menuVisible: fitMenu.visible
     readonly property string iconName: action?.icon.name ?? ""
     readonly property string menuTooltip: KI18n.i18nc("@info:tooltip", "Choose fit mode")
     readonly property string text: action?.text ?? ""

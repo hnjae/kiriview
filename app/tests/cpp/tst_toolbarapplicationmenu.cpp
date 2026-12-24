@@ -56,6 +56,8 @@ private Q_SLOTS:
     void fitMenuButtonCollapsesLabelWhenConstrained();
     void responsiveDelegateTransitionReleasesZoomFocus();
     void constrainedToolbarZoomFocusSurfacesEditableInput();
+    void openToolbarPopupCountsAsInteraction_data();
+    void openToolbarPopupCountsAsInteraction();
     void unusableApplicationMenuButtonMappingLeavesDiagnosticWarning();
     void toolbarActionOrderKeepsReadingDirectionBesideSpread();
     void emptyToolbarHidesReadingControls();
@@ -296,6 +298,10 @@ Item {
 
     function toolbarTextInputFocused() {
         return toolbar.textInputFocused();
+    }
+
+    function toolbarInteractionActive() {
+        return toolbar.interactionActive;
     }
 
     function focusToolbarZoomInput() {
@@ -1944,6 +1950,43 @@ void TestToolBarApplicationMenu::constrainedToolbarZoomFocusSurfacesEditableInpu
         != nullptr);
     QCOMPARE(focusedZoomTextInput->property("selectedText").toString(),
         focusedZoomTextInput->property("text").toString());
+}
+
+void TestToolBarApplicationMenu::openToolbarPopupCountsAsInteraction_data()
+{
+    QTest::addColumn<QString>("buttonName");
+    QTest::addColumn<int>("viewWidth");
+
+    QTest::newRow("zoom popup") << QStringLiteral("zoomToolbarIconButton") << 240;
+    QTest::newRow("overflow menu") << QStringLiteral("toolbarOverflowButton") << 160;
+}
+
+void TestToolBarApplicationMenu::openToolbarPopupCountsAsInteraction()
+{
+    QFETCH(QString, buttonName);
+    QFETCH(int, viewWidth);
+
+    QString sourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> imageDirectory = createImageDirectory(&sourcePath, &errorString);
+    QVERIFY2(imageDirectory != nullptr, qPrintable(errorString));
+    ToolBarMenuFixture fixture
+        = createOpenedCollectionScopeFixture(QUrl::fromLocalFile(sourcePath).toString());
+    fixture.temporaryDirectory = std::move(imageDirectory);
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    QTRY_VERIFY(invokeBool(fixture.root, "documentReady"));
+
+    fixture.view->resize(viewWidth, 420);
+    QQuickItem* popupButton = nullptr;
+    QTRY_VERIFY((popupButton = findQuickItem(fixture.root, buttonName)) != nullptr
+        && popupButton->isVisible());
+    QVERIFY(!invokeBool(fixture.root, "toolbarInteractionActive"));
+
+    clickItem(fixture, popupButton);
+    QTRY_VERIFY(invokeBool(fixture.root, "toolbarInteractionActive"));
+
+    clickAt(fixture.view.get(), QPoint(fixture.view->width() / 2, fixture.view->height() - 10));
+    QTRY_VERIFY(!invokeBool(fixture.root, "toolbarInteractionActive"));
 }
 
 void TestToolBarApplicationMenu::unusableApplicationMenuButtonMappingLeavesDiagnosticWarning()
