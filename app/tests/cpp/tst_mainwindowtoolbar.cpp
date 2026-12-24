@@ -153,6 +153,7 @@ private Q_SLOTS:
     void hiddenVideoControlsStayReachable();
     void videoTimelineTellsAssistiveTechnologyTheTime();
     void toastIsAnnouncedToAssistiveTechnology();
+    void toastShowsMarkupInFileNameLiterally();
     void viewportsNameTheCurrentMediaItem();
     void scanShortcutsNavigateFromVideo_data();
     void scanShortcutsNavigateFromVideo();
@@ -4611,6 +4612,25 @@ void TestMainWindowToolBar::toastIsAnnouncedToAssistiveTechnology()
     QTRY_COMPARE(announcements, QStringList({ message }));
     fixture.windowShell->reportItemsDropped(2);
     QTRY_COMPARE(announcements, QStringList({ message, message }));
+}
+
+void TestMainWindowToolBar::toastShowsMarkupInFileNameLiterally()
+{
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    resizeWindow(fixture, QSize(1200, 800));
+    KiriDocumentSession* documentSession = findDocumentSession(fixture.window);
+    QVERIFY(documentSession != nullptr);
+
+    const auto shownTextWidth = [&](const QString& message) {
+        Q_EMIT documentSession->fileDeletionFailed(message);
+        QCoreApplication::processEvents();
+        const QList<QQuickItem*> labels = visibleItemsByText(fixture.window, message);
+        return labels.size() == 1 ? labels.constFirst()->property("contentWidth").toReal() : -1.0;
+    };
+    const qreal plainWidth = shownTextWidth(QStringLiteral("Cannot access a b.png"));
+    QVERIFY(plainWidth > 0);
+    QVERIFY(shownTextWidth(QStringLiteral("Cannot access a <u>b.png")) > plainWidth);
 }
 
 void TestMainWindowToolBar::viewportsNameTheCurrentMediaItem()

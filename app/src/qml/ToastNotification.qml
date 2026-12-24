@@ -89,6 +89,7 @@ Item {
             elide: Text.ElideRight
             maximumLineCount: 3
             text: root.notificationText
+            textFormat: Text.PlainText
             wrapMode: Text.Wrap
         }
 
