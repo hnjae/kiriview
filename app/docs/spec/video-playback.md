@@ -64,6 +64,8 @@ In Flatpak, KiriView supports video playback initialization and audio output usi
 
 During timeline dragging, the user's drag position remains visually stable instead of being overwritten by ordinary playback position updates.
 
+The timeline exposes its position and range to assistive technology in seconds. While the video does not play, the timeline also has a description with the current time and the total duration as the panel shows them.
+
 Unknown duration, invalid duration, and non-seekable media produce a stable disabled timeline state rather than invalid or flickering values.
 
 ## Video Navigation And Seeking

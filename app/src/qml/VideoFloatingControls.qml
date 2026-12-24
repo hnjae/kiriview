@@ -122,20 +122,23 @@ Controls.Control {
             objectName: "videoPlaybackSlider"
 
             Accessible.name: KI18n.i18nc("@label:slider", "Position")
+            // Assistive technology reads a changed description aloud, which would not stop during playback.
+            Accessible.description: root.playbackControls.playing ? "" : KI18n.i18nc("@info:accessible %1 is the current time and %2 is the duration of a video", "%1 of %2", root.playbackControls.currentTimeText, root.playbackControls.durationText)
             Layout.fillWidth: true
             Layout.minimumWidth: Kirigami.Units.gridUnit * 4
             enabled: root.playbackControls.timelineInteractive
             from: 0
             live: false
-            stepSize: 1000
-            to: root.playbackControls.sliderMaximumMsec
-            value: root.playbackControls.sliderValueMsec
+            // Seconds, because assistive technology reads the value aloud.
+            stepSize: 1
+            to: root.playbackControls.sliderMaximumMsec / 1000
+            value: root.playbackControls.sliderValueMsec / 1000
 
             onMoved: {
                 if (pressed) {
-                    root.playbackControls.updateScrub(Math.round(value));
+                    root.playbackControls.updateScrub(Math.round(value * 1000));
                 } else {
-                    root.playbackControls.requestSeek(Math.round(value));
+                    root.playbackControls.requestSeek(Math.round(value * 1000));
                 }
             }
             onPressedChanged: {

@@ -144,6 +144,7 @@ private Q_SLOTS:
     void tabFollowsVisualOrder();
     void tabReentersVideoBeforePlaybackControls();
     void hiddenVideoControlsStayReachable();
+    void videoTimelineTellsAssistiveTechnologyTheTime();
     void scanShortcutsNavigateFromVideo_data();
     void scanShortcutsNavigateFromVideo();
     void altArrowShortcutsSeekInVideo();
@@ -4315,6 +4316,38 @@ void TestMainWindowToolBar::tabReentersVideoBeforePlaybackControls()
     QCOMPARE(stops.value(2)->objectName(), QStringLiteral("videoPlaybackMuteButton"));
     QVERIFY(viewport->contains(viewport->mapFromItem(stops.constLast(), QPointF(1, 1))));
     QVERIFY(!controls->isAncestorOf(stops.constLast()));
+}
+
+void TestMainWindowToolBar::videoTimelineTellsAssistiveTechnologyTheTime()
+{
+    QString imageSourcePath;
+    QString videoSourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> mediaDirectory
+        = createMediaDirectory(&imageSourcePath, &videoSourcePath, &errorString);
+    QVERIFY2(mediaDirectory != nullptr, qPrintable(errorString));
+
+    toolbarVideoMediaBackendFactoryOverride
+        = []() { return std::make_unique<ReadyVideoMediaBackend>(); };
+    const auto restoreBackend = qScopeGuard([]() { toolbarVideoMediaBackendFactoryOverride = {}; });
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    resizeWindow(fixture, QSize(1200, 800));
+    openSourceUrl(fixture, videoSourcePath);
+    KiriVideoPlaybackControls* playback
+        = findDocumentSession(fixture.window)->videoDocument()->playbackControls();
+    QTRY_VERIFY(playback->ready());
+    playback->requestSeek(5000);
+
+    QAccessibleInterface* slider = QAccessible::queryAccessibleInterface(
+        findQuickItem(fixture.window, QStringLiteral("videoPlaybackSlider")));
+    QVERIFY(slider != nullptr);
+    QVERIFY(slider->valueInterface() != nullptr);
+    QTRY_COMPARE(slider->valueInterface()->currentValue().toDouble(), 5.0);
+    QCOMPARE(slider->valueInterface()->maximumValue().toDouble(), 20.0);
+    const QString description = slider->text(QAccessible::Description);
+    QVERIFY2(description.contains(playback->currentTimeText()), qPrintable(description));
+    QVERIFY2(description.contains(playback->durationText()), qPrintable(description));
 }
 
 void TestMainWindowToolBar::hiddenVideoControlsStayReachable()

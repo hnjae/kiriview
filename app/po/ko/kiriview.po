@@ -1128,6 +1128,12 @@ msgid "Position"
 msgstr ""
 
 #: src/qml/VideoFloatingControls.qml
+msgctxt ""
+"@info:accessible %1 is the current time and %2 is the duration of a video"
+msgid "%1 of %2"
+msgstr ""
+
+#: src/qml/VideoFloatingControls.qml
 msgctxt "@action:button"
 msgid "Unmute"
 msgstr ""
