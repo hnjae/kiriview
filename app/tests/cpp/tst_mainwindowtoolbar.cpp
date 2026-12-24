@@ -101,6 +101,7 @@ private Q_SLOTS:
     void fullscreenChromeProjectionRendersImmediately();
     void fullscreenReusesSingleToolbarAndHidesApplicationMenuButton();
     void fullscreenToolbarStaysWhileFitMenuIsOpen();
+    void spaceActivatesControlWithKeyboardFocus();
     void toolbarControlsShowKeyboardFocusInEveryColorScheme_data();
     void toolbarControlsShowKeyboardFocusInEveryColorScheme();
 };
@@ -2876,6 +2877,57 @@ void TestMainWindowToolBar::fullscreenToolbarStaysWhileFitMenuIsOpen()
     QTRY_COMPARE(openMenuItems().size(), 0);
     letPointerIdle();
     QTRY_VERIFY(!fixture.windowShell->toolbarRevealed());
+}
+
+void TestMainWindowToolBar::spaceActivatesControlWithKeyboardFocus()
+{
+    QString sourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> imageDirectory
+        = createDirectoryCollection(&sourcePath, &errorString);
+    QVERIFY2(imageDirectory != nullptr, qPrintable(errorString));
+
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    resizeWindow(fixture, QSize(1200, 800));
+    openSourceUrl(fixture, sourcePath);
+    KiriDocumentSession* documentSession = findDocumentSession(fixture.window);
+    QVERIFY(documentSession != nullptr);
+    const auto showsPage = [documentSession](int number) {
+        return documentSession->activeImageReady()
+            && documentSession->activeNavigationCurrentNumber() == number;
+    };
+    QTRY_VERIFY(showsPage(1));
+    QQuickItem* viewport = findQuickItem(fixture.window, QStringLiteral("imageViewport"));
+    QQuickItem* previousButton
+        = findQuickItem(fixture.window, QStringLiteral("leftPageNavigationButton"));
+    QVERIFY(viewport != nullptr);
+    QVERIFY(previousButton != nullptr);
+
+    viewport->forceActiveFocus(Qt::OtherFocusReason);
+    QTest::keyClick(fixture.window, Qt::Key_Space);
+    QTRY_VERIFY(showsPage(2));
+
+    previousButton->forceActiveFocus(Qt::TabFocusReason);
+    QTest::keyClick(fixture.window, Qt::Key_Space);
+    QTRY_VERIFY(showsPage(1));
+
+    viewport->forceActiveFocus(Qt::OtherFocusReason);
+    QTest::keyClick(fixture.window, Qt::Key_Space);
+    QTRY_VERIFY(showsPage(2));
+
+    previousButton->forceActiveFocus(Qt::MouseFocusReason);
+    QTest::keyClick(fixture.window, Qt::Key_Space);
+    QTRY_VERIFY(showsPage(3));
+
+    const QList<QQuickItem*> fitButtons
+        = visibleItemsByObjectName(fixture.window, QStringLiteral("fitModeMenuButton"));
+    QCOMPARE(fitButtons.size(), 1);
+    fitButtons.constFirst()->forceActiveFocus(Qt::TabFocusReason);
+    QTest::keyClick(fixture.window, Qt::Key_Space);
+    QTRY_COMPARE(
+        visibleItemsByObjectName(fixture.window, QStringLiteral("fitWidthMenuItem")).size(), 1);
+    QVERIFY(showsPage(3));
 }
 
 void TestMainWindowToolBar::toolbarControlsShowKeyboardFocusInEveryColorScheme_data()

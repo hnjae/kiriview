@@ -182,6 +182,8 @@ Each scan step moves horizontally or vertically by at most seven eighths of the 
 
 At the final scan position, `.` or `Space` opens the next image.
 
+A control with visible keyboard focus takes `Space` before the scan shortcuts, as [Action Availability And Shortcuts](actions-and-shortcuts.md#action-availability-and-shortcuts) defines.
+
 `,` or `Shift+Space` scans backward through the same positions. At the initial scan position, it opens the previous image, starting that image at its final scan position.
 
 When the current image is not zoomed large enough to pan, `.` or `Space` opens the next image and `,` or `Shift+Space` opens the previous image.

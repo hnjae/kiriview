@@ -355,6 +355,9 @@ GenericShortcutDispatchOutcome genericShortcutDispatchOutcome(
     if (!input.focusApplicable || shortcut.isEmpty()) {
         return {};
     }
+    if (input.actionState.keyboardControlFocused && exactShortcut(shortcut, "Space")) {
+        return {};
+    }
 
     for (const GenericShortcutBinding& binding : input.bindings) {
         if (!binding.shortcuts.contains(shortcut)

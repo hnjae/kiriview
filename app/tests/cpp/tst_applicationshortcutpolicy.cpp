@@ -107,6 +107,7 @@ private Q_SLOTS:
     void collectionVideoDispatchesCollectionCommandShortcuts();
     void genericShortcutDispatchReportsUnsupportedMediaActions();
     void focusInapplicableBlocksGenericShortcutDispatch();
+    void keyboardFocusedControlKeepsUnmodifiedSpace();
 };
 
 void TestApplicationShortcutPolicy::programWideSanitizationKeepsTextInputSafeShortcuts()
@@ -831,6 +832,36 @@ void TestApplicationShortcutPolicy::focusInapplicableBlocksGenericShortcutDispat
         = kiriview::ApplicationActions::genericShortcutDispatchOutcome(
             input, shortcut(QStringLiteral("N")));
     QCOMPARE(outcome.kind, kiriview::ApplicationActions::GenericShortcutDispatchKind::None);
+}
+
+void TestApplicationShortcutPolicy::keyboardFocusedControlKeepsUnmodifiedSpace()
+{
+    kiriview::ApplicationActions::GenericShortcutDispatchInput input;
+    input.actionState.helpActionsEnabled = true;
+    input.actionState.readyViewerShortcutsEnabled = true;
+    const QList<QKeySequence> shortcuts { shortcut(QStringLiteral("Space")),
+        shortcut(QStringLiteral("Shift+Space")), shortcut(QStringLiteral(".")) };
+    input.bindings = {
+        kiriview::ApplicationActions::GenericShortcutBinding {
+            ActionId::GoNextImageAction,
+            Scope::ReadyViewerShortcutScope,
+            shortcuts,
+            true,
+        },
+    };
+    const auto dispatched = [&input](const QKeySequence& sequence) {
+        return kiriview::ApplicationActions::genericShortcutDispatchOutcome(input, sequence).kind
+            == kiriview::ApplicationActions::GenericShortcutDispatchKind::TriggerAction;
+    };
+
+    for (const QKeySequence& sequence : shortcuts) {
+        QVERIFY2(dispatched(sequence), qPrintable(sequence.toString()));
+    }
+
+    input.actionState.keyboardControlFocused = true;
+    QVERIFY(!dispatched(shortcuts.at(0)));
+    QVERIFY(dispatched(shortcuts.at(1)));
+    QVERIFY(dispatched(shortcuts.at(2)));
 }
 
 QTEST_GUILESS_MAIN(TestApplicationShortcutPolicy)

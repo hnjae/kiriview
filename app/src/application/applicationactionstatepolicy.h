@@ -37,6 +37,7 @@ struct ApplicationActionStateInput
     bool twoPageModeActive = false;
     bool rightToLeftReadingActive = false;
     bool textInputFocused = false;
+    bool keyboardControlFocused = false;
     bool infoPanelVisible = false;
     bool thumbnailPanelVisible = false;
     bool fullscreen = false;

@@ -22,6 +22,8 @@ Viewer-local configurable shortcuts are shown in Keyboard Shortcuts help and Kir
 
 Viewer-local shortcuts are inactive while text input, input-method-sensitive UI, shortcut help, modal UI, inactive windows, or other viewer-suppressed states are active.
 
+While a control has visible keyboard focus, unmodified `Space` goes to that control and triggers no configurable shortcut. Every other shortcut keeps its normal activation scope. A control that received focus from a pointer press does not take `Space`.
+
 Unmodified ASCII printable key sequences are allowed for viewer-local configurable shortcuts but disallowed for program-wide configurable shortcuts.
 
 Viewer commands use viewer-local shortcuts by default unless the action explicitly declares a program-wide shortcut slot. KiriView does not derive hidden viewer aliases by dropping Ctrl from program-wide shortcuts and does not keep program-wide Ctrl fallbacks for viewer-local commands.

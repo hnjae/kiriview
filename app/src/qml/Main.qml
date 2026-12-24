@@ -5,6 +5,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Dialogs as Dialogs
+import QtQuick.Templates as Templates
 import org.hnjae.kiriview
 import org.kde.ki18n
 import org.kde.kirigami as Kirigami
@@ -28,6 +29,8 @@ StatefulApp.StatefulWindow {
 
     property bool helpDialogOpen: false
     readonly property bool fullscreen: windowShell.fullscreen
+    // Controls.Control is the active style's own type, and the style's buttons do not cast to it.
+    readonly property bool keyboardControlFocused: (activeFocusItem as Templates.Control)?.visualFocus ?? false
     readonly property bool menuBarMode: kiriApplication.menuPresentation === KiriViewApplication.MenuBar
     readonly property bool applicationMenuShortcutEnabled: !root.menuBarMode && !root.fullscreen && !root.helpDialogOpen
 
@@ -85,6 +88,7 @@ StatefulApp.StatefulWindow {
         kiriApplication.updateActionUiGateSnapshot({
             helpDialogOpen: root.helpDialogOpen,
             textInputFocused: root.toolbarTextInputFocused(),
+            keyboardControlFocused: root.keyboardControlFocused,
             infoPanelVisible: mediaWorkspaceHost.infoPanelVisible,
             thumbnailPanelVisible: mediaWorkspaceHost.thumbnailPanelVisible,
             fullscreen: root.fullscreen,
@@ -179,7 +183,7 @@ StatefulApp.StatefulWindow {
         readonly property bool imageMode: root.documentSession.documentKind === KiriDocumentSession.Image
         readonly property bool videoMode: root.documentSession.documentKind === KiriDocumentSession.Video
         readonly property bool imageReady: root.documentSession.activeImageReady
-        readonly property string actionUiGateFingerprint: [root.helpDialogOpen, root.fullscreen, root.applicationMenuShortcutEnabled, root.toolbarTextInputFocused(), mediaWorkspaceHost.infoPanelVisible, mediaWorkspaceHost.thumbnailPanelVisible].join("|")
+        readonly property string actionUiGateFingerprint: [root.helpDialogOpen, root.fullscreen, root.applicationMenuShortcutEnabled, root.toolbarTextInputFocused(), root.keyboardControlFocused, mediaWorkspaceHost.infoPanelVisible, mediaWorkspaceHost.thumbnailPanelVisible].join("|")
 
         background: Rectangle {
             color: imageViewTheme.darkBackgroundColor
