@@ -305,7 +305,6 @@ void TestApplicationShortcutPolicy::shortcutRoutesGroupDefinitionOwnedSpecs()
             ActionId::ViewZoom50PercentAction, ActionId::ViewZoom100PercentAction,
             ActionId::ViewZoom200PercentAction, ActionId::ViewFitAction,
             ActionId::ViewFitHeightAction, ActionId::ViewFitWidthAction,
-            ActionId::ViewScanForwardAction, ActionId::ViewScanBackwardAction,
             ActionId::ViewToggleVideoPlaybackAction }));
 
     const kiriview::ApplicationActions::ApplicationShortcutRoute* collectionReadingRoute
@@ -324,6 +323,8 @@ void TestApplicationShortcutPolicy::shortcutRoutesGroupDefinitionOwnedSpecs()
     const kiriview::ApplicationActions::ApplicationShortcutRoute* viewerLocalRoute
         = routeFor(ActivationScope::ViewerLocal, Scope::ViewerShortcutScope);
     QVERIFY(viewerLocalRoute != nullptr);
+    QVERIFY(viewerLocalRoute->actionIds.contains(ActionId::ViewScanForwardAction));
+    QVERIFY(viewerLocalRoute->actionIds.contains(ActionId::ViewScanBackwardAction));
     QVERIFY(viewerLocalRoute->actionIds.contains(ActionId::ViewToggleInfoPanelAction));
     QVERIFY(viewerLocalRoute->actionIds.contains(ActionId::ViewToggleThumbnailPanelAction));
     QVERIFY(viewerLocalRoute->actionIds.contains(ActionId::FileQuitAction));
@@ -490,8 +491,14 @@ void TestApplicationShortcutPolicy::horizontalArrowShortcutPolicyUsesActiveMedia
     input.imageReadyViewerShortcutsEnabled = true;
     QVERIFY(kiriview::ApplicationActions::mediaHorizontalArrowShortcutsEnabled(input));
 
+    input.directMediaNavigationActive = false;
+    QVERIFY(kiriview::ApplicationActions::mediaHorizontalArrowShortcutsEnabled(input));
+
     input.imageReadyViewerShortcutsEnabled = false;
     QVERIFY(!kiriview::ApplicationActions::mediaHorizontalArrowShortcutsEnabled(input));
+
+    input.directMediaNavigationActive = true;
+    QVERIFY(kiriview::ApplicationActions::mediaHorizontalArrowShortcutsEnabled(input));
 
     input.videoMode = true;
     QVERIFY(kiriview::ApplicationActions::mediaHorizontalArrowShortcutsEnabled(input));

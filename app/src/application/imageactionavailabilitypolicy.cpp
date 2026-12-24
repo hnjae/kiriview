@@ -165,8 +165,8 @@ bool videoShortcutsEnabledForScope(VideoShortcutAvailabilityInput input, ImageSh
 
 bool mediaHorizontalArrowShortcutsEnabled(VideoShortcutAvailabilityInput input)
 {
-    if (!input.videoMode) {
-        return input.imageReadyViewerShortcutsEnabled;
+    if (!input.videoMode && input.imageReadyViewerShortcutsEnabled) {
+        return true;
     }
     return input.directMediaNavigationActive && !input.fileDeletionInProgress
         && input.viewerShortcutsEnabled;

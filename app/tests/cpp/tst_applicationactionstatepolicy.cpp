@@ -49,6 +49,7 @@ private Q_SLOTS:
     void sharedActionEnabledStateUsesRuntimeGates();
     void videoPlaybackActionUsesVideoModeGates();
     void contentBoundaryActionsUseImageAndVideoGates();
+    void scanActionsNeedReadyImageOrKnownNavigation();
     void disabledStableActionsKeepPlacement();
     void checkedStateComesFromRuntimeInputs();
 };
@@ -214,6 +215,26 @@ void TestApplicationActionStatePolicy::contentBoundaryActionsUseImageAndVideoGat
     input.fileDeletionInProgress = true;
     QVERIFY(!stateFor(ActionId::ViewGoToContentStartAction, input).actionEnabled);
     QVERIFY(!stateFor(ActionId::ViewGoToContentEndAction, input).actionEnabled);
+}
+
+void TestApplicationActionStatePolicy::scanActionsNeedReadyImageOrKnownNavigation()
+{
+    for (const ActionId actionId :
+        { ActionId::ViewScanForwardAction, ActionId::ViewScanBackwardAction }) {
+        auto input = readyImageInput();
+        input.activeNavigationKnown = false;
+        QVERIFY(stateFor(actionId, input).actionEnabled);
+
+        input.readyActionsEnabled = false;
+        QVERIFY(!stateFor(actionId, input).actionEnabled);
+
+        input = readyImageInput();
+        input.readyActionsEnabled = false;
+        QVERIFY(stateFor(actionId, input).actionEnabled);
+
+        input.fileDeletionInProgress = true;
+        QVERIFY(!stateFor(actionId, input).actionEnabled);
+    }
 }
 
 void TestApplicationActionStatePolicy::disabledStableActionsKeepPlacement()

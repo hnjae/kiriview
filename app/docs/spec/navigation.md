@@ -171,7 +171,7 @@ When UI focus, modal state, active viewport, or transient tool focus changes rap
 
 When an image is horizontally pannable at the current zoom, Left and Right pan the image within the available horizontal scroll bounds.
 
-When the current image is not horizontally pannable, Left and Right dispatch Previous or Next against the active image navigation scope with the same boundary behavior as the shared Previous and Next actions.
+When the current image is not horizontally pannable, Left and Right dispatch Previous or Next against the active image navigation scope with the same boundary behavior as the shared Previous and Next actions. An image that is loading, an image that failed to load, and an unsupported-video placeholder are not pannable.
 
 In Left-to-Right Reading mode, Left opens the previous supported media item and Right opens the next supported media item.
 

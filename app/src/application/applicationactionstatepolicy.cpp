@@ -90,8 +90,8 @@ ApplicationActionState applicationActionState(
         return state(input.readyActionsEnabled);
     case ActionId::ViewScanForwardAction:
     case ActionId::ViewScanBackwardAction:
-        return state(
-            input.videoMode ? activeNavigationActionEnabled(input) : input.readyActionsEnabled);
+        return state(activeNavigationActionEnabled(input)
+            || (!input.videoMode && input.readyActionsEnabled));
     case ActionId::ViewToggleVideoPlaybackAction:
         return state(input.videoMode && input.helpActionsEnabled && !input.fileDeletionInProgress);
     case ActionId::ViewGoToContentStartAction:
