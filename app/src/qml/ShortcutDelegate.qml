@@ -72,6 +72,14 @@ FormCard.AbstractFormDelegate {
             Layout.maximumWidth: root.narrow ? root.width : root.width / 2
             spacing: Kirigami.Units.smallSpacing
 
+            Controls.Label {
+                Accessible.ignored: true
+                color: Kirigami.Theme.textColor
+                text: root.shortcutText
+                textFormat: Text.PlainText
+                visible: root.shortcutKeyTexts.length === 0
+            }
+
             Repeater {
                 model: root.shortcutKeyTexts
 

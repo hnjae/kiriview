@@ -264,12 +264,6 @@ msgstr ""
 
 #: src/application/applicationshortcutruntime.cpp
 #, kde-format
-msgctxt "@info:keyboard shortcut"
-msgid "Unassigned"
-msgstr ""
-
-#: src/application/applicationshortcutruntime.cpp
-#, kde-format
 msgctxt "@info %1 is a shortcut, %2 an action, %3 its scope"
 msgid "%1 is already assigned to %2 (%3)."
 msgstr ""
@@ -293,6 +287,12 @@ msgid "This scope accepts only %1 shortcut."
 msgid_plural "This scope accepts at most %1 shortcuts."
 msgstr[0] ""
 msgstr[1] ""
+
+#: src/application/applicationshortcutruntime.cpp
+#, kde-format
+msgctxt "@info:keyboard shortcut"
+msgid "Unassigned"
+msgstr ""
 
 #: src/application/applicationzoompresets.h
 msgctxt "@action"

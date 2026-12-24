@@ -359,6 +359,7 @@ void TestShortcutHelpDialog::presentsConfigurableActionShortcutsAsFormCards()
     QVERIFY(categoryTitles.contains(QStringLiteral("Settings")));
     QVERIFY(categoryTitles.contains(QStringLiteral("Help")));
     QVERIFY(shortcutTexts.contains(QStringLiteral("F11")));
+    QVERIFY(!shortcutTexts.contains(QStringLiteral("Unassigned")));
 
     const QString allRowText
         = (shortcutTexts + actionTexts + categoryTitles).join(QLatin1Char('\n'));

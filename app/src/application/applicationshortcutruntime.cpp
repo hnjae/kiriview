@@ -638,10 +638,6 @@ QStringList shortcutKeyDisplayTextsForList(const QList<QKeySequence>& shortcuts)
         }
     }
 
-    if (texts.isEmpty()) {
-        texts.push_back(i18nc("@info:keyboard shortcut", "Unassigned"));
-    }
-
     return texts;
 }
 
@@ -752,7 +748,8 @@ QList<ShortcutHelpRow> ApplicationShortcutRuntime::shortcutHelpRows() const
                       static_cast<int>(registeredAction.actionId),
                       registeredAction.actionName,
                       actionText,
-                      keyTexts.join(QStringLiteral(" / ")),
+                      keyTexts.isEmpty() ? i18nc("@info:keyboard shortcut", "Unassigned")
+                                         : keyTexts.join(QStringLiteral(" / ")),
                       shortcutHelpCategoryKey(category),
                       shortcutHelpCategoryText(category),
                       shortcutScopeText(scope),

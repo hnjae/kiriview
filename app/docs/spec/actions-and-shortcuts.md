@@ -50,7 +50,7 @@ Program-wide and viewer-local configurable shortcuts are both listed. Viewer-loc
 
 Shortcut help is grouped by app-menu category headers.
 
-Each listed action is shown as a compact row with the action text on the leading side and one or more rounded, fixed-width keycap badges for its configured shortcut sequences on the trailing side.
+Each listed action is shown as a compact row with the action text on the leading side and one or more rounded, fixed-width keycap badges for its configured shortcut sequences on the trailing side. An action without a shortcut shows the plain text `Unassigned` instead of a badge.
 
 It does not list fixed shortcuts, mouse gestures, or mouse-wheel gestures.
 

@@ -1154,7 +1154,7 @@ void TestKiriViewApplication::emptyViewerLocalShortcutAssignmentPersistsAcrossRe
         model, QStringLiteral("view_rotate_clockwise"), QStringLiteral("Viewer-local"));
     QVERIFY(rotateViewerLocalIndex.isValid());
     QCOMPARE(model->data(rotateViewerLocalIndex, shortcutHelpShortcutKeyTextsRole).toStringList(),
-        QStringList({ QStringLiteral("Unassigned") }));
+        QStringList());
     QCOMPARE(
         model->data(rotateViewerLocalIndex, shortcutHelpPortableShortcutTextsRole).toStringList(),
         QStringList());
