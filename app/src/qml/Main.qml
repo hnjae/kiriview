@@ -265,7 +265,10 @@ StatefulApp.StatefulWindow {
         ToastNotification {
             id: toastNotification
 
+            objectName: "toastNotification"
+
             anchors.bottom: parent.bottom
+            anchors.bottomMargin: mediaWorkspaceHost.toastBottomInset
             anchors.horizontalCenter: parent.horizontalCenter
             notificationText: root.windowShell.notificationMessage
             notificationVisible: root.windowShell.notificationActive

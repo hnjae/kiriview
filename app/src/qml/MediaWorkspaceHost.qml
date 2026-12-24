@@ -26,6 +26,7 @@ Item {
     readonly property bool infoPanelVisible: infoPanelOpen
     readonly property bool thumbnailPanelVisible: thumbnailPanel.visible
     readonly property bool thumbnailFocused: thumbnailPanel.thumbnailFocused
+    readonly property real toastBottomInset: mediaViewportHost.bottomControlsHeight > 0 ? height - mediaViewportHost.height + mediaViewportHost.bottomControlsHeight : 0
 
     signal viewerClicked
     signal viewerContextMenuRequested(var popupParent, point position)

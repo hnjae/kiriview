@@ -14,6 +14,7 @@
 #include "image_async_test_support.h"
 #include "kiriviewstate.h"
 #include "localization/localization.h"
+#include "video/videomediabackend.h"
 
 #include <ImageViewport/imageviewport.h>
 #include <KLocalizedQmlContext>
@@ -32,6 +33,7 @@
 #include <QNativeGestureEvent>
 #include <QObject>
 #include <QPalette>
+#include <QPointer>
 #include <QPointingDevice>
 #include <QQmlApplicationEngine>
 #include <QQuickItem>
@@ -113,6 +115,8 @@ private Q_SLOTS:
     void shortcutConfigurationControlsHaveDistinctAccessibleNames();
     void shortcutEditorKeepsRejectedAndUnconfirmedInput();
     void shortcutEditorRecordsKeysAndRestoresDefaults();
+    void toastStaysAboveVideoPlaybackControls_data();
+    void toastStaysAboveVideoPlaybackControls();
     void thumbnailStripIsOneTabStopThatOpensThumbnails();
     void thumbnailsShowKeyboardFocusInEveryColorScheme_data();
     void thumbnailsShowKeyboardFocusInEveryColorScheme();
@@ -122,6 +126,46 @@ private Q_SLOTS:
 
 namespace {
 std::optional<kiriview::ImageWorkerScheduler> toolbarImageWorkerSchedulerOverride = std::nullopt;
+kiriview::VideoMediaBackendFactory toolbarVideoMediaBackendFactoryOverride;
+
+class ReadyVideoMediaBackend final : public kiriview::VideoMediaBackend
+{
+public:
+    void setCallbacks(kiriview::VideoMediaBackendCallbacks callbacks) override
+    {
+        m_callbacks = std::move(callbacks);
+    }
+    void setSource(const QUrl& sourceUrl) override { m_loaded = !sourceUrl.isEmpty(); }
+    void setSourceDevice(QIODevice*, const QUrl& sourceUrl) override { setSource(sourceUrl); }
+    void play() override
+    {
+        m_callbacks.mediaStatusChanged();
+        m_callbacks.hasVideoChanged();
+    }
+    void pause() override { }
+    void stop() override { }
+    void setPosition(qint64) override { }
+    void setMuted(bool) override { }
+    void setVideoOutput(QObject* videoOutput) override { m_videoOutput = videoOutput; }
+    [[nodiscard]] QObject* videoOutput() const override { return m_videoOutput; }
+    [[nodiscard]] kiriview::VideoMediaStatus mediaStatus() const override
+    {
+        return m_loaded ? kiriview::VideoMediaStatus::Loaded : kiriview::VideoMediaStatus::Null;
+    }
+    [[nodiscard]] qint64 duration() const override { return 20000; }
+    [[nodiscard]] qint64 position() const override { return 0; }
+    [[nodiscard]] bool playing() const override { return false; }
+    [[nodiscard]] bool seekable() const override { return true; }
+    [[nodiscard]] bool hasVideo() const override { return m_loaded; }
+    [[nodiscard]] bool hasAudio() const override { return false; }
+    [[nodiscard]] QSize videoSize() const override { return QSize(320, 180); }
+    [[nodiscard]] bool muted() const override { return false; }
+
+private:
+    kiriview::VideoMediaBackendCallbacks m_callbacks;
+    QPointer<QObject> m_videoOutput;
+    bool m_loaded = false;
+};
 
 kiriview::ThumbnailGenerationProvider disabledThumbnailGenerationProvider()
 {
@@ -149,6 +193,9 @@ kiriview::KiriDocumentSessionDependencies toolbarTestDocumentSessionDependencies
     if (toolbarImageWorkerSchedulerOverride.has_value()) {
         dependencies.imageDocument.imageDecode.workerScheduler
             = *toolbarImageWorkerSchedulerOverride;
+    }
+    if (toolbarVideoMediaBackendFactoryOverride) {
+        dependencies.videoMediaBackendFactory = toolbarVideoMediaBackendFactoryOverride;
     }
     return dependencies;
 }
@@ -3296,6 +3343,58 @@ void TestMainWindowToolBar::shortcutEditorRecordsKeysAndRestoresDefaults()
     QTRY_VERIFY(!editorDialog->property("visible").toBool());
     QVERIFY(fixture.application->programWideShortcutsForId(KiriViewApplication::FileOpenAction)
             .contains(QKeySequence(Qt::ControlModifier | Qt::Key_K)));
+}
+
+void TestMainWindowToolBar::toastStaysAboveVideoPlaybackControls_data()
+{
+    QTest::addColumn<QSize>("windowSize");
+    QTest::addColumn<bool>("fixedControls");
+
+    QTest::newRow("floating controls") << QSize(1200, 800) << false;
+    QTest::newRow("fixed controls") << QSize(450, 600) << true;
+}
+
+void TestMainWindowToolBar::toastStaysAboveVideoPlaybackControls()
+{
+    QFETCH(QSize, windowSize);
+    QFETCH(bool, fixedControls);
+
+    QString imageSourcePath;
+    QString videoSourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> mediaDirectory
+        = createMediaDirectory(&imageSourcePath, &videoSourcePath, &errorString);
+    QVERIFY2(mediaDirectory != nullptr, qPrintable(errorString));
+
+    toolbarVideoMediaBackendFactoryOverride
+        = []() { return std::make_unique<ReadyVideoMediaBackend>(); };
+    const auto restoreBackend = qScopeGuard([]() { toolbarVideoMediaBackendFactoryOverride = {}; });
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    resizeWindow(fixture, windowSize);
+    openSourceUrl(fixture, videoSourcePath);
+
+    QQuickItem* controls = nullptr;
+    QTRY_VERIFY((controls = visibleItemsByObjectName(
+                     fixture.window, QStringLiteral("videoPlaybackControls"))
+                        .value(0))
+        != nullptr);
+    QTRY_COMPARE(controls->property("fixedMode").toBool(), fixedControls);
+
+    QTest::keyClick(fixture.window, Qt::Key_R);
+    QTRY_VERIFY(fixture.windowShell->notificationActive());
+    QQuickItem* toast = findQuickItem(fixture.window, QStringLiteral("toastNotification"));
+    QVERIFY(toast != nullptr);
+    QTRY_VERIFY(effectivelyVisible(toast));
+
+    const auto sceneRect = [](const QQuickItem* item) {
+        return item->mapRectToScene(QRectF(0, 0, item->width(), item->height()));
+    };
+    QTRY_VERIFY2(sceneRect(toast).bottom() <= sceneRect(controls).top(),
+        qPrintable(QStringLiteral("toast bottom %1, controls top %2")
+                .arg(sceneRect(toast).bottom())
+                .arg(sceneRect(controls).top())));
+    QVERIFY(sceneRect(toast).top() >= 0.0);
 }
 
 void TestMainWindowToolBar::thumbnailStripIsOneTabStopThatOpensThumbnails()

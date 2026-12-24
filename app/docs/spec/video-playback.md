@@ -56,6 +56,8 @@ When video playback reaches the natural end of the media, KiriView keeps the vid
 
 The floating playback panel must not reserve page layout height and must remain usable in fullscreen.
 
+While the playback control panel is available, an in-app toast appears above the panel and does not cover it. Hiding or revealing the panel does not move a visible toast.
+
 Auto-hide applies only in floating control mode while video is playing. Pointer movement, hover, focus, slider drag, button press, tap, or paused playback reveals the controls and keeps them visible while interaction continues. When controls are eligible to hide, they fade after a human-moment delay. If system animations are disabled or reduced, fixed bottom bar mode is used and controls do not auto-hide.
 
 In Flatpak, KiriView supports video playback initialization and audio output using the sandbox multimedia access required for the current video source, without requiring broader filesystem access than the File Access contract allows.

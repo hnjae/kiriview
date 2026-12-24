@@ -25,6 +25,9 @@ MediaViewportDelegate {
     readonly property int controlLongAnimationDuration: Kirigami.Units.longDuration
     readonly property int controlAutoHideDelay: Kirigami.Units.humanMoment
 
+    // Independent of auto-hide, so content placed above the controls stays still.
+    bottomControlsHeight: floatingControls.visible ? height - floatingControls.y : 0
+
     function reportPlaybackControlEnvironment() {
         root.playbackControls.reportEnvironment(root.width, root.height, root.controlGridUnit, root.controlFloatingNaturalWidth, root.controlFloatingSideMargin, root.controlMobile, root.controlTransientTouchInput, root.controlLongAnimationDuration, root.controlAutoHideDelay);
     }

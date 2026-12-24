@@ -11,6 +11,7 @@ FocusScope {
     required property var documentSession
     property bool presentationActive: true
     property bool contextMenuButtonPressed: false
+    property real bottomControlsHeight: 0
     property bool suppressNextContextMenuTap: false
     signal viewerClicked
     signal viewerContextMenuRequested(var popupParent, point position)

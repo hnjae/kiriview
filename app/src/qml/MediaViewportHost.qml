@@ -21,6 +21,7 @@ Item {
     readonly property bool imageReady: documentSession.activeImageReady
     readonly property url activeDelegateSource: imageMode ? Qt.resolvedUrl("ImageViewport.qml") : videoMode ? Qt.resolvedUrl("VideoViewport.qml") : ""
     readonly property var activeDelegate: mediaViewportDelegateLoader.item
+    readonly property real bottomControlsHeight: activeDelegate?.bottomControlsHeight ?? 0
 
     signal viewerClicked
     signal viewerContextMenuRequested(var popupParent, point position)
