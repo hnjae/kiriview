@@ -104,4 +104,4 @@ When KiriView is started with a direct comic book archive source, the first supp
 
 If a target sibling archive has no supported media, KiriView clears any displayed image and shows an error state explaining that the selected collection does not contain any supported media.
 
-That empty archive remains the current archive navigation position, so Previous Archive and Next Archive can continue to move to neighboring archives.
+An archive that shows an error remains the current archive navigation position, so Previous Archive and Next Archive can continue to move to neighboring archives. This applies to an archive reached from a sibling archive and to an archive that the user opened directly.

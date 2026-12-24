@@ -63,6 +63,11 @@ struct ClearPageNavigationOperation
 struct UpdatePageNavigationOperation
 {
 };
+struct UpdatePageNavigationForFailedPageOperation
+{
+    QUrl pageUrl;
+    OpenedCollectionScopeLocation openedCollectionScope;
+};
 struct LoadUrlOperation
 {
     ImageDocumentPageTarget target;
@@ -143,15 +148,15 @@ using ImageDocumentRuntimeOperation = std::variant<CancelFileDeletionOperation,
     ResetRightToLeftReadingOperation, ClearSecondaryPageOperation,
     NotifyRightToLeftReadingChangedOperation, CancelPageNavigationUpdateOperation,
     CancelNavigationOperation, CancelContainerNavigationOperation, CancelAllNavigationOperation,
-    ClearPageNavigationOperation, UpdatePageNavigationOperation, LoadUrlOperation,
-    LoadContainerImageOperation, FinishEmptyContainerNavigationOperation,
-    FinishContainerNavigationLoadWithErrorOperation, ReportContainerNavigationBoundaryOperation,
-    ReportContainerNavigationListFailureOperation, LoadPageNavigationUrlOperation,
-    CancelOpenOperation, ClearPresentationImageOperation, RetireViewportPresentationOperation,
-    StopPresentationPlaybackOperation, ClearLoadingContainerNavigationUrlOperation,
-    SetLoadingContainerNavigationUrlOperation, SetContainerNavigationUrlOperation,
-    PrepareSourceLoadOperation, SelectImageTargetOperation, BeginOpenOperation,
-    SetErrorStringOperation, FinishEmptySourceLoadOperation>;
+    ClearPageNavigationOperation, UpdatePageNavigationOperation,
+    UpdatePageNavigationForFailedPageOperation, LoadUrlOperation, LoadContainerImageOperation,
+    FinishEmptyContainerNavigationOperation, FinishContainerNavigationLoadWithErrorOperation,
+    ReportContainerNavigationBoundaryOperation, ReportContainerNavigationListFailureOperation,
+    LoadPageNavigationUrlOperation, CancelOpenOperation, ClearPresentationImageOperation,
+    RetireViewportPresentationOperation, StopPresentationPlaybackOperation,
+    ClearLoadingContainerNavigationUrlOperation, SetLoadingContainerNavigationUrlOperation,
+    SetContainerNavigationUrlOperation, PrepareSourceLoadOperation, SelectImageTargetOperation,
+    BeginOpenOperation, SetErrorStringOperation, FinishEmptySourceLoadOperation>;
 
 using ImageDocumentRuntimePlan = std::vector<ImageDocumentRuntimeOperation>;
 

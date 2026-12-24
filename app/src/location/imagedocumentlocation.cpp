@@ -92,12 +92,6 @@ directoryOpenedCollectionScopeLocationForLocalSource(
         kiriview::OpenedCollectionScopeKind::Directory);
 }
 
-QUrl openedCollectionScopeSourceNavigationUrl(const kiriview::DisplayedImageLocation& location)
-{
-    return kiriview::normalizedFileContainerUrl(
-        location.openedCollectionScope().navigationSourceUrl());
-}
-
 }
 
 namespace kiriview {
@@ -157,14 +151,16 @@ QString windowTitleFileNameForImageLocation(
     return userVisibleFileNameForUrl(imageUrl);
 }
 
+QUrl containerNavigationUrlForScope(const OpenedCollectionScopeLocation& scope)
+{
+    return scope.isComicBook() ? normalizedFileContainerUrl(scope.navigationSourceUrl()) : QUrl();
+}
+
 QUrl containerNavigationUrlForLocation(const DisplayedImageLocation& location)
 {
-    if (!location.openedCollectionScope().isComicBook()
-        || !displayedLocationIsInsideOpenedCollectionScope(location)) {
-        return {};
-    }
-
-    return openedCollectionScopeSourceNavigationUrl(location);
+    return displayedLocationIsInsideOpenedCollectionScope(location)
+        ? containerNavigationUrlForScope(location.openedCollectionScope())
+        : QUrl();
 }
 
 }

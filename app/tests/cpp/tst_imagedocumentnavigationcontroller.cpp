@@ -118,6 +118,8 @@ private Q_SLOTS:
     void updatePageNavigationRequiresPresentedImage();
     void stalePageNavigationCannotDispatchForOrdinaryDirectImage();
     void adjacentImageDocumentPageNavigationUsesOpenedCollectionContext();
+    void adjacentPageNavigationContinuesWithoutReadyPage_data();
+    void adjacentPageNavigationContinuesWithoutReadyPage();
     void pageSelectionDispatchesPageNavigationRuntimePlan();
     void spreadPageSelectionUsesStandardTargetLoad();
 };
@@ -291,6 +293,52 @@ void TestImageDocumentNavigationController::
 
     fixture.controller.openAdjacentPage(kiriview::NavigationDirection::Next);
 
+    QCOMPARE(fixture.runtimePlans.size(), std::size_t(1));
+    const auto* operation
+        = findOperation<kiriview::LoadPageNavigationUrlOperation>(fixture.runtimePlans.front());
+    QVERIFY(operation != nullptr);
+    QCOMPARE(operation->target.url, secondUrl);
+}
+
+void TestImageDocumentNavigationController::adjacentPageNavigationContinuesWithoutReadyPage_data()
+{
+    QTest::addColumn<kiriview::ImageDocumentStatus>("status");
+    QTest::addColumn<bool>("sourceIsCollection");
+
+    QTest::newRow("loading page") << kiriview::ImageDocumentStatus::Loading << false;
+    QTest::newRow("failed page") << kiriview::ImageDocumentStatus::Error << false;
+    QTest::newRow("failed first page of opened collection")
+        << kiriview::ImageDocumentStatus::Error << true;
+}
+
+void TestImageDocumentNavigationController::adjacentPageNavigationContinuesWithoutReadyPage()
+{
+    QFETCH(kiriview::ImageDocumentStatus, status);
+    QFETCH(bool, sourceIsCollection);
+
+    DocumentNavigationFixture fixture;
+    const QUrl archiveUrl = localUrl(QStringLiteral("/books/book.cbz"));
+    const std::optional<kiriview::OpenedCollectionScopeLocation> archiveCollection
+        = kiriview::openedCollectionScopeLocationForLocalArchiveSource(
+            kiriview::resolvedNavigationSource(archiveUrl, {}));
+    QVERIFY(archiveCollection.has_value());
+    const QUrl firstUrl = archivePageUrl(archiveCollection->rootUrl(), QStringLiteral("01.png"));
+    const QUrl secondUrl = archivePageUrl(archiveCollection->rootUrl(), QStringLiteral("02.png"));
+    fixture.candidateProvider.setOpenedCollectionCandidates(archiveCollection->rootUrl(),
+        {
+            imageDocumentPageCandidate(firstUrl),
+            imageDocumentPageCandidate(secondUrl),
+        });
+    fixture.displayComicPage(firstUrl, *archiveCollection);
+    fixture.controller.updatePageNavigation();
+    fixture.state.setSelectedTarget(kiriview::ImageDocumentSelectedTarget {
+        sourceIsCollection ? archiveUrl : firstUrl, {}, *archiveCollection });
+    fixture.state.setStatus(status);
+
+    fixture.controller.openAdjacentPage(kiriview::NavigationDirection::Next);
+
+    QCOMPARE(fixture.controller.currentPageNumber(), 2);
+    QCOMPARE(fixture.controller.pageCount(), 2);
     QCOMPARE(fixture.runtimePlans.size(), std::size_t(1));
     const auto* operation
         = findOperation<kiriview::LoadPageNavigationUrlOperation>(fixture.runtimePlans.front());

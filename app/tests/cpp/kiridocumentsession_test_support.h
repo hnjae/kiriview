@@ -343,17 +343,22 @@ public:
         return kiriview::MediaEntrySourceEntries { m_entries };
     }
 
+    // A page whose file name starts with "broken" has data that no decoder accepts.
     kiriview::MediaEntrySourceImageDataResult loadImageData(
-        const QUrl&, kiriview::ImageSourceDataLease lease = {}) override
+        const QUrl& url, kiriview::ImageSourceDataLease lease = {}) override
     {
         QByteArray data;
-        QBuffer buffer(&data);
-        if (!buffer.open(QIODevice::WriteOnly)) {
-            qFatal("cannot open in-memory image buffer");
+        if (url.fileName().startsWith(QStringLiteral("broken"))) {
+            data = QByteArrayLiteral("not an image");
+        } else {
+            QBuffer buffer(&data);
+            if (!buffer.open(QIODevice::WriteOnly)) {
+                qFatal("cannot open in-memory image buffer");
+            }
+            QImage image(QSize(1, 1), QImage::Format_RGBA8888);
+            image.fill(Qt::red);
+            image.save(&buffer, "PNG");
         }
-        QImage image(QSize(1, 1), QImage::Format_RGBA8888);
-        image.fill(Qt::red);
-        image.save(&buffer, "PNG");
         if (!lease.isManaged()) {
             lease = kiriview::defaultImageSourceDataBudget()->startLease();
         }

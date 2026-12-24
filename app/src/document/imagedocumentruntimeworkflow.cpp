@@ -112,6 +112,10 @@ void ImageDocumentRuntimeWorkflow::dispatchOperation(const ImageDocumentRuntimeO
                 m_ports.navigationController.clearPageNavigation();
             } else if constexpr (std::is_same_v<Operation, UpdatePageNavigationOperation>) {
                 m_ports.navigationController.updatePageNavigation();
+            } else if constexpr (std::is_same_v<Operation,
+                                     UpdatePageNavigationForFailedPageOperation>) {
+                m_ports.navigationController.updatePageNavigationForFailedPage(
+                    payload.pageUrl, payload.openedCollectionScope);
             } else if constexpr (std::is_same_v<Operation, LoadUrlOperation>) {
                 m_ports.loadSource(ImageDocumentSourceLoadRequest::fromSameScopePageTarget(
                     payload.target, payload.openedCollectionScope));

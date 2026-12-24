@@ -25,6 +25,9 @@ private Q_SLOTS:
     void siblingArchiveNavigationContinuesPastEmptyArchive_data();
     void siblingArchiveNavigationContinuesPastEmptyArchive();
     void openedEmptyDirectoryCollectionHasUnknownActiveNavigation();
+    void archiveNavigationContinuesFromDirectlyOpenedEmptyArchive();
+    void collectionNavigationContinuesPastUndecodableFirstPage_data();
+    void collectionNavigationContinuesPastUndecodableFirstPage();
 };
 
 #include "kiridocumentsession_navigation.inc"

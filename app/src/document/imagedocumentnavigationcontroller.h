@@ -9,6 +9,7 @@
 #include "navigation/imagedocumentpagenavigationtypes.h"
 
 #include <functional>
+#include <optional>
 
 namespace kiriview {
 class ImageDocumentState;
@@ -37,6 +38,8 @@ public:
     void openImageAtRelativePageOffset(int offset);
 
     void updatePageNavigation();
+    void updatePageNavigationForFailedPage(
+        const QUrl& pageUrl, const OpenedCollectionScopeLocation& openedCollectionScope);
     void cancelNavigation();
     void cancelContainerNavigation();
     void cancelPageNavigationUpdate();
@@ -44,6 +47,8 @@ public:
     void clearPageNavigation();
 
 private:
+    [[nodiscard]] std::optional<ImageDocumentPageCandidateListContext> pageOpeningContext() const;
+
     ImageDocumentState& m_state;
     ImageDocumentPageNavigationService& m_navigationService;
     ImageSpreadPresentationController& m_spreadController;

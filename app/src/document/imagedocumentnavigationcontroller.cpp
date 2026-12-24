@@ -6,6 +6,7 @@
 #include "async/imagecallback.h"
 #include "imagedocumentstate.h"
 #include "location/imagedocumentlocation.h"
+#include "location/imageurl.h"
 #include "navigation/imagedocumentpagecandidatelistsource.h"
 #include "navigation/imagedocumentpagenavigationservice.h"
 #include "presentation/imagespreadpresentationcontroller.h"
@@ -29,20 +30,15 @@ bool imageDocumentPageNavigationScopeActive(const kiriview::ImageDocumentState& 
             location.openedCollectionScope(), selectedScope);
 }
 
-bool pageNavigationContextMatchesSelection(
+bool pageNavigationContextMatchesSelectedScope(
     const kiriview::ImageDocumentPageCandidateListContext& context,
-    const kiriview::ImageDocumentState& state, const QUrl& expectedCurrentUrl)
+    const kiriview::ImageDocumentState& state)
 {
     const kiriview::OpenedCollectionScopeLocation contextScope = context.openedCollectionScope();
     const kiriview::OpenedCollectionScopeLocation& selectedScope
         = state.selectedOpenedCollectionScope();
-    if (contextScope.isEmpty() || selectedScope.isEmpty()
-        || !kiriview::sameOpenedCollectionScopeSnapshot(contextScope, selectedScope)) {
-        return false;
-    }
-
-    return kiriview::openedCollectionScopeContainsUrl(selectedScope, expectedCurrentUrl)
-        && kiriview::sameNormalizedUrl(context.currentUrl(), expectedCurrentUrl);
+    return !contextScope.isEmpty() && !selectedScope.isEmpty()
+        && kiriview::sameOpenedCollectionScopeSnapshot(contextScope, selectedScope);
 }
 
 bool imageDocumentPageNavigationSurfaceActive(const kiriview::ImageDocumentState& state)
@@ -100,10 +96,24 @@ ImageDocumentNavigationController::confirmedPageCandidateSnapshot() const
     return m_navigationService.confirmedPageCandidateSnapshot();
 }
 
+std::optional<ImageDocumentPageCandidateListContext>
+ImageDocumentNavigationController::pageOpeningContext() const
+{
+    std::optional<ImageDocumentPageCandidateListContext> context
+        = navigationCandidateContext(m_state);
+    if (!context.has_value()) {
+        // A page that is loading or failed to load is not displayed, but it stays selected.
+        context = m_navigationService.selectedPageCandidateContext();
+    }
+    if (!context.has_value() || !pageNavigationContextMatchesSelectedScope(*context, m_state)) {
+        return std::nullopt;
+    }
+    return context;
+}
+
 void ImageDocumentNavigationController::openAdjacentPage(NavigationDirection direction)
 {
-    const std::optional<ImageDocumentPageCandidateListContext> context
-        = navigationCandidateContext(m_state);
+    const std::optional<ImageDocumentPageCandidateListContext> context = pageOpeningContext();
     if (!context.has_value()) {
         m_navigationService.clearPageNavigation();
         return;
@@ -130,15 +140,8 @@ void ImageDocumentNavigationController::openAdjacentContainer(NavigationDirectio
 
 void ImageDocumentNavigationController::openImageAtPage(int pageNumber)
 {
-    std::optional<ImageDocumentPageCandidateListContext> context
-        = navigationCandidateContext(m_state);
-    QUrl expectedCurrentUrl = m_state.displayedUrl();
+    const std::optional<ImageDocumentPageCandidateListContext> context = pageOpeningContext();
     if (!context.has_value()) {
-        context = m_navigationService.selectedPageCandidateContext();
-        expectedCurrentUrl = m_state.sourceUrl();
-    }
-    if (!context.has_value()
-        || !pageNavigationContextMatchesSelection(*context, m_state, expectedCurrentUrl)) {
         m_navigationService.clearPageNavigation();
         return;
     }
@@ -174,6 +177,14 @@ void ImageDocumentNavigationController::openImageAtRelativePageOffset(int offset
 void ImageDocumentNavigationController::updatePageNavigation()
 {
     m_navigationService.updatePageNavigation(navigationCandidateContext(m_state));
+}
+
+void ImageDocumentNavigationController::updatePageNavigationForFailedPage(
+    const QUrl& pageUrl, const OpenedCollectionScopeLocation& openedCollectionScope)
+{
+    m_navigationService.updatePageNavigation(
+        ImageDocumentPageCandidateListContext::forOpenedCollectionScope(
+            normalizedImageUrl(pageUrl), openedCollectionScope));
 }
 
 void ImageDocumentNavigationController::cancelNavigation()

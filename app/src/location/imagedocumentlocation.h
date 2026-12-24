@@ -20,6 +20,7 @@ bool openedCollectionScopeContainsUrl(
 bool displayedLocationIsInsideOpenedCollectionScope(const DisplayedImageLocation& location);
 QString windowTitleFileNameForImageLocation(
     const QUrl& imageUrl, const OpenedCollectionScopeLocation& openedCollectionScope);
+QUrl containerNavigationUrlForScope(const OpenedCollectionScopeLocation& scope);
 QUrl containerNavigationUrlForLocation(const DisplayedImageLocation& location);
 }
 

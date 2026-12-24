@@ -252,9 +252,14 @@ ImageOpenApplicationPlan finishLoadWithErrorPlan(
         selectedTarget.url = session.containerNavigationUrl();
         plan.stateDelta.selectedTarget = std::move(selectedTarget);
     } else {
-        plan.stateDelta.containerNavigationUrl = QUrl();
+        plan.stateDelta.containerNavigationUrl
+            = containerNavigationUrlForScope(session.location().openedCollectionScope());
         plan.stateDelta.embeddedMetadata = EmbeddedMetadata {};
         plan.runtimePlan.emplace_back(ClearPresentationImageOperation {});
+    }
+    if (displayedLocationIsInsideOpenedCollectionScope(session.location())) {
+        plan.runtimePlan.emplace_back(UpdatePageNavigationForFailedPageOperation {
+            session.imageUrl(), session.location().openedCollectionScope() });
     }
     return plan;
 }

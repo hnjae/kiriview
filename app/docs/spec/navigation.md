@@ -89,7 +89,7 @@ For image selections that are still loading, the previous image is no longer the
 
 If users make multiple page selections before loading finishes, only the most recent selection is displayed.
 
-If that replacement load fails, KiriView reports the selected target's error state and page navigation remains on the selected target when the target belongs to the confirmed active navigation list.
+If that replacement load fails, KiriView reports the selected target's error state and page navigation remains on the selected target when the target belongs to the confirmed active navigation list. The same applies when the first page of an opened archive or directory collection fails to load. Page and archive navigation stay available from the failed page.
 
 During empty startup, loading intervals without a confirmed same-scope selection, and mode switches, KiriView clears or marks unknown the active navigation state before exposing any new readout. Values from the previous media state are not reused for the current number, total count, editability, action availability, or boundary state.
 
