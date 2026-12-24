@@ -359,7 +359,8 @@ private Q_SLOTS:
     void xdgThumbnailPreviewIsDeliveredBeforeDecodeCompletes();
     void staleXdgThumbnailPreviewIsIgnored();
     void nonRawXdgMissDoesNotRunRawEmbeddedPreview();
-    void rawEmbeddedPreviewIsDeliveredAfterXdgMiss();
+    void rawEmbeddedPreviewIsDeliveredWithoutUsableXdgThumbnail_data();
+    void rawEmbeddedPreviewIsDeliveredWithoutUsableXdgThumbnail();
     void rawEmbeddedPreviewContentionWaitsBeforeWorker();
     void cancelingPendingRawEmbeddedPreviewSuppressesWorker();
     void terminalDecodeCancelsPendingPreviewAdmission();
@@ -1229,8 +1230,16 @@ void TestImageDecodeJob::nonRawXdgMissDoesNotRunRawEmbeddedPreview()
     QTRY_COMPARE(decodedCount, 1);
 }
 
-void TestImageDecodeJob::rawEmbeddedPreviewIsDeliveredAfterXdgMiss()
+void TestImageDecodeJob::rawEmbeddedPreviewIsDeliveredWithoutUsableXdgThumbnail_data()
 {
+    QTest::addColumn<kiriview::ThumbnailCacheLookupStatus>("lookupStatus");
+    QTest::newRow("missing") << kiriview::ThumbnailCacheLookupStatus::Missing;
+    QTest::newRow("invalid") << kiriview::ThumbnailCacheLookupStatus::Invalid;
+}
+
+void TestImageDecodeJob::rawEmbeddedPreviewIsDeliveredWithoutUsableXdgThumbnail()
+{
+    QFETCH(const kiriview::ThumbnailCacheLookupStatus, lookupStatus);
     MinimumThreadPoolConcurrency threadPoolConcurrency(2);
     const QByteArray data = rawFixtureData();
     QVERIFY(!data.isEmpty());
@@ -1267,7 +1276,9 @@ void TestImageDecodeJob::rawEmbeddedPreviewIsDeliveredAfterXdgMiss()
     QTRY_COMPARE(thumbnailLookup.requests.size(), std::size_t(1));
     QCOMPARE(rawExtractor.callCount(), 0);
 
-    thumbnailLookup.finish(0, missingThumbnailLookup());
+    kiriview::ThumbnailCacheLookupResult lookupResult = missingThumbnailLookup();
+    lookupResult.status = lookupStatus;
+    thumbnailLookup.finish(0, std::move(lookupResult));
 
     QTRY_COMPARE(rawExtractor.callCount(), 1);
     const std::vector<kiriview::ImageDecodeRequest> rawRequests = rawExtractor.requests();

@@ -608,7 +608,10 @@ void ImageDecodeJob::startThumbnailPreviewCacheLookup(XdgThumbnailPreviewRequest
 
             XdgThumbnailPreviewResult previewResult
                 = xdgThumbnailPreviewResult(previewRequest, std::move(lookupResult));
-            if (previewResult.status == ThumbnailCacheLookupStatus::Missing && rawPreviewEligible) {
+            const bool cachedThumbnailUnusable
+                = previewResult.status == ThumbnailCacheLookupStatus::Missing
+                || previewResult.status == ThumbnailCacheLookupStatus::Invalid;
+            if (cachedThumbnailUnusable && rawPreviewEligible) {
                 job->requestRawEmbeddedThumbnailPreviewAdmission(
                     std::move(sourceData), ticket, request);
                 return;
