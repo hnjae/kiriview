@@ -46,7 +46,6 @@ public:
     void setHasVideo(bool hasVideo);
     void setHasAudio(bool hasAudio);
     void setVideoSize(QSize size);
-    void setZoomPercent(std::optional<int> zoomPercent);
     void applyVideoOutputProjection(std::optional<int> zoomPercent, bool videoOutputChanged);
     void setEmbeddedMetadata(EmbeddedMetadata metadata);
 

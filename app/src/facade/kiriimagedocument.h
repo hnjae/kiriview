@@ -51,7 +51,6 @@ class KiriImageDocument : public QObject
     Q_PROPERTY(bool completeAuthoritativeDisplayAvailable READ completeAuthoritativeDisplayAvailable
             NOTIFY completeAuthoritativeDisplayAvailableChanged)
     Q_PROPERTY(QSize primaryImageSize READ primaryImageSize NOTIFY imageSizeChanged)
-    Q_PROPERTY(QSize secondaryImageSize READ secondaryImageSize NOTIFY twoPageModeChanged)
     Q_PROPERTY(bool viewportHorizontallyPannable READ viewportHorizontallyPannable NOTIFY
             viewportFrameChanged)
     Q_PROPERTY(
@@ -133,7 +132,6 @@ public:
     [[nodiscard]] bool completeAuthoritativeDisplayAvailable() const;
     [[nodiscard]] kiriview::OpenedCollectionScopeLocation displayedOpenedCollectionScope() const;
     [[nodiscard]] QSize primaryImageSize() const;
-    [[nodiscard]] QSize secondaryImageSize() const;
     [[nodiscard]] bool viewportHorizontallyPannable() const;
     [[nodiscard]] bool viewportVerticallyPannable() const;
     [[nodiscard]] bool viewportPannable() const;

@@ -73,7 +73,7 @@ void TestVideoDocumentState::sourceLoadResetsPublicPlaybackStateInOrder()
     state.setHasVideo(true);
     state.setHasAudio(true);
     state.setVideoSize(QSize(1920, 1080));
-    state.setZoomPercent(std::optional<int>(125));
+    state.applyVideoOutputProjection(std::optional<int>(125), false);
     batches.clear();
 
     state.resetForSourceLoad(sourceUrl);
@@ -105,7 +105,7 @@ void TestVideoDocumentState::clearedSourceResetsPublicStateInOrder()
     state.setHasVideo(true);
     state.setHasAudio(true);
     state.setVideoSize(QSize(1920, 1080));
-    state.setZoomPercent(std::optional<int>(125));
+    state.applyVideoOutputProjection(std::optional<int>(125), false);
     batches.clear();
 
     state.resetForClearedSource();
@@ -254,17 +254,17 @@ void TestVideoDocumentState::zoomPercentStatePublishesKnownValuePair()
     kiriview::VideoDocumentState state(
         [&batches](const std::vector<Change>& changes) { batches.push_back(changes); });
 
-    state.setZoomPercent(std::optional<int>(150));
+    state.applyVideoOutputProjection(std::optional<int>(150), false);
 
     QVERIFY(state.zoomPercentKnown());
     QCOMPARE(state.zoomPercent(), 150);
     compareChanges(batches.front(), { Change::ZoomPercent, Change::ZoomPercentKnown });
 
     batches.clear();
-    state.setZoomPercent(std::optional<int>(150));
+    state.applyVideoOutputProjection(std::optional<int>(150), false);
     QVERIFY(batches.empty());
 
-    state.setZoomPercent(std::nullopt);
+    state.applyVideoOutputProjection(std::nullopt, false);
 
     QVERIFY(!state.zoomPercentKnown());
     QCOMPARE(state.zoomPercent(), 0);

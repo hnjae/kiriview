@@ -64,7 +64,6 @@ public:
     [[nodiscard]] bool completeAuthoritativeDisplayAvailable() const;
     [[nodiscard]] OpenedCollectionScopeLocation displayedOpenedCollectionScope() const;
     [[nodiscard]] QSize primaryImageSize() const;
-    [[nodiscard]] QSize secondaryImageSize() const;
     [[nodiscard]] bool viewportHorizontallyPannable() const;
     [[nodiscard]] bool viewportVerticallyPannable() const;
     [[nodiscard]] bool viewportPannable() const;

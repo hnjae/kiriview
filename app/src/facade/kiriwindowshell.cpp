@@ -57,11 +57,6 @@ bool KiriWindowShell::pointerHidden() const { return m_chromeRuntime.snapshot().
 
 bool KiriWindowShell::toolbarRevealed() const { return m_chromeRuntime.snapshot().toolbarRevealed; }
 
-int KiriWindowShell::chromeRevision() const
-{
-    return static_cast<int>(m_chromeRuntime.snapshot().revision);
-}
-
 bool KiriWindowShell::notificationActive() const { return m_notificationRuntime.snapshot().active; }
 
 QString KiriWindowShell::notificationMessage() const

@@ -194,8 +194,6 @@ kiriview::OpenedCollectionScopeLocation KiriImageDocument::displayedOpenedCollec
 
 QSize KiriImageDocument::primaryImageSize() const { return m_runtime->primaryImageSize(); }
 
-QSize KiriImageDocument::secondaryImageSize() const { return m_runtime->secondaryImageSize(); }
-
 bool KiriImageDocument::viewportHorizontallyPannable() const
 {
     return m_runtime->viewportHorizontallyPannable();

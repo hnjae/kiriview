@@ -210,13 +210,6 @@ QSize ImageDocumentRuntime::primaryImageSize() const
         : QSize();
 }
 
-QSize ImageDocumentRuntime::secondaryImageSize() const
-{
-    return projectionMatchesReadyImage(state, viewportProjection())
-        ? viewportProjection().secondaryImageSize
-        : QSize();
-}
-
 bool ImageDocumentRuntime::viewportHorizontallyPannable() const
 {
     return projectionMatchesReadyImage(state, viewportProjection())

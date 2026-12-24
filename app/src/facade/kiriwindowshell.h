@@ -28,7 +28,6 @@ class KiriWindowShell : public QObject
     Q_PROPERTY(QString windowTitle READ windowTitle NOTIFY windowTitleChanged)
     Q_PROPERTY(bool pointerHidden READ pointerHidden NOTIFY chromeSnapshotChanged)
     Q_PROPERTY(bool toolbarRevealed READ toolbarRevealed NOTIFY chromeSnapshotChanged)
-    Q_PROPERTY(int chromeRevision READ chromeRevision NOTIFY chromeSnapshotChanged)
     Q_PROPERTY(bool notificationActive READ notificationActive NOTIFY notificationSnapshotChanged)
     Q_PROPERTY(
         QString notificationMessage READ notificationMessage NOTIFY notificationSnapshotChanged)
@@ -43,7 +42,6 @@ public:
     QString windowTitle() const;
     bool pointerHidden() const;
     bool toolbarRevealed() const;
-    int chromeRevision() const;
     bool notificationActive() const;
     QString notificationMessage() const;
     int notificationReplayRevision() const;

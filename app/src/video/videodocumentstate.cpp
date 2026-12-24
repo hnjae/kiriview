@@ -160,13 +160,6 @@ void VideoDocumentState::setVideoSize(QSize size)
     publish(changes);
 }
 
-void VideoDocumentState::setZoomPercent(std::optional<int> zoomPercent)
-{
-    std::vector<VideoDocumentChange> changes;
-    appendZoomPercentChanges(changes, zoomPercent);
-    publish(changes);
-}
-
 void VideoDocumentState::applyVideoOutputProjection(
     std::optional<int> zoomPercent, bool videoOutputChanged)
 {
