@@ -860,45 +860,15 @@ Controls.ToolBar {
         width: 1
     }
 
-    Controls.Menu {
+    ActionMenu {
         id: applicationMenuPopup
 
+        objectName: "toolbarApplicationMenu"
+
+        actions: root.applicationMenuActions
         closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
-        popupType: Controls.Popup.Window
 
         onAboutToHide: applicationMenuCoordinator.recordClosed()
-
-        MenuAccessKeyRouter {
-            enabled: root.showApplicationMenuActions
-            menu: applicationMenuPopup
-        }
-
-        Instantiator {
-            model: root.applicationMenuActions
-
-            delegate: DelegateChooser {
-                role: "separator"
-
-                DelegateChoice {
-                    roleValue: true
-
-                    Controls.MenuSeparator {}
-                }
-
-                DelegateChoice {
-                    roleValue: false
-
-                    MenuActionItem {
-                        required property var modelData
-
-                        action: modelData
-                    }
-                }
-            }
-
-            onObjectAdded: (index, object) => applicationMenuPopup.insertItem(index, object)
-            onObjectRemoved: (index, object) => applicationMenuPopup.removeItem(object)
-        }
     }
 
     // Closing the overflow menu unloads its Fit button, so the button cannot own this menu. The

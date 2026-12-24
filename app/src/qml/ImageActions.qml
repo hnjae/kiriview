@@ -3,6 +3,7 @@
 
 import QtQuick
 import org.hnjae.kiriview
+import org.kde.ki18n
 import org.kde.kirigami as Kirigami
 
 Item {
@@ -72,11 +73,51 @@ Item {
     readonly property bool collectionMode: root.documentSession.activeImageOpenedCollectionScopeActive
     readonly property bool mediaMode: root.imageMode || root.videoMode
     readonly property var applicationMenuNavigationActions: navigationPresentationOrder.applicationMenuNavigationActions
-    readonly property var applicationMenuDocumentActions: root.imageMode || root.videoMode ? [applicationMenuNavigationSeparator, previousImageManagedAction.menuProxy, nextImageManagedAction.menuProxy, goToPageManagedAction.menuProxy, firstImageManagedAction.menuProxy, lastImageManagedAction.menuProxy] : []
-    readonly property var applicationMenuImageActions: root.imageMode ? root.applicationMenuNavigationActions.concat([rotateClockwiseManagedAction.menuProxy, rotateCounterclockwiseManagedAction.menuProxy, flipHorizontallyManagedAction.menuProxy, flipVerticallyManagedAction.menuProxy, twoPageModeManagedAction.menuProxy, rightToLeftReadingManagedAction.menuProxy]) : root.collectionMode ? root.applicationMenuNavigationActions.concat([twoPageModeManagedAction.menuProxy, rightToLeftReadingManagedAction.menuProxy]) : []
+    readonly property var goSubmenuPageActions: root.imageMode || root.videoMode ? [previousImageManagedAction.menuProxy, nextImageManagedAction.menuProxy, goToPageManagedAction.menuProxy, firstImageManagedAction.menuProxy, lastImageManagedAction.menuProxy] : []
+    readonly property var goSubmenuArchiveActions: root.imageMode || root.collectionMode ? root.applicationMenuNavigationActions : []
+    readonly property var applicationMenuDocumentActions: {
+        const actions = [];
+        if (root.goSubmenuAction.actions.length > 0) {
+            actions.push(root.goSubmenuAction);
+        }
+        if (root.imageMode) {
+            actions.push(root.transformSubmenuAction);
+        }
+        if (root.imageMode || root.collectionMode) {
+            actions.push(twoPageModeManagedAction.menuProxy, rightToLeftReadingManagedAction.menuProxy);
+        }
+        return actions.length > 0 ? [applicationMenuNavigationSeparator].concat(actions) : [];
+    }
     readonly property var applicationMenuViewActions: (root.imageMode ? [zoomManagedAction.menuProxy] : []).concat([infoPanelManagedAction.menuProxy, thumbnailPanelManagedAction.menuProxy, fullscreenManagedAction.menuProxy])
-    readonly property var applicationMenuActions: [openManagedAction.menuProxy, openWithManagedAction.menuProxy, applicationMenuFileSeparator, moveToTrashManagedAction.menuProxy, deleteFileManagedAction.menuProxy].concat(root.applicationMenuDocumentActions, root.applicationMenuImageActions, [applicationMenuViewSeparator], root.applicationMenuViewActions, [applicationMenuSettingsSeparator, showMenubarManagedAction.menuProxy, configureShortcutsManagedAction.menuProxy, applicationMenuHelpSeparator, shortcutHelpManagedAction.menuProxy, applicationMenuQuitSeparator, quitManagedAction.menuProxy])
-    readonly property var contextMenuActions: [openManagedAction.menuProxy, openWithManagedAction.menuProxy, contextMenuNavigationSeparator, previousImageManagedAction.menuProxy, nextImageManagedAction.menuProxy, firstImageManagedAction.menuProxy, lastImageManagedAction.menuProxy, contextMenuImageSeparator, rotateClockwiseManagedAction.menuProxy, rotateCounterclockwiseManagedAction.menuProxy, flipHorizontallyManagedAction.menuProxy, flipVerticallyManagedAction.menuProxy, zoomInManagedAction.menuProxy, zoomOutManagedAction.menuProxy, zoom50PercentManagedAction.menuProxy, zoom100PercentManagedAction.menuProxy, zoom200PercentManagedAction.menuProxy, fitManagedAction.menuProxy, fitHeightManagedAction.menuProxy, fitWidthManagedAction.menuProxy, contextMenuViewSeparator, infoPanelManagedAction.menuProxy, thumbnailPanelManagedAction.menuProxy, fullscreenManagedAction.menuProxy]
+    readonly property var applicationMenuActions: [openManagedAction.menuProxy, openWithManagedAction.menuProxy, applicationMenuFileSeparator, moveToTrashManagedAction.menuProxy, deleteFileManagedAction.menuProxy].concat(root.applicationMenuDocumentActions, [applicationMenuViewSeparator], root.applicationMenuViewActions, [applicationMenuSettingsSeparator, showMenubarManagedAction.menuProxy, configureShortcutsManagedAction.menuProxy, applicationMenuHelpSeparator, shortcutHelpManagedAction.menuProxy, applicationMenuQuitSeparator, quitManagedAction.menuProxy])
+    readonly property var contextMenuActions: [openManagedAction.menuProxy, openWithManagedAction.menuProxy, contextMenuNavigationSeparator, previousImageManagedAction.menuProxy, nextImageManagedAction.menuProxy, firstImageManagedAction.menuProxy, lastImageManagedAction.menuProxy, contextMenuImageSeparator, zoomSubmenuAction, fitSubmenuAction, transformSubmenuAction, contextMenuViewSeparator, infoPanelManagedAction.menuProxy, thumbnailPanelManagedAction.menuProxy, fullscreenManagedAction.menuProxy]
+
+    component SubmenuAction: Kirigami.Action {
+        readonly property bool submenu: true
+        property var actions: []
+
+        displayHint: Kirigami.DisplayHint.AlwaysHide
+    }
+
+    readonly property SubmenuAction goSubmenuAction: SubmenuAction {
+        actions: root.goSubmenuPageActions.concat(root.goSubmenuPageActions.length > 0 && root.goSubmenuArchiveActions.length > 0 ? [root.goSubmenuArchiveSeparator] : [], root.goSubmenuArchiveActions)
+        text: KI18n.i18nc("@title:menu", "&Go")
+    }
+
+    readonly property SubmenuAction transformSubmenuAction: SubmenuAction {
+        actions: [rotateClockwiseManagedAction.menuProxy, rotateCounterclockwiseManagedAction.menuProxy, flipHorizontallyManagedAction.menuProxy, flipVerticallyManagedAction.menuProxy]
+        text: KI18n.i18nc("@title:menu", "Rotate &and Flip")
+    }
+
+    readonly property SubmenuAction zoomSubmenuAction: SubmenuAction {
+        actions: [zoomInManagedAction.menuProxy, zoomOutManagedAction.menuProxy, zoom50PercentManagedAction.menuProxy, zoom100PercentManagedAction.menuProxy, zoom200PercentManagedAction.menuProxy]
+        text: KI18n.i18nc("@title:menu", "&Zoom")
+    }
+
+    readonly property SubmenuAction fitSubmenuAction: SubmenuAction {
+        actions: [fitManagedAction.menuProxy, fitHeightManagedAction.menuProxy, fitWidthManagedAction.menuProxy]
+        text: KI18n.i18nc("@title:menu", "&Fit")
+    }
 
     NavigationPresentationOrder {
         id: navigationPresentationOrder
@@ -96,6 +137,11 @@ Item {
     }
 
     property Kirigami.Action applicationMenuNavigationSeparator: Kirigami.Action {
+        displayHint: Kirigami.DisplayHint.AlwaysHide
+        separator: true
+    }
+
+    property Kirigami.Action goSubmenuArchiveSeparator: Kirigami.Action {
         displayHint: Kirigami.DisplayHint.AlwaysHide
         separator: true
     }

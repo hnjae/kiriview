@@ -20,11 +20,16 @@ The Open With action is labeled `Open With...` in menus and is placed immediatel
 
 Adjacent navigation actions are projected in reading progression order. When Right-to-Left Reading is active, the adjacent page navigation pair is displayed as Next before Previous, and the adjacent archive navigation pair is displayed as Next Archive before Previous Archive. First and Last keep their normal order because their page-index meaning does not change with reading direction.
 
-Go to Page is placed after the adjacent Previous and Next actions and before First and Last in the menubar Go menu and toolbar application menu. It remains disabled when page-number entry is unavailable.
+Go to Page is placed after the adjacent Previous and Next actions and before First and Last in the menubar Go menu and the Go submenu of the toolbar application menu. It remains disabled when page-number entry is unavailable.
 
 The menubar Go menu projects directional navigation icons to match the displayed reading progression meaning without changing the underlying action identity. When Right-to-Left Reading is active, Next uses the previous-direction icon, Previous uses the next-direction icon, First uses the last-boundary icon, and Last uses the first-boundary icon.
 
-The toolbar application menu is a single popup menu surface. When Hamburger Menu presentation is active outside fullscreen, activating the toolbar application menu button or pressing F10 opens that surface with the same width, actions, access keys, and shortcut column.
+The toolbar application menu groups these commands in submenus and lists every other command at its top level:
+
+- Go contains Previous, Next, Go to Page, First, Last, Previous Archive, and Next Archive. It contains only the commands that apply to the active navigation scope and is absent when none apply.
+- Rotate and Flip contains Rotate Clockwise, Rotate Counterclockwise, Flip Horizontally, and Flip Vertically. It appears in image mode only.
+
+The toolbar application menu is a popup menu. When Hamburger Menu presentation is active outside fullscreen, activating the toolbar application menu button or pressing F10 opens that menu with the same width, actions, access keys, and shortcut column.
 
 In that presentation, activating the toolbar application menu button while the menu is open closes it. Pressing F10 opens the menu and leaves it open when it is already open.
 
@@ -57,6 +62,14 @@ The viewer context menu is available in image and video mode, including fullscre
 Right-clicking the toolbar, menubar, Info Panel, or Thumbnail Panel does not open the viewer context menu.
 
 The viewer context menu contains a concise set of viewer actions: Open, Open With, active navigation, image-only view actions such as zoom, fit, rotation, and flipping, panel toggles, and Fullscreen.
+
+The viewer context menu groups these commands in submenus and lists every other command at its top level:
+
+- Zoom contains Zoom In, Zoom Out, and the 50%, 100%, and 200% presets.
+- Fit contains Fit to Window, Fit Height, and Fit Width.
+- Rotate and Flip contains the same commands as the toolbar application menu submenu of that name.
+
+In the viewer context menu and the toolbar application menu, a submenu is disabled when every command in it is disabled.
 
 Image menus place Flip Horizontally followed by Flip Vertically immediately after the clockwise and counterclockwise rotation actions. Flip actions are ordinary commands without checked state.
 

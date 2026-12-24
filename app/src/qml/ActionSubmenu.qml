@@ -3,24 +3,18 @@
 
 import QtQuick.Controls as Controls
 import QtQml.Models
-import org.hnjae.kiriview
 
 Controls.Menu {
     id: root
 
-    property var actions: []
-    readonly property int actionCount: actions.length
+    required property var submenuAction
 
-    closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutside
+    enabled: submenuAction.actions.some(action => !action.separator && action.enabled)
     popupType: Controls.Popup.Window
-
-    MenuAccessKeyRouter {
-        enabled: root.visible || root.opened
-        menu: root
-    }
+    title: submenuAction.text
 
     Instantiator {
-        model: root.actions
+        model: root.submenuAction.actions
 
         delegate: DelegateChooser {
             role: "separator"

@@ -1195,24 +1195,24 @@ Item {
         }
     }
 
-    function applicationMenuActionTexts() {
+    function commandTexts(actions) {
         const texts = [];
-        for (const action of imageActions.applicationMenuActions) {
-            if (!action.separator) {
+        for (const action of actions) {
+            if (action.submenu) {
+                texts.push(...commandTexts(action.actions));
+            } else if (!action.separator) {
                 texts.push(String(action.text).replace(/&/g, ""));
             }
         }
         return texts;
     }
 
+    function applicationMenuActionTexts() {
+        return commandTexts(imageActions.applicationMenuActions);
+    }
+
     function contextMenuActionTexts() {
-        const texts = [];
-        for (const action of imageActions.contextMenuActions) {
-            if (!action.separator) {
-                texts.push(String(action.text).replace(/&/g, ""));
-            }
-        }
-        return texts;
+        return commandTexts(imageActions.contextMenuActions);
     }
 
     function documentReady() {

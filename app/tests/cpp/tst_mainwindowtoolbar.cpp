@@ -104,6 +104,8 @@ private Q_SLOTS:
     void narrowToolbarKeepsZoomPercentageThenFitTheLongest();
     void overflowedFitButtonOpensFitMenu();
     void rightButtonWheelSuppressesContextMenuTap();
+    void menusGroupRelatedCommandsInSubmenus();
+    void submenuCommandsRunFromTheirMenus();
     void nativeTouchpadPinchFromFitModes_data();
     void nativeTouchpadPinchFromFitModes();
     void touchscreenPinchZoomsAndTranslates();
@@ -915,6 +917,50 @@ void moveMouse(QQuickWindow* window, const QPoint& point)
 {
     QTest::mouseMove(window, point);
     QCoreApplication::processEvents();
+}
+
+QString menuItemText(const QQuickItem* item)
+{
+    return item->property("text").toString().remove(QLatin1Char('&'));
+}
+
+QList<QQuickItem*> menuItems(QObject* menu)
+{
+    QList<QQuickItem*> items;
+    const int count = menu->property("count").toInt();
+    for (int index = 0; index < count; ++index) {
+        QQuickItem* item = nullptr;
+        QMetaObject::invokeMethod(
+            menu, "itemAt", Q_RETURN_ARG(QQuickItem*, item), Q_ARG(int, index));
+        if (item != nullptr && !menuItemText(item).isEmpty()) {
+            items.append(item);
+        }
+    }
+    return items;
+}
+
+QStringList menuItemTexts(QObject* menu)
+{
+    QStringList texts;
+    const QList<QQuickItem*> items = menuItems(menu);
+    for (const QQuickItem* item : items) {
+        texts.append(menuItemText(item));
+    }
+    return texts;
+}
+
+QQuickItem* menuItemByText(QObject* menu, const QString& text)
+{
+    const QList<QQuickItem*> items = menuItems(menu);
+    const auto item = std::find_if(items.cbegin(), items.cend(),
+        [&text](const QQuickItem* candidate) { return menuItemText(candidate) == text; });
+    return item == items.cend() ? nullptr : *item;
+}
+
+QObject* submenuByTitle(QObject* menu, const QString& title)
+{
+    const QQuickItem* item = menuItemByText(menu, title);
+    return item == nullptr ? nullptr : item->property("subMenu").value<QObject*>();
 }
 
 void closePopup(QObject* popup)
@@ -2272,6 +2318,106 @@ void TestMainWindowToolBar::viewerRightClickOpensContextMenuOnlyFromMediaViewpor
     QTRY_COMPARE(fixture.window->visibility(), QWindow::FullScreen);
     clickItem(fixture.window, mediaViewportSlot, Qt::RightButton);
     QTRY_VERIFY(popupOpen(contextMenu));
+}
+
+void TestMainWindowToolBar::menusGroupRelatedCommandsInSubmenus()
+{
+    QString sourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> archiveDirectory
+        = createPortraitComicBookArchive(&sourcePath, &errorString);
+    QVERIFY2(archiveDirectory != nullptr, qPrintable(errorString));
+
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    openSourceUrl(fixture, sourcePath);
+    QTRY_VERIFY(findDocumentSession(fixture.window)->activeImageReady());
+
+    const QStringList goCommands { QStringLiteral("Previous"), QStringLiteral("Next"),
+        QStringLiteral("Go to Page..."), QStringLiteral("First Image"),
+        QStringLiteral("Last Image"), QStringLiteral("Previous Archive"),
+        QStringLiteral("Next Archive") };
+    const QStringList transformCommands { QStringLiteral("Rotate Clockwise"),
+        QStringLiteral("Rotate Counterclockwise"), QStringLiteral("Flip Horizontally"),
+        QStringLiteral("Flip Vertically") };
+    const QStringList zoomCommands { QStringLiteral("Zoom In"), QStringLiteral("Zoom Out"),
+        QStringLiteral("Zoom to 50%"), QStringLiteral("Zoom to 100%"),
+        QStringLiteral("Zoom to 200%") };
+    const QStringList fitCommands { QStringLiteral("Fit to Window"), QStringLiteral("Fit Height"),
+        QStringLiteral("Fit Width") };
+    const QString go = QStringLiteral("Go");
+    const QString transform = QStringLiteral("Rotate and Flip");
+    const QString zoom = QStringLiteral("Zoom");
+    const QString fit = QStringLiteral("Fit");
+
+    const auto compareSubmenu
+        = [](QObject* menu, const QString& title, const QStringList& commands) {
+              QObject* submenu = submenuByTitle(menu, title);
+              QVERIFY2(submenu != nullptr, qPrintable(title));
+              QCOMPARE(menuItemTexts(submenu), commands);
+              const QStringList topLevel = menuItemTexts(menu);
+              for (const QString& command : commands) {
+                  QVERIFY2(!topLevel.contains(command), qPrintable(command));
+              }
+          };
+
+    QObject* applicationMenu = findObject(fixture.window, QStringLiteral("toolbarApplicationMenu"));
+    QVERIFY(applicationMenu != nullptr);
+    compareSubmenu(applicationMenu, go, goCommands);
+    compareSubmenu(applicationMenu, transform, transformCommands);
+    QVERIFY(menuItemTexts(applicationMenu).contains(QStringLiteral("Quit")));
+
+    QObject* contextMenu = findObject(fixture.window, QStringLiteral("viewerContextMenu"));
+    QVERIFY(contextMenu != nullptr);
+    compareSubmenu(contextMenu, zoom, zoomCommands);
+    compareSubmenu(contextMenu, fit, fitCommands);
+    compareSubmenu(contextMenu, transform, transformCommands);
+    QVERIFY(menuItemTexts(contextMenu).contains(QStringLiteral("Next")));
+}
+
+void TestMainWindowToolBar::submenuCommandsRunFromTheirMenus()
+{
+    QString imageSourcePath;
+    QString videoSourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> mediaDirectory
+        = createMediaDirectory(&imageSourcePath, &videoSourcePath, &errorString);
+    QVERIFY2(mediaDirectory != nullptr, qPrintable(errorString));
+
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    resizeWindow(fixture, QSize(1200, 800));
+    openSourceUrl(fixture, imageSourcePath);
+    KiriDocumentSession* documentSession = findDocumentSession(fixture.window);
+    QVERIFY(documentSession != nullptr);
+    QTRY_VERIFY(documentSession->activeImageReady());
+    QCOMPARE(documentSession->imageDocument()->zoomMode(), KiriImageDocument::ZoomMode::Fit);
+
+    QObject* contextMenu = findObject(fixture.window, QStringLiteral("viewerContextMenu"));
+    QVERIFY(contextMenu != nullptr);
+    clickItem(fixture.window, findQuickItem(fixture.window, QStringLiteral("mediaViewportSlot")),
+        Qt::RightButton);
+    QTRY_VERIFY(popupOpen(contextMenu));
+    QQuickItem* fitItem = menuItemByText(contextMenu, QStringLiteral("Fit"));
+    QVERIFY(fitItem != nullptr);
+    clickItem(fitItem->window(), fitItem, Qt::LeftButton);
+    QObject* fitMenu = submenuByTitle(contextMenu, QStringLiteral("Fit"));
+    QVERIFY(fitMenu != nullptr);
+    QTRY_VERIFY(popupOpen(fitMenu));
+    QQuickItem* fitWidthItem = menuItemByText(fitMenu, QStringLiteral("Fit Width"));
+    QVERIFY(fitWidthItem != nullptr);
+    QTRY_VERIFY(fitWidthItem->isVisible());
+    clickItem(fitWidthItem->window(), fitWidthItem, Qt::LeftButton);
+
+    QTRY_COMPARE(
+        documentSession->imageDocument()->zoomMode(), KiriImageDocument::ZoomMode::FitWidth);
+    QTRY_VERIFY(!popupOpen(fitMenu));
+    QTRY_VERIFY(!popupOpen(contextMenu));
+
+    openSourceUrl(fixture, videoSourcePath);
+    QTRY_VERIFY(!menuItemByText(contextMenu, QStringLiteral("Zoom"))->isEnabled());
+    QVERIFY(!menuItemByText(contextMenu, QStringLiteral("Fit"))->isEnabled());
+    QVERIFY(!menuItemByText(contextMenu, QStringLiteral("Rotate and Flip"))->isEnabled());
 }
 
 void TestMainWindowToolBar::toolbarZoomWheelAppliesFineManualStep_data()

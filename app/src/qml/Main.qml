@@ -278,11 +278,12 @@ StatefulApp.StatefulWindow {
             onDismissed: root.windowShell.dismissNotification()
         }
 
-        ContextActionMenu {
+        ActionMenu {
             id: viewerContextMenu
 
             objectName: "viewerContextMenu"
             actions: imageActions.contextMenuActions
+            closePolicy: Templates.Popup.CloseOnEscape | Templates.Popup.CloseOnPressOutside
         }
 
         Item {

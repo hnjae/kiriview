@@ -279,9 +279,10 @@ target_link_libraries(
 kconfig_add_kcfg_files(KiriViewCore src/kiriviewstate.kcfgc)
 
 set(kiriview_qml_files
+    src/qml/ActionMenu.qml
     src/qml/ActionProxy.qml
+    src/qml/ActionSubmenu.qml
     src/qml/ApplicationMenuBar.qml
-    src/qml/ContextActionMenu.qml
     src/qml/FitModeMenu.qml
     src/qml/FitModeMenuButton.qml
     src/qml/ImageActions.qml

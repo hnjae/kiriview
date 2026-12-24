@@ -859,7 +859,7 @@ msgctxt "@title:menu"
 msgid "&File"
 msgstr ""
 
-#: src/qml/ApplicationMenuBar.qml
+#: src/qml/ApplicationMenuBar.qml src/qml/ImageActions.qml
 msgctxt "@title:menu"
 msgid "&Go"
 msgstr ""
@@ -869,7 +869,7 @@ msgctxt "@title:menu"
 msgid "&View"
 msgstr ""
 
-#: src/qml/ApplicationMenuBar.qml
+#: src/qml/ApplicationMenuBar.qml src/qml/ImageActions.qml
 msgctxt "@title:menu"
 msgid "&Fit"
 msgstr ""
@@ -902,6 +902,16 @@ msgstr ""
 #: src/qml/FitModeMenu.qml
 msgctxt "@action:inmenu"
 msgid "Fit Height"
+msgstr ""
+
+#: src/qml/ImageActions.qml
+msgctxt "@title:menu"
+msgid "Rotate &and Flip"
+msgstr ""
+
+#: src/qml/ImageActions.qml
+msgctxt "@title:menu"
+msgid "&Zoom"
 msgstr ""
 
 #: src/qml/ImageDocumentPageNavigation.qml
