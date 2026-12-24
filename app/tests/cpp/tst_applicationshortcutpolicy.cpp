@@ -108,7 +108,7 @@ private Q_SLOTS:
     void genericShortcutDispatchReportsUnsupportedMediaActions();
     void focusInapplicableBlocksGenericShortcutDispatch();
     void keyboardFocusedControlKeepsUnmodifiedSpace();
-    void focusedThumbnailKeepsHorizontalArrows();
+    void focusedThumbnailKeepsStripKeys();
 };
 
 void TestApplicationShortcutPolicy::programWideSanitizationKeepsTextInputSafeShortcuts()
@@ -872,7 +872,7 @@ void TestApplicationShortcutPolicy::keyboardFocusedControlKeepsUnmodifiedSpace()
     QVERIFY(dispatched(shortcuts.at(2)));
 }
 
-void TestApplicationShortcutPolicy::focusedThumbnailKeepsHorizontalArrows()
+void TestApplicationShortcutPolicy::focusedThumbnailKeepsStripKeys()
 {
     kiriview::ApplicationActions::FixedShortcutDispatchInput fixedInput;
     fixedInput.helpActionsEnabled = true;
@@ -884,11 +884,14 @@ void TestApplicationShortcutPolicy::focusedThumbnailKeepsHorizontalArrows()
     genericInput.actionState.readyViewerShortcutsEnabled = true;
     const QList<QKeySequence> arrows { shortcut(QStringLiteral("Left")),
         shortcut(QStringLiteral("Right")) };
+    const QList<QKeySequence> stripKeys = arrows
+        + QList { shortcut(QStringLiteral("Space")), shortcut(QStringLiteral("Return")),
+              shortcut(QStringLiteral("Enter")) };
     genericInput.bindings = {
         kiriview::ApplicationActions::GenericShortcutBinding {
             ActionId::GoNextImageAction,
             Scope::ReadyViewerShortcutScope,
-            arrows,
+            stripKeys,
             true,
         },
     };
@@ -904,14 +907,18 @@ void TestApplicationShortcutPolicy::focusedThumbnailKeepsHorizontalArrows()
 
     for (const QKeySequence& arrow : arrows) {
         QVERIFY(fixedDispatched(arrow));
-        QVERIFY(genericDispatched(arrow));
+    }
+    for (const QKeySequence& key : stripKeys) {
+        QVERIFY(genericDispatched(key));
     }
 
     fixedInput.thumbnailFocused = true;
     genericInput.actionState.thumbnailFocused = true;
     for (const QKeySequence& arrow : arrows) {
         QVERIFY(!fixedDispatched(arrow));
-        QVERIFY(!genericDispatched(arrow));
+    }
+    for (const QKeySequence& key : stripKeys) {
+        QVERIFY(!genericDispatched(key));
     }
     QVERIFY(fixedDispatched(shortcut(QStringLiteral("Up"))));
 }

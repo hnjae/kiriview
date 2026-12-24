@@ -137,7 +137,9 @@ bool exactShortcut(const QKeySequence& shortcut, const char* portableText)
 bool focusedThumbnailTakesShortcut(bool thumbnailFocused, const QKeySequence& shortcut)
 {
     return thumbnailFocused
-        && (exactShortcut(shortcut, "Left") || exactShortcut(shortcut, "Right"));
+        && (exactShortcut(shortcut, "Left") || exactShortcut(shortcut, "Right")
+            || exactShortcut(shortcut, "Space") || exactShortcut(shortcut, "Return")
+            || exactShortcut(shortcut, "Enter"));
 }
 
 std::optional<qint64> fixedVideoSeekShortcutDeltaMilliseconds(const QKeySequence& shortcut)

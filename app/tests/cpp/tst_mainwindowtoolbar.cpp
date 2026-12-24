@@ -4638,6 +4638,8 @@ void TestMainWindowToolBar::thumbnailStripIsOneTabStopThatOpensThumbnails()
     QTest::keyClick(fixture.window, Qt::Key_Home);
     QTRY_VERIFY(showsPage(1));
     QTRY_COMPARE(focusedThumbnail(), 1);
+    QTest::keyClick(fixture.window, Qt::Key_Space);
+    QVERIFY(showsPage(1));
 
     QTest::keyClick(fixture.window, Qt::Key_Right);
     QCOMPARE(focusedThumbnail(), 2);
