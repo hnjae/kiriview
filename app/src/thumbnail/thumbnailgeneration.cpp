@@ -776,8 +776,7 @@ kiriview::ThumbnailGenerationResult generateThumbnailWithDependencies(
                 return readyResultFromCache(*lookup);
             }
             if (lookup.has_value()
-                && (lookup->status == kiriview::ThumbnailCacheLookupStatus::Invalid
-                    || lookup->status == kiriview::ThumbnailCacheLookupStatus::Failed)) {
+                && lookup->status == kiriview::ThumbnailCacheLookupStatus::Failed) {
                 return failedResult(request.requestedBucket, lookup->errorString);
             }
             if (lookup.has_value()
@@ -1111,13 +1110,13 @@ private:
             publish(readyResultFromCache(lookup));
             return;
         case kiriview::ThumbnailCacheLookupStatus::Missing:
+        case kiriview::ThumbnailCacheLookupStatus::Invalid:
             startSourceLoad();
             return;
         case kiriview::ThumbnailCacheLookupStatus::ResourceLimitExceeded:
             publish(failedResult(m_request.requestedBucket, std::move(lookup.errorString),
                 kiriview::ThumbnailGenerationStatus::ResourceLimitExceeded));
             return;
-        case kiriview::ThumbnailCacheLookupStatus::Invalid:
         case kiriview::ThumbnailCacheLookupStatus::Failed:
             publish(failedResult(m_request.requestedBucket, std::move(lookup.errorString)));
             return;

@@ -322,12 +322,8 @@ public:
             stageReady(workValue, phaseToken, std::move(result.image));
             return;
         case ThumbnailCacheLookupStatus::Missing:
-            stageLookupMissing(workValue, phaseToken);
-            return;
         case ThumbnailCacheLookupStatus::Invalid:
-            stageFailure(workValue, phaseToken,
-                ActiveNavigationThumbnailFailureKind::CacheLookupInvalid,
-                std::move(result.errorString));
+            stageLookupMissing(workValue, phaseToken);
             return;
         case ThumbnailCacheLookupStatus::ResourceLimitExceeded:
             stageFailure(workValue, phaseToken,

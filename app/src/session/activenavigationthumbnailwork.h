@@ -45,7 +45,6 @@ struct ActiveNavigationThumbnailWorkId
 
 enum class ActiveNavigationThumbnailFailureKind {
     CacheLookupProviderUnavailable,
-    CacheLookupInvalid,
     CacheLookupFailed,
     CacheInstallFailed,
     GenerationFailed,

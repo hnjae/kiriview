@@ -18,8 +18,6 @@ QString fallbackThumbnailFailureError(kiriview::ActiveNavigationThumbnailFailure
     switch (failureKind) {
     case kiriview::ActiveNavigationThumbnailFailureKind::CacheLookupProviderUnavailable:
         return QStringLiteral("Thumbnail cache lookup provider is unavailable.");
-    case kiriview::ActiveNavigationThumbnailFailureKind::CacheLookupInvalid:
-        return QStringLiteral("Thumbnail cache lookup returned an invalid cache entry.");
     case kiriview::ActiveNavigationThumbnailFailureKind::CacheLookupFailed:
         return QStringLiteral("Thumbnail cache lookup failed.");
     case kiriview::ActiveNavigationThumbnailFailureKind::CacheInstallFailed:
@@ -55,8 +53,6 @@ const char* thumbnailFailureCategory(kiriview::ActiveNavigationThumbnailFailureK
     switch (failureKind) {
     case FailureKind::CacheLookupProviderUnavailable:
         return "cache-lookup-provider-unavailable";
-    case FailureKind::CacheLookupInvalid:
-        return "cache-lookup-invalid";
     case FailureKind::CacheLookupFailed:
         return "cache-lookup-failed";
     case FailureKind::CacheInstallFailed:

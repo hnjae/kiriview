@@ -185,6 +185,7 @@ private Q_SLOTS:
     void staticThumbnailProducerRequiresFullPeakAdmission();
     void generatedApngRetainsWorkspaceUntilLastImageAliasRetires();
     void defaultCacheHitRequiresWorkspaceAndRetainsItThroughAliases();
+    void outdatedCacheEntryIsRegenerated();
     void defaultCacheLookupWaitsForPriorityAdmissionBeforeWorkerSubmission();
     void cancelingPendingDefaultCacheLookupSuppressesWorkerSubmission();
     void destroyingPendingDefaultCacheLookupReceiverRetiresExactlyOnce();
@@ -556,6 +557,65 @@ void TestThumbnailGeneration::defaultCacheHitRequiresWorkspaceAndRetainsItThroug
     QCOMPARE(rejected.status, Status::ResourceLimitExceeded);
     QCOMPARE(bytesLoadCount, 1);
     QCOMPARE(insufficientBudget->reservedByteCount(), qsizetype(0));
+}
+
+void TestThumbnailGeneration::outdatedCacheEntryIsRegenerated()
+{
+    QTemporaryDir cacheDirectory;
+    QVERIFY(cacheDirectory.isValid());
+    const ScopedEnvironmentVariable cacheRoot(
+        "XDG_CACHE_HOME", QFile::encodeName(cacheDirectory.path()));
+
+    kiriview::ThumbnailGenerationRequest request = generationRequest();
+    request.openedCollectionScope = kiriview::OpenedCollectionScopeLocation::fromUrls(
+        QUrl::fromLocalFile(QStringLiteral("/books/book.cbz")),
+        QUrl(QStringLiteral("zip:///books/book.cbz")),
+        kiriview::OpenedCollectionScopeKind::ComicBookArchive);
+    request.sourceUrl = QUrl(QStringLiteral("zip:///books/book.cbz/page.png"));
+    request.cacheInstallEnabled = true;
+
+    int modificationTime = 7;
+    int bytesLoadCount = 0;
+    kiriview::ThumbnailGenerationDependencies dependencies;
+    dependencies.bytesLoader
+        = [&bytesLoadCount](const kiriview::ThumbnailGenerationRequest&, QString*) {
+              ++bytesLoadCount;
+              return kiriview::ImageSourceData(encodedPngData());
+          };
+    dependencies.openedCollectionOriginalIdentityLoader
+        = [&modificationTime](const kiriview::ThumbnailGenerationRequest&, QString*) {
+              return std::optional<kiriview::ThumbnailOriginalIdentity>(
+                  kiriview::ThumbnailOriginalIdentity::fromNonFileUri(
+                      QStringLiteral("x-kiriview-test://cache/outdated"), modificationTime, 48,
+                      QStringLiteral("image/png")));
+          };
+
+    const kiriview::ThumbnailGenerationResult installed
+        = kiriview::generateThumbnail(request, dependencies);
+    QCOMPARE(installed.status, Status::Ready);
+    QVERIFY(!installed.installedCachePath.isEmpty());
+    QCOMPARE(bytesLoadCount, 1);
+
+    modificationTime = 8;
+    const kiriview::ThumbnailGenerationResult regenerated
+        = kiriview::generateThumbnail(request, dependencies);
+    QCOMPARE(regenerated.status, Status::Ready);
+    QCOMPARE(regenerated.installedCachePath, installed.installedCachePath);
+    QCOMPARE(bytesLoadCount, 2);
+
+    modificationTime = 9;
+    QObject owner;
+    std::optional<kiriview::ThumbnailGenerationResult> delivered;
+    const kiriview::ThumbnailGenerationProvider provider
+        = kiriview::defaultThumbnailGenerationProvider({}, dependencies);
+    const kiriview::ImageIoJob job
+        = provider(&owner, request, [&delivered](kiriview::ThumbnailGenerationResult result) {
+              delivered = std::move(result);
+          });
+    QTRY_VERIFY(delivered.has_value());
+    QCOMPARE(delivered->status, Status::Ready);
+    QCOMPARE(delivered->installedCachePath, installed.installedCachePath);
+    QCOMPARE(bytesLoadCount, 3);
 }
 
 void TestThumbnailGeneration::cacheInstallFailureRetainsUsableImageAndDiagnostic()

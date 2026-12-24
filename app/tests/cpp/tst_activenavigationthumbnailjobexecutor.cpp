@@ -85,6 +85,7 @@ class TestActiveNavigationThumbnailJobExecutor : public QObject
 private Q_SLOTS:
     void cacheHitCompletesWithRequestIdentity();
     void cacheMissKeepsWorkIdentityAcrossGeneration();
+    void invalidCacheEntryStartsGeneration();
     void readyGenerationPreservesCacheInstallDiagnostic();
     void inMemoryWorkSkipsLookupAndReportsTypedFailures();
     void generationFailurePreservesTypedKind_data();
@@ -145,6 +146,29 @@ void TestActiveNavigationThumbnailJobExecutor::cacheMissKeepsWorkIdentityAcrossG
         = std::get<kiriview::ActiveNavigationThumbnailReadyWorkResult>(completions.front().result);
     QCOMPARE(ready.image.pixelColor(0, 0), QColor(Qt::blue));
     QVERIFY(!ready.diagnostic.has_value());
+}
+
+void TestActiveNavigationThumbnailJobExecutor::invalidCacheEntryStartsGeneration()
+{
+    ManualProviders providers;
+    std::vector<kiriview::ActiveNavigationThumbnailWorkCompletion> completions;
+    kiriview::ActiveNavigationThumbnailJobExecutor executor(this, providers.lookup(),
+        providers.generation(),
+        [&](auto completion) { completions.push_back(std::move(completion)); });
+
+    executor.start(request(11, kiriview::ThumbnailSourceAdapterPlanKind::CacheableLocalFile));
+    providers.lookupCallbacks.front()({ kiriview::ThumbnailCacheLookupStatus::Invalid, {},
+        Bucket::Large, Bucket::None, {}, QStringLiteral("outdated cache entry") });
+
+    QCOMPARE(completions.size(), std::size_t(0));
+    QCOMPARE(providers.generationCallbacks.size(), std::size_t(1));
+    providers.generationCallbacks.front()(
+        { kiriview::ThumbnailGenerationStatus::Ready, {}, image(Qt::blue), Bucket::Large });
+
+    QCOMPARE(completions.size(), std::size_t(1));
+    QCOMPARE(completions.front().workId.value, quint64(11));
+    QVERIFY(std::holds_alternative<kiriview::ActiveNavigationThumbnailReadyWorkResult>(
+        completions.front().result));
 }
 
 void TestActiveNavigationThumbnailJobExecutor::readyGenerationPreservesCacheInstallDiagnostic()
