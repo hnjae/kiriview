@@ -124,6 +124,8 @@ Controls.Control {
             Accessible.name: KI18n.i18nc("@label:slider", "Position")
             // Assistive technology reads a changed description aloud, which would not stop during playback.
             Accessible.description: root.playbackControls.playing ? "" : KI18n.i18nc("@info:accessible %1 is the current time and %2 is the duration of a video", "%1 of %2", root.playbackControls.currentTimeText, root.playbackControls.durationText)
+            // One tick mark per step would merge into a solid band on a long video.
+            Kirigami.StyleHints.tickMarkStepSize: -1
             Layout.fillWidth: true
             Layout.minimumWidth: Kirigami.Units.gridUnit * 4
             enabled: root.playbackControls.timelineInteractive
