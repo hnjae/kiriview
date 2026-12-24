@@ -116,7 +116,7 @@ Item {
 
     readonly property SubmenuAction fitSubmenuAction: SubmenuAction {
         actions: [fitManagedAction.menuProxy, fitHeightManagedAction.menuProxy, fitWidthManagedAction.menuProxy]
-        text: KI18n.i18nc("@title:menu", "&Fit")
+        text: KI18n.i18nc("@title:menu", "Fi&t")
     }
 
     NavigationPresentationOrder {

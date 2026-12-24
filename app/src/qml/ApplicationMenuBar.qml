@@ -166,7 +166,7 @@ Controls.MenuBar {
             id: fitMenu
 
             enabled: root.imageMode
-            title: KI18n.i18nc("@title:menu", "&Fit")
+            title: KI18n.i18nc("@title:menu", "Fi&t")
 
             MenuActionItem {
                 action: root.actions.fitMenuAction

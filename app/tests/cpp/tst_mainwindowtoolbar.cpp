@@ -28,8 +28,10 @@
 #include <QFont>
 #include <QFontDatabase>
 #include <QGuiApplication>
+#include <QHash>
 #include <QIcon>
 #include <QImage>
+#include <QKeySequence>
 #include <QMetaEnum>
 #include <QMetaProperty>
 #include <QNativeGestureEvent>
@@ -109,6 +111,7 @@ private Q_SLOTS:
     void menusGroupRelatedCommandsInSubmenus();
     void submenuCommandsRunFromTheirMenus();
     void menusFollowTheReadingDirection();
+    void menuAccessKeysAreUniqueWithinEachMenu();
     void nativeTouchpadPinchFromFitModes_data();
     void nativeTouchpadPinchFromFitModes();
     void touchscreenPinchZoomsAndTranslates();
@@ -2522,6 +2525,46 @@ void TestMainWindowToolBar::menusFollowTheReadingDirection()
     }
     QCOMPARE(iconName(goMenu(), nextArchive), previousArchiveIcon);
     QCOMPARE(iconName(goMenu(), previousArchive), nextArchiveIcon);
+}
+
+void TestMainWindowToolBar::menuAccessKeysAreUniqueWithinEachMenu()
+{
+    QString sourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> archiveDirectory
+        = createPortraitComicBookArchive(&sourcePath, &errorString);
+    QVERIFY2(archiveDirectory != nullptr, qPrintable(errorString));
+
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    openSourceUrl(fixture, sourcePath);
+    QTRY_VERIFY(findDocumentSession(fixture.window)->activeImageReady());
+
+    int checkedMenus = 0;
+    QStringList clashes;
+    const QList<QObject*> objects
+        = fixture.window->findChildren<QObject*>(Qt::FindChildrenRecursively);
+    for (QObject* menu : objects) {
+        if (!menu->inherits("QQuickMenu")) {
+            continue;
+        }
+        ++checkedMenus;
+        QHash<QString, QString> commandsByKey;
+        const QList<QQuickItem*> items = menuItems(menu);
+        for (const QQuickItem* item : items) {
+            const QString text = item->property("text").toString();
+            const QString key = QKeySequence::mnemonic(text).toString();
+            if (key.isEmpty()) {
+                continue;
+            }
+            if (commandsByKey.contains(key)) {
+                clashes.append(QStringLiteral("%1: %2, %3").arg(key, commandsByKey[key], text));
+            }
+            commandsByKey.insert(key, text);
+        }
+    }
+    QVERIFY(checkedMenus >= 10);
+    QVERIFY2(clashes.isEmpty(), qPrintable(clashes.join(QStringLiteral("; "))));
 }
 
 void TestMainWindowToolBar::toolbarZoomWheelAppliesFineManualStep_data()

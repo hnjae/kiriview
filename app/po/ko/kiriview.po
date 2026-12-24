@@ -38,13 +38,13 @@ msgstr ""
 #: src/application/applicationactionstatepolicy.cpp
 #, kde-format
 msgctxt "@action:inmenu"
-msgid "&Previous Archive"
+msgid "Previous &Archive"
 msgstr ""
 
 #: src/application/applicationactionstatepolicy.cpp
 #, kde-format
 msgctxt "@action:inmenu"
-msgid "&Next Archive"
+msgid "Ne&xt Archive"
 msgstr ""
 
 #: src/application/applicationactionstatepolicy.cpp
@@ -98,7 +98,7 @@ msgstr ""
 #: src/application/applicationactionstatepolicy.cpp
 #, kde-format
 msgctxt "@action:inmenu"
-msgid "&Zoom In"
+msgid "Zoom I&n"
 msgstr ""
 
 #: src/application/applicationactionstatepolicy.cpp
@@ -122,7 +122,7 @@ msgstr ""
 #: src/application/applicationactionstatepolicy.cpp
 #, kde-format
 msgctxt "@action:inmenu"
-msgid "Fit &Width"
+msgid "Fit Wi&dth"
 msgstr ""
 
 #: src/application/applicationactionstatepolicy.cpp
@@ -134,7 +134,7 @@ msgstr ""
 #: src/application/applicationactionstatepolicy.cpp
 #, kde-format
 msgctxt "@action:inmenu"
-msgid "Rotate C&ounterclockwise"
+msgid "Rotate Count&erclockwise"
 msgstr ""
 
 #: src/application/applicationactionstatepolicy.cpp
@@ -170,7 +170,7 @@ msgstr ""
 #: src/application/applicationactionstatepolicy.cpp
 #, kde-format
 msgctxt "@action:inmenu"
-msgid "Show &Thumbnail Panel"
+msgid "Show Thu&mbnail Panel"
 msgstr ""
 
 #: src/application/applicationactionstatepolicy.cpp
@@ -182,7 +182,7 @@ msgstr ""
 #: src/application/applicationactionstatepolicy.cpp
 #, kde-format
 msgctxt "@action:inmenu"
-msgid "&Fullscreen"
+msgid "F&ullscreen"
 msgstr ""
 
 #: src/application/applicationactionstatepolicy.cpp
@@ -200,7 +200,7 @@ msgstr ""
 #: src/application/applicationactionstatepolicy.cpp
 #, kde-format
 msgctxt "@action:inmenu"
-msgid "&Show Menubar"
+msgid "Show Menu&bar"
 msgstr ""
 
 #: src/application/applicationactionstatepolicy.cpp
@@ -862,7 +862,7 @@ msgstr ""
 
 #: src/qml/ApplicationMenuBar.qml src/qml/ImageActions.qml
 msgctxt "@title:menu"
-msgid "&Fit"
+msgid "Fi&t"
 msgstr ""
 
 #: src/qml/ApplicationMenuBar.qml

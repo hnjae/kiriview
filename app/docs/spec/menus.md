@@ -47,6 +47,8 @@ In the menubar, representative shortcut text is visually deemphasized from the m
 
 When the menubar or toolbar application menu is open, underlined menu access keys are activatable with either the displayed mnemonic letter alone or Alt plus that mnemonic letter.
 
+Within one menu or submenu, each access key belongs to at most one item.
+
 When an access key opens a submenu, the parent menu remains open and the opened menu chain continues to accept access keys for the deepest open submenu.
 
 Pressing and releasing Alt alone while the menubar or toolbar application menu is open keeps the menu open. Releasing Alt after an access-key interaction is not treated as a request to toggle or close the menu.

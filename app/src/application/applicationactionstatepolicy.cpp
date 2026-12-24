@@ -153,9 +153,9 @@ QString applicationActionMenuText(ActionId actionId, const ApplicationActionStat
     case ActionId::FileDeleteAction:
         return i18nc("@action:inmenu", "&Delete Permanently");
     case ActionId::GoPreviousArchiveAction:
-        return i18nc("@action:inmenu", "&Previous Archive");
+        return i18nc("@action:inmenu", "Previous &Archive");
     case ActionId::GoNextArchiveAction:
-        return i18nc("@action:inmenu", "&Next Archive");
+        return i18nc("@action:inmenu", "Ne&xt Archive");
     case ActionId::GoPreviousImageAction:
         return i18nc("@action:inmenu", "&Previous");
     case ActionId::GoNextImageAction:
@@ -173,7 +173,7 @@ QString applicationActionMenuText(ActionId actionId, const ApplicationActionStat
     case ActionId::ViewZoomAction:
         return i18nc("@action:inmenu", "&Zoom...");
     case ActionId::ViewZoomInAction:
-        return i18nc("@action:inmenu", "&Zoom In");
+        return i18nc("@action:inmenu", "Zoom I&n");
     case ActionId::ViewZoomOutAction:
         return i18nc("@action:inmenu", "Zoom &Out");
     case ActionId::ViewZoom50PercentAction:
@@ -190,11 +190,11 @@ QString applicationActionMenuText(ActionId actionId, const ApplicationActionStat
     case ActionId::ViewFitHeightAction:
         return i18nc("@action:inmenu", "Fit &Height");
     case ActionId::ViewFitWidthAction:
-        return i18nc("@action:inmenu", "Fit &Width");
+        return i18nc("@action:inmenu", "Fit Wi&dth");
     case ActionId::ViewRotateClockwiseAction:
         return i18nc("@action:inmenu", "Rotate &Clockwise");
     case ActionId::ViewRotateCounterclockwiseAction:
-        return i18nc("@action:inmenu", "Rotate C&ounterclockwise");
+        return i18nc("@action:inmenu", "Rotate Count&erclockwise");
     case ActionId::ViewFlipHorizontallyAction:
         return i18nc("@action:inmenu", "Flip &Horizontally");
     case ActionId::ViewFlipVerticallyAction:
@@ -206,17 +206,17 @@ QString applicationActionMenuText(ActionId actionId, const ApplicationActionStat
     case ActionId::ViewToggleInfoPanelAction:
         return i18nc("@action:inmenu", "Show &Info Panel");
     case ActionId::ViewToggleThumbnailPanelAction:
-        return i18nc("@action:inmenu", "Show &Thumbnail Panel");
+        return i18nc("@action:inmenu", "Show Thu&mbnail Panel");
     case ActionId::ViewToggleVideoPlaybackAction:
         return i18nc("@action:inmenu", "&Play/Pause");
     case ActionId::WindowFullscreenAction:
-        return i18nc("@action:inmenu", "&Fullscreen");
+        return i18nc("@action:inmenu", "F&ullscreen");
     case ActionId::HelpShortcutsAction:
         return i18nc("@action:inmenu", "&Keyboard Shortcuts");
     case ActionId::OptionsConfigureKeybindingAction:
         return i18nc("@action:inmenu", "&Configure Shortcuts...");
     case ActionId::OptionsShowMenubarAction:
-        return i18nc("@action:inmenu", "&Show Menubar");
+        return i18nc("@action:inmenu", "Show Menu&bar");
     case ActionId::FileQuitAction:
         return i18nc("@action:inmenu", "&Quit");
     default:
