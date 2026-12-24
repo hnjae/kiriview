@@ -13,6 +13,8 @@ Item {
 
     required property KiriDocumentSession documentSession
     required property var openAction
+    required property color viewerForegroundColor
+    required property color viewerSurfaceColor
     readonly property KiriImageDocument imageDocument: documentSession.imageDocument
     readonly property bool imageMode: documentSession.documentKind === KiriDocumentSession.Image
     readonly property bool videoMode: documentSession.documentKind === KiriDocumentSession.Video
@@ -31,6 +33,9 @@ Item {
 
     objectName: "mediaViewportSlot"
     clip: true
+    Kirigami.Theme.backgroundColor: root.viewerSurfaceColor
+    Kirigami.Theme.inherit: false
+    Kirigami.Theme.textColor: root.viewerForegroundColor
     Controls.SplitView.fillHeight: true
     Controls.SplitView.minimumHeight: Kirigami.Units.gridUnit * 6
 

@@ -77,6 +77,8 @@ Item {
 
                 documentSession: root.documentSession
                 openAction: root.openAction
+                viewerForegroundColor: root.viewerForegroundColor
+                viewerSurfaceColor: root.viewerSurfaceColor
 
                 onViewerClicked: root.viewerClicked()
                 onViewerContextMenuRequested: function (popupParent, position) {

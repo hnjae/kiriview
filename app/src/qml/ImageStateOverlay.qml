@@ -80,6 +80,8 @@ Item {
     }
 
     Kirigami.InlineMessage {
+        Kirigami.Theme.colorSet: Kirigami.Theme.Window
+        Kirigami.Theme.inherit: false
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.margins: Kirigami.Units.largeSpacing

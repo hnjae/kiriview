@@ -29,12 +29,14 @@
 #include <QMetaProperty>
 #include <QNativeGestureEvent>
 #include <QObject>
+#include <QPalette>
 #include <QPointingDevice>
 #include <QQmlApplicationEngine>
 #include <QQuickItem>
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QRegularExpression>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QStringList>
@@ -77,6 +79,8 @@ private Q_SLOTS:
     void directoryImageDocumentShowsPagePosition();
     void pageNumberWheelNavigatesSemantically();
     void mediaViewportHostLoadsOnlyActiveDelegate();
+    void viewerMessagesAreLegibleInEveryColorScheme_data();
+    void viewerMessagesAreLegibleInEveryColorScheme();
     void panelActionsToggleResizablePanels();
     void infoPanelAdvancedMetadataSectionFoldsRows();
     void infoPanelUsesFixedWidthFontForFileAndValues();
@@ -824,6 +828,116 @@ void closePopup(QObject* popup)
 {
     popup->setProperty("visible", false);
     QCoreApplication::processEvents();
+}
+
+// KDE styles read the color scheme file, while other styles read the application palette.
+bool applyColorScheme(const QString& path, const QColor& background, const QColor& text)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly)) {
+        return false;
+    }
+    const auto rgb = [](const QColor& color) {
+        return QStringLiteral("%1,%2,%3").arg(color.red()).arg(color.green()).arg(color.blue());
+    };
+    const QStringList colorSets { QStringLiteral("View"), QStringLiteral("Window"),
+        QStringLiteral("Button"), QStringLiteral("Header"), QStringLiteral("Tooltip"),
+        QStringLiteral("Complementary") };
+    for (const QString& colorSet : colorSets) {
+        const QString group = QStringLiteral("[Colors:%1]\nBackgroundNormal=%2\n"
+                                             "BackgroundAlternate=%2\nForegroundNormal=%3\n")
+                                  .arg(colorSet, rgb(background), rgb(text));
+        if (file.write(group.toUtf8()) < 0) {
+            return false;
+        }
+    }
+    file.close();
+
+    qApp->setProperty("KDE_COLOR_SCHEME_PATH", path);
+    QPalette palette;
+    for (const QPalette::ColorRole role : { QPalette::Window, QPalette::Base, QPalette::Button }) {
+        palette.setColor(role, background);
+    }
+    for (const QPalette::ColorRole role :
+        { QPalette::WindowText, QPalette::Text, QPalette::ButtonText }) {
+        palette.setColor(role, text);
+    }
+    QGuiApplication::setPalette(palette);
+    return true;
+}
+
+// WCAG 2 relative luminance and contrast ratio.
+double relativeLuminance(QRgb color)
+{
+    const auto linear = [](int channel) {
+        const double value = channel / 255.0;
+        return value <= 0.04045 ? value / 12.92 : std::pow((value + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * linear(qRed(color)) + 0.7152 * linear(qGreen(color))
+        + 0.0722 * linear(qBlue(color));
+}
+
+double contrastRatio(QRgb left, QRgb right)
+{
+    const double leftLuminance = relativeLuminance(left);
+    const double rightLuminance = relativeLuminance(right);
+    return (std::max(leftLuminance, rightLuminance) + 0.05)
+        / (std::min(leftLuminance, rightLuminance) + 0.05);
+}
+
+void appendVisibleTextItems(QQuickItem* root, QList<QQuickItem*>* items)
+{
+    if (root->inherits("QQuickText") && effectivelyVisible(root)
+        && !root->property("text").toString().isEmpty()) {
+        items->append(root);
+    }
+    const QList<QQuickItem*> children = root->childItems();
+    for (QQuickItem* child : children) {
+        appendVisibleTextItems(child, items);
+    }
+}
+
+// Rendered pixels cover every source of illegibility: theme colors, opacity, and overlaps.
+double renderedTextContrast(const QImage& frame, const QQuickItem& textItem)
+{
+    const double scale = frame.width() / textItem.window()->contentItem()->width();
+    const QRectF sceneRect
+        = textItem.mapRectToScene(QRectF(0, 0, textItem.width(), textItem.height()));
+    const QRect pixels = QRectF(sceneRect.topLeft() * scale, sceneRect.size() * scale)
+                             .toAlignedRect()
+                             .intersected(frame.rect());
+    if (pixels.isEmpty()) {
+        return 0.0;
+    }
+    const QRgb background = frame.pixel(pixels.topLeft());
+    double contrast = 1.0;
+    for (int y = pixels.top(); y <= pixels.bottom(); ++y) {
+        for (int x = pixels.left(); x <= pixels.right(); ++x) {
+            contrast = std::max(contrast, contrastRatio(background, frame.pixel(x, y)));
+        }
+    }
+    return contrast;
+}
+
+QString illegibleTextReport(QQuickWindow& window, QQuickItem& root)
+{
+    constexpr double minimumContrast = 4.5;
+    QList<QQuickItem*> textItems;
+    appendVisibleTextItems(&root, &textItems);
+    if (textItems.isEmpty()) {
+        return QStringLiteral("no visible text");
+    }
+    const QImage frame = window.grabWindow();
+    QStringList illegible;
+    for (const QQuickItem* textItem : std::as_const(textItems)) {
+        const double contrast = renderedTextContrast(frame, *textItem);
+        if (contrast < minimumContrast) {
+            illegible.append(QStringLiteral("\"%1\" contrast %2")
+                    .arg(textItem->property("text").toString())
+                    .arg(contrast, 0, 'f', 2));
+        }
+    }
+    return illegible.join(QStringLiteral("; "));
 }
 
 bool zoomApproximatelyEqual(double left, double right) { return std::abs(left - right) < 0.001; }
@@ -1604,6 +1718,53 @@ void TestMainWindowToolBar::mediaViewportHostLoadsOnlyActiveDelegate()
     openSourceUrl(fixture, imageSourcePath);
     QTRY_VERIFY(findQuickItem(fixture.window, QStringLiteral("imageViewport")) != nullptr);
     QTRY_VERIFY(findQuickItem(fixture.window, QStringLiteral("videoViewport")) == nullptr);
+}
+
+void TestMainWindowToolBar::viewerMessagesAreLegibleInEveryColorScheme_data()
+{
+    QTest::addColumn<QColor>("background");
+    QTest::addColumn<QColor>("text");
+
+    QTest::newRow("light") << QColor(0xff, 0xff, 0xff) << QColor(0x23, 0x26, 0x29);
+    QTest::newRow("dark") << QColor(0x1b, 0x1e, 0x20) << QColor(0xfc, 0xfc, 0xfc);
+}
+
+void TestMainWindowToolBar::viewerMessagesAreLegibleInEveryColorScheme()
+{
+    QFETCH(QColor, background);
+    QFETCH(QColor, text);
+
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QPalette previousPalette = QGuiApplication::palette();
+    const QVariant previousColorScheme = qApp->property("KDE_COLOR_SCHEME_PATH");
+    const auto restoreColors = qScopeGuard([&]() {
+        qApp->setProperty("KDE_COLOR_SCHEME_PATH", previousColorScheme);
+        QGuiApplication::setPalette(previousPalette);
+    });
+    QVERIFY(applyColorScheme(directory.filePath(QStringLiteral("test.colors")), background, text));
+
+    const QString brokenImagePath = directory.filePath(QStringLiteral("broken.png"));
+    const QString brokenVideoPath = directory.filePath(QStringLiteral("broken.mp4"));
+    QVERIFY(writeEmptyFile(brokenImagePath));
+    QVERIFY(writeEmptyFile(brokenVideoPath));
+
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    QQuickItem* viewport = findQuickItem(fixture.window, QStringLiteral("mediaViewportSlot"));
+    QVERIFY(viewport != nullptr);
+    KiriDocumentSession* documentSession = findDocumentSession(fixture.window);
+    QVERIFY(documentSession != nullptr);
+
+    QTRY_COMPARE(illegibleTextReport(*fixture.window, *viewport), QString());
+
+    openSourceUrl(fixture, brokenImagePath);
+    QTRY_COMPARE(documentSession->imageDocument()->status(), KiriImageDocument::Status::Error);
+    QTRY_COMPARE(illegibleTextReport(*fixture.window, *viewport), QString());
+
+    openSourceUrl(fixture, brokenVideoPath);
+    QTRY_COMPARE(documentSession->videoDocument()->status(), KiriVideoDocument::Status::Error);
+    QTRY_COMPARE(illegibleTextReport(*fixture.window, *viewport), QString());
 }
 
 void TestMainWindowToolBar::panelActionsToggleResizablePanels()

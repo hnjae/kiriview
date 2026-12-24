@@ -151,6 +151,8 @@ MediaViewportDelegate {
     VideoFloatingControls {
         id: floatingControls
 
+        Kirigami.Theme.colorSet: Kirigami.Theme.Window
+        Kirigami.Theme.inherit: false
         anchors.bottom: parent.bottom
         anchors.bottomMargin: root.playbackControls.fixedMode ? 0 : Kirigami.Units.largeSpacing
         anchors.horizontalCenter: parent.horizontalCenter
@@ -160,6 +162,8 @@ MediaViewportDelegate {
     }
 
     Kirigami.InlineMessage {
+        Kirigami.Theme.colorSet: Kirigami.Theme.Window
+        Kirigami.Theme.inherit: false
         anchors.bottom: root.controlsEffectivelyShown ? floatingControls.top : parent.bottom
         anchors.bottomMargin: Kirigami.Units.largeSpacing
         anchors.left: parent.left
