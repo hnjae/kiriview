@@ -1935,6 +1935,12 @@ void TestMainWindowToolBar::zoomInputAppliesOnlyEditedValue()
     QTest::keyClick(fixture.window, Qt::Key_Up);
     QVERIFY(document->zoomPercent() > 80.0);
     QCOMPARE(text(), percentText());
+
+    QVERIFY(focusInput());
+    QTest::keyClick(fixture.window, Qt::Key_Backspace);
+    QCOMPARE(text(), QString());
+    QVERIFY(leaveInput());
+    QCOMPARE(text().trimmed(), percentText());
 }
 
 void TestMainWindowToolBar::pageNumberInputAppliesOnlyEditedValue()

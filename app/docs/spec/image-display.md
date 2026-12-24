@@ -170,7 +170,7 @@ If the submitted zoom text cannot be parsed as a percentage, KiriView restores t
 
 Submitting a valid zoom value switches to manual zoom.
 
-Moving keyboard focus out of the zoom input applies an edited value. If the user has not edited the value, leaving the zoom input or pressing Enter in the zoom input changes neither the zoom percentage nor the zoom mode.
+Moving keyboard focus out of the zoom input applies an edited value. If the user has not edited the value, leaving the zoom input or pressing Enter in the zoom input changes neither the zoom percentage nor the zoom mode. An empty zoom input that loses focus shows the current zoom percentage again.
 
 While the zoom input is focused, Up and Down zoom in and out by one normal zoom step, and the zoom input shows the resulting percentage. If the user has edited the value, KiriView applies the edited value before the step.
 

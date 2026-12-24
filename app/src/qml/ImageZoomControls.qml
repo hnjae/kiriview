@@ -404,6 +404,12 @@ RowLayout {
                     }
 
                     onEditingFinished: zoomSpinBox.commitEditing(false)
+                    // TextInput does not emit editingFinished when it loses focus with text that the validator rejects.
+                    onActiveFocusChanged: {
+                        if (!activeFocus) {
+                            edited = false;
+                        }
+                    }
                     onTextChanged: edited = activeFocus && text !== zoomSpinBox.editableDisplayText
                 }
 
