@@ -282,12 +282,14 @@ set(kiriview_qml_files
     src/qml/ActionProxy.qml
     src/qml/ApplicationMenuBar.qml
     src/qml/ContextActionMenu.qml
+    src/qml/FitModeMenu.qml
     src/qml/FitModeMenuButton.qml
     src/qml/ImageActions.qml
     src/qml/ImageDocumentPageNavigation.qml
     src/qml/ImageDocumentToolBar.qml
     src/qml/ImageStateOverlay.qml
     src/qml/ImageToolBar.qml
+    src/qml/ImageToolBarActionPriority.qml
     src/qml/ImageToolBarMenuCoordinator.qml
     src/qml/ImageToolBarRetainedPresentation.qml
     src/qml/ImageToolBarTextInputCoordinator.qml
@@ -310,8 +312,9 @@ set(kiriview_qml_files
     src/qml/VideoViewport.qml
     src/qml/ZoomWheelStepPolicy.qml)
 set_source_files_properties(
-    src/qml/ImageToolBarMenuCoordinator.qml src/qml/ImageToolBarRetainedPresentation.qml
-    src/qml/ImageToolBarTextInputCoordinator.qml PROPERTIES QT_QML_INTERNAL_TYPE TRUE)
+    src/qml/ImageToolBarActionPriority.qml src/qml/ImageToolBarMenuCoordinator.qml
+    src/qml/ImageToolBarRetainedPresentation.qml src/qml/ImageToolBarTextInputCoordinator.qml
+    PROPERTIES QT_QML_INTERNAL_TYPE TRUE)
 foreach(qml_file IN LISTS kiriview_qml_files)
     get_filename_component(qml_name "${qml_file}" NAME)
     set_source_files_properties("${qml_file}" PROPERTIES QT_RESOURCE_ALIAS "${qml_name}")

@@ -880,17 +880,17 @@ msgctxt "@info:tooltip"
 msgid "Choose fit mode"
 msgstr ""
 
-#: src/qml/FitModeMenuButton.qml
+#: src/qml/FitModeMenu.qml
 msgctxt "@action:inmenu"
 msgid "Fit to Window"
 msgstr ""
 
-#: src/qml/FitModeMenuButton.qml
+#: src/qml/FitModeMenu.qml
 msgctxt "@action:inmenu"
 msgid "Fit Width"
 msgstr ""
 
-#: src/qml/FitModeMenuButton.qml
+#: src/qml/FitModeMenu.qml
 msgctxt "@action:inmenu"
 msgid "Fit Height"
 msgstr ""

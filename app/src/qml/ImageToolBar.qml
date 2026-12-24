@@ -39,6 +39,7 @@ Controls.ToolBar {
     property bool activeNavigationKnown: false
     property var openActiveNavigationAtNumber: function (number) {}
     property bool collectionControlsVisible: false
+    property bool fitOverflowMenuPending: false
     property bool zoomOverflowFocusPending: false
     property Item toolbarOverflowButtonAnchor: null
     readonly property Item applicationMenuButtonAnchor: applicationMenuCoordinator.buttonAnchor
@@ -46,7 +47,7 @@ Controls.ToolBar {
     readonly property int edgeMargin: controlSpacing
     readonly property int fitModeSelection: imageDocument?.fitModeSelection ?? KiriImageDocument.Fit
     readonly property bool fitMenuButtonTextVisible: width >= Kirigami.Units.gridUnit * 40
-    readonly property bool interactionActive: textInputCoordinator.active || applicationMenuCoordinator.open || toolbarOverflowMenu.visible || controlWithOpenPopup !== null
+    readonly property bool interactionActive: textInputCoordinator.active || applicationMenuCoordinator.open || toolbarOverflowMenu.visible || fitMenu.visible || controlWithOpenPopup !== null
     property Item controlWithOpenPopup: null
     readonly property int presentedFitModeSelection: fitModeForActionId(retainedPresentation.presentedFitActionId)
     readonly property bool presentedImageReady: retainedPresentation.presentedImageReady
@@ -57,9 +58,10 @@ Controls.ToolBar {
     readonly property int presentedZoomMinimumManualPercent: retainedPresentation.presentedZoomMinimumManualPercent
     readonly property int presentedZoomMaximumManualPercent: retainedPresentation.presentedZoomMaximumManualPercent
     readonly property int toolbarVerticalPadding: controlSpacing
-    readonly property var imageToolbarControls: (retainedPresentation.collectionControlsVisible ? [rightToLeftToolbarAction, twoPageToolbarAction] : []).concat([fitMenuAction, zoomLevelAction])
-    readonly property var toolbarControls: imageToolbarControls
-    readonly property var toolbarActions: showApplicationMenuActions ? toolbarControls.concat([applicationMenuAction]) : toolbarControls
+    readonly property var collectionToolbarActions: retainedPresentation.collectionControlsVisible ? [rightToLeftToolbarAction, twoPageToolbarAction] : []
+    readonly property var menuToolbarActions: showApplicationMenuActions ? [applicationMenuAction] : []
+    readonly property var toolbarControls: collectionToolbarActions.concat([fitMenuAction, zoomLevelAction])
+    readonly property var toolbarActions: toolbarControls.concat(menuToolbarActions)
 
     signal textInputFocusReturnRequested
 
@@ -179,8 +181,20 @@ Controls.ToolBar {
         return KI18n.i18nc("@action:button", "Fit to Window");
     }
 
-    // ToolBarLayout adds its delegates in an arbitrary order.
-    function arrangeActionFocusOrder() {
+    // ToolBarLayout adds its delegates asynchronously and in an arbitrary order.
+    function adoptActionDelegates() {
+        for (const item of actionToolLayout.children) {
+            const action = item.KirigamiLayouts.ToolBarLayout.action as ImageToolbarPlacementAction;
+            if (action === null) {
+                continue;
+            }
+            if (item instanceof IconDelegateLoader) {
+                action.iconDelegateItem = item;
+            } else {
+                action.fullDelegateItem = item;
+            }
+        }
+
         const position = function (item) {
             const index = root.toolbarActions.indexOf(item.KirigamiLayouts.ToolBarLayout.action);
             return index < 0 ? root.toolbarActions.length : index;
@@ -194,6 +208,16 @@ Controls.ToolBar {
         } else if (controlWithOpenPopup === control) {
             controlWithOpenPopup = null;
         }
+    }
+
+    function openFitMenu(button) {
+        if (toolbarOverflowMenu.visible) {
+            fitOverflowMenuPending = true;
+            toolbarOverflowMenu.dismiss();
+            return;
+        }
+
+        fitMenu.popup(button, 0, button.height);
     }
 
     function triggerFitMode(zoomMode) {
@@ -241,6 +265,18 @@ Controls.ToolBar {
 
     SiblingFocusOrder {
         id: actionFocusOrder
+    }
+
+    ImageToolBarActionPriority {
+        id: actionPriority
+
+        availableWidth: actionToolLayout.width
+        collectionActions: root.collectionToolbarActions
+        fitAction: root.fitMenuAction
+        menuActions: root.menuToolbarActions
+        overflowButtonWidth: root.toolbarOverflowButtonAnchor?.implicitWidth ?? 0
+        spacing: actionToolLayout.spacing
+        zoomAction: root.zoomLevelAction
     }
 
     ImageToolBarTextInputCoordinator {
@@ -413,8 +449,18 @@ Controls.ToolBar {
         }
     }
 
+    component IconDelegateLoader: Loader {
+        readonly property var toolbarAction: KirigamiLayouts.ToolBarLayout.action
+
+        sourceComponent: toolbarAction?.iconDisplayComponent ?? toolbarAction?.displayComponent ?? null
+    }
+
     component ImageToolbarPlacementAction: Kirigami.Action {
         property Component iconDisplayComponent
+        property Item fullDelegateItem: null
+        property Item iconDelegateItem: null
+        readonly property real fullWidth: fullDelegateItem?.implicitWidth ?? 0
+        readonly property real iconWidth: iconDelegateItem?.implicitWidth ?? 0
         property bool presentationChecked: false
         property bool presentationEnabled: false
 
@@ -644,7 +690,7 @@ Controls.ToolBar {
             representedAction: root.rightToLeftToolbarAction
             textVisible: false
         }
-        displayHint: root.actions.rightToLeftReadingAction?.displayHint ?? Kirigami.DisplayHint.KeepVisible
+        displayHint: actionPriority.hints.collection
         enabled: retainedPresentation.rightToLeftInteractionEnabled
         icon.name: root.actions.rightToLeftReadingAction?.icon.name ?? ""
         presentationChecked: retainedPresentation.rightToLeftAppearanceChecked
@@ -679,7 +725,7 @@ Controls.ToolBar {
             representedAction: root.twoPageToolbarAction
             textVisible: false
         }
-        displayHint: root.actions.twoPageModeAction?.displayHint ?? Kirigami.DisplayHint.KeepVisible
+        displayHint: actionPriority.hints.collection
         enabled: retainedPresentation.twoPageInteractionEnabled
         icon.name: root.actions.twoPageModeAction?.icon.name ?? ""
         presentationChecked: retainedPresentation.twoPageAppearanceChecked
@@ -703,7 +749,7 @@ Controls.ToolBar {
             presentationEnabled: retainedPresentation.zoomAppearanceEnabled
             zoomControlsComponent: zoomControlsDisplayComponent
         }
-        displayHint: Kirigami.DisplayHint.KeepVisible
+        displayHint: actionPriority.hints.zoom
         enabled: retainedPresentation.zoomInteractionEnabled
         icon.name: "zoom-original-symbolic"
         presentationEnabled: retainedPresentation.zoomAppearanceEnabled
@@ -714,41 +760,23 @@ Controls.ToolBar {
     readonly property ImageToolbarPlacementAction fitMenuAction: ImageToolbarPlacementAction {
         displayComponent: FitModeMenuButton {
             action: root.fitMenuAction
-            fitAction: root.actions.fitAction
-            fitHeightAction: root.actions.fitHeightAction
-            fitHeightMode: KiriImageDocument.FitHeight
-            fitMode: KiriImageDocument.Fit
-            fitWidthAction: root.actions.fitWidthAction
-            fitWidthMode: KiriImageDocument.FitWidth
-            fitModeSelection: root.presentedFitModeSelection
             interactionEnabled: retainedPresentation.fitInteractionEnabled
+            menuVisible: fitMenu.visible
             presentationEnabled: retainedPresentation.fitAppearanceEnabled
             textVisible: root.fitMenuButtonTextVisible
 
-            onFitModeTriggered: function (zoomMode) {
-                root.triggerFitMode(zoomMode);
-            }
-            onMenuVisibleChanged: root.reportControlPopup(this, menuVisible)
+            onMenuRequested: root.openFitMenu(this)
         }
         iconDisplayComponent: FitModeMenuButton {
             action: root.fitMenuAction
-            fitAction: root.actions.fitAction
-            fitHeightAction: root.actions.fitHeightAction
-            fitHeightMode: KiriImageDocument.FitHeight
-            fitMode: KiriImageDocument.Fit
-            fitWidthAction: root.actions.fitWidthAction
-            fitWidthMode: KiriImageDocument.FitWidth
-            fitModeSelection: root.presentedFitModeSelection
             interactionEnabled: retainedPresentation.fitInteractionEnabled
+            menuVisible: fitMenu.visible
             presentationEnabled: retainedPresentation.fitAppearanceEnabled
             textVisible: false
 
-            onFitModeTriggered: function (zoomMode) {
-                root.triggerFitMode(zoomMode);
-            }
-            onMenuVisibleChanged: root.reportControlPopup(this, menuVisible)
+            onMenuRequested: root.openFitMenu(this)
         }
-        displayHint: Kirigami.DisplayHint.KeepVisible
+        displayHint: actionPriority.hints.fit
         enabled: retainedPresentation.fitInteractionEnabled
         icon.name: root.fitModeIconName(root.presentedFitModeSelection)
         presentationEnabled: retainedPresentation.fitAppearanceEnabled
@@ -758,7 +786,7 @@ Controls.ToolBar {
         onTriggered: root.triggerFitMode(root.fitModeSelection)
     }
 
-    readonly property Kirigami.Action applicationMenuAction: Kirigami.Action {
+    readonly property ImageToolbarPlacementAction applicationMenuAction: ImageToolbarPlacementAction {
         displayComponent: Controls.ToolButton {
             id: applicationMenuButton
 
@@ -815,7 +843,7 @@ Controls.ToolBar {
                 }
             }
         }
-        displayHint: Kirigami.DisplayHint.KeepVisible
+        displayHint: actionPriority.hints.menu
         enabled: root.applicationMenuActions.length > 0
         icon.name: "open-menu-symbolic"
         text: KI18n.i18nc("@action", "Application Menu")
@@ -873,13 +901,36 @@ Controls.ToolBar {
         }
     }
 
+    // Closing the overflow menu unloads its Fit button, so the button cannot own this menu. The
+    // overflow menu returns focus when it closes, so this menu opens only after that.
+    FitModeMenu {
+        id: fitMenu
+
+        fitAction: root.actions.fitAction
+        fitHeightAction: root.actions.fitHeightAction
+        fitHeightMode: KiriImageDocument.FitHeight
+        fitMode: KiriImageDocument.Fit
+        fitWidthAction: root.actions.fitWidthAction
+        fitWidthMode: KiriImageDocument.FitWidth
+        fitModeSelection: root.presentedFitModeSelection
+        interactionEnabled: retainedPresentation.fitInteractionEnabled
+
+        onFitModeTriggered: zoomMode => root.triggerFitMode(zoomMode)
+    }
+
     Controls.Menu {
         id: toolbarOverflowMenu
 
         closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
         popupType: Controls.Popup.Item
 
-        onClosed: root.zoomOverflowFocusPending = false
+        onClosed: {
+            root.zoomOverflowFocusPending = false;
+            if (root.fitOverflowMenuPending) {
+                root.fitOverflowMenuPending = false;
+                root.openFitMenu(root.toolbarOverflowButtonAnchor);
+            }
+        }
         onOpened: {
             if (root.zoomOverflowFocusPending) {
                 Qt.callLater(function () {
@@ -971,7 +1022,7 @@ Controls.ToolBar {
             layoutDirection: root.mirrored ? Qt.RightToLeft : Qt.LeftToRight
             spacing: root.controlSpacing
 
-            onChildrenChanged: Qt.callLater(root.arrangeActionFocusOrder)
+            onChildrenChanged: Qt.callLater(root.adoptActionDelegates)
             onHiddenActionsChanged: {
                 if (hiddenActions.length === 0) {
                     toolbarOverflowMenu.dismiss();
@@ -984,11 +1035,7 @@ Controls.ToolBar {
                 flat: true
             }
 
-            iconDelegate: Loader {
-                readonly property var toolbarAction: KirigamiLayouts.ToolBarLayout.action
-
-                sourceComponent: toolbarAction?.iconDisplayComponent ?? toolbarAction?.displayComponent ?? null
-            }
+            iconDelegate: IconDelegateLoader {}
 
             separatorDelegate: Controls.ToolSeparator {}
 

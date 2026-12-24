@@ -101,6 +101,8 @@ private Q_SLOTS:
     void toolbarZoomWheelAppliesFineManualStep();
     void zoomSteppersAreLargeEnoughToClick();
     void collapsedZoomControlOpensInsideWindow();
+    void narrowToolbarKeepsZoomPercentageThenFitTheLongest();
+    void overflowedFitButtonOpensFitMenu();
     void rightButtonWheelSuppressesContextMenuTap();
     void nativeTouchpadPinchFromFitModes_data();
     void nativeTouchpadPinchFromFitModes();
@@ -285,6 +287,11 @@ void resetConfig()
     state->config()->sync();
     state->config()->reparseConfiguration();
     state->read();
+
+    // The window size that an earlier test or run left here decides which toolbar controls fit.
+    KSharedConfig::Ptr windowState = KSharedConfig::openStateConfig();
+    windowState->deleteGroup(QStringLiteral("Main"));
+    windowState->sync();
 
     KSharedConfig::Ptr appConfig = KSharedConfig::openConfig();
     appConfig->deleteGroup(QStringLiteral("Shortcuts"));
@@ -2372,7 +2379,7 @@ void TestMainWindowToolBar::collapsedZoomControlOpensInsideWindow()
 
     MainWindowFixture fixture = createMainWindowFixture();
     QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
-    resizeWindow(fixture, QSize(400, 800));
+    resizeWindow(fixture, QSize(290, 800));
     openSourceUrl(fixture, sourcePath);
     QTRY_VERIFY(findDocumentSession(fixture.window)->activeImageReady());
 
@@ -2387,6 +2394,114 @@ void TestMainWindowToolBar::collapsedZoomControlOpensInsideWindow()
     const QRectF windowRect(QPointF(0, 0), QSizeF(fixture.window->size()));
     QTRY_VERIFY(windowRect.contains(
         zoomControl->mapRectToScene(QRectF(0, 0, zoomControl->width(), zoomControl->height()))));
+}
+
+void TestMainWindowToolBar::overflowedFitButtonOpensFitMenu()
+{
+    QString sourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> archiveDirectory
+        = createPortraitComicBookArchive(&sourcePath, &errorString);
+    QVERIFY2(archiveDirectory != nullptr, qPrintable(errorString));
+
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    constexpr int widestWindow = 500;
+    constexpr int widthStep = 10;
+    resizeWindow(fixture, QSize(widestWindow, 800));
+    openSourceUrl(fixture, sourcePath);
+    QTRY_VERIFY(findDocumentSession(fixture.window)->activeImageReady());
+
+    const auto visibleItem = [&fixture](const QString& objectName) {
+        return visibleItemsByObjectName(fixture.window, objectName).value(0);
+    };
+    QTRY_VERIFY(visibleItem(QStringLiteral("fitModeMenuButton")) != nullptr);
+    for (int width = widestWindow; visibleItem(QStringLiteral("fitModeMenuButton")) != nullptr;
+        width -= widthStep) {
+        QVERIFY(width >= fixture.window->minimumWidth());
+        resizeWindow(fixture, QSize(width, 800));
+        static_cast<void>(fixture.window->grabWindow());
+    }
+    QVERIFY(visibleItem(QStringLiteral("toolbarOverflowButton")) != nullptr);
+
+    // A pointer resting over the menu would also move its selection.
+    visibleItem(QStringLiteral("toolbarOverflowButton"))->forceActiveFocus(Qt::TabFocusReason);
+    QTest::keyClick(fixture.window, Qt::Key_Space);
+    QTRY_VERIFY(visibleItem(QStringLiteral("fitModeMenuButton")) != nullptr);
+    visibleItem(QStringLiteral("fitModeMenuButton"))->forceActiveFocus(Qt::TabFocusReason);
+    QTest::keyClick(fixture.window, Qt::Key_Space);
+
+    QTRY_VERIFY(visibleItem(QStringLiteral("fitModeMenuButton")) == nullptr);
+    QTRY_VERIFY(visibleItem(QStringLiteral("fitWidthMenuItem")) != nullptr);
+    const auto menuHasFocus = [&fixture, &visibleItem]() {
+        const QQuickItem* menuItem = visibleItem(QStringLiteral("fitWidthMenuItem"));
+        const QQuickItem* focusItem = fixture.window->activeFocusItem();
+        return menuItem != nullptr && focusItem != nullptr
+            && focusItem != fixture.window->contentItem() && focusItem->isAncestorOf(menuItem);
+    };
+    QTRY_VERIFY(menuHasFocus());
+    QTest::keyClick(fixture.window, Qt::Key_Down);
+    QTest::keyClick(fixture.window, Qt::Key_Down);
+    QTest::keyClick(fixture.window, Qt::Key_Return);
+    QTRY_VERIFY(visibleItem(QStringLiteral("fitWidthMenuItem")) == nullptr);
+    QTRY_COMPARE(findDocumentSession(fixture.window)->imageDocument()->zoomMode(),
+        KiriImageDocument::ZoomMode::FitWidth);
+}
+
+void TestMainWindowToolBar::narrowToolbarKeepsZoomPercentageThenFitTheLongest()
+{
+    QString sourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> archiveDirectory
+        = createPortraitComicBookArchive(&sourcePath, &errorString);
+    QVERIFY2(archiveDirectory != nullptr, qPrintable(errorString));
+
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    constexpr int widestWindow = 900;
+    constexpr int widthStep = 10;
+    resizeWindow(fixture, QSize(widestWindow, 600));
+    openSourceUrl(fixture, sourcePath);
+    QTRY_VERIFY(findDocumentSession(fixture.window)->activeImageReady());
+
+    const auto shows = [&fixture](const QString& objectName) {
+        return !visibleDelegatesByObjectName(fixture.window, objectName).isEmpty();
+    };
+    const auto showsPercentage
+        = [&shows]() { return shows(QStringLiteral("zoomPresentationSurface")); };
+    const auto showsFit = [&shows]() { return shows(QStringLiteral("fitModeMenuButton")); };
+    const auto showsCollectionControl = [&shows]() {
+        return shows(QStringLiteral("rightToLeftToolbarButton"))
+            || shows(QStringLiteral("rightToLeftToolbarIconButton"))
+            || shows(QStringLiteral("twoPageToolbarButton"))
+            || shows(QStringLiteral("twoPageToolbarIconButton"));
+    };
+    QTRY_VERIFY(showsPercentage() && showsFit() && showsCollectionControl());
+
+    int narrowestWithCollectionControl = widestWindow;
+    int narrowestWithFit = widestWindow;
+    int narrowestWithPercentage = widestWindow;
+    for (int width = widestWindow; width >= fixture.window->minimumWidth(); width -= widthStep) {
+        resizeWindow(fixture, QSize(width, 600));
+        static_cast<void>(fixture.window->grabWindow());
+        if (showsCollectionControl()) {
+            narrowestWithCollectionControl = width;
+        }
+        if (!showsPercentage()) {
+            continue;
+        }
+        QCOMPARE(narrowestWithPercentage - width, width == widestWindow ? 0 : widthStep);
+        narrowestWithPercentage = width;
+        if (showsFit()) {
+            narrowestWithFit = width;
+        }
+    }
+    const QString report = QStringLiteral("narrowest with percentage %1, fit %2, collection %3")
+                               .arg(narrowestWithPercentage)
+                               .arg(narrowestWithFit)
+                               .arg(narrowestWithCollectionControl);
+    QVERIFY2(narrowestWithPercentage < narrowestWithFit, qPrintable(report));
+    QVERIFY2(narrowestWithFit < narrowestWithCollectionControl, qPrintable(report));
 }
 
 void TestMainWindowToolBar::rightButtonWheelSuppressesContextMenuTap()
