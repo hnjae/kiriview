@@ -100,6 +100,7 @@ private Q_SLOTS:
     void infoPanelAdvancedMetadataSectionFoldsRows();
     void infoPanelUsesFixedWidthFontForFileAndValues();
     void infoPanelUsesOverlayDrawerOnNarrowWindows();
+    void infoPanelOverlayDrawerKeepsKeyboardFocus();
     void escapeClosesInfoPanelBeforeLeavingFullscreen();
     void panelShortcutsToggleResizablePanels();
     void commandFixedShortcutsUseApplicationActions();
@@ -2189,6 +2190,52 @@ void TestMainWindowToolBar::infoPanelUsesFixedWidthFontForFileAndValues()
     for (QQuickItem* valueLabel : valueLabels) {
         QCOMPARE(fontFamily(valueLabel), fixedWidthFamily);
     }
+}
+
+void TestMainWindowToolBar::infoPanelOverlayDrawerKeepsKeyboardFocus()
+{
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    resizeWindow(fixture, QSize(520, 720));
+    QString imageSourcePath;
+    QString videoSourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> mediaDirectory
+        = createMediaDirectory(&imageSourcePath, &videoSourcePath, &errorString);
+    QVERIFY2(mediaDirectory != nullptr, qPrintable(errorString));
+    openSourceUrl(fixture, imageSourcePath);
+    QTRY_VERIFY(findDocumentSession(fixture.window)->activeImageReady());
+
+    QObject* drawer = findObject(fixture.window, QStringLiteral("infoPanelOverlayDrawer"));
+    QQuickItem* panel = findQuickItem(fixture.window, QStringLiteral("infoPanelOverlayContent"));
+    QVERIFY(drawer != nullptr);
+    QVERIFY(panel != nullptr);
+    const QQuickItem* focusBeforeOpening = fixture.window->activeFocusItem();
+
+    QTest::keyClick(fixture.window, Qt::Key_I);
+    QTRY_VERIFY(drawer->property("opened").toBool());
+    QSet<QString> focusedNames;
+    for (const auto modifiers :
+        { Qt::KeyboardModifiers(), Qt::KeyboardModifiers(Qt::ShiftModifier) }) {
+        for (int step = 0; step < 6; ++step) {
+            QTest::keyClick(fixture.window, Qt::Key_Tab, modifiers);
+            const QQuickItem* focusedItem = fixture.window->activeFocusItem();
+            QVERIFY(focusedItem != nullptr);
+            QVERIFY2(panel->isAncestorOf(focusedItem), qPrintable(focusedItem->objectName()));
+            focusedNames.insert(focusedItem->objectName());
+        }
+    }
+    QVERIFY(focusedNames.contains(QStringLiteral("infoPanelCloseButton")));
+    QVERIFY(focusedNames.contains(QStringLiteral("infoPanelCopyPathButton")));
+
+    QTest::keyClick(fixture.window, Qt::Key_Escape);
+    QTRY_VERIFY(!drawer->property("visible").toBool());
+    QCOMPARE(fixture.window->activeFocusItem(), focusBeforeOpening);
+
+    QTest::keyClick(fixture.window, Qt::Key_I);
+    QTRY_VERIFY(drawer->property("opened").toBool());
+    QTest::keyClick(fixture.window, Qt::Key_I);
+    QTRY_VERIFY(!drawer->property("visible").toBool());
 }
 
 void TestMainWindowToolBar::infoPanelUsesOverlayDrawerOnNarrowWindows()

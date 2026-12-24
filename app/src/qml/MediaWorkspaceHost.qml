@@ -123,6 +123,7 @@ Item {
 
         closePolicy: Controls.Popup.CloseOnReleaseOutside
         edge: Qt.RightEdge
+        focus: true
         handleVisible: false
         maximumSize: Math.min(root.infoPanelMaximumWidth, root.width)
         minimumSize: Math.min(root.infoPanelMinimumWidth, maximumSize)

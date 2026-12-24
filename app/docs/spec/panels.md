@@ -81,3 +81,5 @@ The panels are closed by default. Panel open state and splitter sizes are not re
 The panels remain available in fullscreen.
 
 The overlay Info Panel closes when the user presses Escape, clicks outside the drawer, or activates its close button.
+
+While the overlay Info Panel is open, `Tab` and `Shift+Tab` move keyboard focus only between its controls. When the overlay Info Panel closes, keyboard focus returns to the control that had it before.
