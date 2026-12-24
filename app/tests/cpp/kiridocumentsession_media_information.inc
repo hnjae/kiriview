@@ -229,6 +229,23 @@ void TestKiriDocumentSessionMediaInformation::mediaInformationRowModelsExposeLab
         QStringLiteral("Image"));
 }
 
+void TestKiriDocumentSessionMediaInformation::mediaInformationRowModelResetsOnlyForChangedRows()
+{
+    KiriMediaInformationRowModel model;
+    QSignalSpy resetSpy(&model, &QAbstractItemModel::modelReset);
+
+    model.setRows({ { QStringLiteral("Type"), QStringLiteral("Image") } });
+    QCOMPARE(resetSpy.count(), 1);
+
+    model.setRows({ { QStringLiteral("Type"), QStringLiteral("Image") } });
+    QCOMPARE(resetSpy.count(), 1);
+
+    model.setRows({ { QStringLiteral("Type"), QStringLiteral("Video") } });
+    QCOMPARE(resetSpy.count(), 2);
+    QCOMPARE(mediaInformationRowData(model, 0, QByteArrayLiteral("value")).toString(),
+        QStringLiteral("Video"));
+}
+
 void TestKiriDocumentSessionMediaInformation::unavailableMediaInformationSuppressesEffects()
 {
     FakeDirectMediaNavigationCandidateProvider directMediaNavigationProvider;

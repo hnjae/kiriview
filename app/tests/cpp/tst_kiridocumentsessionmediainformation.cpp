@@ -14,6 +14,7 @@ private Q_SLOTS:
     void videoMediaInformationUsesVideoSectionAndNoCameraRows();
     void mediaInformationDerivesFilenameAndPathFromTargetUrl();
     void mediaInformationRowModelsExposeLabelAndValueRoles();
+    void mediaInformationRowModelResetsOnlyForChangedRows();
     void unavailableMediaInformationSuppressesEffects();
     void mediaInformationInvokablesDispatchCurrentValuesOnce();
     void mediaInformationInvokablesFollowReplacementCurrentness();

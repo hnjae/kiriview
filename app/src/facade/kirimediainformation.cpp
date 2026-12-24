@@ -53,6 +53,9 @@ QHash<int, QByteArray> KiriMediaInformationRowModel::roleNames() const
 
 void KiriMediaInformationRowModel::setRows(std::vector<Row> rows)
 {
+    if (m_rows == rows) {
+        return;
+    }
     beginResetModel();
     m_rows = std::move(rows);
     endResetModel();
