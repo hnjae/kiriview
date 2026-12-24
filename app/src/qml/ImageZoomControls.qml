@@ -210,7 +210,7 @@ RowLayout {
                     }
 
                     const zoomPercent = parsedZoomText();
-                    if (Number.isFinite(zoomPercent)) {
+                    if (zoomTextInput.edited && Number.isFinite(zoomPercent)) {
                         root.imageDocument.requestManualZoomPercent(Math.round(zoomPercent));
                     }
                     restoreZoomText();
@@ -285,11 +285,12 @@ RowLayout {
                     if ((stepCount > 0 && !increasePresentationAvailable) || (stepCount < 0 && !decreasePresentationAvailable)) {
                         return;
                     }
+                    commitZoomText();
                     root.imageDocument.requestZoomByStepAtCenter(stepCount);
                 }
 
                 function restoreZoomText() {
-                    zoomTextInput.text = zoomSpinBox.formattedDisplayText;
+                    zoomTextInput.edited = false;
                 }
 
                 function textFromValue(value, locale) {
@@ -345,6 +346,8 @@ RowLayout {
 
                     objectName: "zoomTextInput"
 
+                    property bool edited: false
+
                     // Qt reads the accessible value of a SpinBox role from properties with these names.
                     readonly property int maximumValue: zoomSpinBox.to
                     readonly property int minimumValue: zoomSpinBox.from
@@ -385,9 +388,10 @@ RowLayout {
 
                     Binding {
                         property: "text"
+                        restoreMode: Binding.RestoreNone
                         target: zoomTextInput
-                        value: zoomSpinBox.formattedDisplayText
-                        when: !root.interactionEnabled || !zoomTextInput.activeFocus
+                        value: root.interactionEnabled && zoomTextInput.activeFocus ? zoomSpinBox.editableDisplayText : zoomSpinBox.formattedDisplayText
+                        when: !root.interactionEnabled || !zoomTextInput.edited
                     }
 
                     Keys.onDownPressed: event => {
@@ -399,12 +403,8 @@ RowLayout {
                         event.accepted = true;
                     }
 
-                    onActiveFocusChanged: {
-                        if (activeFocus && root.interactionEnabled && zoomSpinBox.enabled) {
-                            text = zoomSpinBox.editableDisplayText;
-                        }
-                    }
                     onEditingFinished: zoomSpinBox.commitEditing(false)
+                    onTextChanged: edited = activeFocus && text !== zoomSpinBox.editableDisplayText
                 }
 
                 Text {

@@ -91,6 +91,8 @@ private Q_SLOTS:
     void directImageShowsMediaPositionAfterSiblingListing();
     void goToPageShortcutFocusesPageNumberInput();
     void zoomShortcutFocusesZoomInput();
+    void zoomInputAppliesOnlyEditedValue_data();
+    void zoomInputAppliesOnlyEditedValue();
     void fullscreenZoomShortcutRevealsToolbarAndFocusesInput();
     void directoryImageDocumentShowsPagePosition();
     void pageNumberWheelNavigatesSemantically();
@@ -1862,6 +1864,75 @@ void TestMainWindowToolBar::zoomShortcutFocusesZoomInput()
     QTRY_VERIFY(zoomTextInput->hasActiveFocus());
     QCOMPARE(zoomTextInput->property("selectedText").toString(),
         zoomTextInput->property("text").toString());
+}
+
+void TestMainWindowToolBar::zoomInputAppliesOnlyEditedValue_data()
+{
+    QTest::addColumn<int>("leaveKey");
+
+    QTest::newRow("tab") << int(Qt::Key_Tab);
+    QTest::newRow("return") << int(Qt::Key_Return);
+}
+
+void TestMainWindowToolBar::zoomInputAppliesOnlyEditedValue()
+{
+    QFETCH(int, leaveKey);
+
+    QString imageSourcePath;
+    QString videoSourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> mediaDirectory
+        = createMediaDirectory(&imageSourcePath, &videoSourcePath, &errorString);
+    QVERIFY2(mediaDirectory != nullptr, qPrintable(errorString));
+
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    openSourceUrl(fixture, imageSourcePath);
+
+    QQuickItem* zoomTextInput = findQuickItem(fixture.window, QStringLiteral("zoomTextInput"));
+    QVERIFY(zoomTextInput != nullptr);
+    QTRY_VERIFY(zoomTextInput->isEnabled());
+    KiriImageDocument* document = findDocumentSession(fixture.window)->imageDocument();
+    const auto text = [zoomTextInput] { return zoomTextInput->property("text").toString(); };
+    const auto percentText
+        = [document] { return QString::number(std::lround(document->zoomPercent())); };
+    const auto focusInput = [&] {
+        QTest::keyClick(fixture.window, Qt::Key_Y, Qt::ControlModifier);
+        return zoomTextInput->hasActiveFocus();
+    };
+    const auto leaveInput = [&] {
+        QTest::keyClick(fixture.window, Qt::Key(leaveKey));
+        return !zoomTextInput->hasActiveFocus();
+    };
+
+    QCOMPARE(document->zoomMode(), KiriImageDocument::ZoomMode::Fit);
+    const qreal fitPercent = document->zoomPercent();
+    QVERIFY(focusInput());
+    QVERIFY(leaveInput());
+    QCOMPARE(document->zoomMode(), KiriImageDocument::ZoomMode::Fit);
+    QCOMPARE(document->zoomPercent(), fitPercent);
+
+    QVERIFY(focusInput());
+    QTest::keyClick(fixture.window, Qt::Key_5);
+    QTest::keyClick(fixture.window, Qt::Key_0);
+    QVERIFY(leaveInput());
+    QCOMPARE(document->zoomMode(), KiriImageDocument::ZoomMode::Manual);
+    QCOMPARE(document->zoomPercent(), 50.0);
+
+    QVERIFY(focusInput());
+    QTest::keyClick(fixture.window, Qt::Key_Up);
+    const qreal steppedPercent = document->zoomPercent();
+    QVERIFY(steppedPercent > 50.0);
+    QCOMPARE(text(), percentText());
+    QVERIFY(leaveInput());
+    QCOMPARE(document->zoomPercent(), steppedPercent);
+
+    QVERIFY(focusInput());
+    QTest::keyClick(fixture.window, Qt::Key_8);
+    QTest::keyClick(fixture.window, Qt::Key_0);
+    QTest::keyClick(fixture.window, Qt::Key_Up);
+    QVERIFY(document->zoomPercent() > 80.0);
+    QCOMPARE(text(), percentText());
 }
 
 void TestMainWindowToolBar::fullscreenZoomShortcutRevealsToolbarAndFocusesInput()
