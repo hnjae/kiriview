@@ -21,6 +21,7 @@ private Q_SLOTS:
     void invalidAndNonSeekableTimelinesHaveTypedProjections();
     void activeScrubRejectsBackendPositionProjection();
     void autoHideUsesInjectedTimerEvents();
+    void advancingPlaybackPositionDoesNotDelayAutoHide();
     void interactionAndFixedModePreventAutoHide();
     void sourceReplacementAtomicallyResetsProjection();
 };
@@ -292,6 +293,30 @@ void TestVideoPlaybackControlRuntime::autoHideUsesInjectedTimerEvents()
     runtime.reveal();
     QVERIFY(runtime.projection().shown);
     QVERIFY(timers.timerAt(0).active());
+}
+
+void TestVideoPlaybackControlRuntime::advancingPlaybackPositionDoesNotDelayAutoHide()
+{
+    QObject owner;
+    kiriview::VideoPlaybackControlRuntime runtime(&owner);
+    runtime.replaceSource(1);
+    auto environment = floatingEnvironment();
+    environment.autoHideDelayMsec = 200;
+    runtime.acceptEnvironment(environment);
+    auto media = playableMedia();
+    runtime.acceptMediaSnapshot(media);
+    QVERIFY(runtime.projection().shown);
+
+    // A playing backend reports its position several times within one auto-hide delay.
+    constexpr int positionInterval = 20;
+    constexpr int longestWait = 3000;
+    for (int elapsed = 0; runtime.projection().shown && elapsed < longestWait;
+        elapsed += positionInterval) {
+        QTest::qWait(positionInterval);
+        media.positionMsec += positionInterval;
+        runtime.acceptMediaSnapshot(media);
+    }
+    QVERIFY(!runtime.projection().shown);
 }
 
 void TestVideoPlaybackControlRuntime::interactionAndFixedModePreventAutoHide()

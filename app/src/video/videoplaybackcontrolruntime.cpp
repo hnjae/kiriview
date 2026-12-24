@@ -129,7 +129,10 @@ void VideoPlaybackControlRuntime::acceptMediaSnapshot(VideoPlaybackControlMediaS
     if (lifetime.expired()) {
         return;
     }
-    synchronizeAutoHideTimer();
+    // Position updates arrive more often than the auto-hide delay, so they must not restart it.
+    if (readinessChanged || playingChanged || wasScrubbing != m_scrubbing) {
+        synchronizeAutoHideTimer();
+    }
 }
 
 void VideoPlaybackControlRuntime::setInteractionActive(bool active)
