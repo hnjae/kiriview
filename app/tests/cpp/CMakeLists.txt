@@ -90,6 +90,10 @@ if(TARGET tst_localization)
     set_tests_properties(tst_localization PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
 
+if(TARGET tst_filedeletion)
+    set_tests_properties(tst_filedeletion PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+endif()
+
 if(TARGET tst_imageactions)
     set_tests_properties(tst_imageactions PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
