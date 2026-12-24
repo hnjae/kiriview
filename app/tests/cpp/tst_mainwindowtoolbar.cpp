@@ -132,6 +132,8 @@ private Q_SLOTS:
     void viewportPinchRuntimeBoundaryBehavior();
     void staleTouchscreenPinchCannotMutateReplacementImage();
     void fullscreenChromeProjectionRendersImmediately();
+    void fullscreenCursorShowsThatImageCanBeDragged();
+    void fullscreenPointerMovementRevealsVideoControls();
     void fullscreenReusesSingleToolbarAndHidesApplicationMenuButton();
     void fullscreenToolbarStaysWhileFitMenuIsOpen();
     void spaceActivatesControlWithKeyboardFocus();
@@ -3799,6 +3801,85 @@ void TestMainWindowToolBar::fullscreenChromeProjectionRendersImmediately()
 
     moveMouse(fixture.window, QPoint(fixture.window->width() / 2, fixture.window->height() / 2));
     QTRY_VERIFY(!fixture.windowShell->pointerHidden());
+}
+
+void TestMainWindowToolBar::fullscreenCursorShowsThatImageCanBeDragged()
+{
+    kiriview::TestSupport::ManualTimerScheduler timerScheduler;
+    QString imageSourcePath;
+    QString videoSourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> mediaDirectory
+        = createMediaDirectory(&imageSourcePath, &videoSourcePath, &errorString);
+    QVERIFY2(mediaDirectory != nullptr, qPrintable(errorString));
+
+    MainWindowFixture fixture = createMainWindowFixture(QUrl(), timerScheduler.scheduler());
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    resizeWindow(fixture, QSize(480, 360));
+    openSourceUrl(fixture, imageSourcePath);
+    KiriDocumentSession* documentSession = findDocumentSession(fixture.window);
+    QVERIFY(documentSession != nullptr);
+    QTRY_VERIFY(documentSession->activeImageReady());
+    KiriImageDocument* imageDocument = documentSession->imageDocument();
+
+    fixture.window->setVisibility(QWindow::FullScreen);
+    QTRY_VERIFY(fixture.windowShell->fullscreen());
+    imageDocument->requestManualZoomPercent(imageDocument->maximumManualZoomPercent());
+    QTRY_VERIFY(imageDocument->viewportPannable());
+
+    const QPoint center(fixture.window->width() / 2, fixture.window->height() / 2);
+    moveMouse(fixture.window, center);
+    moveMouse(fixture.window, center + QPoint(5, 5));
+    QTRY_VERIFY(!fixture.windowShell->pointerHidden());
+    QTRY_COMPARE(fixture.window->cursor().shape(), Qt::OpenHandCursor);
+
+    // Rescheduling destroys older timers, so only the timers this movement creates are safe to use.
+    const std::size_t firstNewTimer = timerScheduler.timerCount();
+    moveMouse(fixture.window, center);
+    for (std::size_t index = firstNewTimer; index < timerScheduler.timerCount(); ++index) {
+        timerScheduler.timerAt(index).fire();
+    }
+    QVERIFY(fixture.windowShell->pointerHidden());
+    QTRY_COMPARE(fixture.window->cursor().shape(), Qt::BlankCursor);
+    QVERIFY(fixture.windowShell->pointerHidden());
+
+    moveMouse(fixture.window, center + QPoint(5, 5));
+    QTRY_VERIFY(!fixture.windowShell->pointerHidden());
+    QTRY_COMPARE(fixture.window->cursor().shape(), Qt::OpenHandCursor);
+}
+
+void TestMainWindowToolBar::fullscreenPointerMovementRevealsVideoControls()
+{
+    QString imageSourcePath;
+    QString videoSourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> mediaDirectory
+        = createMediaDirectory(&imageSourcePath, &videoSourcePath, &errorString);
+    QVERIFY2(mediaDirectory != nullptr, qPrintable(errorString));
+
+    toolbarVideoMediaBackendFactoryOverride = []() {
+        return std::make_unique<ReadyVideoMediaBackend>(
+            ReadyVideoMediaBackend::Playback::FollowsCommands);
+    };
+    const auto restoreBackend = qScopeGuard([]() { toolbarVideoMediaBackendFactoryOverride = {}; });
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    openSourceUrl(fixture, videoSourcePath);
+    const KiriVideoPlaybackControls* playback
+        = findDocumentSession(fixture.window)->videoDocument()->playbackControls();
+    QTRY_VERIFY(playback->playing());
+
+    fixture.window->setVisibility(QWindow::FullScreen);
+    QTRY_VERIFY(fixture.windowShell->fullscreen());
+    QTest::qWait(0);
+    if (playback->fixedMode()) {
+        QSKIP("The screen is too narrow for floating playback controls.");
+    }
+    moveMouse(fixture.window, QPoint(300, 300));
+    QTRY_VERIFY(!playback->shown());
+
+    moveMouse(fixture.window, QPoint(310, 310));
+    QVERIFY(playback->shown());
 }
 
 void TestMainWindowToolBar::fullscreenReusesSingleToolbarAndHidesApplicationMenuButton()

@@ -243,21 +243,30 @@ StatefulApp.StatefulWindow {
             }
         }
 
-        Item {
-            id: fullscreenPointerTrackingArea
+        // The page holds this handler because a handler on an item above the others would take their hover.
+        HoverHandler {
+            property point reportedPosition: Qt.point(-1, -1)
 
-            anchors.fill: parent
             enabled: root.fullscreen
-            visible: enabled
+
+            // Qt repeats the last hover event when it renders a frame, so a changed point is not always a movement.
+            onPointChanged: {
+                if (!hovered || point.position === reportedPosition) {
+                    return;
+                }
+
+                reportedPosition = point.position;
+                root.windowShell.reportPointerMoved(point.position.y >= 0 && point.position.y <= fullscreenToolBarRevealArea.height);
+            }
+        }
+
+        Item {
+            anchors.fill: parent
+            visible: root.fullscreen && root.windowShell.pointerHidden
             z: 999
 
             HoverHandler {
-                id: fullscreenPointerTrackingHoverHandler
-
-                cursorShape: root.windowShell.pointerHidden ? Qt.BlankCursor : Qt.ArrowCursor
-                enabled: fullscreenPointerTrackingArea.enabled
-
-                onPointChanged: root.windowShell.reportPointerMoved(point.position.y >= 0 && point.position.y <= fullscreenToolBarRevealArea.height)
+                cursorShape: Qt.BlankCursor
             }
         }
 
