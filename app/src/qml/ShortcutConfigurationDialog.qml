@@ -350,6 +350,7 @@ FormCard.FormCardDialog {
                 Layout.fillWidth: true
                 color: root.editorErrorText.length > 0 ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.textColor
                 text: root.editorErrorText || root.editorConflictText
+                textFormat: Text.PlainText
                 visible: text.length > 0
                 wrapMode: Text.Wrap
             }

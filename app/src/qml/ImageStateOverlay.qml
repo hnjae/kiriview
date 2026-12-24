@@ -20,6 +20,11 @@ Item {
     property bool loadingFeedbackArmed: false
     property string scheduledPresentationLifecycleToken: ""
 
+    // Kirigami message types show text that looks like HTML as rich text and have no plain-text option.
+    function literalMessageText(text) {
+        return text.includes("<") ? "<span>" + text.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</span>" : text;
+    }
+
     function cancelLoadingFeedback() {
         loadingFeedbackTimer.stop();
         loadingFeedbackArmed = false;
@@ -86,7 +91,7 @@ Item {
         anchors.left: parent.left
         anchors.margins: Kirigami.Units.largeSpacing
         anchors.right: parent.right
-        text: root.imageDocument.errorString
+        text: root.literalMessageText(root.imageDocument.errorString)
         type: Kirigami.MessageType.Error
         visible: root.imageReady && !root.imageDocument.loading && root.imageDocument.errorString.length > 0
     }
@@ -108,7 +113,7 @@ Item {
     }
 
     OpenPlaceholder {
-        explanation: root.imageDocument.errorString
+        explanation: root.literalMessageText(root.imageDocument.errorString)
         iconName: "dialog-error-symbolic"
         openAction: root.openAction
         text: KI18n.i18nc("@info:placeholder", "Unable to open image")

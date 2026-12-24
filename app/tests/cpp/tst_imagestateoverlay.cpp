@@ -7,10 +7,12 @@
 
 #include <KLocalizedQmlContext>
 #include <QDir>
+#include <QFile>
 #include <QImage>
 #include <QObject>
 #include <QQmlComponent>
 #include <QQmlEngine>
+#include <QQuickItem>
 #include <QQuickStyle>
 #include <QTemporaryDir>
 #include <QTest>
@@ -77,6 +79,25 @@ ImageStateOverlayFixture createFixture()
     return fixture;
 }
 
+QString displayedTexts(const QObject& overlay)
+{
+    QStringList texts;
+    QList<const QQuickItem*> items { qobject_cast<const QQuickItem*>(&overlay) };
+    while (!items.isEmpty()) {
+        const QQuickItem* item = items.takeLast();
+        for (const QQuickItem* child : item->childItems()) {
+            items.append(child);
+        }
+        if (item->inherits("QQuickTextEdit")) {
+            QString text;
+            QMetaObject::invokeMethod(const_cast<QQuickItem*>(item), "getText", qReturnArg(text), 0,
+                item->property("length").toInt());
+            texts.append(text);
+        }
+    }
+    return texts.join(QLatin1Char('\n'));
+}
+
 bool loadingFeedbackVisible(const QObject& overlay)
 {
     return overlay.property("loadingFeedbackVisible").toBool();
@@ -91,6 +112,7 @@ private Q_SLOTS:
     void initTestCase();
     void loadingFeedbackIsDelayedAndCancelledByTerminalState();
     void presentationLifecycleTokenTracksReplacementAndTerminalPublication();
+    void errorTextShowsMarkupInFileNameLiterally();
 };
 
 void TestImageStateOverlay::initTestCase()
@@ -173,6 +195,26 @@ void TestImageStateOverlay::presentationLifecycleTokenTracksReplacementAndTermin
     QTRY_VERIFY(
         fixture.documentSession->imageDocument()->presentationLifecycleToken() != replacementToken);
     QVERIFY(!loadingFeedbackVisible(*fixture.root));
+}
+
+void TestImageStateOverlay::errorTextShowsMarkupInFileNameLiterally()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString fileName = QStringLiteral("a & <u>b.cbz");
+    QFile archive(directory.filePath(fileName));
+    QVERIFY(archive.open(QIODevice::WriteOnly));
+    archive.write("not an archive");
+    archive.close();
+
+    ImageStateOverlayFixture fixture = createFixture();
+    QVERIFY2(fixture.root != nullptr, qPrintable(fixture.errorString));
+    fixture.documentSession->setSourceUrl(QUrl::fromLocalFile(archive.fileName()));
+    QTRY_COMPARE(
+        fixture.documentSession->imageDocument()->status(), KiriImageDocument::Status::Error);
+    QVERIFY(fixture.documentSession->imageDocument()->errorString().contains(fileName));
+
+    QTRY_VERIFY(displayedTexts(*fixture.root).contains(fileName));
 }
 
 QTEST_MAIN(TestImageStateOverlay)
