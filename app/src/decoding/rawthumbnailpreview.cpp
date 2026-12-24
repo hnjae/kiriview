@@ -80,10 +80,10 @@ bool rawInputIsEligibleForEmbeddedThumbnail(
 QSize libRawImageSize(const LibRaw& processor)
 {
     const libraw_image_sizes_t& sizes = processor.imgdata.sizes;
-    if (sizes.iwidth > 0 && sizes.iheight > 0) {
-        return QSize(sizes.iwidth, sizes.iheight);
-    }
-    return QSize(sizes.width, sizes.height);
+    const QSize size = sizes.iwidth > 0 && sizes.iheight > 0 ? QSize(sizes.iwidth, sizes.iheight)
+                                                             : QSize(sizes.width, sizes.height);
+    // LibRaw reports the unrotated size until dcraw_process() runs; bit 2 of flip swaps the axes.
+    return (sizes.flip & 4) != 0 ? size.transposed() : size;
 }
 
 bool rawPreviewByteCostFitsBudget(QSize size)

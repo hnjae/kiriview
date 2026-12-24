@@ -3,6 +3,7 @@
 
 #include "cache/imagebytecost.h"
 #include "decoding/imagerendering.h"
+#include "decoding/kiriimagedecoder.h"
 #include "decoding/rawdecoder.h"
 #include "decoding/rawthumbnailpreview.h"
 #include "decoding/svgdisplaysource.h"
@@ -131,6 +132,7 @@ private Q_SLOTS:
     void admittedRawPreviewRetainsOutputWorkspaceUntilFinalAlias();
     void nonRawDataDoesNotExtractRawEmbeddedPreview();
     void rawFixtureEmbeddedPreviewReturnsReadyOrMissingWithoutFailure();
+    void portraitRawPreviewUsesRotatedOriginalSize();
 };
 
 void TestThumbnailPreview::buildsLocalStillLookupRequest()
@@ -503,6 +505,33 @@ void TestThumbnailPreview::rawFixtureEmbeddedPreviewReturnsReadyOrMissingWithout
         QCOMPARE(result.originalSize, QSize(32, 32));
         QVERIFY(kiriview::rawEmbeddedThumbnailPreviewDisplayPayload(request, result).has_value());
     }
+}
+
+void TestThumbnailPreview::portraitRawPreviewUsesRotatedOriginalSize()
+{
+    const QByteArray data = fixtureData(QStringLiteral("raw-portrait-preview.dng"));
+    QVERIFY(!data.isEmpty());
+    const kiriview::ImageDecodeRequest request = kiriview::ImageDecodeRequest::fromUrl(
+        16, QUrl::fromLocalFile(QStringLiteral("/tmp/raw-portrait-preview.dng")));
+    const kiriview::DecodedImageResult decodedResult = kiriview::decodeImageData(data, request);
+    const auto* decoded
+        = kiriview::decodedImageResultImageAs<kiriview::StaticDecodedImage>(decodedResult);
+    QVERIFY(decoded != nullptr);
+    QCOMPARE(decoded->displayImage.originalSize, QSize(32, 64));
+
+    const kiriview::RawEmbeddedThumbnailPreviewResult embeddedPreview
+        = kiriview::rawEmbeddedThumbnailPreviewResult(data, request);
+
+    QVERIFY2(embeddedPreview.status == kiriview::RawEmbeddedThumbnailPreviewStatus::Ready,
+        qPrintable(embeddedPreview.diagnosticDetail));
+    QCOMPARE(embeddedPreview.originalSize, decoded->displayImage.originalSize);
+    QCOMPARE(embeddedPreview.image.size(), QSize(16, 32));
+
+    const std::optional<kiriview::XdgThumbnailPreviewRequest> cachedPreview
+        = kiriview::xdgThumbnailPreviewRequestForDecodeData(
+            data, request, kiriview::defaultImageDecodeWorkspaceBudget());
+    QVERIFY(cachedPreview.has_value());
+    QCOMPARE(cachedPreview->trustedOriginalSize, decoded->displayImage.originalSize);
 }
 
 QTEST_GUILESS_MAIN(TestThumbnailPreview)
