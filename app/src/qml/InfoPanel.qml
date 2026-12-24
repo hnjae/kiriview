@@ -9,6 +9,7 @@ import QtQuick.Layouts
 import org.hnjae.kiriview
 import org.kde.ki18n
 import org.kde.kirigami as Kirigami
+import "LiteralText.mjs" as LiteralText
 
 Controls.Pane {
     id: root
@@ -33,7 +34,7 @@ Controls.Pane {
         maximumLineCount: 1
         textFormat: Text.PlainText
 
-        Controls.ToolTip.text: text
+        Controls.ToolTip.text: LiteralText.literalText(text)
         Controls.ToolTip.visible: truncated && elidedLabelHoverHandler.hovered
 
         HoverHandler {

@@ -8,6 +8,7 @@ import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import org.hnjae.kiriview
 import org.kde.kirigami as Kirigami
+import "LiteralText.mjs" as LiteralText
 
 Controls.Pane {
     id: root
@@ -420,7 +421,7 @@ Controls.Pane {
                 bottomInset: 0
                 width: thumbnailStrip.delegateWidth
 
-                Controls.ToolTip.text: label
+                Controls.ToolTip.text: LiteralText.literalText(label)
                 Controls.ToolTip.visible: hovered && label.length > 0 && !Kirigami.Settings.hasTransientTouchInput
 
                 // qmllint disable missing-property

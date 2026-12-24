@@ -56,6 +56,7 @@
 #include <QStyleHints>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTextDocumentFragment>
 #include <QUrl>
 #include <QVariantList>
 #include <QVariantMap>
@@ -104,6 +105,7 @@ private Q_SLOTS:
     void panelActionsToggleResizablePanels();
     void infoPanelAdvancedMetadataSectionFoldsRows();
     void infoPanelUsesFixedWidthFontForFileAndValues();
+    void infoPanelTooltipShowsMarkupInFileNameLiterally();
     void infoPanelUsesOverlayDrawerOnNarrowWindows();
     void infoPanelOverlayDrawerKeepsKeyboardFocus();
     void escapeClosesInfoPanelBeforeLeavingFullscreen();
@@ -2350,6 +2352,50 @@ void TestMainWindowToolBar::infoPanelUsesFixedWidthFontForFileAndValues()
     for (QQuickItem* valueLabel : valueLabels) {
         QCOMPARE(fontFamily(valueLabel), fixedWidthFamily);
     }
+}
+
+void TestMainWindowToolBar::infoPanelTooltipShowsMarkupInFileNameLiterally()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString fileName
+        = QStringLiteral("a & <u>") + QString(100, QLatin1Char('b')) + QStringLiteral(".png");
+    const QString imagePath = directory.filePath(fileName);
+    QVERIFY(writeTestPng(imagePath));
+
+    MainWindowFixture fixture = createMainWindowFixture(QUrl::fromLocalFile(imagePath));
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    resizeWindow(fixture, QSize(1200, 800));
+    QTRY_VERIFY(findDocumentSession(fixture.window)->mediaInformation()->available());
+    findApplication(fixture.window)
+        ->actionForId(KiriViewApplication::ViewToggleInfoPanelAction)
+        ->trigger();
+
+    QList<QQuickItem*> titles;
+    QTRY_COMPARE(
+        (titles = visibleItemsByObjectName(fixture.window, QStringLiteral("infoPanelTitle")))
+            .size(),
+        1);
+    const QQuickItem* title = titles.constFirst();
+    QTRY_VERIFY(title->property("truncated").toBool());
+    QTRY_VERIFY(title->mapToScene(QPointF()).x() > fixture.window->width() / 2.0);
+    const QPoint titleCenter = title->mapToScene(title->boundingRect().center()).toPoint();
+    moveMouse(fixture.window, titleCenter);
+    moveMouse(fixture.window, titleCenter + QPoint(1, 0));
+
+    const auto shownTexts = [&fixture]() {
+        QStringList texts;
+        QList<QQuickItem*> items;
+        appendVisibleTextItems(fixture.window->contentItem(), &items);
+        for (const QQuickItem* item : std::as_const(items)) {
+            const QString text = item->property("text").toString();
+            const bool rich
+                = item->property("textFormat").toInt() == Qt::AutoText && Qt::mightBeRichText(text);
+            texts.append(rich ? QTextDocumentFragment::fromHtml(text).toPlainText() : text);
+        }
+        return texts;
+    };
+    QTRY_COMPARE(shownTexts().count(fileName), 2);
 }
 
 void TestMainWindowToolBar::infoPanelOverlayDrawerKeepsKeyboardFocus()

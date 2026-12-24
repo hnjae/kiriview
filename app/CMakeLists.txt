@@ -291,6 +291,7 @@ set(kiriview_qml_files
     src/qml/ImageDocumentPageNavigation.qml
     src/qml/ImageDocumentToolBar.qml
     src/qml/ImageStateOverlay.qml
+    src/qml/LiteralText.mjs
     src/qml/ImageToolBar.qml
     src/qml/ImageToolBarActionPriority.qml
     src/qml/ImageToolBarMenuCoordinator.qml
