@@ -110,11 +110,15 @@ RowLayout {
 
         objectName: "zoomPresentationSurface"
 
+        Kirigami.Theme.colorSet: Kirigami.Theme.View
+        Kirigami.Theme.inherit: false
+
         Accessible.ignored: !root.readOnlyDisplayMode || !root.zoomPercentAvailable
         Accessible.description: zoomSpinBox.formattedDisplayText.trim() + " %"
         Accessible.name: root.accessibleName
         Accessible.role: Accessible.StaticText
 
+        readonly property color frameColor: Kirigami.ColorUtils.linearInterpolation(Kirigami.Theme.backgroundColor, root.Kirigami.Theme.textColor, Kirigami.Theme.frameContrast)
         // WCAG 2.2 success criterion 2.5.8 requires targets of at least 24 by 24 pixels.
         readonly property int stepperWidth: Math.max(24, Math.round(Kirigami.Units.gridUnit * 1.5))
 
@@ -127,10 +131,10 @@ RowLayout {
         topPadding: 0
 
         background: Rectangle {
-            color: zoomPresentationSurface.palette.base
+            color: Kirigami.Theme.backgroundColor
             radius: Kirigami.Units.cornerRadius
 
-            border.color: zoomSpinBox.activeFocus || zoomTextInput.activeFocus ? zoomPresentationSurface.palette.highlight : zoomPresentationSurface.palette.mid
+            border.color: zoomSpinBox.activeFocus || zoomTextInput.activeFocus ? Kirigami.Theme.highlightColor : zoomPresentationSurface.frameColor
             border.width: 1
         }
 
@@ -360,15 +364,15 @@ RowLayout {
 
                     activeFocusOnTab: zoomSpinBox.semanticInputAvailable
                     clip: true
-                    color: zoomPresentationSurface.palette.text
+                    color: Kirigami.Theme.textColor
                     enabled: zoomSpinBox.semanticInputAvailable
                     font: Kirigami.Theme.fixedWidthFont
                     horizontalAlignment: Text.AlignRight
                     inputMethodHints: Qt.ImhFormattedNumbersOnly
                     readOnly: !zoomSpinBox.semanticInputAvailable
                     selectByMouse: true
-                    selectedTextColor: zoomPresentationSurface.palette.highlightedText
-                    selectionColor: zoomPresentationSurface.palette.highlight
+                    selectedTextColor: Kirigami.Theme.highlightedTextColor
+                    selectionColor: Kirigami.Theme.highlightColor
                     verticalAlignment: Text.AlignVCenter
 
                     validator: IntValidator {
@@ -413,7 +417,7 @@ RowLayout {
                     Layout.alignment: Qt.AlignVCenter
                     Layout.rightMargin: root.controlSpacing
 
-                    color: zoomPresentationSurface.palette.text
+                    color: Kirigami.Theme.textColor
                     font: Kirigami.Theme.fixedWidthFont
                     text: "%"
                     verticalAlignment: Text.AlignVCenter
@@ -432,7 +436,7 @@ RowLayout {
                     anchors.bottom: parent.bottom
                     anchors.left: parent.left
                     anchors.top: parent.top
-                    color: zoomPresentationSurface.palette.mid
+                    color: zoomPresentationSurface.frameColor
                     width: 1
                 }
 
@@ -446,12 +450,12 @@ RowLayout {
 
                     Rectangle {
                         anchors.fill: parent
-                        color: increaseStepInput.pressed ? Kirigami.ColorUtils.linearInterpolation(zoomPresentationSurface.palette.base, zoomPresentationSurface.palette.highlight, 0.3) : (increaseStepInput.containsMouse ? Kirigami.ColorUtils.linearInterpolation(zoomPresentationSurface.palette.base, zoomPresentationSurface.palette.highlight, 0.18) : "transparent")
+                        color: increaseStepInput.pressed ? Kirigami.ColorUtils.linearInterpolation(Kirigami.Theme.backgroundColor, Kirigami.Theme.highlightColor, 0.3) : (increaseStepInput.containsMouse ? Kirigami.ColorUtils.linearInterpolation(Kirigami.Theme.backgroundColor, Kirigami.Theme.highlightColor, 0.18) : "transparent")
                     }
 
                     Kirigami.Icon {
                         anchors.centerIn: parent
-                        color: zoomPresentationSurface.palette.buttonText
+                        color: Kirigami.Theme.textColor
                         enabled: zoomSpinBox.increasePresentationAvailable
                         height: Kirigami.Units.iconSizes.small
                         source: "zoom-in-symbolic"
@@ -502,7 +506,7 @@ RowLayout {
                     anchors.bottom: parent.bottom
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.top: parent.top
-                    color: zoomPresentationSurface.palette.mid
+                    color: zoomPresentationSurface.frameColor
                     width: 1
                 }
 
@@ -514,12 +518,12 @@ RowLayout {
 
                     Rectangle {
                         anchors.fill: parent
-                        color: decreaseStepInput.pressed ? Kirigami.ColorUtils.linearInterpolation(zoomPresentationSurface.palette.base, zoomPresentationSurface.palette.highlight, 0.3) : (decreaseStepInput.containsMouse ? Kirigami.ColorUtils.linearInterpolation(zoomPresentationSurface.palette.base, zoomPresentationSurface.palette.highlight, 0.18) : "transparent")
+                        color: decreaseStepInput.pressed ? Kirigami.ColorUtils.linearInterpolation(Kirigami.Theme.backgroundColor, Kirigami.Theme.highlightColor, 0.3) : (decreaseStepInput.containsMouse ? Kirigami.ColorUtils.linearInterpolation(Kirigami.Theme.backgroundColor, Kirigami.Theme.highlightColor, 0.18) : "transparent")
                     }
 
                     Kirigami.Icon {
                         anchors.centerIn: parent
-                        color: zoomPresentationSurface.palette.buttonText
+                        color: Kirigami.Theme.textColor
                         enabled: zoomSpinBox.decreasePresentationAvailable
                         height: Kirigami.Units.iconSizes.small
                         source: "zoom-out-symbolic"

@@ -112,6 +112,7 @@ private Q_SLOTS:
     void submenuCommandsRunFromTheirMenus();
     void menusFollowTheReadingDirection();
     void menuAccessKeysAreUniqueWithinEachMenu();
+    void zoomFieldFollowsTheColorScheme();
     void openButtonFitsInTheSmallestWindow_data();
     void openButtonFitsInTheSmallestWindow();
     void nativeTouchpadPinchFromFitModes_data();
@@ -2567,6 +2568,53 @@ void TestMainWindowToolBar::menuAccessKeysAreUniqueWithinEachMenu()
     }
     QVERIFY(checkedMenus >= 10);
     QVERIFY2(clashes.isEmpty(), qPrintable(clashes.join(QStringLiteral("; "))));
+}
+
+void TestMainWindowToolBar::zoomFieldFollowsTheColorScheme()
+{
+    const QColor background(0x20, 0x20, 0x20);
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QVariant previousSchemePath = qApp->property("KDE_COLOR_SCHEME_PATH");
+    const QPalette previousPalette = QGuiApplication::palette();
+    const auto restoreColors = qScopeGuard([&] {
+        qApp->setProperty("KDE_COLOR_SCHEME_PATH", previousSchemePath);
+        QGuiApplication::setPalette(previousPalette);
+    });
+    QVERIFY(applyColorScheme(
+        directory.filePath(QStringLiteral("test.colors")), background, QColor(Qt::white)));
+
+    QString archivePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> archiveDirectory
+        = createPortraitComicBookArchive(&archivePath, &errorString);
+    QVERIFY2(archiveDirectory != nullptr, qPrintable(errorString));
+    MainWindowFixture fixture = createMainWindowFixture(QUrl::fromLocalFile(archivePath));
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    resizeWindow(fixture, QSize(1200, 800));
+    QTRY_VERIFY(findDocumentSession(fixture.window)->activeImageReady());
+
+    // Outside a Plasma session the application palette need not match the color scheme.
+    QGuiApplication::setPalette(QPalette(QColor(Qt::white)));
+    QTRY_COMPARE(
+        QQmlProperty::read(findQuickItem(fixture.window, QStringLiteral("zoomPresentationSurface")),
+            "palette.base")
+            .value<QColor>(),
+        QColor(Qt::white));
+
+    const auto fieldBackground = [&](const QString& objectName) {
+        const QList<QQuickItem*> fields = visibleItemsByObjectName(fixture.window, objectName);
+        if (fields.size() != 1) {
+            return QColor();
+        }
+        const QQuickItem* field = fields.constFirst();
+        const QImage window = fixture.window->grabWindow();
+        const QPointF inside = field->mapToScene(QPointF(4, field->height() / 2));
+        const double scale = double(window.width()) / fixture.window->width();
+        return window.pixelColor((inside * scale).toPoint());
+    };
+    QTRY_COMPARE(fieldBackground(QStringLiteral("pageNumberField")), background);
+    QTRY_COMPARE(fieldBackground(QStringLiteral("zoomPresentationSurface")), background);
 }
 
 void TestMainWindowToolBar::openButtonFitsInTheSmallestWindow_data()
