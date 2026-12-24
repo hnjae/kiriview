@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import org.hnjae.kiriview
+import org.kde.ki18n
 import org.kde.kirigami as Kirigami
 
 RowLayout {
@@ -28,6 +29,7 @@ RowLayout {
     property bool zoomPercentKnown: readOnlyDisplayMode ? readOnlyPercentKnown : imageReady
     property real zoomPercent: readOnlyDisplayMode ? readOnlyPercent : imageDocument.zoomPercent
     property bool zoomEditable: !readOnlyDisplayMode && imageReady
+    readonly property string accessibleName: KI18n.i18nc("@action", "Zoom")
     readonly property int controlSpacing: compact ? Math.max(1, Math.round(Kirigami.Units.smallSpacing / 2)) : Kirigami.Units.smallSpacing
     readonly property real toolbarWheelZoomStepScale: 0.5
     readonly property bool textInputActive: textInputFocused()
@@ -109,7 +111,8 @@ RowLayout {
         objectName: "zoomPresentationSurface"
 
         Accessible.ignored: !root.readOnlyDisplayMode || !root.zoomPercentAvailable
-        Accessible.name: zoomSpinBox.formattedDisplayText.trim() + " %"
+        Accessible.description: zoomSpinBox.formattedDisplayText.trim() + " %"
+        Accessible.name: root.accessibleName
         Accessible.role: Accessible.StaticText
 
         readonly property int stepperWidth: Math.max(Kirigami.Units.gridUnit, Math.round(implicitHeight / 2))
@@ -335,11 +338,17 @@ RowLayout {
 
                     objectName: "zoomTextInput"
 
+                    // Qt reads the accessible value of a SpinBox role from properties with these names.
+                    readonly property int maximumValue: zoomSpinBox.to
+                    readonly property int minimumValue: zoomSpinBox.from
+                    readonly property int stepSize: zoomSpinBox.stepSize
+                    readonly property int value: zoomSpinBox.value
+
                     Accessible.editable: zoomSpinBox.editable
                     Accessible.focusable: zoomSpinBox.semanticInputAvailable
                     Accessible.focused: activeFocus
                     Accessible.ignored: !zoomSpinBox.semanticInputAvailable
-                    Accessible.name: zoomSpinBox.formattedDisplayText.trim() + " %"
+                    Accessible.name: root.accessibleName
                     Accessible.readOnly: !zoomSpinBox.editable
                     Accessible.role: Accessible.SpinBox
 

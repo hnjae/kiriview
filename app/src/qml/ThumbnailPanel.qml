@@ -52,6 +52,7 @@ Controls.Pane {
 
             objectName: "thumbnailStrip"
 
+            Accessible.role: Accessible.List
             Layout.fillHeight: true
             Layout.fillWidth: true
             boundsBehavior: Flickable.StopAtBounds
@@ -369,7 +370,10 @@ Controls.Pane {
                 objectName: "thumbnailStripItem"
 
                 Accessible.name: label
-                Accessible.role: Accessible.Button
+                Accessible.role: Accessible.ListItem
+                Accessible.selectable: true
+                Accessible.selected: current
+                Accessible.onPressAction: click()
                 enabled: root.documentSession.activeNavigationEditable
                 height: thumbnailStrip.height
                 hoverEnabled: true

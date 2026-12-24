@@ -127,7 +127,7 @@ FormCard.FormCardDialog {
                         objectName: "shortcutConfigurationRow"
 
                         Layout.fillWidth: true
-                        Accessible.description: shortcutRow.scopeText
+                        Accessible.name: shortcutRow.shortcutText.length > 0 ? KI18n.i18nc("@info:accessible", "%1, %2 shortcut %3", shortcutRow.actionText, shortcutRow.scopeText, shortcutRow.shortcutText) : KI18n.i18nc("@info:accessible", "%1, %2", shortcutRow.actionText, shortcutRow.scopeText)
 
                         contentItem: RowLayout {
                             spacing: Kirigami.Units.largeSpacing
@@ -159,7 +159,9 @@ FormCard.FormCardDialog {
                             }
 
                             Controls.ToolButton {
-                                Accessible.name: text
+                                objectName: "shortcutConfigurationEditButton"
+
+                                Accessible.name: KI18n.i18nc("@info:accessible", "%1, %2", text, KI18n.i18nc("@info:accessible", "%1, %2", shortcutRow.actionText, shortcutRow.scopeText))
                                 display: Controls.AbstractButton.IconOnly
                                 icon.name: "configure"
                                 text: KI18n.i18nc("@action:button", "Edit Shortcut")
@@ -215,6 +217,8 @@ FormCard.FormCardDialog {
 
                     objectName: "shortcutConfigurationTextArea"
 
+                    Accessible.name: root.editingActionText
+                    Accessible.description: root.editingScopeText
                     font.family: Kirigami.Theme.fixedWidthFont.family
                     placeholderText: KI18n.i18nc("@info:placeholder", "Ctrl+O")
                     wrapMode: TextEdit.NoWrap

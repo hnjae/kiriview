@@ -878,6 +878,11 @@ msgid "Fit Height"
 msgstr ""
 
 #: src/qml/ImageDocumentPageNavigation.qml
+msgctxt "@label:textbox"
+msgid "Page number"
+msgstr ""
+
+#: src/qml/ImageDocumentPageNavigation.qml
 msgctxt "@label:page count"
 msgid "of"
 msgstr ""
@@ -912,7 +917,7 @@ msgctxt "@action:button"
 msgid "Fit to Window"
 msgstr ""
 
-#: src/qml/ImageToolBar.qml
+#: src/qml/ImageToolBar.qml src/qml/ImageZoomControls.qml
 msgctxt "@action"
 msgid "Zoom"
 msgstr ""
@@ -982,6 +987,16 @@ msgctxt "@action:button"
 msgid "Close"
 msgstr ""
 
+#: src/qml/ShortcutConfigurationDialog.qml src/qml/ShortcutDelegate.qml
+msgctxt "@info:accessible"
+msgid "%1, %2 shortcut %3"
+msgstr ""
+
+#: src/qml/ShortcutConfigurationDialog.qml src/qml/ShortcutDelegate.qml
+msgctxt "@info:accessible"
+msgid "%1, %2"
+msgstr ""
+
 #: src/qml/ShortcutConfigurationDialog.qml
 msgctxt "@action:button"
 msgid "Edit Shortcut"
@@ -1014,16 +1029,6 @@ msgstr ""
 #: src/qml/ShortcutConfigurationDialog.qml
 msgctxt "@action:button"
 msgid "Apply"
-msgstr ""
-
-#: src/qml/ShortcutDelegate.qml
-msgctxt "@info:accessible"
-msgid "%1, %2 shortcut %3"
-msgstr ""
-
-#: src/qml/ShortcutDelegate.qml
-msgctxt "@info:accessible"
-msgid "%1, %2"
 msgstr ""
 
 #: src/qml/ShortcutHelpDialog.qml

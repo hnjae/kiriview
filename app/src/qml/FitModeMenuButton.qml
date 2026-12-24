@@ -48,7 +48,8 @@ Controls.Control {
     rightPadding: Kirigami.Units.smallSpacing
     topPadding: Kirigami.Units.smallSpacing
 
-    Accessible.name: menuTooltip
+    Accessible.name: text
+    Accessible.description: menuTooltip
     Accessible.role: Accessible.ButtonMenu
     Accessible.ignored: !visible || !interactionEnabled
     Accessible.onPressAction: {

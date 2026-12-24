@@ -45,3 +45,11 @@ When active navigation is unavailable or unknown, the toolbar page navigation re
 The toolbar page navigation arrow buttons keep their physical affordance. The left arrow button triggers Previous in Left-to-Right Reading mode and Next in Right-to-Left Reading mode. The right arrow button triggers Next in Left-to-Right Reading mode and Previous in Right-to-Left Reading mode. Each button's tooltip and accessible text follow the action that button triggers.
 
 The toolbar page navigation arrow buttons, page-number entry, shared Previous, Next, First, and Last actions, menus, and shortcuts all target the same active navigation scope. Visible placements share the scope's enabled state; configured and fixed viewer-navigation shortcuts may still request Previous or Next at a known boundary so KiriView can provide the documented boundary feedback. First and Last follow their visible availability at the corresponding boundary.
+
+## Toolbar Accessibility
+
+The toolbar exposes these facts to assistive technology:
+
+- The page-number entry has a name that identifies it as the page number.
+- The zoom entry has the constant name `Zoom` and exposes the rounded zoom percentage and its limits as its value. The read-only zoom display exposes the percentage as its description.
+- The Fit menu button has the selected fit mode as its name.

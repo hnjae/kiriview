@@ -157,6 +157,8 @@ RowLayout {
 
         property bool completingEdit: false
 
+        Accessible.name: KI18n.i18nc("@label:textbox", "Page number")
+
         Layout.preferredWidth: Math.max(Kirigami.Units.gridUnit * 3, pageNumberMetrics.advanceWidth + leftPadding + rightPadding + root.controlSpacing * 2)
         enabled: root.pageNavigationAvailable && root.activeNavigationEditable
         font: Kirigami.Theme.fixedWidthFont

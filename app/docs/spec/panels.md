@@ -56,6 +56,8 @@ The Thumbnail Panel uses image and video icons to distinguish supported still im
 
 The strip contains one item for each active-navigation candidate, so its item count matches the active navigation total count. When active navigation is unavailable or unknown, the strip is empty.
 
+The strip exposes its items to assistive technology as a list. Each item has the candidate name, supports activation, and is selected only when it is the current item.
+
 ## Thumbnail Panel Selection And Scrolling
 
 The Thumbnail Panel follows the active-navigation thumbnail selection, activation, and scrolling behavior defined in [Navigation](navigation.md#thumbnail-strip-scrolling).

@@ -18,6 +18,7 @@
 #include <ImageViewport/imageviewport.h>
 #include <KLocalizedQmlContext>
 #include <KZip>
+#include <QAccessible>
 #include <QBuffer>
 #include <QDir>
 #include <QFile>
@@ -37,6 +38,7 @@
 #include <QQuickWindow>
 #include <QRegularExpression>
 #include <QScopeGuard>
+#include <QSet>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QStringList>
@@ -104,6 +106,9 @@ private Q_SLOTS:
     void spaceActivatesControlWithKeyboardFocus();
     void toolbarControlsShowKeyboardFocusInEveryColorScheme_data();
     void toolbarControlsShowKeyboardFocusInEveryColorScheme();
+    void toolbarInputsExposeAccessibleNamesAndValues();
+    void currentThumbnailIsAccessiblySelected();
+    void shortcutConfigurationControlsHaveDistinctAccessibleNames();
     void secondaryTextIsLegibleInEveryColorScheme_data();
     void secondaryTextIsLegibleInEveryColorScheme();
 };
@@ -2997,6 +3002,143 @@ void TestMainWindowToolBar::toolbarControlsShowKeyboardFocusInEveryColorScheme()
     compareFocusRendering(QStringLiteral("twoPageToolbarButton"));
     compareFocusRendering(QStringLiteral("rightToLeftToolbarButton"));
     compareFocusRendering(QStringLiteral("fitModeMenuButton"));
+}
+
+void TestMainWindowToolBar::toolbarInputsExposeAccessibleNamesAndValues()
+{
+    QString sourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> imageDirectory
+        = createDirectoryCollection(&sourcePath, &errorString);
+    QVERIFY2(imageDirectory != nullptr, qPrintable(errorString));
+
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    resizeWindow(fixture, QSize(1200, 800));
+    openSourceUrl(fixture, sourcePath);
+    KiriDocumentSession* documentSession = findDocumentSession(fixture.window);
+    QVERIFY(documentSession != nullptr);
+    QTRY_VERIFY(documentSession->activeImageReady());
+
+    const auto visibleInterface = [&fixture](const QString& objectName) -> QAccessibleInterface* {
+        const QList<QQuickItem*> items = visibleItemsByObjectName(fixture.window, objectName);
+        return items.size() == 1 ? QAccessible::queryAccessibleInterface(items.constFirst())
+                                 : nullptr;
+    };
+    QAccessibleInterface* pageNumber = visibleInterface(QStringLiteral("pageNumberField"));
+    QAccessibleInterface* zoom = visibleInterface(QStringLiteral("zoomTextInput"));
+    QAccessibleInterface* fitButton = visibleInterface(QStringLiteral("fitModeMenuButton"));
+    QVERIFY(pageNumber != nullptr);
+    QVERIFY(zoom != nullptr);
+    QVERIFY(fitButton != nullptr);
+
+    QVERIFY(!pageNumber->text(QAccessible::Name).isEmpty());
+
+    KiriImageDocument* imageDocument = documentSession->imageDocument();
+    const QString zoomName = zoom->text(QAccessible::Name);
+    QVERIFY(!zoomName.isEmpty());
+    for (const int percent : { 100, 150 }) {
+        imageDocument->requestManualZoomPercent(percent);
+        QTRY_COMPARE(qRound(imageDocument->zoomPercent()), percent);
+        QCOMPARE(zoom->text(QAccessible::Name), zoomName);
+        QVERIFY(zoom->valueInterface() != nullptr);
+        QCOMPARE(zoom->valueInterface()->currentValue().toInt(), percent);
+        QVERIFY(zoom->valueInterface()->minimumValue().toInt() < percent);
+        QVERIFY(zoom->valueInterface()->maximumValue().toInt() > percent);
+    }
+
+    QSet<QString> fitNames;
+    for (const KiriViewApplication::ActionId actionId : { KiriViewApplication::ViewFitAction,
+             KiriViewApplication::ViewFitWidthAction, KiriViewApplication::ViewFitHeightAction }) {
+        QAction* action = fixture.application->actionForId(actionId);
+        QVERIFY(action != nullptr);
+        action->trigger();
+        const qsizetype previousCount = fitNames.size();
+        QTRY_VERIFY((fitNames.insert(fitButton->text(QAccessible::Name)),
+            fitNames.size() == previousCount + 1));
+    }
+}
+
+void TestMainWindowToolBar::currentThumbnailIsAccessiblySelected()
+{
+    QString sourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> imageDirectory
+        = createDirectoryCollection(&sourcePath, &errorString);
+    QVERIFY2(imageDirectory != nullptr, qPrintable(errorString));
+
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    resizeWindow(fixture, QSize(1200, 800));
+    openSourceUrl(fixture, sourcePath);
+    KiriDocumentSession* documentSession = findDocumentSession(fixture.window);
+    QVERIFY(documentSession != nullptr);
+    QTRY_VERIFY(documentSession->activeImageReady());
+    fixture.application->actionForId(KiriViewApplication::ViewToggleThumbnailPanelAction)
+        ->trigger();
+
+    const auto thumbnail = [&fixture](int number) -> QAccessibleInterface* {
+        const QList<QQuickItem*> items
+            = visibleDelegatesByObjectName(fixture.window, QStringLiteral("thumbnailStripItem"));
+        for (QQuickItem* item : items) {
+            if (item->property("number").toInt() == number) {
+                return QAccessible::queryAccessibleInterface(item);
+            }
+        }
+        return nullptr;
+    };
+    const auto onlySelected = [&thumbnail](int selectedNumber) {
+        for (int number = 1; number <= 3; ++number) {
+            QAccessibleInterface* item = thumbnail(number);
+            if (item == nullptr || !item->state().selectable
+                || bool(item->state().selected) != (number == selectedNumber)) {
+                return false;
+            }
+        }
+        return true;
+    };
+    QTRY_VERIFY(onlySelected(1));
+
+    QAccessibleActionInterface* thirdThumbnail = thumbnail(3)->actionInterface();
+    QVERIFY(thirdThumbnail != nullptr);
+    QVERIFY(thirdThumbnail->actionNames().contains(QAccessibleActionInterface::pressAction()));
+    thirdThumbnail->doAction(QAccessibleActionInterface::pressAction());
+    QTRY_COMPARE(documentSession->activeNavigationCurrentNumber(), 3);
+    QTRY_VERIFY(onlySelected(3));
+}
+
+void TestMainWindowToolBar::shortcutConfigurationControlsHaveDistinctAccessibleNames()
+{
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    fixture.application->actionForId(KiriViewApplication::OptionsConfigureKeybindingAction)
+        ->trigger();
+
+    for (const QString& objectName : { QStringLiteral("shortcutConfigurationRow"),
+             QStringLiteral("shortcutConfigurationEditButton") }) {
+        QList<QQuickItem*> controls;
+        QTRY_VERIFY(
+            (controls = visibleDelegatesByObjectName(fixture.window, objectName)).size() > 1);
+        QSet<QString> names;
+        for (QQuickItem* control : std::as_const(controls)) {
+            const QString name
+                = QAccessible::queryAccessibleInterface(control)->text(QAccessible::Name);
+            QVERIFY(!name.isEmpty());
+            QVERIFY2(!names.contains(name), qPrintable(name));
+            names.insert(name);
+        }
+    }
+
+    QQuickItem* shortcutInput
+        = findQuickItem(fixture.window, QStringLiteral("shortcutConfigurationTextArea"));
+    clickItem(fixture.window,
+        visibleDelegatesByObjectName(fixture.window, QStringLiteral("shortcutConfigurationRow"))
+            .constFirst(),
+        Qt::LeftButton);
+    QVERIFY(shortcutInput != nullptr);
+    QTRY_VERIFY(shortcutInput->isVisible());
+    QVERIFY(
+        !QAccessible::queryAccessibleInterface(shortcutInput)->text(QAccessible::Name).isEmpty());
 }
 
 void TestMainWindowToolBar::secondaryTextIsLegibleInEveryColorScheme_data()
