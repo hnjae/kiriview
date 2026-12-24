@@ -63,7 +63,6 @@ public:
     [[nodiscard]] QUrl displayedUrl() const;
     [[nodiscard]] bool completeAuthoritativeDisplayAvailable() const;
     [[nodiscard]] OpenedCollectionScopeLocation displayedOpenedCollectionScope() const;
-    [[nodiscard]] QSize imageSize() const;
     [[nodiscard]] QSize primaryImageSize() const;
     [[nodiscard]] QSize secondaryImageSize() const;
     [[nodiscard]] bool viewportHorizontallyPannable() const;

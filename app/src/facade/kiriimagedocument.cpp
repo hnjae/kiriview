@@ -192,8 +192,6 @@ kiriview::OpenedCollectionScopeLocation KiriImageDocument::displayedOpenedCollec
     return m_runtime->displayedOpenedCollectionScope();
 }
 
-QSize KiriImageDocument::imageSize() const { return m_runtime->imageSize(); }
-
 QSize KiriImageDocument::primaryImageSize() const { return m_runtime->primaryImageSize(); }
 
 QSize KiriImageDocument::secondaryImageSize() const { return m_runtime->secondaryImageSize(); }

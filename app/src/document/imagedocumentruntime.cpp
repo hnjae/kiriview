@@ -203,14 +203,6 @@ OpenedCollectionScopeLocation ImageDocumentRuntime::displayedOpenedCollectionSco
     return state.displayedOpenedCollectionScope();
 }
 
-QSize ImageDocumentRuntime::imageSize() const
-{
-    const QSize primary = primaryImageSize();
-    const QSize secondary = secondaryImageSize();
-    return QSize(
-        primary.width() + secondary.width(), (std::max)(primary.height(), secondary.height()));
-}
-
 QSize ImageDocumentRuntime::primaryImageSize() const
 {
     return projectionMatchesReadyImage(state, viewportProjection())
