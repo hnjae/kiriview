@@ -144,6 +144,7 @@ private Q_SLOTS:
     void hiddenVideoControlsStayReachable();
     void scanShortcutsNavigateFromVideo_data();
     void scanShortcutsNavigateFromVideo();
+    void altArrowShortcutsSeekInVideo();
     void thumbnailStripIsOneTabStopThatOpensThumbnails();
     void thumbnailsShowKeyboardFocusInEveryColorScheme_data();
     void thumbnailsShowKeyboardFocusInEveryColorScheme();
@@ -4306,6 +4307,38 @@ void TestMainWindowToolBar::scanShortcutsNavigateFromVideo()
 
     QTest::keyClick(fixture.window, key, modifiers);
     QTRY_COMPARE(documentSession->activeNavigationCurrentNumber(), expectedNumber);
+}
+
+void TestMainWindowToolBar::altArrowShortcutsSeekInVideo()
+{
+    QString imageSourcePath;
+    QString videoSourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> mediaDirectory
+        = createMediaDirectory(&imageSourcePath, &videoSourcePath, &errorString);
+    QVERIFY2(mediaDirectory != nullptr, qPrintable(errorString));
+
+    toolbarVideoMediaBackendFactoryOverride
+        = []() { return std::make_unique<ReadyVideoMediaBackend>(); };
+    const auto restoreBackend = qScopeGuard([]() { toolbarVideoMediaBackendFactoryOverride = {}; });
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    openSourceUrl(fixture, videoSourcePath);
+    const KiriDocumentSession* documentSession = findDocumentSession(fixture.window);
+    QTRY_VERIFY(documentSession->activeVideoReady());
+    const KiriVideoPlaybackControls* playback
+        = documentSession->videoDocument()->playbackControls();
+    QTRY_VERIFY(playback->timelineInteractive());
+    QCOMPARE(playback->sliderValueMsec(), 0.0);
+
+    QTest::keyClick(fixture.window, Qt::Key_Right, Qt::AltModifier);
+    QTRY_COMPARE(playback->sliderValueMsec(), 5000.0);
+    QTest::keyClick(fixture.window, Qt::Key_Left, Qt::AltModifier);
+    QTRY_COMPARE(playback->sliderValueMsec(), 0.0);
+    QTest::keyClick(fixture.window, Qt::Key_Up, Qt::AltModifier);
+    QTRY_COMPARE(playback->sliderValueMsec(), playback->sliderMaximumMsec());
+    QTest::keyClick(fixture.window, Qt::Key_Down, Qt::AltModifier);
+    QTRY_COMPARE(playback->sliderValueMsec(), 0.0);
 }
 
 void TestMainWindowToolBar::thumbnailStripIsOneTabStopThatOpensThumbnails()

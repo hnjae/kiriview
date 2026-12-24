@@ -85,6 +85,8 @@ private:
         ApplicationShortcutActivationScope activationScope,
         std::optional<ImageShortcutScope> shortcutScope = std::nullopt);
     bool handleShortcutEvent(const QKeySequence& shortcut);
+    [[nodiscard]] FixedShortcutDispatchOutcome fixedShortcutOutcome(
+        const QKeySequence& shortcut) const;
     bool handleFixedShortcutEvent(const QKeySequence& shortcut);
     [[nodiscard]] bool actionEnabledForShortcut(ActionId actionId) const;
     void updateShortcutEnabledStates();

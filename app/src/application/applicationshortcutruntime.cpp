@@ -133,8 +133,9 @@ class ShortcutEventFilter final : public QObject
 public:
     using Handler = std::function<bool(const QKeySequence&)>;
 
-    explicit ShortcutEventFilter(Handler handler)
+    ShortcutEventFilter(Handler handler, Handler overridesOtherShortcuts)
         : m_handler(std::move(handler))
+        , m_overridesOtherShortcuts(std::move(overridesOtherShortcuts))
     {
     }
 
@@ -143,7 +144,7 @@ protected:
     {
         Q_UNUSED(watched)
 
-        if (event->type() != QEvent::KeyPress) {
+        if (event->type() != QEvent::KeyPress && event->type() != QEvent::ShortcutOverride) {
             return false;
         }
 
@@ -152,7 +153,9 @@ protected:
             return false;
         }
 
-        if (m_handler(QKeySequence(keyEvent->keyCombination()))) {
+        const Handler& handler
+            = event->type() == QEvent::KeyPress ? m_handler : m_overridesOtherShortcuts;
+        if (handler(QKeySequence(keyEvent->keyCombination()))) {
             keyEvent->accept();
             return true;
         }
@@ -161,6 +164,7 @@ protected:
 
 private:
     Handler m_handler;
+    Handler m_overridesOtherShortcuts;
 };
 }
 
@@ -414,7 +418,11 @@ void ApplicationShortcutRuntime::rebuildShortcutRouter()
 
     if (m_shortcutEventFilter == nullptr) {
         m_shortcutEventFilter = std::make_unique<ShortcutEventFilter>(
-            [this](const QKeySequence& shortcut) { return handleShortcutEvent(shortcut); });
+            [this](const QKeySequence& shortcut) { return handleShortcutEvent(shortcut); },
+            // Kirigami's PageRow binds Alt+Left and Alt+Right to its page history.
+            [this](const QKeySequence& shortcut) {
+                return fixedShortcutOutcome(shortcut).kind == FixedShortcutDispatchKind::VideoSeek;
+            });
         if (QCoreApplication::instance() != nullptr) {
             QCoreApplication::instance()->installEventFilter(m_shortcutEventFilter.get());
         }
@@ -511,7 +519,8 @@ bool ApplicationShortcutRuntime::handleShortcutEvent(const QKeySequence& shortcu
     return false;
 }
 
-bool ApplicationShortcutRuntime::handleFixedShortcutEvent(const QKeySequence& shortcut)
+FixedShortcutDispatchOutcome ApplicationShortcutRuntime::fixedShortcutOutcome(
+    const QKeySequence& shortcut) const
 {
     const FixedShortcutDispatchInput input {
         m_shortcutWindow == nullptr || QGuiApplication::focusWindow() == m_shortcutWindow,
@@ -529,7 +538,12 @@ bool ApplicationShortcutRuntime::handleFixedShortcutEvent(const QKeySequence& sh
         m_actionStateInput.pannableViewerShortcutsEnabled,
     };
 
-    const FixedShortcutDispatchOutcome outcome = fixedShortcutDispatchOutcome(input, shortcut);
+    return fixedShortcutDispatchOutcome(input, shortcut);
+}
+
+bool ApplicationShortcutRuntime::handleFixedShortcutEvent(const QKeySequence& shortcut)
+{
+    const FixedShortcutDispatchOutcome outcome = fixedShortcutOutcome(shortcut);
     switch (outcome.kind) {
     case FixedShortcutDispatchKind::VideoSeek:
         return m_triggerCallbacks.videoSeekShortcutTriggered
