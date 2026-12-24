@@ -7,6 +7,7 @@
 #include <QTest>
 #include <QtEndian>
 #include <algorithm>
+#include <optional>
 
 namespace {
 QByteArray pngChunk(const char (&kind)[5], const QByteArray& body)
@@ -20,12 +21,14 @@ QByteArray pngChunk(const char (&kind)[5], const QByteArray& body)
     return chunk;
 }
 
-QByteArray pngData(bool animated)
+QByteArray pngData(std::optional<quint32> declaredFrameCount)
 {
     QByteArray data("\x89PNG\r\n\x1a\n", 8);
     data += pngChunk("IHDR", QByteArray(13, '\0'));
-    if (animated) {
-        data += pngChunk("acTL", QByteArray(8, '\0'));
+    if (declaredFrameCount.has_value()) {
+        QByteArray animationControl(8, '\0');
+        qToBigEndian(*declaredFrameCount, reinterpret_cast<uchar*>(animationControl.data()));
+        data += pngChunk("acTL", animationControl);
     }
     data += pngChunk("IDAT", QByteArray(1, '\0'));
     return data;
@@ -48,6 +51,7 @@ class TestImageInputClassification : public QObject
 
 private Q_SLOTS:
     void contentSelectsRasterAndAnimatedRoutes();
+    void pngWithoutMultipleAnimationFramesIsStill();
     void bigTiffFollowsTiffRoutes();
     void bmffBrandsSelectSpecializedRoutes();
     void extensionHintsApplyOnlyAfterContentSignatures();
@@ -55,16 +59,27 @@ private Q_SLOTS:
 
 void TestImageInputClassification::contentSelectsRasterAndAnimatedRoutes()
 {
-    const auto png = kiriview::classifyImageInput(pngData(false), QStringLiteral("image.raw"));
+    const auto png
+        = kiriview::classifyImageInput(pngData(std::nullopt), QStringLiteral("image.raw"));
     QCOMPARE(png.kind, kiriview::ImageInputKind::QtRaster);
     QCOMPARE(png.qtFormat, kiriview::QtRasterFormat::Png);
 
-    const auto apng = kiriview::classifyImageInput(pngData(true), QStringLiteral("image.png"));
+    const auto apng = kiriview::classifyImageInput(pngData(2), QStringLiteral("image.png"));
     QCOMPARE(apng.kind, kiriview::ImageInputKind::Apng);
 
     const auto jpeg
         = kiriview::classifyImageInput(QByteArray("\xff\xd8\xff rest", 8), QStringLiteral("x"));
     QCOMPARE(jpeg.qtFormat, kiriview::QtRasterFormat::Jpeg);
+}
+
+void TestImageInputClassification::pngWithoutMultipleAnimationFramesIsStill()
+{
+    for (const quint32 declaredFrameCount : { 0U, 1U }) {
+        const auto png = kiriview::classifyImageInput(
+            pngData(declaredFrameCount), QStringLiteral("image.png"));
+        QCOMPARE(png.kind, kiriview::ImageInputKind::QtRaster);
+        QCOMPARE(png.qtFormat, kiriview::QtRasterFormat::Png);
+    }
 }
 
 void TestImageInputClassification::bigTiffFollowsTiffRoutes()

@@ -63,7 +63,7 @@ QString fileNameExtension(const QString& name)
     return dot <= 0 || dot == name.size() - 1 ? QString() : name.sliced(dot + 1).toLower();
 }
 
-bool pngContainsAnimationControl(QByteArrayView data)
+bool pngDeclaresMultipleAnimationFrames(QByteArrayView data)
 {
     qsizetype offset = pngSignature.size();
     while (offset >= 0 && offset <= data.size() - 12) {
@@ -73,7 +73,8 @@ bool pngContainsAnimationControl(QByteArrayView data)
         }
         const QByteArrayView kind = data.sliced(offset + 4, 4);
         if (kind == QByteArrayView("acTL", 4)) {
-            return true;
+            const std::optional<quint32> frameCount = readBigEndianU32(data, offset + 8);
+            return frameCount.has_value() && *frameCount > 1;
         }
         if (kind == QByteArrayView("IDAT", 4) || kind == QByteArrayView("IEND", 4)
             || std::cmp_greater(*length, (std::numeric_limits<qsizetype>::max)() - offset - 12)) {
@@ -239,8 +240,8 @@ ImageInputClassification classifyImageInput(const QByteArray& data, const QStrin
 {
     const QByteArrayView bytes(data);
     if (bytes.startsWith(pngSignature)) {
-        return pngContainsAnimationControl(bytes) ? classification(ImageInputKind::Apng)
-                                                  : qtRaster(QtRasterFormat::Png);
+        return pngDeclaresMultipleAnimationFrames(bytes) ? classification(ImageInputKind::Apng)
+                                                         : qtRaster(QtRasterFormat::Png);
     }
     if (bytes.startsWith(QByteArrayView("\xff\xd8\xff", 3))) {
         return qtRaster(QtRasterFormat::Jpeg);
