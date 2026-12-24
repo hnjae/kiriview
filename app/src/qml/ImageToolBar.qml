@@ -457,6 +457,7 @@ Controls.ToolBar {
 
     component ImageToolbarPlacementAction: Kirigami.Action {
         property Component iconDisplayComponent
+        property Component overflowDisplayComponent: displayComponent
         property Item fullDelegateItem: null
         property Item iconDelegateItem: null
         readonly property real fullWidth: fullDelegateItem?.implicitWidth ?? 0
@@ -609,6 +610,63 @@ Controls.ToolBar {
                 sourceComponent: zoomIconButton.zoomControlsComponent
 
                 onLoaded: Qt.callLater(zoomIconButton.focusLoadedZoomInput)
+            }
+        }
+    }
+
+    component ImageToolbarApplicationMenuButton: Controls.ToolButton {
+        id: applicationMenuButton
+
+        objectName: "toolbarApplicationMenuButton"
+
+        Accessible.name: root.applicationMenuAction.text
+        Accessible.role: Accessible.ButtonMenu
+        Accessible.ignored: !visible
+
+        property bool skipNextClick: false
+
+        display: Controls.AbstractButton.IconOnly
+        enabled: root.applicationMenuAction.enabled
+        icon.name: root.applicationMenuAction.icon.name
+        text: root.applicationMenuAction.text
+
+        Controls.ToolTip.text: root.applicationMenuAction.tooltip
+        Controls.ToolTip.visible: hovered && Controls.ToolTip.text.length > 0 && !applicationMenuPopup.visible && !pressed && !Kirigami.Settings.hasTransientTouchInput
+
+        Component.onCompleted: root.updateApplicationMenuButtonAnchor(applicationMenuButton)
+        Component.onDestruction: {
+            if (root.applicationMenuButtonAnchor === applicationMenuButton) {
+                applicationMenuCoordinator.buttonAnchor = null;
+            }
+        }
+        onHeightChanged: root.updateApplicationMenuButtonAnchor(applicationMenuButton)
+        onParentChanged: root.updateApplicationMenuButtonAnchor(applicationMenuButton)
+        onVisibleChanged: {
+            root.updateApplicationMenuButtonAnchor(applicationMenuButton);
+            if (!visible) {
+                focus = false;
+                skipNextClick = false;
+            }
+        }
+        onWidthChanged: root.updateApplicationMenuButtonAnchor(applicationMenuButton)
+        onXChanged: root.updateApplicationMenuButtonAnchor(applicationMenuButton)
+        onYChanged: root.updateApplicationMenuButtonAnchor(applicationMenuButton)
+
+        onClicked: {
+            if (skipNextClick) {
+                skipNextClick = false;
+                return;
+            }
+            if (Date.now() - applicationMenuCoordinator.closedTimestamp < 250) {
+                return;
+            }
+
+            root.toggleApplicationMenu();
+        }
+        onPressed: {
+            if (root.applicationMenuOpen()) {
+                skipNextClick = true;
+                applicationMenuPopup.dismiss();
             }
         }
     }
@@ -767,6 +825,14 @@ Controls.ToolBar {
 
             onMenuRequested: root.openFitMenu(this)
         }
+        overflowDisplayComponent: FitModeMenuButton {
+            action: root.fitMenuAction
+            interactionEnabled: retainedPresentation.fitInteractionEnabled
+            menuVisible: fitMenu.visible
+            presentationEnabled: retainedPresentation.fitAppearanceEnabled
+
+            onMenuRequested: root.openFitMenu(this)
+        }
         iconDisplayComponent: FitModeMenuButton {
             action: root.fitMenuAction
             interactionEnabled: retainedPresentation.fitInteractionEnabled
@@ -787,61 +853,9 @@ Controls.ToolBar {
     }
 
     readonly property ImageToolbarPlacementAction applicationMenuAction: ImageToolbarPlacementAction {
-        displayComponent: Controls.ToolButton {
-            id: applicationMenuButton
-
-            objectName: "toolbarApplicationMenuButton"
-
-            Accessible.name: root.applicationMenuAction.text
-            Accessible.role: Accessible.ButtonMenu
-            Accessible.ignored: !visible
-
-            property bool skipNextClick: false
-
-            display: Controls.AbstractButton.IconOnly
-            enabled: root.applicationMenuAction.enabled
-            icon.name: root.applicationMenuAction.icon.name
-            text: root.applicationMenuAction.text
-
-            Controls.ToolTip.text: root.applicationMenuAction.tooltip
-            Controls.ToolTip.visible: hovered && Controls.ToolTip.text.length > 0 && !applicationMenuPopup.visible && !pressed && !Kirigami.Settings.hasTransientTouchInput
-
-            Component.onCompleted: root.updateApplicationMenuButtonAnchor(applicationMenuButton)
-            Component.onDestruction: {
-                if (root.applicationMenuButtonAnchor === applicationMenuButton) {
-                    applicationMenuCoordinator.buttonAnchor = null;
-                }
-            }
-            onHeightChanged: root.updateApplicationMenuButtonAnchor(applicationMenuButton)
-            onParentChanged: root.updateApplicationMenuButtonAnchor(applicationMenuButton)
-            onVisibleChanged: {
-                root.updateApplicationMenuButtonAnchor(applicationMenuButton);
-                if (!visible) {
-                    focus = false;
-                    skipNextClick = false;
-                }
-            }
-            onWidthChanged: root.updateApplicationMenuButtonAnchor(applicationMenuButton)
-            onXChanged: root.updateApplicationMenuButtonAnchor(applicationMenuButton)
-            onYChanged: root.updateApplicationMenuButtonAnchor(applicationMenuButton)
-
-            onClicked: {
-                if (skipNextClick) {
-                    skipNextClick = false;
-                    return;
-                }
-                if (Date.now() - applicationMenuCoordinator.closedTimestamp < 250) {
-                    return;
-                }
-
-                root.toggleApplicationMenu();
-            }
-            onPressed: {
-                if (root.applicationMenuOpen()) {
-                    skipNextClick = true;
-                    applicationMenuPopup.dismiss();
-                }
-            }
+        displayComponent: ImageToolbarApplicationMenuButton {}
+        overflowDisplayComponent: ImageToolbarApplicationMenuButton {
+            display: Controls.AbstractButton.TextBesideIcon
         }
         displayHint: actionPriority.hints.menu
         enabled: root.applicationMenuActions.length > 0
@@ -923,7 +937,7 @@ Controls.ToolBar {
 
                 active: actionHidden && actionVisible && toolbarOverflowMenu.visible
                 height: visible ? implicitHeight : 0
-                sourceComponent: modelData?.displayComponent ?? null
+                sourceComponent: modelData?.overflowDisplayComponent ?? null
                 visible: actionHidden && actionVisible
             }
 

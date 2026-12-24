@@ -111,6 +111,7 @@ private Q_SLOTS:
     void collapsedZoomControlOpensInsideWindow();
     void narrowToolbarKeepsZoomPercentageThenFitTheLongest();
     void overflowedFitButtonOpensFitMenu();
+    void overflowMenuNamesEveryControl();
     void rightButtonWheelSuppressesContextMenuTap();
     void menusGroupRelatedCommandsInSubmenus();
     void submenuCommandsRunFromTheirMenus();
@@ -2897,6 +2898,41 @@ void TestMainWindowToolBar::overflowedFitButtonOpensFitMenu()
     QTRY_VERIFY(visibleItem(QStringLiteral("fitWidthMenuItem")) == nullptr);
     QTRY_COMPARE(findDocumentSession(fixture.window)->imageDocument()->zoomMode(),
         KiriImageDocument::ZoomMode::FitWidth);
+}
+
+void TestMainWindowToolBar::overflowMenuNamesEveryControl()
+{
+    QString sourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> archiveDirectory
+        = createPortraitComicBookArchive(&sourcePath, &errorString);
+    QVERIFY2(archiveDirectory != nullptr, qPrintable(errorString));
+
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    resizeWindow(fixture, QSize(330, 800));
+    openSourceUrl(fixture, sourcePath);
+    QTRY_VERIFY(findDocumentSession(fixture.window)->activeImageReady());
+
+    const auto visibleItem = [&fixture](const QString& objectName) {
+        return visibleItemsByObjectName(fixture.window, objectName).value(0);
+    };
+    QTRY_VERIFY(visibleItem(QStringLiteral("toolbarOverflowButton")) != nullptr);
+    const QStringList overflowedControls { QStringLiteral("rightToLeftToolbarButton"),
+        QStringLiteral("twoPageToolbarButton"), QStringLiteral("fitModeMenuButton"),
+        QStringLiteral("toolbarApplicationMenuButton") };
+    for (const QString& control : overflowedControls) {
+        QTRY_VERIFY2(visibleItem(control) == nullptr, qPrintable(control));
+    }
+
+    visibleItem(QStringLiteral("toolbarOverflowButton"))->forceActiveFocus(Qt::TabFocusReason);
+    QTest::keyClick(fixture.window, Qt::Key_Space);
+    for (const QString& control : overflowedControls) {
+        QTRY_VERIFY2(visibleItem(control) != nullptr, qPrintable(control));
+        QVERIFY2(
+            visibleItem(control)->property("display").toInt() == int(Qt::ToolButtonTextBesideIcon),
+            qPrintable(control));
+    }
 }
 
 void TestMainWindowToolBar::narrowToolbarKeepsZoomPercentageThenFitTheLongest()
