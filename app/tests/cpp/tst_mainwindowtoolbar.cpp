@@ -4131,6 +4131,15 @@ void TestMainWindowToolBar::shortcutEditorRecordsKeysAndRestoresDefaults()
     QVERIFY(fixture.window->activeFocusItem() != recordButton);
     QCOMPARE(text(), QStringLiteral("Ctrl+K\nCtrl+Q"));
 
+    for (const auto modifiers :
+        { Qt::KeyboardModifiers(), Qt::KeyboardModifiers(Qt::ShiftModifier) }) {
+        clickItem(fixture.window, input, Qt::LeftButton);
+        QCOMPARE(fixture.window->activeFocusItem(), input);
+        QTest::keyClick(fixture.window, Qt::Key_Tab, modifiers);
+        QVERIFY(fixture.window->activeFocusItem() != input);
+        QCOMPARE(text(), QStringLiteral("Ctrl+K\nCtrl+Q"));
+    }
+
     QVERIFY(!message->isVisible());
     clickItem(fixture.window, recordButton, Qt::LeftButton);
     QTest::keyClick(fixture.window, Qt::Key_J);

@@ -98,6 +98,8 @@ The shortcut editor for one action and scope shows the current shortcuts as text
 
 When the editor opens, the control that starts a recording has keyboard focus. While the editor records, unmodified `Escape` cancels the recording and leaves the editor open. `Tab`, `Shift+Tab`, or any other loss of focus also cancels the recording. A key that the desktop environment intercepts cannot be recorded, but the user can type it.
 
+In the text of the shortcut editor, `Tab` and `Shift+Tab` move keyboard focus to the next and the previous control and do not change the text.
+
 If the user applies text with shortcuts that the scope does not accept, KiriView saves nothing and keeps the editor open. The editor names each rejected entry with the reason, or states the limit when the text has too many shortcuts. A recorded shortcut that the scope does not accept shows the same message immediately.
 
 Two actions can share a shortcut, because actions can be available in different contexts. When more than one of those actions is available, the shortcut runs exactly one of them.

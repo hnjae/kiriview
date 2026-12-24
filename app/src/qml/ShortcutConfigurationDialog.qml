@@ -291,6 +291,10 @@ FormCard.FormCardDialog {
                     placeholderText: KI18n.i18nc("@info:placeholder", "Ctrl+O")
                     wrapMode: TextEdit.NoWrap
 
+                    // A text area takes Tab as text by default, which would trap keyboard focus.
+                    KeyNavigation.priority: KeyNavigation.BeforeItem
+                    KeyNavigation.tab: recordButton
+
                     onTextChanged: root.clearEditorMessage()
                 }
             }
