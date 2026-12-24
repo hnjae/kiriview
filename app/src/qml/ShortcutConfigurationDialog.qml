@@ -138,6 +138,9 @@ FormCard.FormCardDialog {
             icon.name: "dialog-close-symbolic"
             text: KI18n.i18nc("@action:button", "Close")
 
+            Controls.ToolTip.text: text
+            Controls.ToolTip.visible: hovered && !Kirigami.Settings.hasTransientTouchInput
+
             onClicked: root.close()
         }
     }
@@ -232,6 +235,9 @@ FormCard.FormCardDialog {
                                 display: Controls.AbstractButton.IconOnly
                                 icon.name: "configure"
                                 text: KI18n.i18nc("@action:button", "Edit Shortcut")
+
+                                Controls.ToolTip.text: text
+                                Controls.ToolTip.visible: hovered && !Kirigami.Settings.hasTransientTouchInput
 
                                 onClicked: root.editShortcutSlot(shortcutRow.actionId, shortcutRow.activationScope, shortcutRow.actionText, shortcutRow.scopeText, shortcutRow.portableShortcutTexts)
                             }
