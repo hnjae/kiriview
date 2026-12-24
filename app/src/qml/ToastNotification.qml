@@ -32,6 +32,7 @@ Item {
         notification.scale = 0.96;
         entranceTranslate.y = Kirigami.Units.smallSpacing;
         entranceAnimation.restart();
+        notification.Accessible.announce(notificationText);
     }
 
     ParallelAnimation {

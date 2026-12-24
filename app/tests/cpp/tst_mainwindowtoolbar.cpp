@@ -145,6 +145,7 @@ private Q_SLOTS:
     void tabReentersVideoBeforePlaybackControls();
     void hiddenVideoControlsStayReachable();
     void videoTimelineTellsAssistiveTechnologyTheTime();
+    void toastIsAnnouncedToAssistiveTechnology();
     void scanShortcutsNavigateFromVideo_data();
     void scanShortcutsNavigateFromVideo();
     void altArrowShortcutsSeekInVideo();
@@ -4348,6 +4349,32 @@ void TestMainWindowToolBar::videoTimelineTellsAssistiveTechnologyTheTime()
     const QString description = slider->text(QAccessible::Description);
     QVERIFY2(description.contains(playback->currentTimeText()), qPrintable(description));
     QVERIFY2(description.contains(playback->durationText()), qPrintable(description));
+}
+
+void TestMainWindowToolBar::toastIsAnnouncedToAssistiveTechnology()
+{
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+
+    static QStringList announcements;
+    announcements.clear();
+    QAccessible::setActive(true);
+    const auto previousHandler = QAccessible::installUpdateHandler([](QAccessibleEvent* event) {
+        if (event->type() == QAccessible::Announcement) {
+            announcements.append(static_cast<QAccessibleAnnouncementEvent*>(event)->message());
+        }
+    });
+    const auto restoreHandler = qScopeGuard([previousHandler]() {
+        QAccessible::installUpdateHandler(previousHandler);
+        QAccessible::setActive(false);
+    });
+
+    fixture.windowShell->reportItemsDropped(2);
+    const QString message = fixture.windowShell->notificationMessage();
+    QVERIFY(!message.isEmpty());
+    QTRY_COMPARE(announcements, QStringList({ message }));
+    fixture.windowShell->reportItemsDropped(2);
+    QTRY_COMPARE(announcements, QStringList({ message, message }));
 }
 
 void TestMainWindowToolBar::hiddenVideoControlsStayReachable()
