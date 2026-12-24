@@ -548,6 +548,8 @@ Controls.ToolBar {
             id: zoomPopup
 
             closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
+            // A popup with margins moves to stay inside the window.
+            margins: 0
             popupType: Controls.Popup.Item
             y: zoomIconButton.height
 

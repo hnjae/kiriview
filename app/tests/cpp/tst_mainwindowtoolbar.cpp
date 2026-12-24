@@ -99,6 +99,8 @@ private Q_SLOTS:
     void viewerRightClickOpensContextMenuOnlyFromMediaViewport();
     void toolbarZoomWheelAppliesFineManualStep_data();
     void toolbarZoomWheelAppliesFineManualStep();
+    void zoomSteppersAreLargeEnoughToClick();
+    void collapsedZoomControlOpensInsideWindow();
     void rightButtonWheelSuppressesContextMenuTap();
     void nativeTouchpadPinchFromFitModes_data();
     void nativeTouchpadPinchFromFitModes();
@@ -2313,6 +2315,78 @@ void TestMainWindowToolBar::toolbarZoomWheelAppliesFineManualStep()
 
     wheelItem(fixture.window, zoomSpinBox, -120);
     QTRY_VERIFY(zoomApproximatelyEqual(imageDocument->zoomPercent(), fitZoomPercent));
+}
+
+void TestMainWindowToolBar::zoomSteppersAreLargeEnoughToClick()
+{
+    QString imageSourcePath;
+    QString videoSourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> mediaDirectory
+        = createMediaDirectory(&imageSourcePath, &videoSourcePath, &errorString);
+    QVERIFY2(mediaDirectory != nullptr, qPrintable(errorString));
+
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    resizeWindow(fixture, QSize(1200, 800));
+    openSourceUrl(fixture, imageSourcePath);
+    KiriImageDocument* imageDocument = findDocumentSession(fixture.window)->imageDocument();
+    QTRY_COMPARE(imageDocument->status(), KiriImageDocument::Status::Ready);
+    QVERIFY(imageDocument->requestManualZoomPercent(100.0));
+    QTRY_VERIFY(zoomApproximatelyEqual(imageDocument->zoomPercent(), 100.0));
+
+    const auto stepper = [&fixture](const QString& objectName) {
+        return visibleDelegatesByObjectName(fixture.window, objectName).value(0);
+    };
+    QQuickItem* zoomOut = stepper(QStringLiteral("zoomDecreaseStepper"));
+    QQuickItem* zoomIn = stepper(QStringLiteral("zoomIncreaseStepper"));
+    QVERIFY(zoomOut != nullptr);
+    QVERIFY(zoomIn != nullptr);
+    QTRY_VERIFY(zoomOut->isEnabled() && zoomIn->isEnabled());
+
+    // WCAG 2.2 success criterion 2.5.8.
+    constexpr qreal minimumTargetSize = 24.0;
+    for (const QQuickItem* target : { zoomOut, zoomIn }) {
+        QVERIFY2(target->width() >= minimumTargetSize && target->height() >= minimumTargetSize,
+            qPrintable(QStringLiteral("%1 is %2 by %3")
+                    .arg(target->objectName())
+                    .arg(target->width())
+                    .arg(target->height())));
+    }
+    QVERIFY(itemCenter(zoomOut).x() < itemCenter(zoomIn).x());
+
+    const double zoomedInPercent = imageDocument->steppedManualZoomPercent(1.0);
+    clickItem(fixture.window, zoomIn, Qt::LeftButton);
+    QTRY_VERIFY(zoomApproximatelyEqual(imageDocument->zoomPercent(), zoomedInPercent));
+    clickItem(fixture.window, zoomOut, Qt::LeftButton);
+    QTRY_VERIFY(zoomApproximatelyEqual(imageDocument->zoomPercent(), 100.0));
+}
+
+void TestMainWindowToolBar::collapsedZoomControlOpensInsideWindow()
+{
+    QString sourcePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> archiveDirectory
+        = createPortraitComicBookArchive(&sourcePath, &errorString);
+    QVERIFY2(archiveDirectory != nullptr, qPrintable(errorString));
+
+    MainWindowFixture fixture = createMainWindowFixture();
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    resizeWindow(fixture, QSize(400, 800));
+    openSourceUrl(fixture, sourcePath);
+    QTRY_VERIFY(findDocumentSession(fixture.window)->activeImageReady());
+
+    const auto visibleItem = [&fixture](const QString& objectName) {
+        return visibleDelegatesByObjectName(fixture.window, objectName).value(0);
+    };
+    QTRY_VERIFY(visibleItem(QStringLiteral("zoomToolbarIconButton")) != nullptr);
+    clickItem(fixture.window, visibleItem(QStringLiteral("zoomToolbarIconButton")), Qt::LeftButton);
+    QTRY_VERIFY(visibleItem(QStringLiteral("zoomPresentationSurface")) != nullptr);
+
+    const QQuickItem* zoomControl = visibleItem(QStringLiteral("zoomPresentationSurface"));
+    const QRectF windowRect(QPointF(0, 0), QSizeF(fixture.window->size()));
+    QTRY_VERIFY(windowRect.contains(
+        zoomControl->mapRectToScene(QRectF(0, 0, zoomControl->width(), zoomControl->height()))));
 }
 
 void TestMainWindowToolBar::rightButtonWheelSuppressesContextMenuTap()

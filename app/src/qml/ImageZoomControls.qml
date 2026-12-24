@@ -115,13 +115,16 @@ RowLayout {
         Accessible.name: root.accessibleName
         Accessible.role: Accessible.StaticText
 
-        readonly property int stepperWidth: Math.max(Kirigami.Units.gridUnit, Math.round(implicitHeight / 2))
+        // WCAG 2.2 success criterion 2.5.8 requires targets of at least 24 by 24 pixels.
+        readonly property int stepperWidth: Math.max(24, Math.round(Kirigami.Units.gridUnit * 1.5))
 
         enabled: root.presentationEnabled
         implicitHeight: Math.max(Kirigami.Units.gridUnit * 2, zoomTextMetrics.height + root.controlSpacing * 2)
-        implicitWidth: Kirigami.Units.gridUnit * 5
+        implicitWidth: Kirigami.Units.gridUnit * 4 + stepperWidth * 2
+        bottomPadding: 0
         leftPadding: root.controlSpacing
         rightPadding: 0
+        topPadding: 0
 
         background: Rectangle {
             color: zoomPresentationSurface.palette.base
@@ -315,7 +318,7 @@ RowLayout {
             RowLayout {
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
-                anchors.right: stepperColumn.left
+                anchors.right: stepperRow.left
                 anchors.top: parent.top
                 spacing: zoomSuffixGapMetrics.advanceWidth
 
@@ -418,12 +421,12 @@ RowLayout {
             }
 
             Item {
-                id: stepperColumn
+                id: stepperRow
 
                 anchors.bottom: parent.bottom
                 anchors.right: parent.right
                 anchors.top: parent.top
-                width: zoomPresentationSurface.stepperWidth
+                width: zoomPresentationSurface.stepperWidth * 2
 
                 Rectangle {
                     anchors.bottom: parent.bottom
@@ -436,10 +439,10 @@ RowLayout {
                 Item {
                     id: increaseStepSurface
 
-                    anchors.left: parent.left
+                    anchors.bottom: parent.bottom
                     anchors.right: parent.right
                     anchors.top: parent.top
-                    height: parent.height / 2
+                    width: parent.width / 2
 
                     Rectangle {
                         anchors.fill: parent
@@ -450,13 +453,15 @@ RowLayout {
                         anchors.centerIn: parent
                         color: zoomPresentationSurface.palette.buttonText
                         enabled: zoomSpinBox.increasePresentationAvailable
-                        height: Math.min(parent.height, parent.width) * 0.55
-                        source: "go-up-symbolic"
+                        height: Kirigami.Units.iconSizes.small
+                        source: "zoom-in-symbolic"
                         width: height
                     }
 
                     MouseArea {
                         id: increaseStepInput
+
+                        objectName: "zoomIncreaseStepper"
 
                         property bool repeated: false
 
@@ -494,18 +499,18 @@ RowLayout {
                 }
 
                 Rectangle {
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.bottom: parent.bottom
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.top: parent.top
                     color: zoomPresentationSurface.palette.mid
-                    height: 1
+                    width: 1
                 }
 
                 Item {
                     anchors.bottom: parent.bottom
                     anchors.left: parent.left
-                    anchors.right: parent.right
-                    height: parent.height / 2
+                    anchors.top: parent.top
+                    width: parent.width / 2
 
                     Rectangle {
                         anchors.fill: parent
@@ -516,13 +521,15 @@ RowLayout {
                         anchors.centerIn: parent
                         color: zoomPresentationSurface.palette.buttonText
                         enabled: zoomSpinBox.decreasePresentationAvailable
-                        height: Math.min(parent.height, parent.width) * 0.55
-                        source: "go-down-symbolic"
+                        height: Kirigami.Units.iconSizes.small
+                        source: "zoom-out-symbolic"
                         width: height
                     }
 
                     MouseArea {
                         id: decreaseStepInput
+
+                        objectName: "zoomDecreaseStepper"
 
                         property bool repeated: false
 
