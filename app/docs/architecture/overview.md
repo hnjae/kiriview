@@ -14,7 +14,7 @@ flowchart TD
     Runtime --> Support
 ```
 
-The application owns product policy, runtime state, Qt object lifetime, KDE side effects, stale-completion rejection, and coherent QML projections. Qt-independent policy remains value-oriented rather than becoming QObject plumbing. The statically linked Rust support library provides only the media-support capabilities defined by [Rust Support Boundary](rust-support-boundary.md).
+The application owns product policy, runtime state, Qt object lifetime, KDE side effects, stale-completion rejection, and coherent QML projections. Qt-independent policy remains value-oriented rather than becoming QObject plumbing. Policy must not read the filesystem, clock, locale, plugins, or desktop services; the runtime owners supply those facts as values. The statically linked Rust support library provides only the media-support capabilities defined by [Rust Support Boundary](rust-support-boundary.md).
 
 ## Dependency Direction
 
@@ -22,7 +22,6 @@ The application owns product policy, runtime state, Qt object lifetime, KDE side
 - The facade owns the QML API boundary, type conversion, and forwarding. It must not own domain workflow state.
 - Policy and runtime owners own product decisions, Qt/KDE effects, async lifecycles, projections, and platform integration.
 - The Rust support library accepts plain values or byte buffers and returns plain results, decoded payloads, or opaque capability-local handles. It must not own product policy, call Qt/KDE adapters, or publish QML-facing state.
-- Shared support domains publish coherent capability facts through owned boundaries. Runtime owners consume those facts instead of probing platform state independently.
 
 ## Responsibility Boundaries
 
@@ -41,12 +40,4 @@ The following responsibilities are durable ownership boundaries, not a prescribe
 
 ## Build and Tooling Ownership
 
-Each build boundary has one owned source and configuration inventory. Application builds, tests, lint, and editor tooling consume that inventory rather than maintaining divergent source lists or compiler settings.
-
-The top-level CMake application build is the authority for the executable, production C++, generated configuration, QML resources, application test targets, and application linkage to the supported `ImageViewport` target. The dependency owns its source inventory and private build details. The application build requires ISO C++23 for every application-owned C++ target and generated CXX bridge translation unit, disables vendor C++ language extensions, and owns the application minimum compiler, standard-library, Qt 6, and KDE Frameworks 6 baselines. Cargo owns the Rust support-library source inventory and produces one repository-internal `staticlib` plus generated CXX boundary artifacts for the CMake build to consume. Test builds own test-local artifacts but consume production targets and the same language and dependency baselines through these build boundaries rather than rebuilding production sources or selecting compatibility modes independently.
-
 The application build owns one canonical installed application identity. Desktop metadata, icon identity, runtime metadata, generated configuration, and application artifacts must consume `org.hnjae.kiriview` from that authority and must not introduce alternate application IDs.
-
-The Rust support library's installation and ABI constraints are defined by [Rust Support Boundary](rust-support-boundary.md#build-contract). CXX may implement its typed bridge; CXX-Qt is not an application build or runtime boundary.
-
-Derived build metadata follows the owner of the artifact it describes. Development tooling may orchestrate that metadata but must not become an independent authority for production or test compilation. Shared Qt, language-boundary, runtime, lint, and editor inputs come from one tooling context.

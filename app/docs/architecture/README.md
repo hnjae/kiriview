@@ -26,7 +26,4 @@ Normative rules state durable boundary outcomes and invariants. They do not pres
 - [Workflow Shape](workflow-shape.md)
 - [Runtime Composition](runtime-graph-composition.md)
 - [Async Lifecycle](async-lifecycle.md)
-- [Policy Contracts](target-direction.md)
 - [Testability Boundary](testing-strategy.md)
-- [Evolution Rules](evolution-rules.md)
-- [Architecture Decisions](architecture-decisions.md)

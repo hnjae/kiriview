@@ -4,7 +4,7 @@ Active-navigation thumbnails use source adapters so scheduling, cache policy, so
 
 ## Ownership
 
-The navigation owner remains canonical for candidate rows and their freshness. The document-session thumbnail runtime retains an accepted immutable candidate-derived view as lifecycle input and owns thumbnail projection, demand state, admission, cancellation, stale-completion rejection, result publication, and thumbnail image-store lifetime. QML reports the current visible and nearby demand window and renders projected results; it must not retain readiness, choose source capability, schedule work, or mutate row state.
+The navigation owner remains canonical for candidate rows and their freshness. The document-session thumbnail runtime retains an accepted immutable candidate-derived view as lifecycle input and owns thumbnail projection, demand state, admission, cancellation, stale-completion rejection, result publication, and thumbnail image-store lifetime. QML reports the current visible and nearby demand window and renders projected results; it must not retain readiness, choose source capability, schedule work, or mutate row state. Thumbnail activation is a session navigation command that uses the projected row identity; QML must not build or open a source URL from model data.
 
 Source adapters classify an owner-supplied thumbnail source identity and return an explicit result for unsupported fallback, cacheable generation, or non-persistent generation. They may expose source bytes or an authorized media source through public provider inputs, but they must not schedule jobs, mutate projections, install cache entries, or invent navigation identity.
 
@@ -20,9 +20,7 @@ Admission follows the visible, nearby, selected, and optional background priorit
 
 The thumbnail runtime bounds aggregate admitted work and resource pressure across source providers. Each provider bounds the resources acquired by its admitted operations according to its own contract. Demand that is not admitted remains pending without acquiring expensive provider resources, and optional background work yields to foreground demand. Exact capacities, queue structure, and tie-breaking among equal-priority rows are runtime resource policy.
 
-Image-thumbnail source bytes share the application source-data admission boundary with foreground and preparation work. Direct files and opened-collection entries cannot bypass its per-source or aggregate byte limits, including when an archive entry expands beyond its stored size. Source-data admission failure completes the thumbnail work as failed without decoding, cache installation, image-store publication, or a retained partial buffer.
-
-Row identity, source freshness, requested physical-size bucket, priority, and work correlation remain associated through scheduling and completion. A completion may publish only after both the backend job owner and the thumbnail runtime accept that correlation. Cancellation is best-effort; invalidated or late callbacks are no-ops.
+Row identity, source freshness, requested physical-size bucket, priority, and work correlation remain associated through scheduling and completion. A completion may publish only after both the backend job owner and the thumbnail runtime accept that correlation.
 
 Position-only changes preserve compatible results and work. A source, row-identity, or ordering change invalidates incompatible demand and work before publication and releases entries no longer retained by the accepted row set. Equivalent refreshes may preserve compatible work when durable identity and ordering are unchanged.
 
@@ -39,9 +37,3 @@ Persistent installation is a best-effort side effect after a current usable thum
 The thumbnail image provider is cache-only and reentrant. It may return an already published immutable image entry and its stored size; it must not decode, resize, perform I/O, schedule work, decide freshness, or mutate active navigation.
 
 A thumbnail row may remain ready only while its immutable image-provider entry remains resident. Residency loss invalidates the ready projection and its image-backed scheduling completion without requiring a renewed demand report. Pressure alone does not drive repeated production under an unchanged infeasible capacity condition; accepted demand remains eligible for bounded readmission when capacity becomes available or its material source, priority, or output requirement changes.
-
-## Source Eligibility
-
-Thumbnail eligibility, representative-preview behavior, and visible fallbacks are defined by [Navigation](../spec/navigation.md). Adapters implement that contract without expanding eligibility merely because a backend could technically render another source class.
-
-Eligible persistent-cache work requires source-owned identity metadata with the freshness resolution declared above. Opened-collection generation uses only collection-owned public metadata and byte access, direct archive-entry media does not borrow opened-collection authority, directory rows do not trigger representative-file traversal, and video thumbnail generation remains isolated from playback state.
