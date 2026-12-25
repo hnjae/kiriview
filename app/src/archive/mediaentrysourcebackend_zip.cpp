@@ -150,15 +150,15 @@ protected:
                 entry.name);
         }
 
-        sourceData.data
-            = QByteArray(static_cast<qsizetype>(found->uncompressedByteCount), Qt::Uninitialized);
-        const kiriview::RustZipOperationResult read = kiriview::rustReadZipEntry(*m_reader,
-            found->archiveIndex, writableRustBytes(sourceData.data.data(), sourceData.data.size()));
+        QByteArray bytes(static_cast<qsizetype>(found->uncompressedByteCount), Qt::Uninitialized);
+        const kiriview::RustZipOperationResult read = kiriview::rustReadZipEntry(
+            *m_reader, found->archiveIndex, writableRustBytes(bytes.data(), bytes.size()));
         if (!read.succeeded) {
             return zipErrorResult<Result>(kiriview::MediaEntrySourceErrorCause::EntryReadFailed,
                 operation, openedCollectionScope(), kiriview::Bridge::qtString(read.diagnostic),
                 entry.name);
         }
+        sourceData.data = std::move(bytes);
         return Backend::mediaEntrySourceImageDataResult(std::move(sourceData));
     }
 
