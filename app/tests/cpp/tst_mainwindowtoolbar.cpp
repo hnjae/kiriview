@@ -1517,6 +1517,7 @@ void TestMainWindowToolBar::comicPageReplacementKeepsRightToolbarPresentationSta
     QVERIFY(zoomTextInput != nullptr);
     const QString readyZoomText = zoomTextInput->property("text").toString();
     QVERIFY(!readyZoomText.isEmpty());
+    const QColor readyZoomColor = zoomTextInput->property("color").value<QColor>();
     QVERIFY(toolbar->property("presentedZoomPercentAvailable").toBool());
     QVERIFY(toolbar->property("presentedZoomPercentKnown").toBool());
     QVERIFY(documentSession->imageDocument()->completeAuthoritativeDisplayAvailable());
@@ -1535,6 +1536,7 @@ void TestMainWindowToolBar::comicPageReplacementKeepsRightToolbarPresentationSta
         QVERIFY(!action->property("enabled").toBool());
     }
     QCOMPARE(zoomTextInput->property("text").toString(), readyZoomText);
+    QCOMPARE(zoomTextInput->property("color").value<QColor>(), readyZoomColor);
 
     QVERIFY(!documentSession->activeZoomEditable());
     KiriImageDocument* imageDocument = documentSession->imageDocument();

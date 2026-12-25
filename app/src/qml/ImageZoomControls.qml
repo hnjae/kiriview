@@ -357,7 +357,8 @@ RowLayout {
 
                     activeFocusOnTab: zoomSpinBox.semanticInputAvailable
                     clip: true
-                    color: Kirigami.Theme.textColor
+                    // Kirigami.Theme colors follow the enabled state of their item, and this input is disabled while a page loads.
+                    color: zoomPresentationSurface.Kirigami.Theme.textColor
                     enabled: zoomSpinBox.semanticInputAvailable
                     font: Kirigami.Theme.fixedWidthFont
                     horizontalAlignment: Text.AlignRight
