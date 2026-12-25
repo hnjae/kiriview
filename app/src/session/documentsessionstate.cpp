@@ -341,6 +341,15 @@ bool DocumentSessionState::updatePublicSnapshotForSourceKind(
 
 bool DocumentSessionState::applyPublicSnapshot(DocumentSessionPublicSnapshot snapshot)
 {
+    if (snapshot.actionState.imagePresentationPhase
+            == ImagePresentationPhase::RetainedPreviousAuthoritative
+        && m_publicSnapshot.actionState.imagePresentationPhase
+            != ImagePresentationPhase::Unavailable
+        && m_publicSnapshot.mediaInformation.available && !snapshot.mediaInformation.available) {
+        snapshot.mediaInformation = retainedMediaInformation(
+            m_publicSnapshot.mediaInformation, snapshot.mediaInformation);
+    }
+
     if (samePublicSnapshot(m_publicSnapshot, snapshot)) {
         return false;
     }

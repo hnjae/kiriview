@@ -72,7 +72,7 @@ void MediaInformationEffectRuntime::copyFilePath()
 {
     const MediaInformationProjectionSnapshot snapshot
         = m_snapshotProvider ? m_snapshotProvider() : MediaInformationProjectionSnapshot {};
-    if (!snapshot.available || !snapshot.canCopyFilePath) {
+    if (!snapshot.available || snapshot.retained || !snapshot.canCopyFilePath) {
         return;
     }
 
@@ -85,7 +85,7 @@ void MediaInformationEffectRuntime::openContainingFolder()
 {
     const MediaInformationProjectionSnapshot snapshot
         = m_snapshotProvider ? m_snapshotProvider() : MediaInformationProjectionSnapshot {};
-    if (!snapshot.available || !snapshot.canOpenContainingFolder
+    if (!snapshot.available || snapshot.retained || !snapshot.canOpenContainingFolder
         || !snapshot.openContainingFolderRequest.has_value()) {
         return;
     }

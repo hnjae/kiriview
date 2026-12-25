@@ -19,6 +19,7 @@ Item {
     readonly property bool imageMode: documentSession.documentKind === KiriDocumentSession.Image
     readonly property bool videoMode: documentSession.documentKind === KiriDocumentSession.Video
     readonly property bool imageReady: documentSession.activeImageReady
+    readonly property bool loadingFeedbackVisible: !videoMode && imageStateOverlay.loadingFeedbackVisible
     readonly property url activeDelegateSource: imageMode ? Qt.resolvedUrl("ImageViewport.qml") : videoMode ? Qt.resolvedUrl("VideoViewport.qml") : ""
     readonly property var activeDelegate: mediaViewportDelegateLoader.item
     readonly property real bottomControlsHeight: activeDelegate?.bottomControlsHeight ?? 0

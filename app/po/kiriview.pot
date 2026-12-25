@@ -1015,6 +1015,11 @@ msgid "Close Information Panel"
 msgstr ""
 
 #: src/qml/InfoPanel.qml
+msgctxt "@info:status"
+msgid "Loading…"
+msgstr ""
+
+#: src/qml/InfoPanel.qml
 msgctxt "@action:button"
 msgid "Copy File Path"
 msgstr ""

@@ -8,6 +8,10 @@ The Info Panel header shows an information icon, the title `Information`, and a 
 
 When no media item is available, the Info Panel shows an unavailable state rather than stale media details.
 
+While a selected image replaces a previous complete image, the Info Panel keeps the previous image's information until the selected image is ready or loading feedback appears. If the selected image becomes ready first, the panel changes directly to its information.
+
+While loading feedback covers the image viewport, the Info Panel shows the file name of the selected file or page and the summary `Loading…`, without metadata sections. The panel and the viewport change at the same time.
+
 When a media item is available, the Info Panel shows the current file name, a summary line, General and media-specific metadata sections, a Camera section only when camera metadata rows are available, and an Advanced Metadata section only when additional parsed metadata rows are available. File names and displayed paths decode percent-encoded URL path text for user readability. The current file name, summary line, and metadata row values are rendered in a fixed-width font.
 
 All Info Panel text, including metadata labels and the unavailable state, uses the theme's normal text color.
@@ -35,6 +39,8 @@ The Advanced Metadata section is collapsed by default and contains parsed embedd
 ## Info Panel Actions And Layout
 
 The Info Panel provides icon buttons to copy the current file path and open the containing folder when those operations have a valid target for the current media item.
+
+While the panel keeps the previous image's information, the buttons keep their appearance and do nothing. While the panel shows `Loading…`, the buttons are disabled.
 
 The Info Panel content is vertically scrollable and keeps labels and values on one elided line per row. When the pointer is over an elided text, a tooltip shows the full text. When `Tab` or `Shift+Tab` moves keyboard focus to a control in the panel, the content scrolls until that control is visible.
 

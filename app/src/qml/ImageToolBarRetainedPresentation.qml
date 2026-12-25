@@ -10,6 +10,7 @@ QtObject {
     id: root
 
     required property var provider
+    required property bool loadingFeedbackVisible
     required property bool collectionControlsVisibleFallback
     required property int fitActionId
     required property bool fitEnabledFallback
@@ -59,6 +60,9 @@ QtObject {
     readonly property bool presentedImageReady: phase !== KiriViewApplication.ImageToolbarPresentationUnavailable
     readonly property bool zoomAppearanceEnabled: {
         void projectionRevision;
+        if (loadingFeedbackVisible) {
+            return false;
+        }
         if (provider !== null && provider !== undefined && typeof provider.imageToolbarZoomAppearanceEnabled === "function") {
             return provider.imageToolbarZoomAppearanceEnabled();
         }
@@ -116,6 +120,9 @@ QtObject {
 
     function actionAppearanceEnabled(actionId, fallback) {
         void projectionRevision;
+        if (loadingFeedbackVisible) {
+            return false;
+        }
         if (provider !== null && provider !== undefined && typeof provider.imageToolbarActionAppearanceEnabled === "function") {
             return provider.imageToolbarActionAppearanceEnabled(actionId);
         }

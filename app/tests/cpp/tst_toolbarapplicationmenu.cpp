@@ -923,6 +923,7 @@ Item {
         imageReady: !root.videoMode && root.imageControlsReady && root.sessionImageDocument.status === KiriImageDocument.Ready
         maximumManualZoomPercent: root.sessionImageDocument.maximumManualZoomPercent
         minimumManualZoomPercent: root.sessionImageDocument.minimumManualZoomPercent
+        loadingFeedbackVisible: root.loadingFeedbackVisible
         navigationPresentationProvider: navigationPresentationProvider
         showApplicationMenuActions: true
         zoomEditable: !root.videoMode && root.imageControlsReady && root.sessionImageDocument.zoomPercentKnown
@@ -1744,8 +1745,10 @@ void TestToolBarApplicationMenu::replacementFallbackRetainsNonInteractiveToolbar
     QCOMPARE(zoomTextInput->property("text").toString(), readyZoomText);
 
     invokeVoid(fixture.root, "showImageReplacementLoadingFeedback");
+    const QVariantList loadingPresentation { QVariant(false), QVariant(false), QVariant(false),
+        QVariant(false) };
     QTRY_COMPARE(invokeVariant(fixture.root, "toolbarControlEnabledStates", &invoked).toList(),
-        enabledPresentation);
+        loadingPresentation);
     QVERIFY(invoked);
     QTRY_COMPARE(
         invokeVariant(fixture.root, "toolbarReadingControlCheckedStates", &invoked).toList(),
@@ -1755,10 +1758,10 @@ void TestToolBarApplicationMenu::replacementFallbackRetainsNonInteractiveToolbar
         invokeVariant(fixture.root, "toolbarControlInteractionEnabledStates", &invoked).toList(),
         disabledInteraction);
     QVERIFY(invoked);
-    QTRY_VERIFY(rightToLeftButton->isEnabled());
-    QTRY_VERIFY(twoPageButton->isEnabled());
-    QTRY_VERIFY(fitButton->isEnabled());
-    QTRY_VERIFY(zoomPresentationSurface->isEnabled());
+    QTRY_VERIFY(!rightToLeftButton->isEnabled());
+    QTRY_VERIFY(!twoPageButton->isEnabled());
+    QTRY_VERIFY(!fitButton->isEnabled());
+    QTRY_VERIFY(!zoomPresentationSurface->isEnabled());
     QTRY_VERIFY(!zoomSpinBox->isEnabled());
     QTRY_COMPARE(zoomTextInput->property("text").toString(), readyZoomText);
 

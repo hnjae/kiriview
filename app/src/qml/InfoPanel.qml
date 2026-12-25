@@ -15,7 +15,11 @@ Controls.Pane {
     id: root
 
     required property KiriDocumentSession documentSession
+    required property bool loadingFeedbackVisible
     readonly property var mediaInformation: documentSession.mediaInformation
+    readonly property bool showsLoadingItem: loadingFeedbackVisible && mediaInformation.loadingTitle.length > 0
+    readonly property bool showsItemDetails: mediaInformation.available && !showsLoadingItem
+    readonly property bool showsItem: showsItemDetails || showsLoadingItem
     readonly property string fixedWidthFontFamily: Kirigami.Theme.fixedWidthFont.family
 
     signal closeRequested
@@ -178,7 +182,7 @@ Controls.Pane {
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.smallSpacing
-                visible: root.mediaInformation.available
+                visible: root.showsItem
 
                 ElidedLabel {
                     objectName: "infoPanelTitle"
@@ -186,7 +190,7 @@ Controls.Pane {
                     Layout.fillWidth: true
                     font.bold: true
                     font.family: root.fixedWidthFontFamily
-                    text: root.mediaInformation.title
+                    text: root.showsLoadingItem ? root.mediaInformation.loadingTitle : root.mediaInformation.title
                 }
 
                 ElidedLabel {
@@ -194,21 +198,21 @@ Controls.Pane {
 
                     Layout.fillWidth: true
                     font.family: root.fixedWidthFontFamily
-                    text: root.mediaInformation.summary
+                    text: root.showsLoadingItem ? KI18n.i18nc("@info:status", "Loading…") : root.mediaInformation.summary
                 }
             }
 
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.smallSpacing
-                visible: root.mediaInformation.available
+                visible: root.showsItem
 
                 Controls.ToolButton {
                     objectName: "infoPanelCopyPathButton"
 
                     Accessible.name: KI18n.i18nc("@action:button", "Copy File Path")
                     display: Controls.AbstractButton.IconOnly
-                    enabled: root.mediaInformation.canCopyFilePath
+                    enabled: root.showsItemDetails && root.mediaInformation.canCopyFilePath
                     icon.name: "edit-copy-symbolic"
 
                     Controls.ToolTip.text: Accessible.name
@@ -222,7 +226,7 @@ Controls.Pane {
 
                     Accessible.name: KI18n.i18nc("@action:button", "Open Containing Folder")
                     display: Controls.AbstractButton.IconOnly
-                    enabled: root.mediaInformation.canOpenContainingFolder
+                    enabled: root.showsItemDetails && root.mediaInformation.canOpenContainingFolder
                     icon.name: "document-open-folder-symbolic"
 
                     Controls.ToolTip.text: Accessible.name
@@ -239,27 +243,27 @@ Controls.Pane {
             ElidedLabel {
                 Layout.fillWidth: true
                 text: root.mediaInformation.summary
-                visible: !root.mediaInformation.available
+                visible: !root.showsItem
             }
 
             MetadataSection {
                 Layout.fillWidth: true
                 rowModel: root.mediaInformation.generalRows
-                sectionVisible: root.mediaInformation.available
+                sectionVisible: root.showsItemDetails
                 title: KI18n.i18nc("@title:group", "General")
             }
 
             MetadataSection {
                 Layout.fillWidth: true
                 rowModel: root.mediaInformation.mediaRows
-                sectionVisible: root.mediaInformation.available
+                sectionVisible: root.showsItemDetails
                 title: root.mediaInformation.mediaSectionTitle
             }
 
             MetadataSection {
                 Layout.fillWidth: true
                 rowModel: root.mediaInformation.cameraRows
-                sectionVisible: root.mediaInformation.hasCameraSection
+                sectionVisible: root.showsItemDetails && root.mediaInformation.hasCameraSection
                 title: KI18n.i18nc("@title:group", "Camera")
             }
 
@@ -268,7 +272,7 @@ Controls.Pane {
                 collapsible: true
                 initiallyExpanded: false
                 rowModel: root.mediaInformation.advancedRows
-                sectionVisible: root.mediaInformation.hasAdvancedSection
+                sectionVisible: root.showsItemDetails && root.mediaInformation.hasAdvancedSection
                 title: KI18n.i18nc("@title:group", "Advanced Metadata")
             }
 

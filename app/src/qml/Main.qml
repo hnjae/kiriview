@@ -349,6 +349,7 @@ StatefulApp.StatefulWindow {
             height: implicitHeight
             imageDocument: page.imageDocument
             imageReady: page.imageReady
+            loadingFeedbackVisible: mediaWorkspaceHost.loadingFeedbackVisible
             navigationPresentationProvider: root.kiriApplication
             applicationMenuActions: imageActions.applicationMenuActions
             openActiveNavigationAtNumber: function (number) {

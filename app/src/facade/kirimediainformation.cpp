@@ -86,6 +86,8 @@ QString KiriMediaInformation::title() const { return m_title; }
 
 QString KiriMediaInformation::summary() const { return m_summary; }
 
+QString KiriMediaInformation::loadingTitle() const { return m_loadingTitle; }
+
 QString KiriMediaInformation::mediaSectionTitle() const { return m_mediaSectionTitle; }
 
 bool KiriMediaInformation::hasCameraSection() const { return m_cameraRows.rowCount() > 0; }
@@ -128,6 +130,7 @@ void KiriMediaInformation::refresh()
     m_available = snapshot.available;
     m_title = snapshot.title;
     m_summary = snapshot.summary;
+    m_loadingTitle = snapshot.loadingTitle;
     m_mediaSectionTitle = snapshot.mediaSectionTitle;
     m_canCopyFilePath = snapshot.canCopyFilePath;
     m_canOpenContainingFolder = snapshot.canOpenContainingFolder;

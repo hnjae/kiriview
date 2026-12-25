@@ -84,6 +84,9 @@ private Q_SLOTS:
     void outsideScopePresentationCommitResetsFitSelection();
     void siblingContainerNavigationPreservesZoomState();
     void comicPageReplacementKeepsRightToolbarPresentationStable();
+    void loadingFeedbackUpdatesZoomControlsAndInfoPanel_data();
+    void loadingFeedbackUpdatesZoomControlsAndInfoPanel();
+    void failedReplacementClearsZoomControlsAndInfoPanel();
     void spreadPageReplacementKeepsRightToolbarPresentationStable();
     void dropOpensFirstUrlOnly();
     void draggedFilesShowDropIndicator();
@@ -1577,6 +1580,170 @@ void TestMainWindowToolBar::comicPageReplacementKeepsRightToolbarPresentationSta
         QVERIFY(action->property("presentationEnabled").toBool());
         QVERIFY(action->property("enabled").toBool());
     }
+}
+
+void TestMainWindowToolBar::loadingFeedbackUpdatesZoomControlsAndInfoPanel_data()
+{
+    QTest::addColumn<bool>("comicBook");
+    QTest::newRow("comic book page") << true;
+    QTest::newRow("image in folder") << false;
+}
+
+void TestMainWindowToolBar::loadingFeedbackUpdatesZoomControlsAndInfoPanel()
+{
+    QFETCH(bool, comicBook);
+    kiriview::TestSupport::ManualImageWorkerScheduler workerScheduler;
+    ScopedToolbarImageWorkerSchedulerOverride workerSchedulerOverride(workerScheduler.scheduler());
+    QString archivePath;
+    QString errorString;
+    std::unique_ptr<QTemporaryDir> archiveDirectory
+        = createComicBookArchive(&archivePath, &errorString);
+    QVERIFY2(archiveDirectory != nullptr, qPrintable(errorString));
+
+    QTemporaryDir imageDirectory;
+    QVERIFY(imageDirectory.isValid());
+    const QString imagePath = imageDirectory.filePath(QStringLiteral("01.png"));
+    QVERIFY(writeTestPng(imagePath));
+    QVERIFY(writeTestPng(imageDirectory.filePath(QStringLiteral("02.png"))));
+
+    MainWindowFixture fixture
+        = createMainWindowFixture(QUrl::fromLocalFile(comicBook ? archivePath : imagePath));
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    resizeWindow(fixture, QSize(1200, 800));
+    KiriDocumentSession* documentSession = findDocumentSession(fixture.window);
+    QVERIFY(documentSession != nullptr);
+
+    std::size_t nextWorkerSchedule = 0;
+    const auto finishLoading = [&]() {
+        for (int attempt = 0; attempt < 2'000 && !documentSession->activeImageReady(); ++attempt) {
+            if (nextWorkerSchedule < workerScheduler.scheduleCount()) {
+                workerScheduler.runWork(nextWorkerSchedule);
+                workerScheduler.finish(nextWorkerSchedule);
+                ++nextWorkerSchedule;
+            }
+            fixture.window->update();
+            static_cast<void>(fixture.window->grabWindow());
+            QCoreApplication::processEvents();
+            QTest::qWait(1);
+        }
+        return documentSession->activeImageReady();
+    };
+    QVERIFY2(finishLoading(), qPrintable(imageViewportStateReport(fixture.window)));
+
+    KiriViewApplication* application = findApplication(fixture.window);
+    QVERIFY(application != nullptr);
+    QAction* infoPanelAction
+        = application->actionForId(KiriViewApplication::ViewToggleInfoPanelAction);
+    QVERIFY(infoPanelAction != nullptr);
+    infoPanelAction->trigger();
+    QQuickItem* infoPanel = findQuickItem(fixture.window, QStringLiteral("infoPanel"));
+    QVERIFY(infoPanel != nullptr);
+    QTRY_VERIFY(infoPanel->isVisible());
+    QQuickItem* title = findQuickItem(infoPanel, QStringLiteral("infoPanelTitle"));
+    QQuickItem* summary = findQuickItem(infoPanel, QStringLiteral("infoPanelSummary"));
+    QQuickItem* copyButton = findQuickItem(infoPanel, QStringLiteral("infoPanelCopyPathButton"));
+    QQuickItem* folderButton
+        = findQuickItem(infoPanel, QStringLiteral("infoPanelOpenFolderButton"));
+    QVERIFY(title != nullptr && summary != nullptr);
+    QVERIFY(copyButton != nullptr && folderButton != nullptr);
+
+    QObject* toolbar = findObject(fixture.window, QStringLiteral("mainImageToolBar"));
+    QVERIFY(toolbar != nullptr);
+    const auto appearanceEnabled = [toolbar](const char* actionProperty) {
+        return qvariant_cast<QObject*>(toolbar->property(actionProperty))
+            ->property("presentationEnabled")
+            .toBool();
+    };
+    QQuickItem* zoomTextInput = findQuickItem(fixture.window, QStringLiteral("zoomTextInput"));
+    QVERIFY(zoomTextInput != nullptr);
+    const QString readyZoomText = zoomTextInput->property("text").toString();
+    const QColor readyZoomColor = zoomTextInput->property("color").value<QColor>();
+    const QString firstTitle = title->property("text").toString();
+    const QString firstSummary = summary->property("text").toString();
+    QCOMPARE(firstTitle, QStringLiteral("01.png"));
+
+    QTRY_VERIFY(documentSession->activeNavigationKnown());
+    const bool readyRightToLeftAppearance = appearanceEnabled("rightToLeftToolbarAction");
+    const bool readyTwoPageAppearance = appearanceEnabled("twoPageToolbarAction");
+
+    int unavailableInformationCount = 0;
+    connect(documentSession->mediaInformation(), &KiriMediaInformation::changed, this, [&]() {
+        if (!documentSession->mediaInformation()->available()) {
+            ++unavailableInformationCount;
+        }
+    });
+
+    documentSession->openNextActiveNavigation();
+
+    QCOMPARE(documentSession->imageDocument()->status(), KiriImageDocument::Status::Loading);
+    QVERIFY(title->isVisible());
+    QCOMPARE(title->property("text").toString(), firstTitle);
+    QCOMPARE(summary->property("text").toString(), firstSummary);
+    QVERIFY(copyButton->isEnabled());
+    QVERIFY(folderButton->isEnabled());
+    QVERIFY(appearanceEnabled("fitMenuAction"));
+    QVERIFY(appearanceEnabled("zoomLevelAction"));
+
+    QTRY_COMPARE(title->property("text").toString(), QStringLiteral("02.png"));
+    QCOMPARE(documentSession->imageDocument()->status(), KiriImageDocument::Status::Loading);
+    QVERIFY(title->isVisible());
+    QVERIFY(summary->isVisible());
+    QVERIFY(summary->property("text").toString() != firstSummary);
+    QVERIFY(!copyButton->isEnabled());
+    QVERIFY(!folderButton->isEnabled());
+    for (QQuickItem* value :
+        visualItemsByObjectName(infoPanel, QStringLiteral("infoPanelMetadataValue"))) {
+        QVERIFY(!value->isVisible());
+    }
+    QVERIFY(!appearanceEnabled("fitMenuAction"));
+    QVERIFY(!appearanceEnabled("zoomLevelAction"));
+    QVERIFY(!appearanceEnabled("rightToLeftToolbarAction"));
+    QVERIFY(!appearanceEnabled("twoPageToolbarAction"));
+    QCOMPARE(zoomTextInput->property("text").toString(), readyZoomText);
+    QVERIFY(zoomTextInput->property("color").value<QColor>() != readyZoomColor);
+
+    QVERIFY(finishLoading());
+    QCOMPARE(title->property("text").toString(), QStringLiteral("02.png"));
+    QCOMPARE(summary->property("text").toString(), firstSummary);
+    QVERIFY(copyButton->isEnabled());
+    QVERIFY(folderButton->isEnabled());
+    QVERIFY(appearanceEnabled("fitMenuAction"));
+    QVERIFY(appearanceEnabled("zoomLevelAction"));
+    QCOMPARE(zoomTextInput->property("color").value<QColor>(), readyZoomColor);
+    QCOMPARE(appearanceEnabled("rightToLeftToolbarAction"), readyRightToLeftAppearance);
+    QCOMPARE(appearanceEnabled("twoPageToolbarAction"), readyTwoPageAppearance);
+    QCOMPARE(unavailableInformationCount, 0);
+}
+
+void TestMainWindowToolBar::failedReplacementClearsZoomControlsAndInfoPanel()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString imagePath = directory.filePath(QStringLiteral("01.png"));
+    QVERIFY(writeTestPng(imagePath));
+    QVERIFY(writeEmptyFile(directory.filePath(QStringLiteral("02.png"))));
+
+    MainWindowFixture fixture = createMainWindowFixture(QUrl::fromLocalFile(imagePath));
+    QVERIFY2(fixture.isValid(), qPrintable(fixture.errorString));
+    KiriDocumentSession* documentSession = findDocumentSession(fixture.window);
+    QVERIFY(documentSession != nullptr);
+    QObject* toolbar = findObject(fixture.window, QStringLiteral("mainImageToolBar"));
+    QVERIFY(toolbar != nullptr);
+    QObject* zoomAction = qvariant_cast<QObject*>(toolbar->property("zoomLevelAction"));
+    QVERIFY(zoomAction != nullptr);
+
+    QTRY_VERIFY(documentSession->activeImageReady());
+    QTRY_VERIFY(documentSession->activeNavigationKnown());
+    QVERIFY(zoomAction->property("presentationEnabled").toBool());
+    QVERIFY(documentSession->mediaInformation()->available());
+
+    documentSession->openNextActiveNavigation();
+    QTRY_COMPARE(documentSession->imageDocument()->status(), KiriImageDocument::Status::Error);
+
+    QVERIFY(!zoomAction->property("presentationEnabled").toBool());
+    QVERIFY(!toolbar->property("presentedZoomPercentKnown").toBool());
+    QVERIFY(!documentSession->mediaInformation()->available());
+    QVERIFY(documentSession->mediaInformation()->loadingTitle().isEmpty());
 }
 
 void TestMainWindowToolBar::spreadPageReplacementKeepsRightToolbarPresentationStable()

@@ -231,6 +231,8 @@ kiriview::MediaInformationProjectionInput mediaInformationInputForSnapshotInput(
     mediaInformationInput.inputRevision = input.inputRevision;
     mediaInformationInput.documentKind = input.session.documentKind;
     mediaInformationInput.imageReady = input.image.readyForInformation;
+    mediaInformationInput.imageLoading = input.image.loading;
+    mediaInformationInput.imageSourceUrl = input.image.sourceUrl;
     mediaInformationInput.imageUnsupportedOpenedCollectionVideo
         = input.image.unsupportedOpenedCollectionVideo;
     mediaInformationInput.imageDisplayedUrl = input.image.displayedUrl;

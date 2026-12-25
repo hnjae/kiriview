@@ -23,6 +23,7 @@ Controls.ToolBar {
     required property real zoomStepFactor
     required property var actions
     required property var navigationPresentationProvider
+    required property bool loadingFeedbackVisible
     property bool compact: false
     property var applicationMenuActions: []
     property bool showApplicationMenuActions: false
@@ -232,6 +233,7 @@ Controls.ToolBar {
         collectionControlsVisibleFallback: root.collectionControlsVisible
         fitActionId: root.fitModeActionId(root.fitModeSelection)
         fitEnabledFallback: root.fitModeAction(root.fitModeSelection)?.enabled ?? false
+        loadingFeedbackVisible: root.loadingFeedbackVisible
         provider: root.navigationPresentationProvider
         rightToLeftActionId: KiriViewApplication.ViewToggleRightToLeftReadingAction
         rightToLeftCheckedFallback: root.actions.rightToLeftReadingAction?.checked ?? false

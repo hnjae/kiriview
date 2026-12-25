@@ -59,6 +59,7 @@ class KiriMediaInformation : public QObject
     Q_PROPERTY(quint64 revision READ revision NOTIFY changed)
     Q_PROPERTY(QString title READ title NOTIFY changed)
     Q_PROPERTY(QString summary READ summary NOTIFY changed)
+    Q_PROPERTY(QString loadingTitle READ loadingTitle NOTIFY changed)
     Q_PROPERTY(QString mediaSectionTitle READ mediaSectionTitle NOTIFY changed)
     Q_PROPERTY(bool hasCameraSection READ hasCameraSection NOTIFY changed)
     Q_PROPERTY(bool hasAdvancedSection READ hasAdvancedSection NOTIFY changed)
@@ -74,6 +75,7 @@ public:
     [[nodiscard]] quint64 revision() const;
     [[nodiscard]] QString title() const;
     [[nodiscard]] QString summary() const;
+    [[nodiscard]] QString loadingTitle() const;
     [[nodiscard]] QString mediaSectionTitle() const;
     [[nodiscard]] bool hasCameraSection() const;
     [[nodiscard]] bool hasAdvancedSection() const;
@@ -111,6 +113,7 @@ private:
     bool m_canOpenContainingFolder = false;
     QString m_title;
     QString m_summary;
+    QString m_loadingTitle;
     QString m_mediaSectionTitle;
 };
 

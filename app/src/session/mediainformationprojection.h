@@ -58,6 +58,8 @@ struct MediaInformationProjectionSnapshot
     quint64 revision = 0;
     quint64 inputRevision = 0;
     bool available = false;
+    // The previous item's information, shown until its replacement is ready. It admits no command.
+    bool retained = false;
     MediaInformationKind kind = MediaInformationKind::Empty;
     QUrl targetUrl;
     std::optional<MediaInformationOpenContainingFolderRequest> openContainingFolderRequest
@@ -65,6 +67,8 @@ struct MediaInformationProjectionSnapshot
     QString title;
     QString summary;
     QString mediaSectionTitle;
+    // Empty unless the selected image is loading.
+    QString loadingTitle;
     bool canCopyFilePath = false;
     bool canOpenContainingFolder = false;
     std::vector<MediaInformationProjectionRow> generalRows;
@@ -78,6 +82,8 @@ struct MediaInformationProjectionInput
     quint64 inputRevision = 0;
     DocumentSessionKind documentKind {};
     bool imageReady = false;
+    bool imageLoading = false;
+    QUrl imageSourceUrl;
     bool imageUnsupportedOpenedCollectionVideo = false;
     QUrl imageDisplayedUrl;
     OpenedCollectionScopeLocation imageDisplayedOpenedCollectionScope;
@@ -91,6 +97,8 @@ struct MediaInformationProjectionInput
 
 MediaInformationProjectionSnapshot projectMediaInformation(
     const MediaInformationProjectionInput& input, quint64 revision);
+MediaInformationProjectionSnapshot retainedMediaInformation(
+    MediaInformationProjectionSnapshot previous, const MediaInformationProjectionSnapshot& pending);
 bool sameMediaInformationProjectionSnapshot(const MediaInformationProjectionSnapshot& left,
     const MediaInformationProjectionSnapshot& right);
 QString mediaInformationDisplayPathForUrl(const QUrl& url);

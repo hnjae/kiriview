@@ -60,6 +60,7 @@ private Q_SLOTS:
     void publicSnapshotCommitsOneRevisionedBatch();
     void unchangedPublicSnapshotDoesNotAdvanceRevision();
     void toolbarPresentationInputsAdvancePublicRevision();
+    void mediaInformationIsRetainedOnlyDuringImageReplacement();
     void publishDeduplicatesChangesInOrder();
 };
 
@@ -528,6 +529,51 @@ void TestDocumentSessionState::toolbarPresentationInputsAdvancePublicRevision()
         (std::vector<kiriview::DocumentSessionChange> {
             kiriview::DocumentSessionChange::PublicProjectionRevision,
         }));
+}
+
+void TestDocumentSessionState::mediaInformationIsRetainedOnlyDuringImageReplacement()
+{
+    kiriview::DocumentSessionState state(
+        [](const std::vector<kiriview::DocumentSessionChange>&) { });
+    const QUrl firstUrl = QUrl::fromLocalFile(QStringLiteral("/media/01.png"));
+    const QUrl secondUrl = QUrl::fromLocalFile(QStringLiteral("/media/02.png"));
+    kiriview::DocumentSessionPublicSnapshotInput ready;
+    ready.session.documentKind = kiriview::DocumentSessionKind::Image;
+    ready.image.sourceUrl = firstUrl;
+    ready.image.displayedUrl = firstUrl;
+    ready.image.readyForInformation = true;
+    ready.image.completeAuthoritativeDisplayAvailable = true;
+    QVERIFY(state.updatePublicSnapshot(ready));
+    QVERIFY(!state.mediaInformationSnapshot().retained);
+    QVERIFY(state.mediaInformationSnapshot().loadingTitle.isEmpty());
+
+    kiriview::DocumentSessionPublicSnapshotInput loading = ready;
+    loading.image.sourceUrl = secondUrl;
+    loading.image.displayedUrl = {};
+    loading.image.readyForInformation = false;
+    loading.image.loading = true;
+    // A second update while loading must not lose the retained information.
+    for (const bool sourceMayRepresentDocument : { false, true }) {
+        loading.image.sourceMayRepresentDocument = sourceMayRepresentDocument;
+        QVERIFY(state.updatePublicSnapshot(loading));
+        QVERIFY(state.mediaInformationSnapshot().available);
+        QVERIFY(state.mediaInformationSnapshot().retained);
+        QCOMPARE(state.mediaInformationSnapshot().title, QStringLiteral("01.png"));
+        QCOMPARE(state.mediaInformationSnapshot().loadingTitle, QStringLiteral("02.png"));
+    }
+
+    kiriview::DocumentSessionPublicSnapshotInput failed = loading;
+    failed.image.loading = false;
+    failed.image.error = true;
+    QVERIFY(state.updatePublicSnapshot(failed));
+    QVERIFY(!state.mediaInformationSnapshot().available);
+    QVERIFY(!state.mediaInformationSnapshot().retained);
+    QVERIFY(state.mediaInformationSnapshot().loadingTitle.isEmpty());
+
+    // The failed target left nothing to retain.
+    QVERIFY(state.updatePublicSnapshot(loading));
+    QVERIFY(!state.mediaInformationSnapshot().available);
+    QCOMPARE(state.mediaInformationSnapshot().loadingTitle, QStringLiteral("02.png"));
 }
 
 void TestDocumentSessionState::publishDeduplicatesChangesInOrder()

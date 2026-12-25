@@ -92,6 +92,16 @@ QUrl informationTargetUrl(const kiriview::MediaInformationProjectionInput& input
     return {};
 }
 
+QString loadingTitle(const kiriview::MediaInformationProjectionInput& input)
+{
+    if (input.documentKind != kiriview::DocumentSessionKind::Image || !input.imageLoading
+        || !openedCollectionScopeInformationAvailable(input.imageDisplayedOpenedCollectionScope)) {
+        return {};
+    }
+
+    return fileNameForUrl(input.imageSourceUrl);
+}
+
 std::optional<kiriview::MediaInformationOpenContainingFolderRequest> openContainingFolderRequest(
     const QUrl& targetUrl, const kiriview::OpenedCollectionScopeLocation& openedCollectionScope)
 {
@@ -233,6 +243,7 @@ MediaInformationProjectionSnapshot projectMediaInformation(
     const MediaInformationProjectionInput& input, quint64 revision)
 {
     MediaInformationProjectionSnapshot snapshot = unavailableSnapshot(input, revision);
+    snapshot.loadingTitle = loadingTitle(input);
     snapshot.targetUrl = informationTargetUrl(input);
     if (snapshot.targetUrl.isEmpty()) {
         return snapshot;
@@ -299,10 +310,21 @@ MediaInformationProjectionSnapshot projectMediaInformation(
     return snapshot;
 }
 
+MediaInformationProjectionSnapshot retainedMediaInformation(
+    MediaInformationProjectionSnapshot previous, const MediaInformationProjectionSnapshot& pending)
+{
+    previous.revision = pending.revision;
+    previous.inputRevision = pending.inputRevision;
+    previous.retained = true;
+    previous.loadingTitle = pending.loadingTitle;
+    return previous;
+}
+
 bool sameMediaInformationProjectionSnapshot(
     const MediaInformationProjectionSnapshot& left, const MediaInformationProjectionSnapshot& right)
 {
-    return left.available == right.available && left.kind == right.kind
+    return left.available == right.available && left.retained == right.retained
+        && left.kind == right.kind && left.loadingTitle == right.loadingTitle
         && left.targetUrl == right.targetUrl
         && left.openContainingFolderRequest == right.openContainingFolderRequest
         && left.title == right.title && left.summary == right.summary

@@ -32,16 +32,29 @@ class TestMediaInformationEffectRuntime : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
-    void unavailableProjectionRejectsEffects();
+    void projectionWithoutCommandAuthorityRejectsEffects_data();
+    void projectionWithoutCommandAuthorityRejectsEffects();
     void commandsResolveTheLatestCommittedTarget();
     void openLocationRequestUsesLocationEffect();
     void admittedJobIsOwnedUntilRuntimeTeardown();
     void commandPortAndReturnedJobSurviveSynchronousRuntimeTeardown();
 };
 
-void TestMediaInformationEffectRuntime::unavailableProjectionRejectsEffects()
+void TestMediaInformationEffectRuntime::projectionWithoutCommandAuthorityRejectsEffects_data()
 {
+    QTest::addColumn<bool>("retained");
+    QTest::newRow("unavailable") << false;
+    QTest::newRow("retained") << true;
+}
+
+void TestMediaInformationEffectRuntime::projectionWithoutCommandAuthorityRejectsEffects()
+{
+    QFETCH(bool, retained);
     kiriview::MediaInformationProjectionSnapshot snapshot;
+    if (retained) {
+        snapshot = availableSnapshot(QUrl::fromLocalFile(QStringLiteral("/media/previous.png")));
+        snapshot.retained = true;
+    }
     int copiedCount = 0;
     int revealedCount = 0;
     int openedLocationCount = 0;
