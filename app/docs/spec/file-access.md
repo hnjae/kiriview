@@ -38,6 +38,10 @@ Any directly opened archive becomes the current archive collection and displays 
 
 An archive entry whose name KiriView cannot decode does not prevent the other entries of that archive from opening.
 
+KiriView reads a ZIP entry name that is valid UTF-8 as UTF-8. It decodes any other name with the legacy encoding of the user's locale language, such as CP949 for Korean or CP932 for Japanese. If the locale language has no legacy encoding or the name is not valid in it, KiriView decodes the name as CP437, so every ZIP entry has a name.
+
+KiriView reads ZIP entries that are uncompressed or compressed with Deflate. An entry that uses another compression method or encryption fails with the ordinary image-load failure state. The other entries of the archive remain usable.
+
 ### Directory Collections
 
 When a video is opened from a directly opened local directory collection, KiriView plays MP4, M4V, and MOV files from the directory entry.

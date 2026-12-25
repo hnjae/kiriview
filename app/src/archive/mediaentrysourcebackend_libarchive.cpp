@@ -138,17 +138,6 @@ QString libArchiveEntryPath(archive_entry* entry)
     return QFile::decodeName(path);
 }
 
-int archiveEntryNestingDepth(QStringView entryPath)
-{
-    int depth = 1;
-    for (const char16_t character : std::u16string_view(entryPath.utf16(), entryPath.size())) {
-        if (character == u'/') {
-            ++depth;
-        }
-    }
-    return depth;
-}
-
 bool skipLibArchiveEntry(archive* reader, QString* diagnosticDetail)
 {
     if (archive_read_data_skip(reader) == ARCHIVE_OK) {
@@ -254,7 +243,7 @@ std::optional<LibArchiveMediaEntrySourceMetadata> scanLibArchiveMediaEntrySource
 
         const QString entryPath = libArchiveEntryPath(archiveEntry);
         if (const auto admitted
-            = budget.admitEntry(entryPath.size(), archiveEntryNestingDepth(entryPath));
+            = budget.admitEntry(entryPath.size(), Backend::collectionEntryNestingDepth(entryPath));
             !admitted) {
             *enumerationFailure = admitted.error();
             return std::nullopt;

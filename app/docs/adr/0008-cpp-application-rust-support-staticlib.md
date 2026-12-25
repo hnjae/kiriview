@@ -1,5 +1,7 @@
 # C++ Application And Rust Support Static Library
 
+Status: Extended by [ADR 0013](0013-zip-crate-archive-supplier.md), which adds the `zip` crate to the libraries that the Rust support library adapts.
+
 ## Context
 
 KiriView is a Qt and KDE application whose QObject lifetimes, QML surface, runtime effects, async ownership, and most production code already live in C++. Making Cargo and CXX-Qt own the application build while broad Qt-independent product policy lives across a Rust/C++ bridge adds generated data models, conversion layers, source inventories, and bidirectional build orchestration without isolating an independent product subsystem.

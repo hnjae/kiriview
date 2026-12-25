@@ -5,3 +5,4 @@ src/support/apnganimationreader.rs
 src/support/embeddedmetadata.rs
 src/support/svgrenderer.rs
 src/support/thumbnailcache.rs
+src/support/ziparchivereader.rs

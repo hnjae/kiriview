@@ -5,15 +5,12 @@
 
 #include "archiveformat.h"
 #include "decoding/imagesourcedata.h"
-#include "openedcollectionthumbnailpolicy.h"
 
 #include <K7Zip>
 #include <KArchive>
 #include <KArchiveDirectory>
 #include <KArchiveFile>
 #include <KTar>
-#include <KZip>
-#include <KZipFileEntry>
 #include <QIODevice>
 #include <cstddef>
 #include <memory>
@@ -84,12 +81,11 @@ std::unique_ptr<KArchive> createArchive(
 
     switch (
         kiriview::archiveStorageBackendForRootScheme(openedCollectionScope.rootUrl().scheme())) {
-    case kiriview::ArchiveStorageBackend::KZip:
-        return std::make_unique<KZip>(filePath);
     case kiriview::ArchiveStorageBackend::KTar:
         return std::make_unique<KTar>(filePath);
     case kiriview::ArchiveStorageBackend::K7Zip:
         return std::make_unique<K7Zip>(filePath);
+    case kiriview::ArchiveStorageBackend::Zip:
     case kiriview::ArchiveStorageBackend::LibArchive:
     case kiriview::ArchiveStorageBackend::None:
         return nullptr;
@@ -211,49 +207,13 @@ kiriview::MediaEntrySourceImageDataResult readKArchiveFileData(
     return Backend::mediaEntrySourceImageDataResult(std::move(readResult.sourceData));
 }
 
-std::optional<kiriview::MediaEntrySourceThumbnailMetadata> thumbnailMetadataForKArchiveFile(
-    const KArchiveFile& file)
-{
-    const auto* zipFile = dynamic_cast<const KZipFileEntry*>(&file);
-    if (zipFile == nullptr || file.size() < 0) {
-        return std::nullopt;
-    }
-
-    return kiriview::MediaEntrySourceThumbnailMetadata {
-        kiriview::MediaEntryContentChecksum {
-            kiriview::MediaEntryContentChecksumAlgorithm::Crc32,
-            zipFile->crc32(),
-        },
-        file.size(),
-    };
-}
-
-bool kArchiveFileSupportsVideoPlayback(
-    const kiriview::OpenedCollectionScopeLocation& openedCollectionScope, const KArchiveFile& file)
-{
-    switch (
-        kiriview::archiveStorageBackendForRootScheme(openedCollectionScope.rootUrl().scheme())) {
-    case kiriview::ArchiveStorageBackend::KZip: {
-        constexpr int zipStoredCompressionMethod = 0;
-        const auto* zipFile = dynamic_cast<const KZipFileEntry*>(&file);
-        return zipFile != nullptr && zipFile->encoding() == zipStoredCompressionMethod;
-    }
-    case kiriview::ArchiveStorageBackend::KTar:
-        return true;
-    case kiriview::ArchiveStorageBackend::K7Zip:
-    case kiriview::ArchiveStorageBackend::LibArchive:
-    case kiriview::ArchiveStorageBackend::None:
-        return false;
-    }
-
-    return false;
-}
-
 kiriview::MediaEntrySourceVideoPlaybackDeviceResult openKArchiveFileVideoPlaybackDevice(
     const kiriview::OpenedCollectionScopeLocation& openedCollectionScope, const QString& entryPath,
     const KArchiveFile& file)
 {
-    if (!kArchiveFileSupportsVideoPlayback(openedCollectionScope, file)) {
+    // Only TAR stores entry bytes in a form that KArchive can seek without decompression.
+    if (kiriview::archiveStorageBackendForRootScheme(openedCollectionScope.rootUrl().scheme())
+        != kiriview::ArchiveStorageBackend::KTar) {
         return Backend::mediaEntrySourceErrorResult<
             kiriview::MediaEntrySourceVideoPlaybackDeviceResult>(Backend::mediaEntrySourceError(
             kiriview::MediaEntrySourceErrorCause::VideoPlaybackUnsupported,
@@ -318,44 +278,6 @@ protected:
         }
 
         return openKArchiveFileVideoPlaybackDevice(openedCollectionScope(), entry.name, *file);
-    }
-
-    kiriview::MediaEntrySourceThumbnailMetadataResult loadAuthorizedThumbnailMetadata(
-        const kiriview::MediaEntrySourceEntry& entry) override
-    {
-        if (!kiriview::openedCollectionEntryPathSupportsThumbnailContentIdentity(
-                openedCollectionScope(), entry.name)) {
-            return Backend::mediaEntrySourceErrorResult<
-                kiriview::MediaEntrySourceThumbnailMetadataResult>(Backend::mediaEntrySourceError(
-                kiriview::MediaEntrySourceErrorCause::ThumbnailMetadataUnsupported,
-                kiriview::MediaEntrySourceBackendKind::KArchive,
-                kiriview::MediaEntrySourceOperation::LoadThumbnailMetadata, openedCollectionScope(),
-                {}, entry.name));
-        }
-
-        const KArchiveDirectory* directory = m_archive.directory();
-        const KArchiveFile* file = directory == nullptr ? nullptr : directory->file(entry.name);
-        if (file == nullptr) {
-            return Backend::mediaEntrySourceErrorResult<
-                kiriview::MediaEntrySourceThumbnailMetadataResult>(
-                Backend::mediaEntrySourceError(kiriview::MediaEntrySourceErrorCause::EntryNotFound,
-                    kiriview::MediaEntrySourceBackendKind::KArchive,
-                    kiriview::MediaEntrySourceOperation::LoadThumbnailMetadata,
-                    openedCollectionScope(), {}, entry.name));
-        }
-
-        const std::optional<kiriview::MediaEntrySourceThumbnailMetadata> metadata
-            = thumbnailMetadataForKArchiveFile(*file);
-        if (!metadata.has_value()) {
-            return Backend::mediaEntrySourceErrorResult<
-                kiriview::MediaEntrySourceThumbnailMetadataResult>(Backend::mediaEntrySourceError(
-                kiriview::MediaEntrySourceErrorCause::ThumbnailMetadataUnsupported,
-                kiriview::MediaEntrySourceBackendKind::KArchive,
-                kiriview::MediaEntrySourceOperation::LoadThumbnailMetadata, openedCollectionScope(),
-                {}, entry.name));
-        }
-
-        return Backend::mediaEntrySourceThumbnailMetadataResult(*metadata);
     }
 
 private:

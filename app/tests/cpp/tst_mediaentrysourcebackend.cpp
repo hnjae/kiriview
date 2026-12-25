@@ -16,12 +16,15 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QLocale>
 #include <QObject>
+#include <QScopeGuard>
 #include <QSet>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QUrl>
 #include <algorithm>
+#include <memory>
 #include <optional>
 #include <variant>
 #include <vector>
@@ -57,6 +60,19 @@ void writeZipArchiveWithCompression(const QString& path,
         QVERIFY(archive.writeFile(entry.path, entry.data));
     }
     QVERIFY(archive.close());
+}
+
+// KZip writes only UTF-8 names, so other bytes are patched into the finished archive.
+void replaceArchiveBytes(const QString& path, const QByteArray& before, const QByteArray& after)
+{
+    QCOMPARE(before.size(), after.size());
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::ReadWrite));
+    QByteArray bytes = file.readAll();
+    QVERIFY(bytes.contains(before));
+    bytes.replace(before, after);
+    QVERIFY(file.seek(0));
+    QCOMPARE(file.write(bytes), static_cast<qint64>(bytes.size()));
 }
 
 void writeTarArchive(const QString& path, const std::vector<ArchiveEntryData>& entries)
@@ -242,8 +258,13 @@ private Q_SLOTS:
     void entrySnapshotSourcesReturnEntryFactsAndOwnDefensiveListing();
     void entrySnapshotRejectsUnauthorizedOrWrongKindSelectors_data();
     void entrySnapshotRejectsUnauthorizedOrWrongKindSelectors();
-    void kArchiveMediaEntrySourceListsAndReadsEntries();
-    void kArchiveRejectsImageReadForVideoCandidate();
+    void archiveMediaEntrySourceListsAndReadsEntries_data();
+    void archiveMediaEntrySourceListsAndReadsEntries();
+    void zipRejectsImageReadForVideoCandidate();
+    void zipLegacyEntryNameFollowsLocaleAndKeepsBytes();
+    void zipEntryWithWrongChecksumStillReturnsBytes();
+    void truncatedZipEntryReportsReadFailure();
+    void zipVideoDeviceSeeksAndOutlivesItsSource();
     void directoryCollectionMediaEntrySourceListsAndReadsEntries();
     void directoryCollectionRequiresSnapshotAuthorizedMembership_data();
     void directoryCollectionRequiresSnapshotAuthorizedMembership();
@@ -564,6 +585,7 @@ void TestMediaEntrySourceBackend::enumerationEntryLimitRejectsWholeSnapshot_data
 
     QTest::newRow("directory") << QStringLiteral("directory");
     QTest::newRow("karchive") << QStringLiteral("karchive");
+    QTest::newRow("zip") << QStringLiteral("zip");
     QTest::newRow("libarchive") << QStringLiteral("libarchive");
 }
 
@@ -579,6 +601,14 @@ void TestMediaEntrySourceBackend::enumerationEntryLimitRejectsWholeSnapshot()
         writeFile(dir.filePath(QStringLiteral("02.jpg")), QByteArrayLiteral("two"));
         collection = directoryCollectionForPath(dir.path());
     } else if (backend == QStringLiteral("karchive")) {
+        const QString archivePath = dir.filePath(QStringLiteral("book.cbt"));
+        writeTarArchive(archivePath,
+            {
+                { QStringLiteral("01.png"), QByteArrayLiteral("one") },
+                { QStringLiteral("02.jpg"), QByteArrayLiteral("two") },
+            });
+        collection = archiveCollectionForPath(archivePath);
+    } else if (backend == QStringLiteral("zip")) {
         const QString archivePath = dir.filePath(QStringLiteral("book.cbz"));
         writeZipArchive(archivePath,
             {
@@ -959,16 +989,33 @@ void TestMediaEntrySourceBackend::entrySnapshotRejectsUnauthorizedOrWrongKindSel
     QFAIL("unsupported entry snapshot operation");
 }
 
-void TestMediaEntrySourceBackend::kArchiveMediaEntrySourceListsAndReadsEntries()
+void TestMediaEntrySourceBackend::archiveMediaEntrySourceListsAndReadsEntries_data()
 {
+    QTest::addColumn<QString>("fileName");
+
+    QTest::newRow("zip") << QStringLiteral("book.zip");
+    QTest::newRow("tar") << QStringLiteral("book.tar");
+    QTest::newRow("7z") << QStringLiteral("book.7z");
+}
+
+void TestMediaEntrySourceBackend::archiveMediaEntrySourceListsAndReadsEntries()
+{
+    QFETCH(QString, fileName);
+
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    const QString archivePath = dir.filePath(QStringLiteral("book.zip"));
-    writeZipArchive(archivePath,
-        {
-            { QStringLiteral("pages/02.jpg"), QByteArrayLiteral("two") },
-            { QStringLiteral("pages/01.png"), QByteArrayLiteral("one") },
-        });
+    const QString archivePath = dir.filePath(fileName);
+    const std::vector<ArchiveEntryData> archiveEntries {
+        { QStringLiteral("pages/02.jpg"), QByteArrayLiteral("two") },
+        { QStringLiteral("pages/01.png"), QByteArrayLiteral("one") },
+    };
+    if (fileName.endsWith(QStringLiteral(".zip"))) {
+        writeZipArchive(archivePath, archiveEntries);
+    } else if (fileName.endsWith(QStringLiteral(".tar"))) {
+        writeTarArchive(archivePath, archiveEntries);
+    } else {
+        write7zArchive(archivePath, archiveEntries);
+    }
 
     const std::optional<kiriview::OpenedCollectionScopeLocation> archiveCollection
         = archiveCollectionForPath(archivePath);
@@ -1001,7 +1048,7 @@ void TestMediaEntrySourceBackend::kArchiveMediaEntrySourceListsAndReadsEntries()
     QCOMPARE(firstData->data, QByteArrayLiteral("one"));
 }
 
-void TestMediaEntrySourceBackend::kArchiveRejectsImageReadForVideoCandidate()
+void TestMediaEntrySourceBackend::zipRejectsImageReadForVideoCandidate()
 {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
@@ -1031,8 +1078,121 @@ void TestMediaEntrySourceBackend::kArchiveRejectsImageReadForVideoCandidate()
     const kiriview::MediaEntrySourceError* error = mediaEntrySourceDataError(result);
     QVERIFY(error != nullptr);
     QCOMPARE(error->cause, kiriview::MediaEntrySourceErrorCause::EntryNotFound);
-    QCOMPARE(error->backend, kiriview::MediaEntrySourceBackendKind::KArchive);
+    QCOMPARE(error->backend, kiriview::MediaEntrySourceBackendKind::Zip);
     QCOMPARE(error->operation, kiriview::MediaEntrySourceOperation::ReadImageData);
+}
+
+void TestMediaEntrySourceBackend::zipLegacyEntryNameFollowsLocaleAndKeepsBytes()
+{
+    const QLocale previousLocale;
+    const auto restoreLocale
+        = qScopeGuard([&previousLocale]() { QLocale::setDefault(previousLocale); });
+    QLocale::setDefault(QLocale(QLocale::Korean, QLocale::SouthKorea));
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString archivePath = dir.filePath(QStringLiteral("book.cbz"));
+    writeZipArchive(archivePath, { { QStringLiteral("QQQQ.png"), QByteArrayLiteral("one") } });
+    // "한글" in code page 949.
+    replaceArchiveBytes(archivePath, QByteArrayLiteral("QQQQ.png"),
+        QByteArray::fromHex("c7d1b1db") + QByteArrayLiteral(".png"));
+
+    const std::optional<kiriview::OpenedCollectionScopeLocation> collection
+        = archiveCollectionForPath(archivePath);
+    QVERIFY(collection.has_value());
+    const kiriview::MediaEntrySourceImageDataResult result
+        = kiriview::loadMediaEntrySourceImageData(
+            *collection, archivePageUrl(collection->rootUrl(), QStringLiteral("한글.png")));
+    const kiriview::MediaEntrySourceImageData* data = mediaEntrySourceImageData(result);
+    QVERIFY(data != nullptr);
+    QCOMPARE(data->data, QByteArrayLiteral("one"));
+}
+
+void TestMediaEntrySourceBackend::zipEntryWithWrongChecksumStillReturnsBytes()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString archivePath = dir.filePath(QStringLiteral("book.cbz"));
+    writeZipArchiveWithCompression(archivePath,
+        { { QStringLiteral("01.png"), QByteArrayLiteral("image-bytes") } }, KZip::NoCompression);
+    replaceArchiveBytes(
+        archivePath, QByteArrayLiteral("image-bytes"), QByteArrayLiteral("image-tests"));
+
+    const std::optional<kiriview::OpenedCollectionScopeLocation> collection
+        = archiveCollectionForPath(archivePath);
+    QVERIFY(collection.has_value());
+    const kiriview::MediaEntrySourceImageDataResult result
+        = kiriview::loadMediaEntrySourceImageData(
+            *collection, archivePageUrl(collection->rootUrl(), QStringLiteral("01.png")));
+    const kiriview::MediaEntrySourceImageData* data = mediaEntrySourceImageData(result);
+    QVERIFY(data != nullptr);
+    QCOMPARE(data->data, QByteArrayLiteral("image-tests"));
+}
+
+void TestMediaEntrySourceBackend::truncatedZipEntryReportsReadFailure()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString archivePath = dir.filePath(QStringLiteral("book.cbz"));
+    const QByteArray content(4096, 'a');
+    writeZipArchiveWithCompression(
+        archivePath, { { QStringLiteral("01.png"), content } }, KZip::DeflateCompression);
+    const std::optional<kiriview::OpenedCollectionScopeLocation> collection
+        = archiveCollectionForPath(archivePath);
+    QVERIFY(collection.has_value());
+    kiriview::MediaEntrySourceOpenResult opened = kiriview::openMediaEntrySource(*collection);
+    auto* source = kiriview::mediaEntrySourceResultValue(opened);
+    QVERIFY(source != nullptr);
+    QVERIFY(QFile::resize(archivePath, 40));
+
+    const kiriview::MediaEntrySourceImageDataResult result
+        = (*source)->loadImageData(archivePageUrl(collection->rootUrl(), QStringLiteral("01.png")));
+    const kiriview::MediaEntrySourceError* error = mediaEntrySourceDataError(result);
+    QVERIFY(error != nullptr);
+    QCOMPARE(error->cause, kiriview::MediaEntrySourceErrorCause::EntryReadFailed);
+}
+
+void TestMediaEntrySourceBackend::zipVideoDeviceSeeksAndOutlivesItsSource()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString archivePath = dir.filePath(QStringLiteral("book.cbz"));
+    writeZipArchiveWithCompression(archivePath,
+        {
+            { QStringLiteral("01.mp4"), QByteArrayLiteral("0123456789") },
+            { QStringLiteral("02.png"), QByteArrayLiteral("image") },
+        },
+        KZip::NoCompression);
+    const std::optional<kiriview::OpenedCollectionScopeLocation> collection
+        = archiveCollectionForPath(archivePath);
+    QVERIFY(collection.has_value());
+
+    std::unique_ptr<QIODevice> device;
+    {
+        kiriview::MediaEntrySourceOpenResult opened = kiriview::openMediaEntrySource(*collection);
+        auto* source = kiriview::mediaEntrySourceResultValue(opened);
+        QVERIFY(source != nullptr);
+        kiriview::MediaEntrySourceVideoPlaybackDeviceResult result
+            = (*source)->loadVideoPlaybackDevice(
+                archivePageUrl(collection->rootUrl(), QStringLiteral("01.mp4")));
+        QVERIFY(mediaEntrySourceVideoPlaybackDevice(result) != nullptr);
+        device = std::move(mediaEntrySourceVideoPlaybackDevice(result)->device);
+
+        QCOMPARE(device->read(3), QByteArrayLiteral("012"));
+        const kiriview::MediaEntrySourceImageDataResult image = (*source)->loadImageData(
+            archivePageUrl(collection->rootUrl(), QStringLiteral("02.png")));
+        QVERIFY(mediaEntrySourceImageData(image) != nullptr);
+        QCOMPARE(device->read(2), QByteArrayLiteral("34"));
+    }
+
+    QVERIFY(!device->isSequential());
+    QCOMPARE(device->size(), qint64(10));
+    QVERIFY(device->seek(8));
+    QCOMPARE(device->readAll(), QByteArrayLiteral("89"));
+    QVERIFY(device->atEnd());
+    QVERIFY(device->seek(1));
+    QCOMPARE(device->read(2), QByteArrayLiteral("12"));
+    QVERIFY(!device->seek(11));
 }
 
 void TestMediaEntrySourceBackend::directoryCollectionMediaEntrySourceListsAndReadsEntries()
@@ -1573,7 +1733,7 @@ void TestMediaEntrySourceBackend::deflatedZipVideoEntryDoesNotReturnPlaybackDevi
 
     const kiriview::MediaEntrySourceError* error = kiriview::mediaEntrySourceResultError(result);
     QVERIFY(error != nullptr);
-    QCOMPARE(error->backend, kiriview::MediaEntrySourceBackendKind::KArchive);
+    QCOMPARE(error->backend, kiriview::MediaEntrySourceBackendKind::Zip);
     QCOMPARE(error->operation, kiriview::MediaEntrySourceOperation::OpenVideoPlaybackDevice);
     QCOMPARE(error->entryPath, QStringLiteral("pages/clip.mp4"));
     QCOMPARE(error->cause, kiriview::MediaEntrySourceErrorCause::VideoPlaybackUnsupported);
@@ -1696,7 +1856,7 @@ void TestMediaEntrySourceBackend::sourceErrorsPreserveBackendOperationAndIdentit
         = mediaEntrySourceError(missingArchiveResult);
 
     QVERIFY(missingArchiveError != nullptr);
-    QCOMPARE(missingArchiveError->backend, kiriview::MediaEntrySourceBackendKind::KArchive);
+    QCOMPARE(missingArchiveError->backend, kiriview::MediaEntrySourceBackendKind::Zip);
     QCOMPARE(missingArchiveError->operation, kiriview::MediaEntrySourceOperation::OpenCollection);
     QCOMPARE(missingArchiveError->collectionUrl, missingArchive.fileUrl());
     QVERIFY(missingArchiveError->entryPath.isEmpty());

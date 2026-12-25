@@ -10,11 +10,13 @@ publish = false
 crate-type = ["staticlib"]
 
 [dependencies]
+crc32fast = "1.5.6"
 cxx = "1.0.206"
 nom-exif = { version = "3.8.0", default-features = false }
 png = "0.18.1"
 resvg = "0.51.0"
 xdg-thumbnail = "0.2.0"
+zip = { version = "9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 [dev-dependencies]
 tempfile = "3.27.0"

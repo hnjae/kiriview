@@ -49,9 +49,15 @@ foreach(test_source IN LISTS KIRIVIEW_CPP_TEST_SOURCES)
     add_kiriview_cpp_test("${test_target}" "${test_source}")
 endforeach()
 
-foreach(test_target IN
-        ITEMS tst_imageactions tst_imageshortcuts tst_mainwindowtoolbar tst_mediaentrysourcebackend
-              tst_toolbarapplicationmenu tst_videoplaybackurlresolver)
+foreach(
+    test_target IN
+    ITEMS tst_imageactions
+          tst_imageshortcuts
+          tst_mainwindowtoolbar
+          tst_mediaentrysourcebackend
+          tst_zipentryname
+          tst_toolbarapplicationmenu
+          tst_videoplaybackurlresolver)
     target_link_libraries(${test_target} PRIVATE KF6::Archive)
 endforeach()
 

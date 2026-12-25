@@ -61,7 +61,8 @@ mediaEntrySourceBackendOperationsForOpenedCollection(
 
     switch (
         kiriview::archiveStorageBackendForRootScheme(openedCollectionScope.rootUrl().scheme())) {
-    case kiriview::ArchiveStorageBackend::KZip:
+    case kiriview::ArchiveStorageBackend::Zip:
+        return Backend::zipMediaEntrySourceBackendOperations();
     case kiriview::ArchiveStorageBackend::KTar:
     case kiriview::ArchiveStorageBackend::K7Zip:
         return Backend::kArchiveMediaEntrySourceBackendOperations();
@@ -297,6 +298,11 @@ std::optional<MediaEntrySourceEntry> openedCollectionMediaEntry(
         SupportedMediaFormats::isSupportedDirectVideoFileName(entryName)
             ? MediaEntrySourceEntryKind::Video
             : MediaEntrySourceEntryKind::Image };
+}
+
+int collectionEntryNestingDepth(QStringView entryPath)
+{
+    return static_cast<int>(entryPath.count(u'/')) + 1;
 }
 
 MediaEntrySourceError mediaEntrySourceError(MediaEntrySourceErrorCause cause,

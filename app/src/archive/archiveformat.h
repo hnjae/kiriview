@@ -12,7 +12,7 @@
 namespace kiriview {
 enum class ArchiveStorageBackend {
     None,
-    KZip,
+    Zip,
     KTar,
     K7Zip,
     LibArchive,

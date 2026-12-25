@@ -1,5 +1,7 @@
 # KArchive Supplier Resource Boundary
 
+Status: Partially superseded by [ADR 0013](0013-zip-crate-archive-supplier.md), which moves ZIP from KArchive to the Rust `zip` crate. The accepted supplier risk still applies to every supplier.
+
 ## Context
 
 Opened-collection media entry sources use KArchive for ZIP, TAR, and 7z and libarchive for RAR. KArchive exposes archive entries only after its format supplier has parsed the archive and created the representation needed by the opened-archive interface. Directory enumeration then exposes a materialized entry-name list. Application-owned collection-enumeration admission can reject the complete result but cannot prevent the supplier work and representations that precede that boundary.

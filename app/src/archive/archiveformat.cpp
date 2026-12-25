@@ -26,7 +26,7 @@ const std::array<ArchiveFormat, 4>& archiveFormats()
 {
     static const std::array formats {
         ArchiveFormat { u"zip", u"cbz", u"zip", { u"application/zip", u"", u"" },
-            kiriview::ArchiveStorageBackend::KZip },
+            kiriview::ArchiveStorageBackend::Zip },
         ArchiveFormat { u"tar", u"cbt", u"tar", { u"application/x-tar", u"", u"" },
             kiriview::ArchiveStorageBackend::KTar },
         ArchiveFormat { u"sevenz", u"cb7", u"7z", { u"application/x-7z-compressed", u"", u"" },
@@ -103,7 +103,7 @@ ArchiveStorageBackend archiveStorageBackendForRootScheme(const QString& scheme)
 bool archiveRootSchemeUsesKioFuse(const QString& scheme)
 {
     const ArchiveStorageBackend backend = archiveStorageBackendForRootScheme(scheme);
-    return backend == ArchiveStorageBackend::KZip || backend == ArchiveStorageBackend::KTar
+    return backend == ArchiveStorageBackend::Zip || backend == ArchiveStorageBackend::KTar
         || backend == ArchiveStorageBackend::K7Zip;
 }
 

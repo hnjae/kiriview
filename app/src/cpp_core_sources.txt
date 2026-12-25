@@ -27,6 +27,7 @@ src/archive/mediaentrysourcebackend.cpp
 src/archive/mediaentrysourcebackend_directory.cpp
 src/archive/mediaentrysourcebackend_karchive.cpp
 src/archive/mediaentrysourcebackend_libarchive.cpp
+src/archive/mediaentrysourcebackend_zip.cpp
 src/archive/mediaentrysourcecandidateloading.cpp
 src/archive/openedcollectionthumbnailpolicy.cpp
 src/archive/mediaentrysourcecandidateloadstate.cpp
@@ -35,6 +36,7 @@ src/archive/mediaentrysourceruntime.cpp
 src/archive/mediaentrysourcerunner.cpp
 src/archive/archiveformat.cpp
 src/archive/archivepath.cpp
+src/archive/zipentryname.cpp
 src/decoding/bufferedimagereader.cpp
 src/decoding/animationsourceruntime.cpp
 src/rendering/displayimagestore.cpp

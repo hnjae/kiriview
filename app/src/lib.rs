@@ -31,3 +31,11 @@ mod svgrenderer;
     reason = "cxx::bridge generates pub items and multi-operation unsafe blocks inside a private module, and rejects #[expect] on bridge declarations"
 )]
 mod thumbnailcache;
+#[path = "support/ziparchivereader.rs"]
+#[expect(
+    unreachable_pub,
+    clippy::multiple_unsafe_ops_per_block,
+    clippy::unnecessary_box_returns,
+    reason = "cxx::bridge generates pub items and multi-operation unsafe blocks inside a private module, and passes opaque types only in a Box"
+)]
+mod ziparchivereader;

@@ -17,6 +17,7 @@ enum class MediaEntrySourceBackendKind {
     Directory,
     KArchive,
     LibArchive,
+    Zip,
 };
 
 enum class MediaEntrySourceOperation {

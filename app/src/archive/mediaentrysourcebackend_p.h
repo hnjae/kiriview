@@ -9,6 +9,7 @@
 
 #include <QByteArray>
 #include <QString>
+#include <QStringView>
 #include <QtGlobal>
 #include <optional>
 #include <utility>
@@ -82,6 +83,8 @@ private:
 std::optional<MediaEntrySourceEntry> openedCollectionMediaEntry(
     const OpenedCollectionScopeLocation& openedCollectionScope, const QString& entryPath);
 
+int collectionEntryNestingDepth(QStringView entryPath);
+
 MediaEntrySourceError mediaEntrySourceError(MediaEntrySourceErrorCause cause,
     MediaEntrySourceBackendKind backend, MediaEntrySourceOperation operation,
     const OpenedCollectionScopeLocation& openedCollectionScope,
@@ -104,6 +107,7 @@ MediaEntrySourceThumbnailMetadataResult mediaEntrySourceThumbnailMetadataResult(
 
 const MediaEntrySourceBackendOperations* kArchiveMediaEntrySourceBackendOperations();
 const MediaEntrySourceBackendOperations* libArchiveMediaEntrySourceBackendOperations();
+const MediaEntrySourceBackendOperations* zipMediaEntrySourceBackendOperations();
 const MediaEntrySourceBackendOperations* directoryCollectionMediaEntrySourceBackendOperations();
 }
 
