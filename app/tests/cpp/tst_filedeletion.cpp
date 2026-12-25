@@ -29,6 +29,15 @@
 #include <vector>
 
 namespace {
+QDialog* visibleDialog()
+{
+    const QWidgetList widgets = QApplication::topLevelWidgets();
+    const auto found = std::ranges::find_if(widgets, [](const QWidget* widget) {
+        return widget->isVisible() && qobject_cast<const QDialog*>(widget) != nullptr;
+    });
+    return found == widgets.end() ? nullptr : qobject_cast<QDialog*>(*found);
+}
+
 template <typename Request, typename Callback> struct ManualOperation
 {
     QObject* object = nullptr;
@@ -213,6 +222,7 @@ private Q_SLOTS:
     void completionActionRoutesDeletionResults();
     void flatpakLocalTrashConfirmsBeforeUsingHostTrash();
     void defaultTrashConfirmationBlocksApplicationWindow();
+    void kioConfirmationBlocksApplicationWindow();
     void rejectedFlatpakTrashConfirmationCancelsWithoutSideEffect();
     void failedHostTrashPreservesFailureWithoutKioFallback();
     void nonPortalRoutesUseKio_data();
@@ -386,17 +396,42 @@ void TestFileDeletion::defaultTrashConfirmationBlocksApplicationWindow()
         [&confirmation](
             kiriview::FileDeletionConfirmationResult result) { confirmation = result; });
 
-    const QWidgetList widgets = QApplication::topLevelWidgets();
-    const auto found = std::ranges::find_if(widgets, [](const QWidget* widget) {
-        return widget->isVisible() && qobject_cast<const QDialog*>(widget) != nullptr;
-    });
-    QVERIFY(found != widgets.end());
-    auto* dialog = qobject_cast<QDialog*>(*found);
+    QDialog* dialog = visibleDialog();
+    QVERIFY(dialog != nullptr);
     QCOMPARE(dialog->windowModality(), Qt::WindowModal);
     QCOMPARE(dialog->windowHandle()->transientParent(), &applicationWindow);
 
     dialog->reject();
     QCOMPARE(confirmation, kiriview::FileDeletionConfirmationResult::Rejected);
+}
+
+void TestFileDeletion::kioConfirmationBlocksApplicationWindow()
+{
+    QWindow applicationWindow;
+    applicationWindow.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&applicationWindow));
+    const QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString path = directory.filePath(QStringLiteral("photo.png"));
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.close();
+
+    std::optional<kiriview::FileDeletionResult> deletion = std::nullopt;
+    const kiriview::ImageIoJob job = kiriview::defaultFileDeletionProvider()(this,
+        { QUrl::fromLocalFile(path), kiriview::FileDeletionMode::DeletePermanently },
+        [&deletion](kiriview::FileDeletionResult result, const kiriview::KioOperationFailure&) {
+            deletion = result;
+        });
+
+    QTRY_VERIFY(visibleDialog() != nullptr);
+    QDialog* dialog = visibleDialog();
+    QCOMPARE(dialog->windowModality(), Qt::WindowModal);
+    QCOMPARE(dialog->windowHandle()->transientParent(), &applicationWindow);
+
+    dialog->reject();
+    QTRY_COMPARE(deletion, kiriview::FileDeletionResult::Canceled);
+    QVERIFY(QFileInfo::exists(path));
 }
 
 void TestFileDeletion::rejectedFlatpakTrashConfirmationCancelsWithoutSideEffect()

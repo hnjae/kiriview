@@ -62,6 +62,7 @@ add_compile_options(-Wall -Wextra -Wno-missing-field-initializers -Wno-deprecate
 find_package(KF6Archive CONFIG REQUIRED)
 find_package(KF6Config CONFIG REQUIRED)
 find_package(KF6CoreAddons CONFIG REQUIRED)
+find_package(KF6GuiAddons CONFIG REQUIRED)
 find_package(KF6I18n CONFIG REQUIRED)
 find_package(KF6KirigamiAddons CONFIG REQUIRED)
 find_package(KF6KIO CONFIG REQUIRED)
@@ -269,6 +270,7 @@ target_link_libraries(
             Qt6::QuickControls2
             Qt6::Widgets
             KF6::Archive
+            KF6::GuiAddons
             PkgConfig::LibArchive
             PkgConfig::LibHeif
             PkgConfig::LibJxl

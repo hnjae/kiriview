@@ -8,6 +8,7 @@
 #include <KIO/AskUserActionInterface>
 #include <KIO/DeleteOrTrashJob>
 #include <KJob>
+#include <KJobWindows>
 #include <KLocalizedString>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -130,6 +131,16 @@ bool isUnambiguousLocalFileUrl(const QUrl& targetUrl)
         && targetUrl.authority().isEmpty() && !targetUrl.hasQuery() && !targetUrl.hasFragment();
 }
 
+QWindow* visibleApplicationWindow()
+{
+    const QWindowList windows = QGuiApplication::topLevelWindows();
+    const auto found = std::ranges::find_if(windows, [](const QWindow* window) {
+        return window->isVisible() && window->type() == Qt::Window
+            && window->transientParent() == nullptr;
+    });
+    return found == windows.end() ? nullptr : *found;
+}
+
 kiriview::ImageIoJob startKioFileDeletion(QObject* receiver,
     const kiriview::FileDeletionRequest& request, kiriview::FileDeletionCallback callback)
 {
@@ -143,6 +154,7 @@ kiriview::ImageIoJob startKioFileDeletion(QObject* receiver,
     const QUrl targetUrl = request.targetUrl;
     auto* job = new KIO::DeleteOrTrashJob(QList<QUrl> { request.targetUrl },
         kioDeletionType(request.mode), KIO::AskUserActionInterface::ForceConfirmation, receiver);
+    KJobWindows::setWindow(job, visibleApplicationWindow());
     kiriview::ImageIoJob ioJob(job, cancelKJob);
     const kiriview::ImageIoJobCompletion completion = ioJob.completion();
     QObject* context = receiver == nullptr ? job : receiver;
@@ -170,16 +182,6 @@ kiriview::ImageIoJob startKioFileDeletion(QObject* receiver,
         });
     job->start();
     return ioJob;
-}
-
-QWindow* visibleApplicationWindow()
-{
-    const QWindowList windows = QGuiApplication::topLevelWindows();
-    const auto found = std::ranges::find_if(windows, [](const QWindow* window) {
-        return window->isVisible() && window->type() == Qt::Window
-            && window->transientParent() == nullptr;
-    });
-    return found == windows.end() ? nullptr : *found;
 }
 
 kiriview::ImageIoJob startTrashConfirmation(

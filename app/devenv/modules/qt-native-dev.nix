@@ -52,6 +52,7 @@ in
     pkgs.kdePackages.extra-cmake-modules
     pkgs.kdePackages.kconfig
     pkgs.kdePackages.kcoreaddons
+    pkgs.kdePackages.kguiaddons
     pkgs.kdePackages.kimageformats
     pkgs.kdePackages.ki18n
     pkgs.kdePackages.kjobwidgets
