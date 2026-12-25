@@ -12,8 +12,12 @@ The persistent thumbnail cache identity of an image entry in an opened ZIP archi
 
 KiriView accepts the risk that a cache lookup returns a stale or unrelated preview for such an entry.
 
+Entries in TAR, 7z, and RAR archives have no persistent identity and no generated thumbnail. TAR records hold no content checksum. 7z and RAR records hold one, but libarchive does not expose it.
+
 ## Consequences
 
 Cache lookup needs no entry bytes. Entries with the same CRC32 and size share one cached thumbnail across archives and sessions, so a moved, renamed, or copied archive reuses its thumbnails.
 
 A collision can show the wrong preview in the thumbnail strip. The effect stops there, because [Thumbnail Source Adapters](../architecture/thumbnail-source-adapters.md#cache-and-provider-boundary) forbids any use of this identity for navigation, displayed media bytes, deletion, or session identity.
+
+Reconsider the exclusion of the other formats if their supplier exposes a content checksum without decompression.

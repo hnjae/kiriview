@@ -105,7 +105,6 @@ MediaEntrySourceVideoPlaybackDeviceResult mediaEntrySourceVideoPlaybackDeviceRes
 MediaEntrySourceThumbnailMetadataResult mediaEntrySourceThumbnailMetadataResult(
     MediaEntrySourceThumbnailMetadata metadata);
 
-const MediaEntrySourceBackendOperations* kArchiveMediaEntrySourceBackendOperations();
 const MediaEntrySourceBackendOperations* libArchiveMediaEntrySourceBackendOperations();
 const MediaEntrySourceBackendOperations* zipMediaEntrySourceBackendOperations();
 const MediaEntrySourceBackendOperations* directoryCollectionMediaEntrySourceBackendOperations();

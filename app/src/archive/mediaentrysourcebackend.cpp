@@ -63,9 +63,6 @@ mediaEntrySourceBackendOperationsForOpenedCollection(
         kiriview::archiveStorageBackendForRootScheme(openedCollectionScope.rootUrl().scheme())) {
     case kiriview::ArchiveStorageBackend::Zip:
         return Backend::zipMediaEntrySourceBackendOperations();
-    case kiriview::ArchiveStorageBackend::KTar:
-    case kiriview::ArchiveStorageBackend::K7Zip:
-        return Backend::kArchiveMediaEntrySourceBackendOperations();
     case kiriview::ArchiveStorageBackend::LibArchive:
         return Backend::libArchiveMediaEntrySourceBackendOperations();
     case kiriview::ArchiveStorageBackend::None:

@@ -34,7 +34,7 @@ Opening a KDE-supported archive-entry URL does not open the whole archive as an 
 
 KiriView opens local `.cbz`, `.cbt`, `.cb7`, and `.cbr` comic book archives. It also opens local `.zip`, `.tar`, `.7z`, and `.rar` general archives when they are directly provided, such as through a startup argument or the open dialog's `All files (*)` filter.
 
-Any directly opened archive becomes the current archive collection and displays its first supported media item. MP4, M4V, and MOV entries play only when they are uncompressed stored ZIP entries inside local CBZ or ZIP archives, or plain TAR entries inside local CBT or TAR archives; other supported video entries display the unsupported-video placeholder.
+Any directly opened archive becomes the current archive collection and displays its first supported media item. MP4, M4V, and MOV entries play only when they are uncompressed stored ZIP entries inside local CBZ or ZIP archives; other supported video entries display the unsupported-video placeholder.
 
 An archive entry whose name KiriView cannot decode does not prevent the other entries of that archive from opening.
 

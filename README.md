@@ -11,7 +11,7 @@ KiriView is a desktop image viewer built with KDE Kirigami.
 
 ## Limitations
 
-KiriView relies on archive libraries instead of implementing archive parsers itself. ZIP is handled through the Rust `zip` crate, 7Z and TAR through KDE KArchive, and RAR through libarchive, so archive compatibility, encryption support, and error handling follow those libraries.
+KiriView relies on archive libraries instead of implementing archive parsers itself. ZIP is handled through the Rust `zip` crate, and 7Z, TAR, and RAR through libarchive, so archive compatibility, encryption support, and error handling follow those libraries.
 
 As of May 2026, libarchive 3.8.5 in the current Flatpak SDK does not support RAR4 solid archives.
 

@@ -1,5 +1,7 @@
 # Zip Crate Archive Supplier
 
+Status: Partially superseded by [ADR 0014](0014-libarchive-tar-and-7z-supplier.md), which moves TAR and 7z from KArchive to libarchive.
+
 ## Context
 
 CBZ and ZIP are the most common comic archive formats, and users keep them on network storage where each read costs a round trip or a disk seek. KArchive's `KZip` visits the local header of every entry when it opens an archive, although the central directory at the end of the file already lists all entries.

@@ -1,5 +1,7 @@
 # Single-Open Media Entry Source
 
+Status: Partially superseded by [ADR 0013](0013-zip-crate-archive-supplier.md) and [ADR 0014](0014-libarchive-tar-and-7z-supplier.md), which replace the KArchive media entry sources. The libarchive rules now also apply to TAR and 7z.
+
 ## Context
 
 Directly opened local archives are opened collections. Listing pages, opening the selected page, page navigation, and predecode all operate on the same archive collection while it remains the active opened collection scope.

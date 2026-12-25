@@ -30,7 +30,7 @@ Thumbnail cache identity is separate from navigation-row identity. Except for th
 
 ZIP-backed opened-collection image entries use only the ZIP record CRC32 and uncompressed byte size as their persistent cache identity, as decided in [ADR 0012](../adr/0012-probabilistic-zip-thumbnail-identity.md). This identity must never serve as freshness evidence for navigation, displayed media bytes, deletion, or session identity.
 
-Persistent cache lookup and installation are allowed only for source kinds whose identity and freshness can be established without reimplementing archive parsing or reading unrelated content solely to manufacture a key. Non-persistent generation uses the same scheduling and stale-rejection contracts but does not install results in the desktop thumbnail cache.
+Persistent cache lookup and installation are allowed only for source kinds whose supplier exposes metadata that establishes identity and freshness without reimplementing archive parsing or reading unrelated content solely to manufacture a key. Non-persistent generation uses the same scheduling and stale-rejection contracts but does not install results in the desktop thumbnail cache.
 
 Persistent installation is a best-effort side effect after a current usable thumbnail has been generated. Installation failure leaves that image eligible for normal acceptance and publication, retains no installed-cache path, and crosses the provider boundary as a typed non-fatal diagnostic; it must not turn the usable generation result into a failed thumbnail.
 

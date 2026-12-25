@@ -88,7 +88,9 @@ bool configureLibArchiveReader(archive* reader, QString* diagnosticDetail)
 {
     if (archive_read_support_filter_all(reader) != ARCHIVE_OK
         || archive_read_support_format_rar(reader) != ARCHIVE_OK
-        || archive_read_support_format_rar5(reader) != ARCHIVE_OK) {
+        || archive_read_support_format_rar5(reader) != ARCHIVE_OK
+        || archive_read_support_format_tar(reader) != ARCHIVE_OK
+        || archive_read_support_format_7zip(reader) != ARCHIVE_OK) {
         *diagnosticDetail = libArchiveErrorString(
             reader, QStringLiteral("libarchive reader configuration failed"));
         return false;

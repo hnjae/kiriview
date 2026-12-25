@@ -1,6 +1,6 @@
 # KArchive Supplier Resource Boundary
 
-Status: Partially superseded by [ADR 0013](0013-zip-crate-archive-supplier.md), which moves ZIP from KArchive to the Rust `zip` crate. The accepted supplier risk still applies to every supplier.
+Status: Superseded by [ADR 0013](0013-zip-crate-archive-supplier.md) for ZIP and by [ADR 0014](0014-libarchive-tar-and-7z-supplier.md) for TAR and 7z. The accepted supplier risk still applies to the suppliers that those decisions name.
 
 ## Context
 

@@ -113,7 +113,7 @@ void TestDiagnosticLogProjection::mediaEntrySourceErrorStreamExcludesRawPayloads
     const QString longDiagnostic = QStringLiteral("backend-password-secret\n").repeated(8'192);
     const kiriview::MediaEntrySourceError error {
         kiriview::MediaEntrySourceErrorCause::ResourceLimitExceeded,
-        kiriview::MediaEntrySourceBackendKind::KArchive,
+        kiriview::MediaEntrySourceBackendKind::LibArchive,
         kiriview::MediaEntrySourceOperation::ReadImageData,
         QUrl(QStringLiteral(
             "smb://alice:password@example.invalid/private/archive.zip?token=sekret")),

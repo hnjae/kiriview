@@ -20,20 +20,22 @@ struct ArchiveFormat
     QStringView archiveExtension;
     std::array<QStringView, 3> archiveMimeTypes;
     kiriview::ArchiveStorageBackend backend;
+    // KDE has a KIO worker for the scheme, so KIOFuse can expose the archive root.
+    bool usesKioFuse;
 };
 
 const std::array<ArchiveFormat, 4>& archiveFormats()
 {
     static const std::array formats {
         ArchiveFormat { u"zip", u"cbz", u"zip", { u"application/zip", u"", u"" },
-            kiriview::ArchiveStorageBackend::Zip },
+            kiriview::ArchiveStorageBackend::Zip, true },
         ArchiveFormat { u"tar", u"cbt", u"tar", { u"application/x-tar", u"", u"" },
-            kiriview::ArchiveStorageBackend::KTar },
+            kiriview::ArchiveStorageBackend::LibArchive, true },
         ArchiveFormat { u"sevenz", u"cb7", u"7z", { u"application/x-7z-compressed", u"", u"" },
-            kiriview::ArchiveStorageBackend::K7Zip },
+            kiriview::ArchiveStorageBackend::LibArchive, true },
         ArchiveFormat { u"rar", u"cbr", u"rar",
             { u"application/vnd.rar", u"application/x-rar", u"application/x-rar-compressed" },
-            kiriview::ArchiveStorageBackend::LibArchive },
+            kiriview::ArchiveStorageBackend::LibArchive, false },
     };
     return formats;
 }
@@ -102,9 +104,9 @@ ArchiveStorageBackend archiveStorageBackendForRootScheme(const QString& scheme)
 
 bool archiveRootSchemeUsesKioFuse(const QString& scheme)
 {
-    const ArchiveStorageBackend backend = archiveStorageBackendForRootScheme(scheme);
-    return backend == ArchiveStorageBackend::Zip || backend == ArchiveStorageBackend::KTar
-        || backend == ArchiveStorageBackend::K7Zip;
+    return std::ranges::any_of(archiveFormats(), [&scheme](const ArchiveFormat& format) {
+        return format.usesKioFuse && format.scheme == scheme;
+    });
 }
 
 QStringList supportedComicBookArchiveExtensions()
