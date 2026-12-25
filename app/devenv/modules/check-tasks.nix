@@ -123,6 +123,37 @@ let
       ${lintJobsPrelude}
       ${cppLintPrelude}
     '';
+  includeBoundaryTask =
+    {
+      description,
+      message,
+      directories,
+      searchArguments,
+    }:
+    {
+      inherit description;
+      showOutput = true;
+      before = [ "ci:lint" ];
+      exec = # sh
+        ''
+          ${baseTaskPrelude}
+
+          if forbidden_includes="$(${lib.getExe pkgs.ripgrep} \
+              --line-number \
+              --glob '*.{h,cpp}' \
+              '^[[:space:]]*#[[:space:]]*include[[:space:]]*[<"]([^">]*/)?(${directories})/' \
+              ${searchArguments})"; then
+              printf '%s\n' ${lib.escapeShellArg message} >&2
+              printf '%s\n' "$forbidden_includes" >&2
+              exit 1
+          else
+              search_status=$?
+              if ((search_status != 1)); then
+                  exit "$search_status"
+              fi
+          fi
+        '';
+    };
 in
 {
   tasks = {
@@ -349,29 +380,27 @@ in
         '';
     };
 
-    "ci:app:lint:cpp:decoding-boundary" = {
-      description = "Reject decoding dependencies on rendering and presentation headers";
-      showOutput = true;
-      before = [ "ci:lint" ];
-      exec = # sh
-        ''
-          ${baseTaskPrelude}
+    "ci:app:lint:cpp:archive-boundary" = includeBoundaryTask {
+      description = "Reject archive dependencies on document headers";
+      message = "Archive sources must not include document headers:";
+      directories = "document";
+      searchArguments = "src/archive";
+    };
 
-          if forbidden_includes="$(${lib.getExe pkgs.ripgrep} \
-              --line-number \
-              --glob '*.{h,cpp}' \
-              '^[[:space:]]*#[[:space:]]*include[[:space:]]*[<"][^">]*(rendering|presentation)/' \
-              src/decoding)"; then
-              printf 'Decoding sources must not include rendering or presentation headers:\n' >&2
-              printf '%s\n' "$forbidden_includes" >&2
-              exit 1
-          else
-              search_status=$?
-              if ((search_status != 1)); then
-                  exit "$search_status"
-              fi
-          fi
-        '';
+    "ci:app:lint:cpp:decoding-boundary" = includeBoundaryTask {
+      description = "Reject decoding dependencies on rendering and presentation headers";
+      message = "Decoding sources must not include rendering or presentation headers:";
+      directories = "rendering|presentation";
+      searchArguments = "src/decoding";
+    };
+
+    # The runtime composition is the only production code that joins the facade
+    # to its owners, so it is the only exception.
+    "ci:app:lint:cpp:facade-boundary" = includeBoundaryTask {
+      description = "Reject facade headers outside the facade and the runtime composition";
+      message = "Only the facade and the runtime composition may include facade headers:";
+      directories = "facade";
+      searchArguments = "--glob '!/src/facade/**' --glob '!/src/application/applicationruntime.cpp' src";
     };
 
     "ci:app:lint:cpp:prepare" = {

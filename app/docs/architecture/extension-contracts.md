@@ -4,7 +4,7 @@
 
 A media source, thumbnail source, predecode planner, decoder, or image-sequence provider returns typed keys, capabilities, plans, demands, payloads, or completion results to its owning application runtime or supported dependency boundary. It must not mutate QML state, physical item state, public session state, platform action state, cache state, or image presentation directly.
 
-Adapter APIs must not accept QML objects, facade objects, mutable public projection objects, or platform action objects. If a capability needs Qt runtime data, the owner captures that data into a plain demand before calling the adapter.
+Adapter APIs must not accept QML objects, mutable public projection objects, or platform action objects. If a capability needs Qt runtime data, the owner captures that data into a plain demand before calling the adapter.
 
 ## Identity
 
@@ -33,6 +33,10 @@ Directory collection traversal must resolve entries within the selected root, ex
 Video playback source devices may be exposed only for collection entries whose storage backend can provide the final product's playable collection-video contract. Eligible video entries without playback devices remain available to navigation as unsupported-video rows. A returned video playback source device keeps backing archive, entry, and device lifetime behind the media entry source contract until the video source owner clears or supersedes it.
 
 Failure payloads preserve a typed cause, backend, operation, collection URL, optional entry path, and raw diagnostic detail through the media entry source owner. Collection backends do not translate or localize failures. The consuming document, video, or thumbnail integration owner logs only a bounded, credential-free diagnostic projection and maps the typed failure to a stable localized user message when that owner projects the result into its broader application failure contract; only that projected user message may enter public UI state. Media entry source failures do not update document source state, page navigation, deletion state, thumbnails, playback state, or QML models directly.
+
+### Supported Media Facts
+
+Supported-media capability modules expose canonical extension, MIME-type, and collection-kind facts consumed by routing, open-dialog filters, desktop-file advertising, adjacent navigation eligibility, thumbnail eligibility, and decoder-route selection. Image-format policy owns advertised image extension and MIME-type metadata plus decoder-family selection as defined by [Decoder Contracts](#decoder-contracts). The supported-media capability boundary publishes canonical direct-video extension and MIME-type facts, and collection-access owners publish collection-kind and entry-playability capabilities. Qt/KDE adapters consume those facts and own localized file-dialog labels; no consumer may maintain a divergent supported-media list or become a second format-policy owner.
 
 ### Decoder Contracts
 

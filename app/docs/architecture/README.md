@@ -8,7 +8,6 @@ Normative rules state durable boundary outcomes and invariants. They do not pres
 
 - [Overview](overview.md)
 - [Terminology](terminology.md)
-- [Layer Ownership](layer-ownership.md)
 - [Rust Support Boundary](rust-support-boundary.md)
 - [C++ and Qt Safety](cpp-qt-safety.md)
 - [State Ownership](state-ownership.md)

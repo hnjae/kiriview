@@ -8,10 +8,6 @@ Non-QObject heap ownership uses an RAII owner. A QObject must not have both a Qt
 
 Indexing, byte counts, strides, dimensions, and integer conversions are validated before access or allocation. Code must not rely on debug-only assertions to establish release-build memory safety. Representation-changing casts and direct buffer access stay inside codec, rendering, FFI, or external-library adapters.
 
-## QObject And Async Lifetimes
-
-Connections that capture owner state must bind delivery to a lifetime that is invalidated automatically when the owner is destroyed. Other captured objects use value ownership, lifetime-aware observation, or the operation-identity rules from [Async Lifecycle](async-lifecycle.md); durable contextless captures of raw `this` are not allowed.
-
 ## Diagnostic Boundaries
 
 - Application logs preserve typed failure category, operation, backend category or code, and bounded opaque correlation needed to distinguish equivalent failures.

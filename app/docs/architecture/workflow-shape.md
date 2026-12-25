@@ -14,7 +14,7 @@ Source replacement remains the workflow for top-level source assignment, active 
 
 Image-document source-load effects resolve requested source URL, displayed opened-collection scope, sibling archive URL, and directly opened source facts into an opened-collection scope command before crossing into collection source lifetime code. Production filesystem and archive probing belongs to a resolver or adapter boundary that supplies resolved facts; pure image-load planning consumes those facts and must not perform host-environment probes.
 
-The media-entry source boundary owns reuse for an already resolved opened-collection scope. It must not depend on image-document source-load requests or image-load planning representations.
+The media-entry source boundary owns reuse for an already resolved opened-collection scope.
 
 ## Candidate Snapshot Consumers
 

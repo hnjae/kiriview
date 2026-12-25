@@ -6,7 +6,7 @@ An operation id, scoped source freshness, demand identity, or opaque public depe
 
 Cancellation is either guaranteed or best-effort. Guaranteed cancellation means no completion callback can run after cancel returns. Best-effort cancellation means the owner invalidates identity and treats any later callback as stale or no-op. Qt and KIO jobs are usually best-effort unless the provider contract explicitly proves otherwise.
 
-Queued QObject-backed delivery remains scoped to a live owner. Captured state must remain lifetime-safe, and owner destruction invalidates the operation, prevents later delivery from dereferencing the destroyed owner or publishing state, and permits owned work and connections to retire safely. The concrete lifetime mechanism is an implementation choice subject to [C++ And Qt Safety](cpp-qt-safety.md).
+Queued QObject-backed delivery remains scoped to a live owner. Captured state must remain lifetime-safe, and owner destruction invalidates the operation, prevents later delivery from dereferencing the destroyed owner or publishing state, and permits owned work and connections to retire safely.
 
 Worker-thread work and calls into the Rust support library return plain payloads only. Payloads crossing a worker or language boundary must be safe to move to the GUI acceptance path, must not contain QObject pointers, and must not carry an alternate authoritative URL, page, frame, or status beside the owner's current identity.
 
