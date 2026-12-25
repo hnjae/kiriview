@@ -53,7 +53,7 @@ private Q_SLOTS:
     void archiveCollectionContainingFolderOpensFormatSpecificRoot_data();
     void archiveCollectionContainingFolderOpensFormatSpecificRoot();
     void directoryCollectionImagePathDisplaysRelativeEntryPath();
-    void unsupportedArchiveImageTargetClearsInformation();
+    void rarArchiveImageShowsInformationWithoutFileActions();
 };
 
 void TestMediaInformationProjection::emptySessionProjectsUnavailableInformation()
@@ -282,7 +282,7 @@ void TestMediaInformationProjection::directoryCollectionImagePathDisplaysRelativ
     QCOMPARE(snapshot.openContainingFolderRequest->targetUrl, input.imageDisplayedUrl);
 }
 
-void TestMediaInformationProjection::unsupportedArchiveImageTargetClearsInformation()
+void TestMediaInformationProjection::rarArchiveImageShowsInformationWithoutFileActions()
 {
     kiriview::MediaInformationProjectionInput input;
     input.documentKind = kiriview::DocumentSessionKind::Image;
@@ -293,17 +293,26 @@ void TestMediaInformationProjection::unsupportedArchiveImageTargetClearsInformat
         QUrl(QStringLiteral("rar:///books/book.rar!/")),
         kiriview::OpenedCollectionScopeKind::ComicBookArchive);
     input.imageSize = QSize(640, 480);
+    input.imageEmbeddedMetadata.cameraMake = QStringLiteral("Canon");
 
     const kiriview::MediaInformationProjectionSnapshot snapshot
         = kiriview::projectMediaInformation(input, 8);
 
-    QVERIFY(!snapshot.available);
+    QVERIFY(snapshot.available);
+    QCOMPARE(snapshot.title, QStringLiteral("page.png"));
+    QCOMPARE(
+        valueForLabel(snapshot.generalRows, QStringLiteral("Path")), QStringLiteral("page.png"));
+    QCOMPARE(valueForLabel(snapshot.mediaRows, QStringLiteral("Dimensions")),
+        QStringLiteral("640×480 px"));
+    QCOMPARE(valueForLabel(snapshot.cameraRows, QStringLiteral("Camera")), QStringLiteral("Canon"));
     QVERIFY(!snapshot.canCopyFilePath);
     QVERIFY(!snapshot.canOpenContainingFolder);
-    QVERIFY(snapshot.targetUrl.isEmpty());
     QVERIFY(!snapshot.openContainingFolderRequest.has_value());
-    QCOMPARE(snapshot.summary, QStringLiteral("No media selected"));
-    QVERIFY(snapshot.generalRows.empty());
+
+    input.imageLoading = true;
+    input.imageSourceUrl = QUrl(QStringLiteral("rar:///books/book.rar!/next.png"));
+    input.imageDisplayedUrl = {};
+    QCOMPARE(kiriview::projectMediaInformation(input, 9).loadingTitle, QStringLiteral("next.png"));
 }
 
 QTEST_GUILESS_MAIN(TestMediaInformationProjection)

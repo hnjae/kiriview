@@ -42,7 +42,7 @@ void appendRowIfValue(
     }
 }
 
-bool openedCollectionScopeInformationAvailable(const kiriview::OpenedCollectionScopeLocation& scope)
+bool openedCollectionEntriesHaveDesktopUrls(const kiriview::OpenedCollectionScopeLocation& scope)
 {
     if (scope.isEmpty() || scope.isDirectory()) {
         return true;
@@ -58,20 +58,12 @@ QUrl imageInformationTargetUrl(const kiriview::MediaInformationProjectionInput& 
         return {};
     }
 
-    if (!openedCollectionScopeInformationAvailable(input.imageDisplayedOpenedCollectionScope)) {
-        return {};
-    }
-
     return input.imageDisplayedUrl;
 }
 
 QUrl videoInformationTargetUrl(const kiriview::MediaInformationProjectionInput& input)
 {
     if (input.documentKind != kiriview::DocumentSessionKind::Video) {
-        return {};
-    }
-
-    if (!openedCollectionScopeInformationAvailable(input.videoOpenedCollectionScope)) {
         return {};
     }
 
@@ -94,8 +86,7 @@ QUrl informationTargetUrl(const kiriview::MediaInformationProjectionInput& input
 
 QString loadingTitle(const kiriview::MediaInformationProjectionInput& input)
 {
-    if (input.documentKind != kiriview::DocumentSessionKind::Image || !input.imageLoading
-        || !openedCollectionScopeInformationAvailable(input.imageDisplayedOpenedCollectionScope)) {
+    if (input.documentKind != kiriview::DocumentSessionKind::Image || !input.imageLoading) {
         return {};
     }
 
@@ -105,7 +96,8 @@ QString loadingTitle(const kiriview::MediaInformationProjectionInput& input)
 std::optional<kiriview::MediaInformationOpenContainingFolderRequest> openContainingFolderRequest(
     const QUrl& targetUrl, const kiriview::OpenedCollectionScopeLocation& openedCollectionScope)
 {
-    if (targetUrl.isEmpty() || targetUrl.path().isEmpty()) {
+    if (targetUrl.isEmpty() || targetUrl.path().isEmpty()
+        || !openedCollectionEntriesHaveDesktopUrls(openedCollectionScope)) {
         return std::nullopt;
     }
 
@@ -251,14 +243,17 @@ MediaInformationProjectionSnapshot projectMediaInformation(
 
     snapshot.available = true;
     snapshot.title = fileNameForUrl(snapshot.targetUrl);
-    snapshot.canCopyFilePath = true;
 
     switch (input.documentKind) {
     case DocumentSessionKind::Image:
+        snapshot.canCopyFilePath
+            = openedCollectionEntriesHaveDesktopUrls(input.imageDisplayedOpenedCollectionScope);
         snapshot.openContainingFolderRequest = openContainingFolderRequest(
             snapshot.targetUrl, input.imageDisplayedOpenedCollectionScope);
         break;
     case DocumentSessionKind::Video:
+        snapshot.canCopyFilePath
+            = openedCollectionEntriesHaveDesktopUrls(input.videoOpenedCollectionScope);
         snapshot.openContainingFolderRequest
             = openContainingFolderRequest(snapshot.targetUrl, input.videoOpenedCollectionScope);
         break;
