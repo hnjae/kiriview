@@ -114,7 +114,7 @@ kiriview::ImageRemovalFallbackPlan removalFallbackPlanForDisplayedLocation(
             const QUrl currentContainerUrl = kiriview::containerNavigationUrlForLocation(location);
             return kiriview::ComicBookRemovalFallback { currentContainerUrl,
                 kiriview::parentUrlForContainerNavigation(currentContainerUrl),
-                kiriview::userVisibleFileNameForUrl(currentContainerUrl) };
+                kiriview::decodedFileNameForUrl(currentContainerUrl) };
         }
 
         return kiriview::NoImageRemovalFallback {};
@@ -143,7 +143,7 @@ ImageRemovalFallback imageRemovalFallbackForImageContext(
     const ImageDocumentPageCandidateListContext& context)
 {
     const QUrl& currentUrl = context.currentUrl();
-    return ImageRemovalFallback { context, currentUrl, userVisibleFileNameForUrl(currentUrl) };
+    return ImageRemovalFallback { context, currentUrl, decodedFileNameForUrl(currentUrl) };
 }
 
 std::optional<ImageDocumentPageTarget> imageRemovalFallbackTarget(

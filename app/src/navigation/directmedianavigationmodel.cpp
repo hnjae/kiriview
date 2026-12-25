@@ -115,7 +115,7 @@ std::optional<QUrl> directMediaNavigationRemovalFallbackUrl(
     std::vector<DirectMediaNavigationCandidate> orderedCandidates = candidates;
     if (!directMediaNavigationCandidateIndex(orderedCandidates, removedCurrentUrl).has_value()) {
         orderedCandidates.push_back(DirectMediaNavigationCandidate {
-            removedCurrentUrl, userVisibleFileNameForUrl(removedCurrentUrl) });
+            removedCurrentUrl, decodedFileNameForUrl(removedCurrentUrl) });
         sortDirectMediaNavigationCandidates(&orderedCandidates);
     }
 

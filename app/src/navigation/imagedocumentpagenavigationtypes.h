@@ -38,7 +38,7 @@ struct ImageDocumentPageTarget
         , name(std::move(name))
     {
         if (this->name.isEmpty()) {
-            this->name = userVisibleFileNameForUrl(this->url);
+            this->name = decodedFileNameForUrl(this->url);
         }
     }
 

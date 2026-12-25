@@ -30,7 +30,8 @@ kiriview::ActiveNavigationThumbnailKind thumbnailKindForImageDocumentPageCandida
 
 QString thumbnailLabel(const QString& candidateName, const QUrl& url)
 {
-    return candidateName.isEmpty() ? kiriview::userVisibleFileNameForUrl(url) : candidateName;
+    return candidateName.isEmpty() ? kiriview::userVisibleFileNameForUrl(url)
+                                   : kiriview::userVisibleFileText(candidateName);
 }
 
 std::vector<kiriview::ActiveNavigationThumbnailRow> thumbnailRowsForDirectMediaNavigationCandidates(

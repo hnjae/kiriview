@@ -31,7 +31,7 @@ QString fileNameForUrl(const QUrl& url)
         return fileName;
     }
 
-    return kiriview::mediaInformationDisplayPathForUrl(url);
+    return kiriview::userVisibleFileText(kiriview::mediaInformationDisplayPathForUrl(url));
 }
 
 void appendRowIfValue(
@@ -124,11 +124,11 @@ QString generalPathValue(
         const QString entryPath
             = kiriview::openedCollectionEntryPathForUrl(openedCollectionScope, targetUrl);
         if (!entryPath.isEmpty()) {
-            return entryPath;
+            return kiriview::userVisibleFileText(entryPath);
         }
     }
 
-    return kiriview::mediaInformationDisplayPathForUrl(targetUrl);
+    return kiriview::userVisibleFileText(kiriview::mediaInformationDisplayPathForUrl(targetUrl));
 }
 
 std::vector<kiriview::MediaInformationProjectionRow> generalRows(

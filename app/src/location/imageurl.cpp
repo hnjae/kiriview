@@ -409,7 +409,17 @@ bool DirectoryNavigationLocation::isValid() const
 
 QUrl normalizedUrlForIdentity(const QUrl& url) { return url.adjusted(QUrl::NormalizePathSegments); }
 
-QString userVisibleFileNameForUrl(const QUrl& url) { return url.fileName(QUrl::FullyDecoded); }
+QString decodedFileNameForUrl(const QUrl& url) { return url.fileName(QUrl::FullyDecoded); }
+
+QString userVisibleFileText(const QString& text)
+{
+    return text.normalized(QString::NormalizationForm_C);
+}
+
+QString userVisibleFileNameForUrl(const QUrl& url)
+{
+    return userVisibleFileText(decodedFileNameForUrl(url));
+}
 
 QString normalizedUrlIdentityKey(const QUrl& url, QUrl::ComponentFormattingOptions options)
 {

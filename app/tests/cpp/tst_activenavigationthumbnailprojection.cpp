@@ -129,7 +129,7 @@ void TestActiveNavigationThumbnailProjection::imageDocumentRowsUsePageCandidateL
         = imageDocumentPageCandidateListSnapshot({
             kiriview::ImageDocumentPageCandidate {
                 firstPage,
-                QStringLiteral("chapter/01.png"),
+                QStringLiteral("한글/01.png").normalized(QString::NormalizationForm_D),
                 kiriview::ImageDocumentPageKind::Image,
                 31,
             },
@@ -148,7 +148,7 @@ void TestActiveNavigationThumbnailProjection::imageDocumentRowsUsePageCandidateL
     QCOMPARE(rows.size(), std::size_t(2));
     QCOMPARE(rows.at(0).number, 1);
     QCOMPARE(rows.at(0).url, firstPage);
-    QCOMPARE(rows.at(0).label, QStringLiteral("chapter/01.png"));
+    QCOMPARE(rows.at(0).label, QStringLiteral("한글/01.png"));
     QVERIFY(rows.at(0).kind == kiriview::ActiveNavigationThumbnailKind::Image);
     QVERIFY(rows.at(0).current);
     QCOMPARE(rows.at(0).sourceFreshness, quint64(31));

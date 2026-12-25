@@ -158,6 +158,12 @@ For media items displayed inside a directly opened local CBR or RAR archive coll
 
 An opened-collection unsupported-video placeholder counts as an available current media item for Open With and Info Panel file actions when its current media target is available. It does not count as a playable video.
 
+## File Name Display
+
+KiriView shows file names and collection entry paths in composed Unicode form (NFC). A name stored in decomposed form (NFD), as macOS writes it, therefore looks the same as its composed equivalent.
+
+Composition changes only the displayed text. Opening, navigation, deletion, and copied paths use the stored name.
+
 ## Open With
 
 The Open With action opens the current media target with another application and delegates application selection and launching to the desktop open-with flow.

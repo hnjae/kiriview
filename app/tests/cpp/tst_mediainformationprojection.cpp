@@ -54,6 +54,7 @@ private Q_SLOTS:
     void archiveCollectionContainingFolderOpensFormatSpecificRoot();
     void directoryCollectionImagePathDisplaysRelativeEntryPath();
     void rarArchiveImageShowsInformationWithoutFileActions();
+    void decomposedNamesAreShownComposedAndKeepTheirTarget();
 };
 
 void TestMediaInformationProjection::emptySessionProjectsUnavailableInformation()
@@ -313,6 +314,29 @@ void TestMediaInformationProjection::rarArchiveImageShowsInformationWithoutFileA
     input.imageSourceUrl = QUrl(QStringLiteral("rar:///books/book.rar!/next.png"));
     input.imageDisplayedUrl = {};
     QCOMPARE(kiriview::projectMediaInformation(input, 9).loadingTitle, QStringLiteral("next.png"));
+}
+
+void TestMediaInformationProjection::decomposedNamesAreShownComposedAndKeepTheirTarget()
+{
+    const QString composed = QStringLiteral("한글/페이지.png");
+    const QString decomposed = composed.normalized(QString::NormalizationForm_D);
+    kiriview::MediaInformationProjectionInput input;
+    input.documentKind = kiriview::DocumentSessionKind::Image;
+    input.imageReady = true;
+    input.imageDisplayedUrl.setScheme(QStringLiteral("zip"));
+    input.imageDisplayedUrl.setPath(QStringLiteral("/books/book.cbz/") + decomposed);
+    input.imageDisplayedOpenedCollectionScope = kiriview::OpenedCollectionScopeLocation::fromUrls(
+        QUrl::fromLocalFile(QStringLiteral("/books/book.cbz")),
+        QUrl(QStringLiteral("zip:///books/book.cbz/")),
+        kiriview::OpenedCollectionScopeKind::ComicBookArchive);
+
+    const kiriview::MediaInformationProjectionSnapshot snapshot
+        = kiriview::projectMediaInformation(input, 1);
+
+    QCOMPARE(snapshot.title, QStringLiteral("페이지.png"));
+    QCOMPARE(valueForLabel(snapshot.generalRows, QStringLiteral("Path")), composed);
+    QCOMPARE(snapshot.targetUrl, input.imageDisplayedUrl);
+    QVERIFY(kiriview::mediaInformationDisplayPathForUrl(snapshot.targetUrl).endsWith(decomposed));
 }
 
 QTEST_GUILESS_MAIN(TestMediaInformationProjection)

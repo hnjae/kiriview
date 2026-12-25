@@ -13,7 +13,7 @@ void appendDeletedDirectMediaNavigationCandidate(
     std::vector<kiriview::DirectMediaNavigationCandidate>* candidates, const QUrl& currentUrl)
 {
     candidates->push_back(kiriview::DirectMediaNavigationCandidate {
-        currentUrl, kiriview::userVisibleFileNameForUrl(currentUrl) });
+        currentUrl, kiriview::decodedFileNameForUrl(currentUrl) });
 }
 
 std::optional<QUrl> preferredMediaDeletionFallback(

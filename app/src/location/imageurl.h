@@ -69,6 +69,11 @@ private:
 };
 
 QUrl normalizedUrlForIdentity(const QUrl& url);
+// The file name as stored. Use it for ordering, comparison, and lookup.
+QString decodedFileNameForUrl(const QUrl& url);
+// Composes the text (NFC), because a decomposed name can render as separate jamo. The result can
+// differ from the stored name, so it must not select a file or an entry.
+QString userVisibleFileText(const QString& text);
 QString userVisibleFileNameForUrl(const QUrl& url);
 QString normalizedUrlIdentityKey(
     const QUrl& url, QUrl::ComponentFormattingOptions options = QUrl::PrettyDecoded);

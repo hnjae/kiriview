@@ -70,6 +70,11 @@ void TestImageUrl::userVisibleFileNameDecodesFilenameComponentExactlyOnce()
                  QUrl::fromLocalFile(QStringLiteral("/media/%5Bclip%5D.mp4"))),
         QStringLiteral("%5Bclip%5D.mp4"));
     QCOMPARE(kiriview::userVisibleFileNameForUrl(QUrl()), QString());
+
+    const QString composed = QStringLiteral("한글.png");
+    const QUrl decomposedUrl = QUrl::fromLocalFile(
+        QStringLiteral("/tmp/") + composed.normalized(QString::NormalizationForm_D));
+    QCOMPARE(kiriview::userVisibleFileNameForUrl(decomposedUrl), composed);
 }
 
 void TestImageUrl::normalizedContainerUrlsStripQueryFragmentsAndCleanLocalPaths()
