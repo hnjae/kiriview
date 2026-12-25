@@ -19,6 +19,8 @@ As of May 2026, libarchive 3.8.5 in the current Flatpak SDK does not support RAR
 
 On some Plasma Wayland systems with KWin 6.4 or 6.5, rapidly opening or closing the toolbar application menu can crash KWin. KDE tracks the related compositor crash as [Bug 506916](https://bugs.kde.org/show_bug.cgi?id=506916), fixed in KWin 6.6.1. If you encounter this, update Plasma/KWin to 6.6.1 or newer.
 
+In the Flatpak build, Move to Trash can fail with "Could not delete the selected file." on hosts that run xdg-desktop-portal 1.22.0 or 1.22.1. These versions reject trash directories that do not have mode `0700`. xdg-desktop-portal 1.22.2 [fixes this](https://github.com/flatpak/xdg-desktop-portal/pull/2088). If you cannot update, set the trash directory and its `files` and `info` subdirectories to mode `0700`. The trash directory is `~/.local/share/Trash` for files on the home filesystem, and usually `.Trash-<uid>` at the mount point for files on other filesystems.
+
 ## Development Build
 
 KiriView can be built and installed locally as a Flatpak development build. This is not a stable release build.
