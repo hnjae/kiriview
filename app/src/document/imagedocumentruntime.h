@@ -110,6 +110,8 @@ public:
     void setRightToLeftReadingEnabled(bool enabled);
     [[nodiscard]] bool rightToLeftReadingAvailable() const;
     [[nodiscard]] bool secondaryPageVisible() const;
+    [[nodiscard]] bool solidBackgroundEnabled() const;
+    void setSolidBackgroundEnabled(bool enabled);
     [[nodiscard]] QPointF nearestImageViewportPoint(QPointF viewportPoint) const;
     [[nodiscard]] bool unsupportedOpenedCollectionVideo() const;
     [[nodiscard]] std::optional<DisplayedPredecodeImage> primaryDisplayedPredecodeImage() const;

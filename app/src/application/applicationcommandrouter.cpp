@@ -124,6 +124,9 @@ void ApplicationCommandRouter::handleActionTriggered(ActionId actionId,
     case ActionId::ViewToggleRightToLeftReadingAction:
         callVoid(ports.imageDocument.requestToggleRightToLeftReading);
         return;
+    case ActionId::ViewToggleSolidBackgroundAction:
+        callVoid(ports.imageDocument.requestToggleSolidBackground);
+        return;
     case ActionId::ViewToggleInfoPanelAction:
         callVoid(ports.panel.toggleInfoPanel);
         return;

@@ -173,6 +173,12 @@ msgstr ""
 #: src/application/applicationactionstatepolicy.cpp
 #, kde-format
 msgctxt "@action:inmenu"
+msgid "So&lid Color Background"
+msgstr ""
+
+#: src/application/applicationactionstatepolicy.cpp
+#, kde-format
+msgctxt "@action:inmenu"
 msgid "Show &Info Panel"
 msgstr ""
 
@@ -461,6 +467,11 @@ msgstr ""
 #: src/application/kiriviewapplicationactions.cpp
 msgctxt "@action"
 msgid "Flip Vertically"
+msgstr ""
+
+#: src/application/kiriviewapplicationactions.cpp
+msgctxt "@action"
+msgid "Solid Color Background"
 msgstr ""
 
 #: src/application/kiriviewapplicationactions.cpp

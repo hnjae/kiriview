@@ -208,6 +208,8 @@ void TestApplicationShortcutPolicy::actionDefinitionsOwnApplicationShortcutRoute
         Scope::CollectionReadingViewerShortcutScope));
     QVERIFY(hasRouteSpec(ActionId::ViewToggleRightToLeftReadingAction, ActivationScope::ViewerLocal,
         Scope::CollectionReadingViewerShortcutScope));
+    QVERIFY(hasRouteSpec(ActionId::ViewToggleSolidBackgroundAction, ActivationScope::ViewerLocal,
+        Scope::ReadyViewerShortcutScope));
     QVERIFY(hasRouteSpec(ActionId::ViewToggleInfoPanelAction, ActivationScope::ViewerLocal,
         Scope::ViewerShortcutScope));
     QVERIFY(hasRouteSpec(ActionId::ViewToggleThumbnailPanelAction, ActivationScope::ViewerLocal,
@@ -253,6 +255,7 @@ void TestApplicationShortcutPolicy::actionDefinitionsOwnShortcutHelpCategories()
     QCOMPARE(categoryFor(ActionId::GoToPageAction), Category::Navigation);
     QCOMPARE(categoryFor(ActionId::ViewZoomAction), Category::View);
     QCOMPARE(categoryFor(ActionId::ViewZoomInAction), Category::View);
+    QCOMPARE(categoryFor(ActionId::ViewToggleSolidBackgroundAction), Category::View);
     QCOMPARE(categoryFor(ActionId::ViewToggleInfoPanelAction), Category::Panels);
     QCOMPARE(categoryFor(ActionId::WindowFullscreenAction), Category::Window);
     QCOMPARE(categoryFor(ActionId::OptionsConfigureKeybindingAction), Category::Settings);
@@ -305,7 +308,7 @@ void TestApplicationShortcutPolicy::shortcutRoutesGroupDefinitionOwnedSpecs()
             ActionId::ViewZoom50PercentAction, ActionId::ViewZoom100PercentAction,
             ActionId::ViewZoom200PercentAction, ActionId::ViewFitAction,
             ActionId::ViewFitHeightAction, ActionId::ViewFitWidthAction,
-            ActionId::ViewToggleVideoPlaybackAction }));
+            ActionId::ViewToggleSolidBackgroundAction, ActionId::ViewToggleVideoPlaybackAction }));
 
     const kiriview::ApplicationActions::ApplicationShortcutRoute* collectionReadingRoute
         = routeFor(ActivationScope::ViewerLocal, Scope::CollectionReadingViewerShortcutScope);
@@ -449,6 +452,8 @@ void TestApplicationShortcutPolicy::videoUnsupportedActionPolicyRejectsImageOnly
         ActionId::ViewToggleTwoPageModeAction));
     QVERIFY(kiriview::ApplicationActions::videoActionUnsupported(
         ActionId::ViewToggleRightToLeftReadingAction));
+    QVERIFY(kiriview::ApplicationActions::videoActionUnsupported(
+        ActionId::ViewToggleSolidBackgroundAction));
     QVERIFY(
         kiriview::ApplicationActions::videoActionUnsupported(ActionId::GoPreviousArchiveAction));
     QVERIFY(!kiriview::ApplicationActions::videoActionUnsupported(ActionId::ViewScanForwardAction));

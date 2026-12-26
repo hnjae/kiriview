@@ -444,6 +444,7 @@ bool videoActionUnsupported(ActionId actionId)
     case ActionId::ViewFlipVerticallyAction:
     case ActionId::ViewToggleTwoPageModeAction:
     case ActionId::ViewToggleRightToLeftReadingAction:
+    case ActionId::ViewToggleSolidBackgroundAction:
         return true;
     default:
         return false;

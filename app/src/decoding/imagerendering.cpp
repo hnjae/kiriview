@@ -3,6 +3,7 @@
 
 #include "imagerendering.h"
 
+#include <QColor>
 #include <QColorSpace>
 #include <QList>
 #include <QPoint>
@@ -156,6 +157,39 @@ QImage displayReadyImageRetainingDecodeWorkspace(
         return {};
     }
     return imageRetainingDecodeWorkspace(std::move(displayImage), std::move(retainedWorkspace));
+}
+
+bool imageHasTransparentPixels(const QImage& image)
+{
+    if (image.isNull() || !image.hasAlphaChannel()) {
+        return false;
+    }
+
+    const int width = image.width();
+    const int height = image.height();
+    if (image.format() == QImage::Format_RGBA8888
+        || image.format() == QImage::Format_RGBA8888_Premultiplied) {
+        for (int y = 0; y < height; ++y) {
+            const uchar* const alpha = image.constScanLine(y) + 3;
+            uchar opaque = 255;
+            for (qsizetype x = 0; x < width; ++x) {
+                opaque &= alpha[x * 4];
+            }
+            if (opaque != 255) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    for (int y = 0; y < height; ++y) {
+        for (int x = 0; x < width; ++x) {
+            if (image.pixelColor(x, y).alpha() < 255) {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 QImage copiedImageFromBytes(

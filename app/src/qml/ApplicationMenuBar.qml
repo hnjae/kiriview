@@ -234,6 +234,13 @@ Controls.MenuBar {
         }
 
         MenuActionItem {
+            action: root.actions.solidBackgroundMenuAction
+            checkable: true
+            checked: root.actions.solidBackgroundMenuAction?.checked ?? false
+            visible: root.imageMode
+        }
+
+        MenuActionItem {
             action: root.actions.infoPanelMenuAction ?? null
             checkable: true
             checked: root.actions.infoPanelMenuAction?.checked ?? false

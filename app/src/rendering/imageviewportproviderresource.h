@@ -196,6 +196,7 @@ public:
         ImageViewportPageRole role, ImageViewportDemandRevisionToken demandRevision);
     void requestFrameHandle(QObject* receiver, const ImageViewportProviderWorkIdentity& identity,
         const ImageViewportProviderPreparedFrame& preparedFrame, FrameHandleCompletion completion);
+    [[nodiscard]] bool deliveredTransparentPixels() const { return m_deliveredTransparentPixels; }
     ImageSequenceProviderFailure failure(
         ImageSequenceProviderFailureCause cause, std::optional<ImageLoadFailure> failure);
 
@@ -247,6 +248,7 @@ private:
     std::optional<AuthoritativeStillDisplayImage> m_currentStillDisplayImage = std::nullopt;
     std::vector<std::unique_ptr<ActiveFrameConstruction>> m_activeFrameConstructions;
     quint64 m_nextFrameConstructionId = 1;
+    bool m_deliveredTransparentPixels = false;
     bool m_displayLocationIdentityBound = false;
     bool m_payloadPreparationStarted = false;
     bool m_closed = false;

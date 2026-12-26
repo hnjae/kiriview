@@ -278,6 +278,7 @@ Item {
             helpDialogOpen: helpDialogOpen,
             textInputFocused: toolbarTextInputFocused,
             infoPanelVisible: false,
+            solidBackgroundEnabled: false,
             thumbnailPanelVisible: false,
             fullscreen: false,
             applicationMenuShortcutEnabled: true,

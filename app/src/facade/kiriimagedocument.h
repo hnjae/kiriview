@@ -90,6 +90,8 @@ class KiriImageDocument : public QObject
     Q_PROPERTY(bool rightToLeftReadingAvailable READ rightToLeftReadingAvailable NOTIFY
             rightToLeftReadingChanged)
     Q_PROPERTY(bool secondaryPageVisible READ secondaryPageVisible NOTIFY twoPageModeChanged)
+    Q_PROPERTY(bool solidBackgroundEnabled READ solidBackgroundEnabled NOTIFY
+            solidBackgroundEnabledChanged)
     Q_PROPERTY(bool unsupportedOpenedCollectionVideo READ unsupportedOpenedCollectionVideo NOTIFY
             unsupportedOpenedCollectionVideoChanged)
 
@@ -163,6 +165,7 @@ public:
     [[nodiscard]] bool rightToLeftReadingEnabled() const;
     [[nodiscard]] bool rightToLeftReadingAvailable() const;
     [[nodiscard]] bool secondaryPageVisible() const;
+    [[nodiscard]] bool solidBackgroundEnabled() const;
     [[nodiscard]] bool unsupportedOpenedCollectionVideo() const;
     [[nodiscard]] std::optional<kiriview::DisplayedPredecodeImage>
     primaryDisplayedPredecodeImage() const;
@@ -201,6 +204,7 @@ public:
     Q_INVOKABLE [[nodiscard]] QPointF nearestImageViewportPoint(QPointF viewportPoint) const;
     Q_INVOKABLE void requestToggleTwoPageMode();
     Q_INVOKABLE void requestToggleRightToLeftReading();
+    Q_INVOKABLE void requestToggleSolidBackground();
     Q_INVOKABLE bool submitHorizontalScrollPosition(double position);
     Q_INVOKABLE bool submitVerticalScrollPosition(double position);
 
@@ -225,6 +229,7 @@ Q_SIGNALS:
     void fileDeletionInProgressChanged();
     void twoPageModeChanged();
     void rightToLeftReadingChanged();
+    void solidBackgroundEnabledChanged();
     void unsupportedOpenedCollectionVideoChanged();
     void embeddedMetadataChanged();
     void unsupportedOpenedCollectionVideoEntered(const QString& message);

@@ -80,6 +80,7 @@ Actions::ApplicationActionStateInput actionStateInput(
     input.keyboardControlFocused = gates.keyboardControlFocused;
     input.thumbnailFocused = gates.thumbnailFocused;
     input.infoPanelVisible = gates.infoPanelVisible;
+    input.solidBackgroundEnabled = gates.solidBackgroundEnabled;
     input.thumbnailPanelVisible = gates.thumbnailPanelVisible;
     input.fullscreen = gates.fullscreen;
     input.applicationMenuShortcutEnabled = gates.applicationMenuShortcutEnabled;

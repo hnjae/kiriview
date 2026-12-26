@@ -27,6 +27,7 @@ public:
         ImageViewportPageRole role, ImageViewportDemandRevisionToken demandRevision);
     [[nodiscard]] std::optional<ImageLoadFailure> resolveFailure(
         ImageSequenceProviderFailureReference reference) const;
+    [[nodiscard]] bool deliveredTransparentPixels() const;
 
 private:
     std::shared_ptr<ImageViewportSequenceProviderPrivate> m_private;

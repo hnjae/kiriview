@@ -91,6 +91,7 @@ StatefulApp.StatefulWindow {
             keyboardControlFocused: root.keyboardControlFocused,
             thumbnailFocused: mediaWorkspaceHost.thumbnailFocused,
             infoPanelVisible: mediaWorkspaceHost.infoPanelVisible,
+            solidBackgroundEnabled: root.documentSession.imageDocument.solidBackgroundEnabled,
             thumbnailPanelVisible: mediaWorkspaceHost.thumbnailPanelVisible,
             fullscreen: root.fullscreen,
             applicationMenuShortcutEnabled: root.applicationMenuShortcutEnabled,
@@ -194,7 +195,7 @@ StatefulApp.StatefulWindow {
         readonly property bool imageMode: root.documentSession.documentKind === KiriDocumentSession.Image
         readonly property bool videoMode: root.documentSession.documentKind === KiriDocumentSession.Video
         readonly property bool imageReady: root.documentSession.activeImageReady
-        readonly property string actionUiGateFingerprint: [root.helpDialogOpen, root.fullscreen, root.applicationMenuShortcutEnabled, root.toolbarTextInputFocused(), root.keyboardControlFocused, mediaWorkspaceHost.thumbnailFocused, mediaWorkspaceHost.infoPanelVisible, mediaWorkspaceHost.thumbnailPanelVisible].join("|")
+        readonly property string actionUiGateFingerprint: [root.helpDialogOpen, root.fullscreen, root.applicationMenuShortcutEnabled, root.toolbarTextInputFocused(), root.keyboardControlFocused, mediaWorkspaceHost.thumbnailFocused, mediaWorkspaceHost.infoPanelVisible, root.documentSession.imageDocument.solidBackgroundEnabled, mediaWorkspaceHost.thumbnailPanelVisible].join("|")
 
         background: Rectangle {
             color: imageViewTheme.darkBackgroundColor

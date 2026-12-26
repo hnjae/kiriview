@@ -9,6 +9,7 @@
 
 #include <ImageViewport/imagesequence.h>
 
+#include <QColor>
 #include <QVariant>
 #include <algorithm>
 #include <cmath>
@@ -16,6 +17,10 @@
 #include <utility>
 
 namespace {
+constexpr double checkerboardCellSize = 8.0;
+constexpr QRgb checkerboardLightColor = 0x999999;
+constexpr QRgb checkerboardDarkColor = 0x666666;
+
 bool finitePoint(QPointF point) { return std::isfinite(point.x()) && std::isfinite(point.y()); }
 
 bool accepted(ImageViewportCommandResult result)
@@ -369,6 +374,20 @@ std::optional<StaticDisplayImagePayload> ImageViewportIntegrationRuntime::displa
     return adapter == nullptr ? std::nullopt : adapter->currentStillDisplayImage(demandRevision);
 }
 
+bool ImageViewportIntegrationRuntime::solidBackgroundEnabled() const
+{
+    return m_solidBackgroundEnabled;
+}
+
+void ImageViewportIntegrationRuntime::setSolidBackgroundEnabled(bool enabled)
+{
+    if (m_solidBackgroundEnabled == enabled) {
+        return;
+    }
+    m_solidBackgroundEnabled = enabled;
+    updateBackgroundMode();
+}
+
 quint64 ImageViewportIntegrationRuntime::beginTargetRevision()
 {
     if (m_targetRevision == (std::numeric_limits<quint64>::max)()) {
@@ -537,6 +556,39 @@ void ImageViewportIntegrationRuntime::handleStateChanged()
     if (m_viewport != nullptr) {
         acceptSnapshot(m_viewport->state());
     }
+    updateBackgroundMode();
+}
+
+void ImageViewportIntegrationRuntime::updateBackgroundMode()
+{
+    if (m_viewport == nullptr) {
+        return;
+    }
+    const QPointer<ImageViewport> viewport = m_viewport;
+    const ImageViewportStateSnapshot snapshot = viewport->state();
+    const TargetRecord* displayed
+        = recordForGeneration(snapshot.display().displayedPresentationTargetGeneration());
+    bool checkerboard = false;
+    if (!m_solidBackgroundEnabled && displayed != nullptr) {
+        const ImageViewportRoleSet displayedRoles = snapshot.display().displayedRoleSet();
+        checkerboard = (displayedRoles.primary() && displayed->primaryAdapter != nullptr
+                           && displayed->primaryAdapter->deliveredTransparentPixels())
+            || (displayedRoles.secondary() && displayed->secondaryAdapter != nullptr
+                && displayed->secondaryAdapter->deliveredTransparentPixels());
+    }
+    const ImageViewportBackgroundMode mode = checkerboard
+        ? ImageViewportBackgroundMode::Checkerboard
+        : ImageViewportBackgroundMode::Transparent;
+    if (snapshot.presentation().backgroundMode() == mode) {
+        return;
+    }
+
+    ImageViewportPresentationCommand command;
+    command.setBackgroundMode(mode);
+    command.setCheckerboardLightColor(QColor(checkerboardLightColor));
+    command.setCheckerboardDarkColor(QColor(checkerboardDarkColor));
+    command.setCheckerboardCellSize(checkerboardCellSize);
+    static_cast<void>(viewport->setPresentation(command));
 }
 
 void ImageViewportIntegrationRuntime::acceptSnapshot(const ImageViewportStateSnapshot& snapshot)

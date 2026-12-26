@@ -1064,6 +1064,7 @@ Item {
     Kirigami.Action { id: stubFlipVerticallyMenuAction; text: "Flip Vertically" }
     Kirigami.Action { id: stubTwoPageModeMenuAction; text: "Two-Page Spread" }
     Kirigami.Action { id: stubRightToLeftReadingMenuAction; text: "Right-to-Left Reading" }
+    Kirigami.Action { id: stubSolidBackgroundMenuAction; text: "Solid Color Background" }
     Kirigami.Action { id: stubFullscreenMenuAction; text: "Fullscreen" }
     Kirigami.Action { id: stubShowMenubarMenuAction; text: "Show Menubar" }
     Kirigami.Action { id: stubConfigureShortcutsMenuAction; text: "Configure Shortcuts" }
@@ -1099,6 +1100,7 @@ Item {
         readonly property var flipVerticallyMenuAction: stubFlipVerticallyMenuAction
         readonly property var twoPageModeMenuAction: stubTwoPageModeMenuAction
         readonly property var rightToLeftReadingMenuAction: stubRightToLeftReadingMenuAction
+        readonly property var solidBackgroundMenuAction: stubSolidBackgroundMenuAction
         readonly property var fullscreenMenuAction: stubFullscreenMenuAction
         readonly property var showMenubarMenuAction: stubShowMenubarMenuAction
         readonly property var configureShortcutsMenuAction: stubConfigureShortcutsMenuAction
@@ -1233,6 +1235,7 @@ Item {
             helpDialogOpen: false,
             textInputFocused: false,
             infoPanelVisible: false,
+            solidBackgroundEnabled: false,
             thumbnailPanelVisible: false,
             fullscreen: false,
             applicationMenuShortcutEnabled: true,

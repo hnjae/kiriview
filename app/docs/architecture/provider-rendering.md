@@ -6,7 +6,7 @@ This document defines only KiriView's side of its integration with `ImageViewpor
 
 KiriView owns navigation scope, selected source identity, page pairing, reading-direction policy, scan and nearest-point policy, source access, decoding, cache and predecode policy, application resource budgets, source-specific metadata, typed load failures, action routing, video presentation, and user-facing projections.
 
-The ImageViewport integration owner is the image-document runtime's adapter to the supported dependency interface. It creates public sequence values, submits public commands, correlates dependency observations with application source identities, converts application actions and QML-reported interaction facts into supported inputs, resolves opaque application failure references, and derives KiriView-facing projections. It must not retain a parallel mutable copy of image-presentation state or depend on private dependency APIs.
+The ImageViewport integration owner is the image-document runtime's adapter to the supported dependency interface. It creates public sequence values, submits public commands, correlates dependency observations with application source identities, converts application actions and QML-reported interaction facts into supported inputs, resolves opaque application failure references, and derives KiriView-facing projections. It also selects the viewport background from the displayed image's transparency and the user's background choice; the provider adapter must supply that transparency from the delivered pixels, because decoded pixel formats carry an alpha channel for opaque images too. It must not retain a parallel mutable copy of image-presentation state or depend on private dependency APIs.
 
 ## Integration Flow
 

@@ -4,6 +4,7 @@
 #include "imageviewportproviderresource.h"
 
 #include "cache/imagebytecost.h"
+#include "decoding/imagerendering.h"
 
 #include <QImageIOHandler>
 #include <QPointer>
@@ -172,6 +173,7 @@ struct FrameConstructionResult
     std::unique_ptr<ImageFrame> frame;
     kiriview::ImageDecodeWorkspaceHold retainedWorkspace;
     std::shared_ptr<DisplayImageFrameLease> displayStoreLease;
+    bool hasTransparentPixels = false;
 };
 }
 
@@ -769,11 +771,15 @@ void ImageViewportProviderResource::requestFrameHandle(QObject* receiver,
             ImageWorkerTask task = owner->m_frameConstructionScheduler.run(
                 receiver,
                 [entry = std::move(*entry), orientation, frameRasterByteCount, frameOriginalSize,
-                    frameRasterSize, frameQuality, workspaceLease = std::move(workspaceLease),
+                    frameRasterSize, frameQuality,
+                    transparencyUnknown = !owner->m_deliveredTransparentPixels,
+                    workspaceLease = std::move(workspaceLease),
                     displayStoreLease = std::move(displayStoreLease),
                     formatIdentifier = std::move(formatIdentifier)]() mutable {
                     FrameConstructionResult result;
                     result.displayStoreLease = std::move(displayStoreLease);
+                    result.hasTransparentPixels
+                        = transparencyUnknown && imageHasTransparentPixels(entry.image);
                     try {
                         QImage sourcePayload
                             = sourcePayloadForOrientation(entry.image, orientation);
@@ -824,6 +830,9 @@ void ImageViewportProviderResource::requestFrameHandle(QObject* receiver,
                             }
                         } catch (const std::bad_alloc&) {
                         }
+                    }
+                    if (handle != nullptr && result.hasTransparentPixels) {
+                        completedOwner->m_deliveredTransparentPixels = true;
                     }
                     completion(identity, std::move(handle));
                 });

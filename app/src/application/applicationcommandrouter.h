@@ -54,6 +54,7 @@ struct ApplicationCommandRouterImageDocumentPorts
     std::function<void()> flipVertically;
     std::function<void()> requestToggleTwoPageMode;
     std::function<void()> requestToggleRightToLeftReading;
+    std::function<void()> requestToggleSolidBackground;
 };
 
 struct ApplicationCommandRouterImagePresentationPorts

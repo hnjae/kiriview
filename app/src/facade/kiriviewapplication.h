@@ -85,6 +85,7 @@ public:
         ViewFlipVerticallyAction,
         ViewToggleTwoPageModeAction,
         ViewToggleRightToLeftReadingAction,
+        ViewToggleSolidBackgroundAction,
         ViewToggleInfoPanelAction,
         ViewToggleThumbnailPanelAction,
         ViewGoToContentStartAction,

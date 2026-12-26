@@ -129,6 +129,8 @@ ApplicationCommandRouterPorts commandPorts(CommandLog& log)
         = [&log]() { log.actionCalls.push_back(QStringLiteral("toggle-two-page")); };
     ports.imageDocument.requestToggleRightToLeftReading
         = [&log]() { log.actionCalls.push_back(QStringLiteral("toggle-right-to-left")); };
+    ports.imageDocument.requestToggleSolidBackground
+        = [&log]() { log.actionCalls.push_back(QStringLiteral("toggle-solid-background")); };
     ports.panel.toggleInfoPanel
         = [&log]() { log.actionCalls.push_back(QStringLiteral("toggle-info-panel")); };
     ports.panel.toggleThumbnailPanel
@@ -263,6 +265,7 @@ void TestApplicationCommandRouter::actionDispatchRoutesToPorts()
     router.handleActionTriggered(ActionId::ViewFlipVerticallyAction, input, ports);
     router.handleActionTriggered(ActionId::ViewToggleTwoPageModeAction, input, ports);
     router.handleActionTriggered(ActionId::ViewToggleRightToLeftReadingAction, input, ports);
+    router.handleActionTriggered(ActionId::ViewToggleSolidBackgroundAction, input, ports);
     router.handleActionTriggered(ActionId::ViewToggleInfoPanelAction, input, ports);
     router.handleActionTriggered(ActionId::ViewToggleThumbnailPanelAction, input, ports);
     router.handleActionTriggered(ActionId::ViewGoToContentStartAction, input, ports);
@@ -302,6 +305,7 @@ void TestApplicationCommandRouter::actionDispatchRoutesToPorts()
         QStringLiteral("flip-vertically"),
         QStringLiteral("toggle-two-page"),
         QStringLiteral("toggle-right-to-left"),
+        QStringLiteral("toggle-solid-background"),
         QStringLiteral("toggle-info-panel"),
         QStringLiteral("toggle-thumbnail-panel"),
         QStringLiteral("pan-initial-scan-position"),

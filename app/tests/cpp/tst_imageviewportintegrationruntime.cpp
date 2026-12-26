@@ -13,16 +13,21 @@
 #include <deque>
 #include <functional>
 #include <memory>
+#include <numeric>
 #include <optional>
 #include <utility>
 #include <vector>
 
 namespace {
 kiriview::StaticDisplayImagePayload displayPayload(QString sourceIdentity,
-    kiriview::DisplayImageQuality quality = kiriview::DisplayImageQuality::Exact)
+    kiriview::DisplayImageQuality quality = kiriview::DisplayImageQuality::Exact,
+    bool transparent = false)
 {
     QImage image(40, 20, QImage::Format_RGBA8888);
     image.fill(QColor(20, 40, 60, 255));
+    if (transparent) {
+        image.setPixelColor(39, 19, QColor(20, 40, 60, 0));
+    }
     return kiriview::StaticDisplayImagePayload {
         std::move(sourceIdentity),
         {},
@@ -99,6 +104,9 @@ public:
 
     ImageSequenceProviderMetadata constructionMetadata() const override
     {
+        if (!frameDurations.isEmpty()) {
+            return ImageSequenceProviderMetadata::timedFrameList(QSizeF(40, 20), frameDurations);
+        }
         if (authoritativeSeed.has_value()) {
             return ImageSequenceProviderMetadata::still(authoritativeSeed->originalSize);
         }
@@ -128,17 +136,35 @@ public:
     void close() override { ++closeCount; }
 
     void completeNext(QString sourceIdentity,
-        kiriview::DisplayImageQuality quality = kiriview::DisplayImageQuality::Exact)
+        kiriview::DisplayImageQuality quality = kiriview::DisplayImageQuality::Exact,
+        bool transparent = false)
     {
         QVERIFY(!pendingFrames.empty());
         PendingFrame pending = std::move(pendingFrames.front());
         pendingFrames.pop_front();
         kiriview::StaticDisplayImagePayload payload
-            = displayPayload(std::move(sourceIdentity), quality);
+            = displayPayload(std::move(sourceIdentity), quality, transparent);
         payload.rasterKind = kiriview::DisplayImageRasterKind::AuthoritativeStill;
         pending.completion(pending.identity,
             kiriview::ImageViewportProviderFrameResult::ready(std::move(payload),
                 ImageSequenceProviderFrameEnvelope::stillFrame(), QStringLiteral("png")));
+    }
+
+    void completeNextTimedFrame(int frame, QString sourceIdentity, bool transparent)
+    {
+        QVERIFY(!pendingFrames.empty());
+        PendingFrame pending = std::move(pendingFrames.front());
+        pendingFrames.pop_front();
+        kiriview::StaticDisplayImagePayload payload = displayPayload(
+            std::move(sourceIdentity), kiriview::DisplayImageQuality::Exact, transparent);
+        payload.rasterKind = kiriview::DisplayImageRasterKind::TimedFrame;
+        const int startPosition
+            = std::accumulate(frameDurations.cbegin(), frameDurations.cbegin() + frame, 0);
+        pending.completion(pending.identity,
+            kiriview::ImageViewportProviderFrameResult::ready(std::move(payload),
+                ImageSequenceProviderFrameEnvelope::timedFrame(
+                    frame, startPosition, frameDurations.at(frame)),
+                QStringLiteral("gif")));
     }
 
     void completeNextWithInvalidEnvelope(QString sourceIdentity)
@@ -174,6 +200,7 @@ public:
     }
 
     std::deque<PendingFrame> pendingFrames;
+    QVector<int> frameDurations;
     std::optional<kiriview::StaticDisplayImagePayload> authoritativeSeed = std::nullopt;
     int closeCount = 0;
 };
@@ -277,6 +304,15 @@ private Q_SLOTS:
     void deferredPrimaryUrlResolvesWithoutReplacingAcceptedTarget();
     void authoritativeDisplayExcludesProvisionalPixelsAndIncludesRetainedPixels();
     void completeAuthoritativeDisplayAvailabilityFollowsPresentationFallback();
+    void opaqueImageUsesTransparentBackground();
+    void transparentImageUsesCheckerboardBackground();
+    void solidBackgroundChoiceOverridesCheckerboard();
+    void solidBackgroundChoiceSurvivesTargetChange();
+    void transparentThenOpaqueImageReturnsToTransparentBackground();
+    void clearTargetReturnsToTransparentBackground();
+    void transparentSecondaryRoleUsesCheckerboardBackground();
+    void animationKeepsCheckerboardAfterFirstTransparentFrame();
+    void retainedTransparentImageKeepsCheckerboardWhileReplacementLoads();
 };
 
 void TestImageViewportIntegrationRuntime::operationRecordCorrelatesReentrantState()
@@ -1419,6 +1455,285 @@ void TestImageViewportIntegrationRuntime::
     runtime.clearTarget();
     QCOMPARE(runtime.projection().displayedUrl, QUrl());
     QVERIFY(!runtime.projection().completeAuthoritativeDisplayAvailable);
+}
+
+void TestImageViewportIntegrationRuntime::opaqueImageUsesTransparentBackground()
+{
+    kiriview::ImageViewportIntegrationRuntime runtime;
+    QQuickWindow window;
+    ImageViewport viewport;
+    hostViewport(window, viewport);
+    runtime.attach(&viewport);
+
+    TargetFixture fixture;
+    fixture.generation = 201;
+    fixture.primaryUrl = QUrl(QStringLiteral("file:///tmp/opaque-background.png"));
+    QVERIFY(runtime.submitTarget(fixture.target()));
+    QTRY_COMPARE(fixture.primarySource->pendingFrames.size(), std::size_t(1));
+    fixture.primarySource->completeNext(QStringLiteral("opaque"));
+    QVERIFY(driveRenderUntil(window, [&runtime]() {
+        return runtime.projection().status == kiriview::ImageDocumentStatus::Ready;
+    }));
+    QCOMPARE(
+        viewport.state().presentation().backgroundMode(), ImageViewportBackgroundMode::Transparent);
+}
+
+void TestImageViewportIntegrationRuntime::transparentImageUsesCheckerboardBackground()
+{
+    kiriview::ImageViewportIntegrationRuntime runtime;
+    QQuickWindow window;
+    ImageViewport viewport;
+    hostViewport(window, viewport);
+    runtime.attach(&viewport);
+
+    TargetFixture fixture;
+    fixture.generation = 202;
+    fixture.primaryUrl = QUrl(QStringLiteral("file:///tmp/transparent-background.png"));
+    QVERIFY(runtime.submitTarget(fixture.target()));
+    QTRY_COMPARE(fixture.primarySource->pendingFrames.size(), std::size_t(1));
+    fixture.primarySource->completeNext(
+        QStringLiteral("transparent"), kiriview::DisplayImageQuality::Exact, true);
+    QVERIFY(driveRenderUntil(window, [&runtime]() {
+        return runtime.projection().status == kiriview::ImageDocumentStatus::Ready;
+    }));
+    QTRY_COMPARE(viewport.state().presentation().backgroundMode(),
+        ImageViewportBackgroundMode::Checkerboard);
+    QCOMPARE(viewport.state().presentation().checkerboardLightColor(), QColor(0x999999));
+    QCOMPARE(viewport.state().presentation().checkerboardDarkColor(), QColor(0x666666));
+    QCOMPARE(viewport.state().presentation().checkerboardCellSize(), 8.0);
+}
+
+void TestImageViewportIntegrationRuntime::solidBackgroundChoiceOverridesCheckerboard()
+{
+    kiriview::ImageViewportIntegrationRuntime runtime;
+    QQuickWindow window;
+    ImageViewport viewport;
+    hostViewport(window, viewport);
+    runtime.attach(&viewport);
+
+    TargetFixture fixture;
+    fixture.generation = 203;
+    fixture.primaryUrl = QUrl(QStringLiteral("file:///tmp/solid-choice.png"));
+    QVERIFY(runtime.submitTarget(fixture.target()));
+    QTRY_COMPARE(fixture.primarySource->pendingFrames.size(), std::size_t(1));
+    fixture.primarySource->completeNext(
+        QStringLiteral("transparent-solid"), kiriview::DisplayImageQuality::Exact, true);
+    QVERIFY(driveRenderUntil(window, [&runtime]() {
+        return runtime.projection().status == kiriview::ImageDocumentStatus::Ready;
+    }));
+    QTRY_COMPARE(viewport.state().presentation().backgroundMode(),
+        ImageViewportBackgroundMode::Checkerboard);
+
+    runtime.setSolidBackgroundEnabled(true);
+    QVERIFY(runtime.solidBackgroundEnabled());
+    QCOMPARE(
+        viewport.state().presentation().backgroundMode(), ImageViewportBackgroundMode::Transparent);
+
+    runtime.setSolidBackgroundEnabled(false);
+    QVERIFY(!runtime.solidBackgroundEnabled());
+    QCOMPARE(viewport.state().presentation().backgroundMode(),
+        ImageViewportBackgroundMode::Checkerboard);
+}
+
+void TestImageViewportIntegrationRuntime::solidBackgroundChoiceSurvivesTargetChange()
+{
+    kiriview::ImageViewportIntegrationRuntime runtime;
+    QQuickWindow window;
+    ImageViewport viewport;
+    hostViewport(window, viewport);
+    runtime.attach(&viewport);
+
+    TargetFixture initial;
+    initial.generation = 204;
+    initial.primaryUrl = QUrl(QStringLiteral("file:///tmp/solid-choice-initial.png"));
+    QVERIFY(runtime.submitTarget(initial.target()));
+    QTRY_COMPARE(initial.primarySource->pendingFrames.size(), std::size_t(1));
+    initial.primarySource->completeNext(
+        QStringLiteral("initial-transparent"), kiriview::DisplayImageQuality::Exact, true);
+    QVERIFY(driveRenderUntil(window, [&runtime]() {
+        return runtime.projection().status == kiriview::ImageDocumentStatus::Ready;
+    }));
+    QTRY_COMPARE(viewport.state().presentation().backgroundMode(),
+        ImageViewportBackgroundMode::Checkerboard);
+
+    runtime.setSolidBackgroundEnabled(true);
+    QCOMPARE(
+        viewport.state().presentation().backgroundMode(), ImageViewportBackgroundMode::Transparent);
+
+    TargetFixture replacement;
+    replacement.generation = 205;
+    replacement.primaryUrl = QUrl(QStringLiteral("file:///tmp/solid-choice-replacement.png"));
+    QVERIFY(runtime.submitTarget(replacement.target()));
+    QTRY_COMPARE(replacement.primarySource->pendingFrames.size(), std::size_t(1));
+    replacement.primarySource->completeNext(
+        QStringLiteral("replacement-transparent"), kiriview::DisplayImageQuality::Exact, true);
+    QVERIFY(driveRenderUntil(window, [&runtime]() {
+        return runtime.projection().status == kiriview::ImageDocumentStatus::Ready;
+    }));
+    QVERIFY(runtime.solidBackgroundEnabled());
+    QCOMPARE(
+        viewport.state().presentation().backgroundMode(), ImageViewportBackgroundMode::Transparent);
+}
+
+void TestImageViewportIntegrationRuntime::transparentThenOpaqueImageReturnsToTransparentBackground()
+{
+    kiriview::ImageViewportIntegrationRuntime runtime;
+    QQuickWindow window;
+    ImageViewport viewport;
+    hostViewport(window, viewport);
+    runtime.attach(&viewport);
+
+    TargetFixture transparent;
+    transparent.generation = 206;
+    transparent.primaryUrl = QUrl(QStringLiteral("file:///tmp/first-transparent.png"));
+    QVERIFY(runtime.submitTarget(transparent.target()));
+    QTRY_COMPARE(transparent.primarySource->pendingFrames.size(), std::size_t(1));
+    transparent.primarySource->completeNext(QStringLiteral("transparent-then-opaque-first"),
+        kiriview::DisplayImageQuality::Exact, true);
+    QVERIFY(driveRenderUntil(window, [&runtime]() {
+        return runtime.projection().status == kiriview::ImageDocumentStatus::Ready;
+    }));
+    QTRY_COMPARE(viewport.state().presentation().backgroundMode(),
+        ImageViewportBackgroundMode::Checkerboard);
+
+    TargetFixture opaque;
+    opaque.generation = 207;
+    opaque.primaryUrl = QUrl(QStringLiteral("file:///tmp/second-opaque.png"));
+    QVERIFY(runtime.submitTarget(opaque.target()));
+    QTRY_COMPARE(opaque.primarySource->pendingFrames.size(), std::size_t(1));
+    opaque.primarySource->completeNext(QStringLiteral("transparent-then-opaque-second"));
+    QVERIFY(driveRenderUntil(window, [&runtime]() {
+        return runtime.projection().status == kiriview::ImageDocumentStatus::Ready;
+    }));
+    QTRY_COMPARE(
+        viewport.state().presentation().backgroundMode(), ImageViewportBackgroundMode::Transparent);
+}
+
+void TestImageViewportIntegrationRuntime::clearTargetReturnsToTransparentBackground()
+{
+    kiriview::ImageViewportIntegrationRuntime runtime;
+    QQuickWindow window;
+    ImageViewport viewport;
+    hostViewport(window, viewport);
+    runtime.attach(&viewport);
+
+    TargetFixture fixture;
+    fixture.generation = 208;
+    fixture.primaryUrl = QUrl(QStringLiteral("file:///tmp/clear-background.png"));
+    QVERIFY(runtime.submitTarget(fixture.target()));
+    QTRY_COMPARE(fixture.primarySource->pendingFrames.size(), std::size_t(1));
+    fixture.primarySource->completeNext(
+        QStringLiteral("clear-transparent"), kiriview::DisplayImageQuality::Exact, true);
+    QVERIFY(driveRenderUntil(window, [&runtime]() {
+        return runtime.projection().status == kiriview::ImageDocumentStatus::Ready;
+    }));
+    QTRY_COMPARE(viewport.state().presentation().backgroundMode(),
+        ImageViewportBackgroundMode::Checkerboard);
+
+    runtime.clearTarget();
+    QTRY_COMPARE(
+        viewport.state().presentation().backgroundMode(), ImageViewportBackgroundMode::Transparent);
+}
+
+void TestImageViewportIntegrationRuntime::transparentSecondaryRoleUsesCheckerboardBackground()
+{
+    kiriview::ImageViewportIntegrationRuntime runtime;
+    QQuickWindow window;
+    ImageViewport viewport;
+    hostViewport(window, viewport);
+    runtime.attach(&viewport);
+
+    TargetFixture fixture;
+    fixture.generation = 209;
+    fixture.primaryUrl = QUrl(QStringLiteral("file:///tmp/secondary-opaque.png"));
+    fixture.secondaryUrl = QUrl(QStringLiteral("file:///tmp/secondary-transparent.png"));
+    QVERIFY(runtime.submitTarget(fixture.target()));
+    QTRY_COMPARE(fixture.primarySource->pendingFrames.size(), std::size_t(1));
+    QTRY_COMPARE(fixture.secondarySource->pendingFrames.size(), std::size_t(1));
+    fixture.primarySource->completeNext(QStringLiteral("secondary-test-primary"));
+    fixture.secondarySource->completeNext(
+        QStringLiteral("secondary-test-secondary"), kiriview::DisplayImageQuality::Exact, true);
+    QVERIFY(driveRenderUntil(window, [&runtime]() {
+        return runtime.projection().status == kiriview::ImageDocumentStatus::Ready;
+    }));
+    QTRY_VERIFY(viewport.state().display().displayedRoleSet().secondary());
+    QTRY_COMPARE(viewport.state().presentation().backgroundMode(),
+        ImageViewportBackgroundMode::Checkerboard);
+}
+
+void TestImageViewportIntegrationRuntime::animationKeepsCheckerboardAfterFirstTransparentFrame()
+{
+    kiriview::ImageViewportIntegrationRuntime runtime;
+    QQuickWindow window;
+    ImageViewport viewport;
+    hostViewport(window, viewport);
+    runtime.attach(&viewport);
+
+    // Frames last long enough that only the explicit seeks change the frame.
+    constexpr int frameDuration = 600000;
+    TargetFixture fixture;
+    fixture.generation = 210;
+    fixture.primaryUrl = QUrl(QStringLiteral("file:///tmp/animated-background.gif"));
+    fixture.primarySource->frameDurations = { frameDuration, frameDuration, frameDuration };
+    QVERIFY(runtime.submitTarget(fixture.target()));
+
+    const auto displayFrame = [&](int frame, bool transparent) {
+        QTRY_COMPARE(fixture.primarySource->pendingFrames.size(), std::size_t(1));
+        fixture.primarySource->completeNextTimedFrame(
+            frame, QStringLiteral("animated-%1").arg(frame), transparent);
+        QVERIFY(driveRenderUntil(window, [&viewport, frame]() {
+            return viewport.state().primary().display().frame() == frame;
+        }));
+    };
+
+    displayFrame(0, false);
+    QCOMPARE(
+        viewport.state().presentation().backgroundMode(), ImageViewportBackgroundMode::Transparent);
+
+    QCOMPARE(viewport.seek(ImageViewportPageRole::Primary, 1).outcome(),
+        ImageViewportCommandOutcome::Accepted);
+    displayFrame(1, true);
+    QTRY_COMPARE(viewport.state().presentation().backgroundMode(),
+        ImageViewportBackgroundMode::Checkerboard);
+
+    QCOMPARE(viewport.seek(ImageViewportPageRole::Primary, 2).outcome(),
+        ImageViewportCommandOutcome::Accepted);
+    displayFrame(2, false);
+    QCOMPARE(viewport.state().presentation().backgroundMode(),
+        ImageViewportBackgroundMode::Checkerboard);
+}
+
+void TestImageViewportIntegrationRuntime::
+    retainedTransparentImageKeepsCheckerboardWhileReplacementLoads()
+{
+    kiriview::ImageViewportIntegrationRuntime runtime;
+    QQuickWindow window;
+    ImageViewport viewport;
+    hostViewport(window, viewport);
+    runtime.attach(&viewport);
+
+    TargetFixture transparent;
+    transparent.generation = 211;
+    transparent.primaryUrl = QUrl(QStringLiteral("file:///tmp/retained-transparent.png"));
+    QVERIFY(runtime.submitTarget(transparent.target()));
+    QTRY_COMPARE(transparent.primarySource->pendingFrames.size(), std::size_t(1));
+    transparent.primarySource->completeNext(
+        QStringLiteral("retained-transparent"), kiriview::DisplayImageQuality::Exact, true);
+    QVERIFY(driveRenderUntil(window, [&runtime]() {
+        return runtime.projection().status == kiriview::ImageDocumentStatus::Ready;
+    }));
+    QTRY_COMPARE(viewport.state().presentation().backgroundMode(),
+        ImageViewportBackgroundMode::Checkerboard);
+
+    TargetFixture replacement;
+    replacement.generation = 212;
+    replacement.primaryUrl = QUrl(QStringLiteral("file:///tmp/retained-replacement.png"));
+    QVERIFY(runtime.submitTarget(replacement.target()));
+    QTRY_COMPARE(replacement.primarySource->pendingFrames.size(), std::size_t(1));
+    renderFrame(window);
+    QCOMPARE(viewport.state().display().phase(), ImageViewportDisplayPhase::PreviousActive);
+    QCOMPARE(viewport.state().presentation().backgroundMode(),
+        ImageViewportBackgroundMode::Checkerboard);
 }
 
 QTEST_MAIN(TestImageViewportIntegrationRuntime)

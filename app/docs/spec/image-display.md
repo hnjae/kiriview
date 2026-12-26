@@ -86,6 +86,12 @@ RAW files participate in the same open, adjacent navigation, archive, and direct
 
 The image viewing area behind empty, loading, ready, and error states uses a dark background color derived from the KDE/Kirigami View color scheme. Dark color schemes use the View background color; light color schemes use the View text color so the image viewing area remains dark.
 
+When the displayed image has at least one pixel that is not fully opaque, a checkerboard fills the whole image viewing area behind the image instead of the dark background color. In Two-Page Spread, one such page is enough. An animated image counts as soon as one displayed frame has such a pixel, and the checkerboard then stays until another image is displayed. An image whose pixels are all fully opaque keeps the dark background color, even if its file has an alpha channel.
+
+The checkerboard squares are 8 logical pixels wide and alternate between the mid-tone grays `#999999` and `#666666` in every color scheme. The checkerboard is fixed to the viewing area: zoom, pan, rotation, and flipping do not scale or move the squares.
+
+Solid Color Background is a checkable image-only action. While it is checked, the dark background color replaces the checkerboard for every image. The action is unchecked when KiriView starts, keeps its state while the user moves between images, and is not remembered across launches.
+
 Navigation transitions do not flash to a different page color.
 
 The toolbar keeps its normal application styling.

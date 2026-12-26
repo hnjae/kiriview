@@ -39,6 +39,7 @@ enum class ActionId {
     ViewFlipVerticallyAction,
     ViewToggleTwoPageModeAction,
     ViewToggleRightToLeftReadingAction,
+    ViewToggleSolidBackgroundAction,
     ViewToggleInfoPanelAction,
     ViewToggleThumbnailPanelAction,
     ViewGoToContentStartAction,

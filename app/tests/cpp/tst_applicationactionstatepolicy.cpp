@@ -151,8 +151,10 @@ void TestApplicationActionStatePolicy::sharedActionEnabledStateUsesRuntimeGates(
     QVERIFY(stateFor(ActionId::ViewRotateClockwiseAction, input).actionEnabled);
     QVERIFY(stateFor(ActionId::ViewFlipHorizontallyAction, input).actionEnabled);
     QVERIFY(stateFor(ActionId::ViewFlipVerticallyAction, input).actionEnabled);
+    QVERIFY(stateFor(ActionId::ViewToggleSolidBackgroundAction, input).actionEnabled);
     QVERIFY(!stateFor(ActionId::ViewFlipHorizontallyAction, input).checkable);
     QVERIFY(!stateFor(ActionId::ViewFlipVerticallyAction, input).checkable);
+    QVERIFY(stateFor(ActionId::ViewToggleSolidBackgroundAction, input).checkable);
     QVERIFY(stateFor(ActionId::GoPreviousArchiveAction, input).actionEnabled);
 
     input.helpActionsEnabled = false;
@@ -164,6 +166,9 @@ void TestApplicationActionStatePolicy::sharedActionEnabledStateUsesRuntimeGates(
     QVERIFY(!stateFor(ActionId::ViewRotateClockwiseAction, input).actionEnabled);
     QVERIFY(!stateFor(ActionId::ViewFlipHorizontallyAction, input).actionEnabled);
     QVERIFY(!stateFor(ActionId::ViewFlipVerticallyAction, input).actionEnabled);
+
+    input.readyActionsEnabled = false;
+    QVERIFY(!stateFor(ActionId::ViewToggleSolidBackgroundAction, input).actionEnabled);
 }
 
 void TestApplicationActionStatePolicy::videoPlaybackActionUsesVideoModeGates()
@@ -267,12 +272,14 @@ void TestApplicationActionStatePolicy::checkedStateComesFromRuntimeInputs()
     input.twoPageModeActive = true;
     input.rightToLeftReadingActive = true;
     input.infoPanelVisible = true;
+    input.solidBackgroundEnabled = true;
     input.fullscreen = true;
 
     QCOMPARE(stateFor(ActionId::ViewFitAction, input).checked, true);
     QCOMPARE(stateFor(ActionId::ViewFitHeightAction, input).checked, false);
     QCOMPARE(stateFor(ActionId::ViewToggleTwoPageModeAction, input).checked, true);
     QCOMPARE(stateFor(ActionId::ViewToggleRightToLeftReadingAction, input).checked, true);
+    QCOMPARE(stateFor(ActionId::ViewToggleSolidBackgroundAction, input).checked, true);
     QCOMPARE(stateFor(ActionId::ViewToggleInfoPanelAction, input).checked, true);
     QCOMPARE(stateFor(ActionId::WindowFullscreenAction, input).checked, true);
 }

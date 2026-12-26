@@ -531,6 +531,16 @@ bool ImageDocumentRuntime::secondaryPageVisible() const
         && viewportProjection().secondaryVisible;
 }
 
+bool ImageDocumentRuntime::solidBackgroundEnabled() const
+{
+    return runtimeGraph->viewportIntegration().solidBackgroundEnabled();
+}
+
+void ImageDocumentRuntime::setSolidBackgroundEnabled(bool enabled)
+{
+    runtimeGraph->viewportIntegration().setSolidBackgroundEnabled(enabled);
+}
+
 QPointF ImageDocumentRuntime::nearestImageViewportPoint(QPointF viewportPoint) const
 {
     if (!projectionMatchesReadyImage(state, viewportProjection())) {

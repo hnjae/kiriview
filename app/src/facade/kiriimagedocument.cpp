@@ -325,6 +325,11 @@ bool KiriImageDocument::rightToLeftReadingAvailable() const
 
 bool KiriImageDocument::secondaryPageVisible() const { return m_runtime->secondaryPageVisible(); }
 
+bool KiriImageDocument::solidBackgroundEnabled() const
+{
+    return m_runtime->solidBackgroundEnabled();
+}
+
 bool KiriImageDocument::unsupportedOpenedCollectionVideo() const
 {
     return m_runtime->unsupportedOpenedCollectionVideo();
@@ -470,6 +475,12 @@ void KiriImageDocument::requestToggleTwoPageMode() { setTwoPageModeEnabled(!twoP
 void KiriImageDocument::requestToggleRightToLeftReading()
 {
     setRightToLeftReadingEnabled(!rightToLeftReadingEnabled());
+}
+
+void KiriImageDocument::requestToggleSolidBackground()
+{
+    m_runtime->setSolidBackgroundEnabled(!m_runtime->solidBackgroundEnabled());
+    Q_EMIT solidBackgroundEnabledChanged();
 }
 
 bool KiriImageDocument::submitHorizontalScrollPosition(double position)

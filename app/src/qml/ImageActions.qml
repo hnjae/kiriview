@@ -51,6 +51,7 @@ Item {
     readonly property var flipVerticallyMenuAction: flipVerticallyManagedAction.menuProxy
     readonly property var twoPageModeMenuAction: twoPageModeManagedAction.menuProxy
     readonly property var rightToLeftReadingMenuAction: rightToLeftReadingManagedAction.menuProxy
+    readonly property var solidBackgroundMenuAction: solidBackgroundManagedAction.menuProxy
     readonly property var infoPanelMenuAction: infoPanelManagedAction.menuProxy
     readonly property var thumbnailPanelMenuAction: thumbnailPanelManagedAction.menuProxy
     readonly property var zoomInMenuAction: zoomInManagedAction.menuProxy
@@ -79,7 +80,7 @@ Item {
         }
         return actions.length > 0 ? [applicationMenuNavigationSeparator].concat(actions) : [];
     }
-    readonly property var applicationMenuViewActions: (root.imageMode ? [zoomManagedAction.menuProxy] : []).concat([infoPanelManagedAction.menuProxy, thumbnailPanelManagedAction.menuProxy, fullscreenManagedAction.menuProxy])
+    readonly property var applicationMenuViewActions: (root.imageMode ? [zoomManagedAction.menuProxy, solidBackgroundManagedAction.menuProxy] : []).concat([infoPanelManagedAction.menuProxy, thumbnailPanelManagedAction.menuProxy, fullscreenManagedAction.menuProxy])
     readonly property var applicationMenuActions: [openManagedAction.menuProxy, openWithManagedAction.menuProxy, applicationMenuFileSeparator, moveToTrashManagedAction.menuProxy, deleteFileManagedAction.menuProxy].concat(root.applicationMenuDocumentActions, [applicationMenuViewSeparator], root.applicationMenuViewActions, [applicationMenuSettingsSeparator, showMenubarManagedAction.menuProxy, configureShortcutsManagedAction.menuProxy, applicationMenuHelpSeparator, shortcutHelpManagedAction.menuProxy, applicationMenuQuitSeparator, quitManagedAction.menuProxy])
     readonly property var contextMenuActions: [openManagedAction.menuProxy, openWithManagedAction.menuProxy, contextMenuNavigationSeparator, navigationPresentationOrder.leadingImageMenuAction, navigationPresentationOrder.trailingImageMenuAction, firstImageManagedAction.menuProxy, lastImageManagedAction.menuProxy, contextMenuImageSeparator, zoomSubmenuAction, fitSubmenuAction, transformSubmenuAction, contextMenuViewSeparator, infoPanelManagedAction.menuProxy, thumbnailPanelManagedAction.menuProxy, fullscreenManagedAction.menuProxy]
 
@@ -351,6 +352,14 @@ Item {
         actionId: KiriViewApplication.ViewToggleRightToLeftReadingAction
         application: root.application
         displayHint: Kirigami.DisplayHint.KeepVisible
+    }
+
+    ManagedAction {
+        id: solidBackgroundManagedAction
+
+        actionId: KiriViewApplication.ViewToggleSolidBackgroundAction
+        application: root.application
+        displayHint: Kirigami.DisplayHint.AlwaysHide
     }
 
     ManagedAction {

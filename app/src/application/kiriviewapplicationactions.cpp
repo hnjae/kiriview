@@ -244,6 +244,11 @@ constexpr std::array actionDefinitions {
         noDefaultShortcuts(), portableShortcutSpec("B"),
         shortcutRouteSpecs(
             route(ActivationScope::ViewerLocal, Scope::CollectionReadingViewerShortcutScope))),
+    registeredAction(Actions::ActionId::ViewToggleSolidBackgroundAction,
+        "view_toggle_solid_background", Category::View,
+        kli18nc("@action", "Solid Color Background"), nullptr, noDefaultShortcuts(),
+        noDefaultShortcuts(),
+        shortcutRouteSpecs(route(ActivationScope::ViewerLocal, Scope::ReadyViewerShortcutScope))),
     registeredAction(Actions::ActionId::ViewToggleInfoPanelAction, "view_toggle_info_panel",
         Category::Panels, kli18nc("@action", "Show Info Panel"), "documentinfo-symbolic",
         noDefaultShortcuts(), portableShortcutSpec("I"),

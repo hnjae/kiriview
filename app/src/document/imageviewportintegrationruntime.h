@@ -108,6 +108,8 @@ public:
     [[nodiscard]] bool hasAuthoritativeDisplay() const;
     const ImageViewportIntegrationProjection& projection() const;
     std::optional<StaticDisplayImagePayload> displayedImage(ImageViewportPageRole role) const;
+    [[nodiscard]] bool solidBackgroundEnabled() const;
+    void setSolidBackgroundEnabled(bool enabled);
 
     bool resetView();
     bool setFitMode(ImageViewportFitMode fitMode);
@@ -138,6 +140,7 @@ private:
     void invalidateAttachment(ImageViewport* viewport);
     void handleStateChanged();
     void acceptSnapshot(const ImageViewportStateSnapshot& snapshot);
+    void updateBackgroundMode();
     TargetRecord* recordForGeneration(
         ImageViewportPresentationTargetGenerationToken generation) const;
     void pruneRecords(ImageViewportPresentationTargetGenerationToken acceptedGeneration,
@@ -157,6 +160,7 @@ private:
     ImageViewportIntegrationProjection m_projection;
     quint64 m_targetRevision = 0;
     quint64 m_attachmentRevision = 0;
+    bool m_solidBackgroundEnabled = false;
 };
 }
 

@@ -151,6 +151,8 @@ constexpr std::array actionIdMappings {
         Actions::ActionId::ViewToggleTwoPageModeAction },
     ActionIdMapping { KiriViewApplication::ViewToggleRightToLeftReadingAction,
         Actions::ActionId::ViewToggleRightToLeftReadingAction },
+    ActionIdMapping { KiriViewApplication::ViewToggleSolidBackgroundAction,
+        Actions::ActionId::ViewToggleSolidBackgroundAction },
     ActionIdMapping { KiriViewApplication::ViewToggleInfoPanelAction,
         Actions::ActionId::ViewToggleInfoPanelAction },
     ActionIdMapping { KiriViewApplication::ViewToggleThumbnailPanelAction,
@@ -547,6 +549,7 @@ void KiriViewApplication::updateActionUiGateSnapshot(const QVariantMap& gates)
         .keyboardControlFocused = gateValue(gates, QStringLiteral("keyboardControlFocused")),
         .thumbnailFocused = gateValue(gates, QStringLiteral("thumbnailFocused")),
         .infoPanelVisible = gateValue(gates, QStringLiteral("infoPanelVisible")),
+        .solidBackgroundEnabled = gateValue(gates, QStringLiteral("solidBackgroundEnabled")),
         .thumbnailPanelVisible = gateValue(gates, QStringLiteral("thumbnailPanelVisible")),
         .fullscreen = gateValue(gates, QStringLiteral("fullscreen")),
         .applicationMenuShortcutEnabled
@@ -674,6 +677,11 @@ Actions::KiriViewApplicationCommandPortSource::commandRouterImageDocumentPorts()
     ports.requestToggleRightToLeftReading = [this]() {
         if (KiriImageDocument* image = imageDocument()) {
             image->requestToggleRightToLeftReading();
+        }
+    };
+    ports.requestToggleSolidBackground = [this]() {
+        if (KiriImageDocument* image = imageDocument()) {
+            image->requestToggleSolidBackground();
         }
     };
     return ports;

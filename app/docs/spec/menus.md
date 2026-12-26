@@ -29,6 +29,8 @@ The toolbar application menu groups these commands in submenus and lists every o
 - Go contains Previous, Next, Go to Page, First, Last, Previous Archive, and Next Archive. It contains only the commands that apply to the active navigation scope and is absent when none apply.
 - Rotate and Flip contains Rotate Clockwise, Rotate Counterclockwise, Flip Horizontally, and Flip Vertically. It appears in image mode only.
 
+In image mode, the menubar View menu and the toolbar application menu list Solid Color Background immediately before Show Info Panel. The viewer context menu does not contain Solid Color Background.
+
 The toolbar application menu is a popup menu. When Hamburger Menu presentation is active outside fullscreen, activating the toolbar application menu button or pressing F10 opens that menu with the same width, actions, access keys, and shortcut column.
 
 In that presentation, activating the toolbar application menu button while the menu is open closes it. Pressing F10 opens the menu and leaves it open when it is already open.

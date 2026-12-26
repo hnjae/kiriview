@@ -39,6 +39,7 @@ struct ApplicationActionUiGateSnapshot
     bool keyboardControlFocused = false;
     bool thumbnailFocused = false;
     bool infoPanelVisible = false;
+    bool solidBackgroundEnabled = false;
     bool thumbnailPanelVisible = false;
     bool fullscreen = false;
     bool applicationMenuShortcutEnabled = false;

@@ -120,6 +120,9 @@ ApplicationActionState applicationActionState(
     case ActionId::ViewToggleRightToLeftReadingAction:
         return checkableState({ .enabled = input.rightToLeftReadingActionsEnabled,
             .checked = input.rightToLeftReadingActive });
+    case ActionId::ViewToggleSolidBackgroundAction:
+        return checkableState(
+            { .enabled = input.readyActionsEnabled, .checked = input.solidBackgroundEnabled });
     case ActionId::ViewToggleInfoPanelAction:
         return checkableState(
             { .enabled = input.helpActionsEnabled, .checked = input.infoPanelVisible });
@@ -205,6 +208,8 @@ QString applicationActionMenuText(ActionId actionId, const ApplicationActionStat
         return i18nc("@action:inmenu", "Two-Page &Spread");
     case ActionId::ViewToggleRightToLeftReadingAction:
         return i18nc("@action:inmenu", "&Right-to-Left Reading");
+    case ActionId::ViewToggleSolidBackgroundAction:
+        return i18nc("@action:inmenu", "So&lid Color Background");
     case ActionId::ViewToggleInfoPanelAction:
         return i18nc("@action:inmenu", "Show &Info Panel");
     case ActionId::ViewToggleThumbnailPanelAction:

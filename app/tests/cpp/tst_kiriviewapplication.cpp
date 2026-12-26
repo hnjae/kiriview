@@ -88,6 +88,8 @@ constexpr std::array actionIdMappings {
         DomainActionId::ViewToggleTwoPageModeAction },
     ActionIdMapping { KiriViewApplication::ViewToggleRightToLeftReadingAction,
         DomainActionId::ViewToggleRightToLeftReadingAction },
+    ActionIdMapping { KiriViewApplication::ViewToggleSolidBackgroundAction,
+        DomainActionId::ViewToggleSolidBackgroundAction },
     ActionIdMapping {
         KiriViewApplication::ViewToggleInfoPanelAction, DomainActionId::ViewToggleInfoPanelAction },
     ActionIdMapping { KiriViewApplication::ViewToggleThumbnailPanelAction,
@@ -481,6 +483,12 @@ void TestKiriViewApplication::typedShortcutApisReturnCurrentShortcuts()
     QCOMPARE(application.viewerLocalShortcutsForId(
                  KiriViewApplication::ViewToggleRightToLeftReadingAction),
         QList<QKeySequence>({ shortcut(QStringLiteral("B")) }));
+    QCOMPARE(
+        application.programWideShortcutsForId(KiriViewApplication::ViewToggleSolidBackgroundAction),
+        QList<QKeySequence>());
+    QCOMPARE(
+        application.viewerLocalShortcutsForId(KiriViewApplication::ViewToggleSolidBackgroundAction),
+        QList<QKeySequence>());
     QCOMPARE(application.viewerLocalShortcutsForId(KiriViewApplication::ViewToggleInfoPanelAction),
         QList<QKeySequence>({ shortcut(QStringLiteral("I")) }));
     QCOMPARE(
@@ -1282,6 +1290,7 @@ void TestKiriViewApplication::runtimeCompositionConnectsApplicationSessionShellA
         { "helpDialogOpen", false },
         { "textInputFocused", false },
         { "infoPanelVisible", false },
+        { "solidBackgroundEnabled", false },
         { "thumbnailPanelVisible", false },
         { "fullscreen", false },
         { "applicationMenuShortcutEnabled", true },

@@ -81,9 +81,10 @@ void submitProviderFailureEvent(ImageSequenceProviderSession& session,
 class ImageViewportProviderSession final : public ImageSequenceProviderSession
 {
 public:
-    explicit ImageViewportProviderSession(
-        std::shared_ptr<kiriview::ImageViewportProviderResource> resource)
+    ImageViewportProviderSession(std::shared_ptr<kiriview::ImageViewportProviderResource> resource,
+        std::shared_ptr<bool> deliveredTransparentPixels)
         : m_resource(std::move(resource))
+        , m_deliveredTransparentPixels(std::move(deliveredTransparentPixels))
     {
     }
 
@@ -251,6 +252,13 @@ private:
             });
     }
 
+    void reportDeliveredTransparency()
+    {
+        if (m_resource->deliveredTransparentPixels()) {
+            *m_deliveredTransparentPixels = true;
+        }
+    }
+
     void completeFrameHandle(const kiriview::ImageViewportProviderWorkIdentity& identity,
         const kiriview::ImageViewportProviderPreparedFrame& result,
         std::unique_ptr<ImageSequenceProviderFrameHandle> handle)
@@ -264,6 +272,7 @@ private:
                 return;
             }
             m_frameWork->provisionalEmitted = true;
+            reportDeliveredTransparency();
             submitProviderFrameEvent(
                 *this, identity.requestToken, std::move(handle), result.envelope, true);
             return;
@@ -285,6 +294,7 @@ private:
             return;
         }
         m_frameWork.reset();
+        reportDeliveredTransparency();
         submitProviderFrameEvent(
             *this, identity.requestToken, std::move(handle), result.envelope, false);
     }
@@ -316,6 +326,7 @@ private:
     }
 
     std::shared_ptr<kiriview::ImageViewportProviderResource> m_resource;
+    std::shared_ptr<bool> m_deliveredTransparentPixels;
     std::optional<kiriview::ImageViewportProviderWorkIdentity> m_metadataWork = std::nullopt;
     std::optional<ActiveFrameWork> m_frameWork = std::nullopt;
     bool m_closed = false;
@@ -410,6 +421,13 @@ public:
         return result.value_or(std::optional<ImageLoadFailure> {});
     }
 
+    [[nodiscard]] bool deliveredTransparentPixels()
+    {
+        return invokeOnAffinity<bool>([this]() {
+            return *m_deliveredTransparentPixels;
+        }).value_or(false);
+    }
+
 private:
     struct IssuedResource
     {
@@ -465,7 +483,7 @@ private:
 
         m_issuedResources.push_back({ resource, source, resource->failureRegistry() });
         return ImageSequenceProviderSessionFactoryResult::created(
-            new ImageViewportProviderSession(std::move(resource)));
+            new ImageViewportProviderSession(std::move(resource), m_deliveredTransparentPixels));
     }
 
     void pruneResources()
@@ -485,6 +503,7 @@ private:
     std::shared_ptr<ImageViewportProviderResource> m_initialResource;
     ImageViewportProviderResourceFactory m_resourceFactory;
     QList<IssuedResource> m_issuedResources;
+    std::shared_ptr<bool> m_deliveredTransparentPixels = std::make_shared<bool>(false);
 };
 
 namespace {
@@ -542,5 +561,10 @@ std::optional<ImageLoadFailure> ImageViewportSequenceProvider::resolveFailure(
     ImageSequenceProviderFailureReference reference) const
 {
     return m_private == nullptr ? std::nullopt : m_private->resolveFailure(reference);
+}
+
+bool ImageViewportSequenceProvider::deliveredTransparentPixels() const
+{
+    return m_private != nullptr && m_private->deliveredTransparentPixels();
 }
 }
